@@ -532,7 +532,7 @@ describe('capacity on the cards (U4)', () => {
     }
   });
   test('D551: every format the line can take reads as one of four shapes, and the current value is never dropped', () => {
-    const num = '\\d+(?:\\.\\d+)?';
+    const num = '(?:<1|\\d+(?:\\.\\d+)?)'; // "<1": a station under one a minute (v5.25)
     const shapes = [new RegExp(`^${num}[KM]?→${num}[KM]?$`), new RegExp(`^${num}→${num}[KM]$`), new RegExp(`^${num}[KM]?$`)];
     const nows = [0, 0.4, 4.5, 18, 99, 446, 999, 1234, 5810, 12400, 58100, 124000, 293000, 999000, 1.2e6, 4.56e7];
     for (const w of [30, 40, 46, 51, 54, 60, 80, 200])
