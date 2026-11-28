@@ -1124,6 +1124,12 @@ describe('the waiting pill and the pops never cover a face (D439)', () => {
     expect(faded).toBeGreaterThan(0); // it does happen (a leaving driver's pop crosses the pill)…
     expect(faded).toBeLessThan(frames); // …but the pill is up most of the time
   });
+  test('a ride-along pop beside a head at the right edge stays inside the drawing (D597)', () => {
+    const w = popWidth('×104 · +$84K');
+    const placed = popPlace([SCENE_W - 2, 120], w, { walkin: false, rideAlong: true, k: 0, sceneW: SCENE_W });
+    expect(placed.rect.x1).toBeLessThanOrEqual(SCENE_W - 4);
+    expect(placed.rect.x0).toBeGreaterThanOrEqual(4);
+  });
   test('popsCover is a plain rect overlap', () => {
     const pill = { x0: 100, x1: 200, y0: 300, y1: 323 };
     expect(popsCover([{ x0: 190, x1: 230, y0: 310, y1: 328 }], pill)).toBe(true);

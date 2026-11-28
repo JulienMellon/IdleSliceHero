@@ -219,7 +219,10 @@ export function popPlace(
   },
 ): { x: number; y: number; rect: Rect } {
   const r = popRect(at, w);
-  const x = opts.rideAlong ? (r.x0 + r.x1) / 2 : Math.min(opts.sceneW - 4 - w / 2, Math.max((opts.x0 ?? 0) + 4 + w / 2, at[0]));
+  // D597: either kind is clamped inside the drawing (a ride-along pop beside a head near the right edge was cut off)
+  const lo = (opts.x0 ?? 0) + 4 + w / 2;
+  const hi = opts.sceneW - 4 - w / 2;
+  const x = Math.min(hi, Math.max(lo, opts.rideAlong ? (r.x0 + r.x1) / 2 : at[0]));
   let y = (opts.rideAlong ? r.y1 : at[1] - (opts.walkin ? 58 : 30)) - opts.k * 6;
   // lifting clear of one rect can land on the next, so repeat until nothing is touched (each pass moves up, so it ends)
   const off = opts.keepOff ?? [];

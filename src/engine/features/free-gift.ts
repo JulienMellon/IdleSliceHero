@@ -50,6 +50,9 @@ export function freeGiftIn(g: GameState, now: number): number {
 /** The cash the gift would pay now: 5 minutes of the shop's income, whole dollars, at least $1. */
 export const freeGiftCash = (g: GameState): number => Math.max(1, Math.floor(minutesToCash(g, FREE_GIFT.cashMinutes)));
 
+/** Gifts claimed so far (the one just claimed included once it is paid). */
+export const freeGiftCount = (g: GameState): number => read(g).count;
+
 /** Diamonds the next claim holds: 10 on every third claim, else 0. */
 export const freeGiftDiamonds = (g: GameState): number => ((read(g).count + 1) % FREE_GIFT.diamondsEvery === 0 ? FREE_GIFT.diamonds : 0);
 

@@ -145,9 +145,10 @@
 - freeGiftReady(g: GameState, now: number): boolean — src/engine/features/free-gift.ts:38 — A free gift is waiting in the shop at `now`.
 - freeGiftIn(g: GameState, now: number): number — src/engine/features/free-gift.ts:44 — Seconds until the next gift is ready, 0 when one is waiting (the first one counts play seconds, the…
 - freeGiftCash(g: GameState): number — src/engine/features/free-gift.ts:51 — The cash the gift would pay now: 5 minutes of the shop's income, whole dollars, at least $1.
-- freeGiftDiamonds(g: GameState): number — src/engine/features/free-gift.ts:54 — Diamonds the next claim holds: 10 on every third claim, else 0.
-- claimFreeGift(g: GameState, now: number): ClaimFreeGiftResult — src/engine/features/free-gift.ts:57 — Claim the waiting gift at `now`.
-- freeGiftFeature: Feature<FreeGiftState> — src/engine/features/free-gift.ts:81
+- freeGiftCount(g: GameState): number — src/engine/features/free-gift.ts:54 — Gifts claimed so far (the one just claimed included once it is paid).
+- freeGiftDiamonds(g: GameState): number — src/engine/features/free-gift.ts:57 — Diamonds the next claim holds: 10 on every third claim, else 0.
+- claimFreeGift(g: GameState, now: number): ClaimFreeGiftResult — src/engine/features/free-gift.ts:60 — Claim the waiting gift at `now`.
+- freeGiftFeature: Feature<FreeGiftState> — src/engine/features/free-gift.ts:84
 - types: FreeGiftState, FreeGiftClaimedEvent, ClaimFreeGiftResult
 
 ## src/engine/features/heads.ts
@@ -331,11 +332,11 @@
 - types: Feature, Seen
 
 ## src/engine/format.ts
-- money(n: number, _fixed = false): string — src/engine/format.ts:16 — v5.25: every amount is a whole number, rounded down: 0.6 → "$0", 12.5 → "$12", 999.9 → "$999".
+- money(n: number): string — src/engine/format.ts:16 — v5.25: every amount is a whole number, rounded down: 0.6 → "$0", 12.5 → "$12", 999.9 → "$999".
 - shownValue(n: number): number — src/engine/format.ts:41 — The value `money(n)` displays, so totals can be summed from the same rounded lines.
 - count(n: number): string — src/engine/format.ts:50
 - rate(perSecond: number): string — src/engine/format.ts:58 — A rate of money per second as the player reads it (v5.25): "$12/s" from $1/s up (suffix forms as in…
-- goalAmount(current: number, target: number): string — src/engine/format.ts:66 — "$1.50K / $1.50K": both sides of the goal bar use the same precision so they never disagree.
+- goalAmount(current: number, target: number): string — src/engine/format.ts:66 — "$1.5K / $1.5K": both sides of the goal bar use the same formatter and sub-1000 amounts are whole d…
 - duration(seconds: number): string — src/engine/format.ts:72
 - pizzas(n: number): string — src/engine/format.ts:81 — A count of pizzas done: always a whole number ("70", "1.2K"); never "70.0002".
 - pizzasLeft(n: number): string — src/engine/format.ts:88 — A count of pizzas still to go: rounded up, so "1 more" never shows as "0 more".
@@ -687,19 +688,19 @@ FootprintTier, NeighborhoodDef, OvenGrade, PerkDef, VehicleDef, TUNING, STATIONS
 - types: CoinLaunch
 
 ## src/components/slots.tsx
-- onOvenAsk(fn: () => void) — src/components/slots.tsx:77 — The screen listens here; returns the unsubscribe.
-- askOven() — src/components/slots.tsx:84 — Ask the screen to open Nonna's night-oven sheet (it also closes the drawer, tasks and calendar).
-- askScroll (re-export) — src/components/slots.tsx:89
-- onScrollAsk (re-export) — src/components/slots.tsx:89
-- inOrder<P>(items: readonly SlotEntry<P>[]): readonly SlotEntry<P>[] — src/components/slots.tsx:92 — The entries in `order` (ascending, stable).
-- Slots({ items }: { items: readonly SlotEntry[] }) — src/components/slots.tsx:97 — Renders every entry of a prop-less slot.
-- SceneSlots({ items, shopId, width, height }: { items: readonly SlotEntry<SceneSlotProps>[]; shopId: string; w… — src/components/slots.tsx:109 — Renders every scene overlay with the shop and the scene size.
-- ReportSlots({ items, bottom }: { items: readonly SlotEntry<ShopReportSlotProps>[]; bottom: number }) — src/components/slots.tsx:121 — Renders every shop-report entry with the strip's `bottom`.
-- HUD_CHIPS: SlotEntry[] — src/components/slots.tsx:155
-- HUD_TOP_CHIPS: SlotEntry[] — src/components/slots.tsx:169
-- BANNERS: SlotEntry[] — src/components/slots.tsx:171
-- SHEETS: SlotEntry[] — src/components/slots.tsx:183
-- SHOP_REPORT: SlotEntry<ShopReportSlotProps>[] — src/components/slots.tsx:200
-- DRAWER_CARDS: SlotEntry[] — src/components/slots.tsx:202
-- SCENE_OVERLAYS: SlotEntry<SceneSlotProps>[] — src/components/slots.tsx:210
+- onOvenAsk(fn: () => void) — src/components/slots.tsx:79 — The screen listens here; returns the unsubscribe.
+- askOven() — src/components/slots.tsx:86 — Ask the screen to open Nonna's night-oven sheet (it also closes the drawer, tasks and calendar).
+- askScroll (re-export) — src/components/slots.tsx:91
+- onScrollAsk (re-export) — src/components/slots.tsx:91
+- inOrder<P>(items: readonly SlotEntry<P>[]): readonly SlotEntry<P>[] — src/components/slots.tsx:94 — The entries in `order` (ascending, stable).
+- Slots({ items }: { items: readonly SlotEntry[] }) — src/components/slots.tsx:99 — Renders every entry of a prop-less slot.
+- SceneSlots({ items, shopId, width, height }: { items: readonly SlotEntry<SceneSlotProps>[]; shopId: string; w… — src/components/slots.tsx:111 — Renders every scene overlay with the shop and the scene size.
+- ReportSlots({ items, bottom }: { items: readonly SlotEntry<ShopReportSlotProps>[]; bottom: number }) — src/components/slots.tsx:123 — Renders every shop-report entry with the strip's `bottom`.
+- HUD_CHIPS: SlotEntry[] — src/components/slots.tsx:153
+- HUD_TOP_CHIPS: SlotEntry[] — src/components/slots.tsx:167
+- BANNERS: SlotEntry[] — src/components/slots.tsx:169
+- SHEETS: SlotEntry[] — src/components/slots.tsx:181
+- SHOP_REPORT: SlotEntry<ShopReportSlotProps>[] — src/components/slots.tsx:198
+- DRAWER_CARDS: SlotEntry[] — src/components/slots.tsx:200
+- SCENE_OVERLAYS: SlotEntry<SceneSlotProps>[] — src/components/slots.tsx:208
 - types: SlotProps, SceneSlotProps, ShopReportSlotProps, SlotEntry

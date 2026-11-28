@@ -4,7 +4,7 @@ import { create } from 'zustand';
 
 import type { NeighborhoodId } from '../content/types';
 import { renoLevel } from '../engine/features/renovation';
-import { KEY as GIFT_KEY, type FreeGiftState } from '../engine/features/free-gift';
+import { freeGiftCount } from '../engine/features/free-gift';
 import type { GameState } from '../engine/game';
 import { useGame } from '../store/game-store';
 import { renoPlan, type RenoPlan } from './moment-model';
@@ -47,4 +47,4 @@ export function renovateShop(shop: NeighborhoodId): boolean {
 export const buyReno = (shop: NeighborhoodId, item: string): boolean => useGame.getState().buyRenoDecor(shop, item);
 
 /** How many free gifts the player has claimed (the one just claimed included). */
-export const giftCount = (g: GameState): number => (g.x?.[GIFT_KEY] as FreeGiftState | undefined)?.count ?? 1;
+export const giftCount = (g: GameState): number => Math.max(1, freeGiftCount(g));
