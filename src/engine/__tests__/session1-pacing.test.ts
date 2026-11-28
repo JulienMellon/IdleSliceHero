@@ -85,6 +85,7 @@ describe('session 1: the first 33 minutes (rewards on)', () => {
       'downtown-3b',
       'downtown-4',
       'suburbs-1',
+      'suburbs-1a',
       'suburbs-2',
       'suburbs-2b',
       'suburbs-hire',

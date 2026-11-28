@@ -13,7 +13,7 @@ export const NORTH_END_SCENES: Scene[] = [
     title: 'Promotion',
     trigger: { kind: 'unlock', neighborhood: 'north-end' },
     panels: [
-      panel('shop', [['nonna-rosa', 'happy']], `Port Marinara. Every Rosa's has a manager now, and a new word on the sign: FRANCHISE.`, [
+      panel('downtown', [['nonna-rosa', 'happy']], `Port Marinara. Every Rosa's has a manager now, and a new word on the sign: FRANCHISE.`, [
         ['Nonna Rosa', `You don't lose shops, cara mia. They grow up. Like children, but they send money home.`],
       ]),
       panel(

@@ -14,9 +14,9 @@ const HIRE_TITLES: Record<string, string> = {
 };
 
 describe('scrapbook model', () => {
-  test('the header counts against every home scene: 50', () => {
-    expect(HOME_SCENES).toHaveLength(50);
-    expect(storiesCount(7)).toBe('Stories 7/50');
+  test('the header counts against every home scene: 51', () => {
+    expect(HOME_SCENES).toHaveLength(51);
+    expect(storiesCount(7)).toBe('Stories 7/51');
     expect(storiesCount(0, HOME_SCENES.slice(0, 3))).toBe('Stories 0/3');
   });
 
@@ -27,7 +27,7 @@ describe('scrapbook model', () => {
 
   test('interludes are labelled "Interlude", main beats by their number', () => {
     const interludes = HOME_SCENES.filter((s) => s.beat === 'interlude');
-    expect(interludes).toHaveLength(26); // Todd's 11, W6's ten (v5.25) and the 5 hire scenes
+    expect(interludes).toHaveLength(27); // Todd's 11, W6's eleven (v5.25) and the 5 hire scenes
     for (const s of interludes) expect(tileLabel(s)).toBe(INTERLUDE_LABEL);
     for (const s of HOME_SCENES.filter((x) => x.beat !== 'interlude')) expect(tileLabel(s)).toBe(String(s.beat));
   });

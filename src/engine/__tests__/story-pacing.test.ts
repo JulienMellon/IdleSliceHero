@@ -240,7 +240,9 @@ describe('perk scope (T31)', () => {
 
 describe('interludes (v5.16)', () => {
   const sub3 = (playSeconds: number) =>
-    withShop(seenUpTo([...DT, 'suburbs-1', 'suburbs-2', 'suburbs-2b', 'suburbs-3'], playSeconds, { 'suburbs-3': 800 }), 'suburbs', { built: true });
+    withShop(seenUpTo([...DT, 'suburbs-1', 'suburbs-1a', 'suburbs-2', 'suburbs-2b', 'suburbs-3'], playSeconds, { 'suburbs-3': 800 }), 'suburbs', {
+      built: true,
+    });
   it('an `after` interlude plays at its delay and not before', () => {
     const delay = after('suburbs-3b');
     expect(delay).toBeGreaterThan(0);
@@ -250,7 +252,7 @@ describe('interludes (v5.16)', () => {
     expect(G.sceneTriggered(withShop(seenUpTo(['suburbs-3'], 1e6, { 'suburbs-3': 0 }), 'suburbs', { built: false }), scene('suburbs-3b'))).toBe(false);
   });
   it('a scene seen with no time on record (an old save, or one the migration marked) counts from the start of play', () => {
-    const s = withShop(seenUpTo([...DT, 'suburbs-1', 'suburbs-2', 'suburbs-2b', 'suburbs-3'], 0), 'suburbs', { built: true });
+    const s = withShop(seenUpTo([...DT, 'suburbs-1', 'suburbs-1a', 'suburbs-2', 'suburbs-2b', 'suburbs-3'], 0), 'suburbs', { built: true });
     expect(G.sceneTriggered({ ...s, playSeconds: after('suburbs-3b') - 1 }, scene('suburbs-3b'))).toBe(false);
     expect(G.sceneTriggered({ ...s, playSeconds: after('suburbs-3b') }, scene('suburbs-3b'))).toBe(true);
   });
@@ -271,6 +273,7 @@ describe('interludes (v5.16)', () => {
     const seen = [
       ...DT,
       'suburbs-1',
+      'suburbs-1a',
       'suburbs-2',
       'suburbs-2b',
       'suburbs-3',

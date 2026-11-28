@@ -48,6 +48,40 @@ export const SUBURBS_SCENES: Scene[] = [
     ],
   },
   {
+    id: 'suburbs-1a',
+    city: 'home',
+    character: 'dale',
+    neighborhood: 'suburbs',
+    beat: 'interlude',
+    title: 'Parked With Heart',
+    trigger: { kind: 'after', neighborhood: 'suburbs', scene: 'suburbs-1', seconds: 115 },
+    panels: [
+      {
+        backdrop: 'suburbs',
+        cast: [{ id: 'dale', mood: 'happy' }],
+        caption: 'Your first Suburbs morning. A minivan is parked across three spaces.',
+        lines: [{ speaker: 'Dale', text: 'That’s mine, pal! I park like I coach. With heart, not lines.' }],
+      },
+      {
+        backdrop: 'shop',
+        cast: [{ id: 'dale', mood: 'surprised' }],
+        lines: [
+          { speaker: 'Dale', text: 'Whoa. Real ovens. Our snack bar has a toaster and a prayer.' },
+          { speaker: 'You', text: 'Want to try a slice?' },
+          { speaker: 'Dale', text: 'Pal, I’m on the clock. …It’s a whistle, but still. Yes.' },
+        ],
+      },
+      {
+        backdrop: 'suburbs',
+        cast: [{ id: 'dale', mood: 'neutral' }],
+        lines: [
+          { speaker: 'Dale', text: 'A busy shop needs a captain, pal. You can’t flip every pie yourself.' },
+          { speaker: 'Dale', text: 'Hire a manager. Then come watch the Mudhens lose. Er… play.' },
+        ],
+      },
+    ],
+  },
+  {
     id: 'suburbs-2',
     city: 'home',
     character: 'dale',
