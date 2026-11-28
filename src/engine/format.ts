@@ -11,7 +11,7 @@ function scientific(n: number): string {
 /**
  * v5.25: every amount is a whole number, rounded down: 0.6 → "$0", 12.5 → "$12", 999.9 → "$999". From 1000 up the K/M/B suffix forms keep their
  * digits (1500 → "$1.5K", 1234 → "$1.23K", 9.5e6 → "$9.5M"): the only decimal point left is inside a suffix form.
- * v5.25: no trailing zeros anywhere ("$3.9K", never "$3.90K");
+ * v5.25: no trailing zeros anywhere ("$3.9K", never "$3.90K").
  */
 export function money(n: number): string {
   if (!Number.isFinite(n)) return '$0';

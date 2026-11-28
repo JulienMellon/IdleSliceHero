@@ -7,6 +7,7 @@ import { HOME_SCENES } from '../../content/scenes/home';
 import { CHAPTERS_KEY, newChapterSave } from '../../engine/chapters';
 import { count, goalAmount, money, pizzas } from '../../engine/format';
 import * as G from '../../engine/game';
+import { withRivalGate } from '../../engine/features/layers/__tests__/gate-helpers';
 import { headCost } from '../../engine/game';
 import {
   aOrAn,
@@ -262,11 +263,14 @@ describe('the goal bar is the next chapter task (U1)', () => {
   test("a win task uses the copy's own short line, and a bid task its label without the shop", () => {
     const at = (n: number) => HOME_CHAPTERS[n - 1];
     const win = at(HOME_CHAPTERS.findIndex((c) => c.sceneId === 'suburbs-4') + 1);
+    // the rival's gate is open here (G124 has its own test): the short line, not the gate
     const g = chapterGoal(
-      doneKeys({ ...G.newGame(0), seenScenes: HOME_CHAPTERS.slice(0, 7).map((x) => x.sceneId) }, [
-        ...OPENING,
-        ...win.tasks.filter((t) => t.kind !== 'win').map((t) => t.key),
-      ]),
+      withRivalGate(
+        doneKeys({ ...G.newGame(0), seenScenes: HOME_CHAPTERS.slice(0, 7).map((x) => x.sceneId) }, [
+          ...OPENING,
+          ...win.tasks.filter((t) => t.kind !== 'win').map((t) => t.key),
+        ]),
+      ),
     )!;
     expect(g.key).toBe(win.tasks.find((t) => t.kind === 'win')!.key);
     expect(g.label).toBe('Ch 8 \u00B7 Beat MegaSlice in Suburbs');

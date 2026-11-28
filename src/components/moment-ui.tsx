@@ -191,11 +191,13 @@ export function GiftMoment({ plan, onClose }: { plan: GiftPlan; onClose: () => v
           <GiftArt open={slide ? frame.entry : 1} />
         </View>
         {/* D592: the numbers are not drawn until the lid is off ("+$0" was the first frame), and the first one drawn is never 0 */}
-        <Text style={[styles.cash, { opacity: frame.entry >= 1 ? 1 : 0 }]} testID="moment-cash" accessibilityLiveRegion="polite">
-          {`+${money(Math.max(frame.cash, plan.cash > 0 ? 1 : 0))}`}
-        </Text>
-        {plan.diamonds > 0 ? (
-          <Text style={[styles.gems, { opacity: frame.entry >= 1 ? 1 : 0 }]} testID="moment-diamonds">
+        {frame.entry >= 1 && (
+          <Text style={styles.cash} testID="moment-cash" accessibilityLiveRegion="polite">
+            {`+${money(Math.max(frame.cash, plan.cash > 0 ? 1 : 0))}`}
+          </Text>
+        )}
+        {frame.entry >= 1 && plan.diamonds > 0 ? (
+          <Text style={styles.gems} testID="moment-diamonds">
             {`+${Math.max(frame.diamonds, 1)} 💎`}
           </Text>
         ) : null}

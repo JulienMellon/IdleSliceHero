@@ -44,3 +44,4 @@
 - W4 W6 S14: downtown-2c 'The Evidence' in COPY s5.2b (after downtown-2b +92 s); T3 lands it (53 scenes).
 - W4 T3 S14: 53 scenes / 24 interludes; triggers 1b +126, 1c +126, 2b +123, 2c +123 s; SESSION1_MISSES.maxSceneGapMinutes 3. S106 (rewards-model.ts:330 'Golden Oven') still open -> U7.
 - W5 U7 S14: renovate/buyRenoDecor run from src/components/reno-state.ts (no store action yet; route to E10 to move into game-store.ts). Fixture 244_u7_moments.py (shots 244-249). Unverified for critic: D586, D573, confirm screen at 375 wide, decor icons at 30 pt.
+- R2 U7 S14: T3 to do: rename src/content/hooks.ts:72 giftLine (golden pie's line, D588); add copy keys chapter.pin (C177) and the reno rate-drop line (literal in reno-model.ts).

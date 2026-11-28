@@ -13,6 +13,7 @@ import { memo, type ComponentType } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { offlineCapOf } from '../engine/game';
+import { cityOf } from '../content/cities';
 import { hoursText } from '../engine/night-oven';
 import { rewardsUnlocked } from '../engine/rewards';
 import { useGame } from '../store/game-store';
@@ -136,15 +137,11 @@ export function ReportSlots({ items, bottom }: { items: readonly SlotEntry<ShopR
 const NightOvenChip = memo(function NightOvenChip() {
   // a string: the chip repaints only when the hours text changes, never on a game tick
   const hours = useGame((s) => (rewardsUnlocked(s.game) ? hoursText(offlineCapOf(s.game)) : ''));
+  // C151: the oven's name in this city (Nonna's in the first), a string like the hours
+  const name = useGame((s) => cityOf(s.game).nightOvenLines?.name ?? 'The night oven');
   if (!hours) return null;
   return (
-    <Pressable
-      testID="night-oven-chip"
-      onPress={askOven}
-      style={styles.ovenChip}
-      accessibilityRole="button"
-      accessibilityLabel={`Nonna's night oven: full in ${hours}`}
-    >
+    <Pressable testID="night-oven-chip" onPress={askOven} style={styles.ovenChip} accessibilityRole="button" accessibilityLabel={`${name}: full in ${hours}`}>
       <MoonIcon size={16} />
       <Text style={styles.ovenPillText} numberOfLines={1} maxFontSizeMultiplier={1.1}>
         {hours}

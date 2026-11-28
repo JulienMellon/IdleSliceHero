@@ -33,6 +33,8 @@ def run(ctx):
     tid(page, "renovate-offer").click()
     expect(page, "reno-confirm-sheet")
     expect(page, "reno-cancel")
+    expect(page, "reno-hero")  # D591: the payoff first, big
+    expect(page, "reno-rate-drop")
     shot(page, "245-renovate-confirm", 0.4)
 
     tid(page, "reno-cancel").click()
@@ -49,7 +51,12 @@ def run(ctx):
     shot(page, "246-renovation-moment", 0.05)
 
     # the end: "Back to work" closes it and the upgrade list opens on the new decor
-    advance(page, 3000)
+    # D596: the moment's end frame: the count landed, the banner and bark up, the button there
+    advance(page, 2500)
+    expect(page, "moment-banner")
+    expect(page, "moment-bark")
+    shot(page, "250-renovation-moment-end", 0.1)
+    advance(page, 1000)
     expect(page, "moment-done")
     tid(page, "moment-done").click()
     expect(page, "reno-decor-chandelier")
@@ -64,8 +71,9 @@ def run(ctx):
     expect(page, "gift-box")
     tid(page, "gift-box").click()
     expect(page, "moment-gift")
+    advance(page, 900)  # the lid is off at 500 ms and the count runs to 1700 ms
     expect_text(page, "moment-cash", r"^\+\$[1-9]")
-    shot(page, "248-gift-moment", 0.1)
+    shot(page, "248-gift-moment", 0.05)
 
     # the cash HUD at an early rate: a one-level shop, a few dollars
     sv = dict(MID_SAVE, cash=14, active="downtown", scrapbookViewed=8, lastSavedAt=T0_MS, rewards={"giftShownDay": day_str()})
