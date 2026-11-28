@@ -9,7 +9,7 @@ round: r1              # r1 | r2 | r3
 last_shots: v5.24-r3                # r3 verify: True 0 [], layout 0 new; 7 changed vs v5.24-r2
 codecritic_range_start: afa3189   # v5.25 start (v5.24 closed commit)
 cards:                 # todo | running | done | partial | blocked
-  E8 done | N3 done | E10 done | W6 done | E9 done | S6 done | S7 done | T3 done | U7 done | A6 running
+  E8 done | N3 done | E10 done | W6 done | E9 done | S6 done | S7 done | T3 done | U7 done | A6 done
 reviews:               # latest review file per critic, with verdict and counts
   critic: docs/build/v5.24/review-r3-critic.md (r3 NOT SATISFIED, minors only -> close; bug 0 major 0 minor 6; E1 U2 S2 N1; D577 D586 D572 D573 D564 D570 carried)
   code:   docs/build/v5.24/review-r3-code.md (r3 APPROVED; blocker/high 0 medium 1 low 33; E6 U16 S4 N7 A1; U40 carried)
@@ -40,3 +40,4 @@ next: S13 stopped at the 5-hour limit mid-wave 4 (tree tsc pass, npm test 4 red 
 - 2026-11-28 S14 T3 done (downtown-1c, 2c; longest session-1 gap 3.0 min; 53 scenes). A6 launched.
 - 2026-11-28 S14 U7 done (4199 green; U40 D586 D573 S106 fixed); resumed for whole pizza-capacity text. Store renovate/buyRenoDecor live in reno-state.ts -> E10 later. Unverified: D586 D573.
 - 2026-11-28 S14 U7 resume done (whole capacity + trip text; 4212 green; multipliers x1.5 left as factors). E10 store move waits for A6.
+- 2026-11-28 S14 A6 done (splash, ears audible, reno/gift moments via store; Jest only). Open for Julien: title card up 1.2-2 s, so splash plays only its first phrase (~7.3 s hold to reach arrival). E10 store move launched.
