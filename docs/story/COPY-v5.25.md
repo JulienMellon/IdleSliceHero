@@ -201,7 +201,7 @@ Lands in: T3. Placeholders, filled by code: `{shop}` neighbourhood name, `{mult}
 | key | value |
 | --- | --- |
 | `scene.downtown-1b.title` | The Chair |
-| `scene.downtown-1b.trigger` | after downtown-1 +180 s |
+| `scene.downtown-1b.trigger` | after downtown-1 +126 s |
 | `scene.downtown-1b.meta` | city home · character nonna-rosa · neighborhood downtown · beat interlude |
 
 | key | backdrop | cast | speaker | text |
@@ -239,7 +239,7 @@ Lands in: T3. Placeholders, filled by code: `{shop}` neighbourhood name, `{mult}
 | key | value |
 | --- | --- |
 | `scene.downtown-2b.title` | The Fine Print |
-| `scene.downtown-2b.trigger` | after downtown-2 +180 s |
+| `scene.downtown-2b.trigger` | after downtown-2 +184 s |
 | `scene.downtown-2b.meta` | city home · character nonna-rosa · neighborhood downtown · beat interlude |
 
 | key | backdrop | cast | speaker | text |

@@ -75,10 +75,11 @@ describe('session 1: the first 33 minutes (rewards on)', () => {
   it('the scenes come in story order', () => {
     // v5.16 (card T1a): Deb's hire scene comes with the manager, and Dale's "3b" interlude after beat 3
     // v5.25 (card E10): downtown-3b is the Downtown slot (an interlude 200 s after beat 3)
-    // v5.25 (card T3): W6's interludes (downtown-1b, 2b, suburbs-2b) and the Waterfront stretch's Downtown and Suburbs ones (downtown-4b, suburbs-1b, downtown-4c) come in
+    // v5.25 (card T3): W6's interludes (downtown-1b, 1c, 2b, suburbs-2b) and the Waterfront stretch's Downtown and Suburbs ones (downtown-4b, suburbs-1b, downtown-4c) come in
     const order = [
       'downtown-1',
       'downtown-1b',
+      'downtown-1c',
       'downtown-2',
       'downtown-2b',
       'downtown-3',

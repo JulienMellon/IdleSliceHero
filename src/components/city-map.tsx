@@ -8,7 +8,7 @@ import { cityOf, hoodIds } from '../content/cities';
 import { HOME_CITY } from '../content/cities/home';
 import { MAP_VIEWBOX } from '../content/tuning';
 import type { NeighborhoodId } from '../content/types';
-import { money } from '../engine/format';
+import { rate } from '../engine/format';
 import * as Game from '../engine/game';
 import { canFranchise, nextCity } from '../engine/features/franchise';
 import { C, F } from '../theme';
@@ -210,7 +210,7 @@ export function CityMap({
           // D464: no stars until the first head is hired
           const pips = shop.built && showPips(shop);
           // the card's second line; a long one ("needs manager", "Opens after Ch 8") is set a little smaller so it stays inside the 22-wide card (D540)
-          const pinText = shop.built ? (shop.managed ? `${money(eps)}/s` : 'needs manager') : lot.pin;
+          const pinText = shop.built ? (shop.managed ? rate(eps) : 'needs manager') : lot.pin;
           return (
             <G key={n.id} onPress={() => onPress(n.id)} opacity={lot.dim ? 0.7 : 1}>
               {active && <Circle cx={n.x} cy={n.y} r={12} fill={C.cheese} opacity={0.55} />}

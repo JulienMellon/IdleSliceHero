@@ -97,7 +97,10 @@ export function layerSessions(f: LayerFirsts, opens: number) {
  * v5.25 (card E10): Downtown has a slot for one more scene (`downtown-3b`, an interlude 200 s after beat 3: it splits the 7-minute wait before Nonna) and the gap falls to
  * 6.3 min, the wait between Downtown's first two beats; a 3-minute gap needs an interlude in each of the three Downtown gaps and in Suburbs' (a story decision, W6).
  */
-export const SESSION1_MISSES = { maxBuyGapSeconds: 300, maxSceneGapMinutes: 3.17 } as const;
+export const SESSION1_MISSES = { maxBuyGapSeconds: 300, maxSceneGapMinutes: 3.084 } as const;
+// v5.25 (card T3, downtown-1c): downtown-1b moved to +126 s and 'The Newspaper' (downtown-1c, +126 s after it) landed, so Downtown's first three beats are 2.1 / 2.1 / 2.1 min apart
+// and downtown-2b is +184 s. The longest gap is now 3.08 min, downtown-2b to downtown-3: beat 3 (941 deliveries) falls 6.15 min after beat 2, so two scenes cannot split it under 3.075
+// (a third interlude there would). The 3.17 min and the 6.3 min below are the earlier measurements.
 // v5.25 (card T3): W6's eleven interludes and thirteen ambient beats (docs/story/COPY-v5.25.md sections 5 and 6) are landed and their triggers refitted: the longest gap is
 // 3.17 min (190 s), Downtown's first scene to its second: they are 380 s apart, so one interlude can only halve it. Every other gap is 3.1 min or less, and the Waterfront
 // stretch (32.5 to 90.5 min) is exactly 3.0 min: an interlude or an ambient beat every 3 min.

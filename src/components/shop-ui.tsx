@@ -6,7 +6,7 @@ import { emitAudio } from '../audio/bus';
 import { cityOf } from '../content/cities';
 import type { NeighborhoodDef } from '../content/cities/types';
 import type { NeighborhoodId } from '../content/types';
-import { money } from '../engine/format';
+import { money, rate } from '../engine/format';
 import * as Game from '../engine/game';
 import { C, F } from '../theme';
 import { LockIcon } from './icons';
@@ -19,6 +19,7 @@ import { showLockedTabs } from '../engine/tutorial';
 import { shopStars } from '../engine/features/mastery';
 import { pipBits, showPips, starPips } from './endgame/mastery-model';
 import { StarPips } from './endgame/star-pips';
+import { setChip } from './set-chip-model';
 
 export function ShopTabs({
   game,
@@ -128,13 +129,20 @@ export function ShopTabs({
             );
           }
           const eps = Game.shopEarnings(game, n.id) * boostMult;
+          const chip = setChip(game, n.id);
           return (
             <Pressable
               key={n.id}
               onLayout={onTab(i)}
               testID={`tab-${n.id}`}
               accessibilityRole="tab"
-              accessibilityLabel={`${n.name}, ${Game.runsItself(shop) ? `${money(eps)} a second` : 'you run it'}${showPips(shop) ? `, ${shopStars(shop, cityOf(game))} of 3 stars` : ''}`}
+              accessibilityLabel={`${n.name}, ${
+                Game.runsItself(shop)
+                  ? rate(eps)
+                      .replace(/\/s$/, ' a second')
+                      .replace(/\/min$/, ' a minute')
+                  : 'you run it'
+              }${showPips(shop) ? `, ${shopStars(shop, cityOf(game))} of 3 stars` : ''}${chip ? `, ${chip.label} pieces` : ''}`}
               accessibilityState={{ selected: active }}
               onPress={() => {
                 if (!active) emitAudio({ type: 'click' });
@@ -143,11 +151,15 @@ export function ShopTabs({
               style={[styles.tab, { borderColor: n.color }, active && styles.tabActive]}
             >
               <Text style={styles.tabName}>{n.name}</Text>
-              <Text style={[styles.tabSub, (active || !Game.runsItself(shop)) && { color: C.ink }]}>
-                {Game.runsItself(shop) ? `${money(eps)}/s` : 'you run it'}
-              </Text>
+              <Text style={[styles.tabSub, (active || !Game.runsItself(shop)) && { color: C.ink }]}>{Game.runsItself(shop) ? rate(eps) : 'you run it'}</Text>
               {/* v5.15: the shop's three mastery stars (heads, Flagship, golden ovens) */}
               {showPips(shop) && <StarPips testID={`stars-${n.id}`} bits={pipBits(starPips(shop, cityOf(game)))} size={10} />}
+              {/* D586: a half set shows only in its own shop, so its tab says how far along it is */}
+              {chip && (
+                <Text testID={`set-chip-${n.id}`} style={styles.setChip} numberOfLines={1} accessibilityElementsHidden importantForAccessibility="no">
+                  {chip.text}
+                </Text>
+              )}
             </Pressable>
           );
         })}
@@ -265,6 +277,7 @@ const styles = StyleSheet.create({
   tabActive: { backgroundColor: C.cheese, borderColor: '#FFFFFF', borderWidth: 3, transform: [{ translateY: -1 }] },
   tabName: { fontFamily: F.bold, fontSize: 13, color: C.ink },
   tabSub: { fontFamily: F.semi, fontSize: 11, color: C.basilDark },
+  setChip: { fontFamily: F.bold, fontSize: 10, lineHeight: 12, color: C.tomatoDark },
   tabLocked: { minWidth: 40, backgroundColor: 'rgba(255,255,255,0.25)', borderColor: 'transparent', justifyContent: 'center' },
   tabLockedText: { fontSize: 14 },
   tabBuild: { borderStyle: 'dashed', borderColor: C.cheese, backgroundColor: '#FFF4E0' },

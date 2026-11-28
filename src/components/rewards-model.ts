@@ -21,7 +21,7 @@ import {
 } from '../content/rewards';
 import { cityOf } from '../content/cities';
 import { paidBoostLeft } from '../engine/paid-boost';
-import { count, money, pizzas } from '../engine/format';
+import { count, money, pizzas, rate } from '../engine/format';
 import {
   CHAPTER_DIAMONDS,
   chapterDiamonds,
@@ -88,7 +88,7 @@ export function boostRingPct(seconds: number): number {
 
 /** Income per second with the running boost applied (lineTick earns x boostMult, so the HUD and the chips must too): "$358/s". */
 export const boostedRate = (eps: number, mult: number): number => eps * (mult > 0 ? mult : 1);
-export const hudRateText = (eps: number, mult: number): string => `${money(boostedRate(eps, mult))}/s`;
+export const hudRateText = (eps: number, mult: number): string => rate(boostedRate(eps, mult));
 
 /** The HUD subtitle on a managed shop (D409): short enough for the cash pill without an ellipsis ("$1.27M/s citywide"). */
 export const citywideText = (eps: number, mult: number): string => `${hudRateText(eps, mult)} citywide`;
@@ -327,7 +327,7 @@ export function giftTiles(s: GameState, now: number): GiftTile[] {
       icon: giftIcon(g),
       big: day in GIFT_MILESTONES,
       state,
-      name: last ? (g.name ?? 'Golden Oven') : '',
+      name: last ? (g.name ?? 'Golden oven') : '',
       what: last ? giftText(g, st.cycle) : '',
     };
   });

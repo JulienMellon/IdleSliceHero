@@ -30,6 +30,7 @@ import { LayerStack } from './layers/layer-stack';
 import { RivalScene } from './layers/rival/rival-scene';
 import { GameDayScene } from './layers/game-day/gameday-scene';
 import { HarbourScene } from './layers/boats/harbour-scene';
+import { MomentLayer, RenoConfirmSheet } from './reno-ui';
 import { CriticBanner } from './layers/stars/critic-banner';
 import { CriticScene } from './layers/stars/critic-scene';
 import { ShiftsSheet } from './layers/shifts/shifts-sheet';
@@ -191,6 +192,9 @@ export const SHEETS: SlotEntry[] = [
   { id: 'stars-sheet', order: 60, Component: StarsSheet },
   // v5.17 (U3): what a claim paid with its "double it" ad button. (The Starter Pack's pop-up is gone, v5.23: Nonna's Store intro shows it.)
   { id: 'claim-sheet', order: 70, Component: ClaimSheet },
+  // v5.25 (U7): the renovation's confirm screen, then the reward moments (a renovation, a free gift) over everything else in this slot
+  { id: 'reno-confirm', order: 80, Component: RenoConfirmSheet },
+  { id: 'moment', order: 90, Component: MomentLayer },
 ];
 // v5.16 (P1): the shop report's strip, one 44 pt row above the sidewalk row
 export const SHOP_REPORT: SlotEntry<ShopReportSlotProps>[] = [{ id: 'shop-report-strip', order: 10, Component: ReportStrip }];

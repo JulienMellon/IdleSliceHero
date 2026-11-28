@@ -75,7 +75,7 @@ export default function City() {
       {/* build refusals ("Nonna takes over in 110 more pizzas") show here, just under the map, so they never cover its tiles (D305) */}
       <View style={styles.listWrap}>
         <ScrollView contentContainerStyle={styles.summary}>
-          <Text style={styles.big}>{money(G.earningsPerSecond(game))}/sec</Text>
+          <Text style={styles.big}>{rate(G.earningsPerSecond(game))}</Text>
           <Text style={styles.small}>
             {built}/{NEIGHBORHOODS.length} pizzerias built · {managersText(NEIGHBORHOODS.filter((n) => game.shops[n.id].managed).length)} · tap one to visit
           </Text>
@@ -110,7 +110,7 @@ export default function City() {
               <Pressable
                 key={n.id}
                 accessibilityRole="button"
-                accessibilityLabel={`${n.name}: ${sh.managed ? `${money(G.shopEarnings(game, n.id))} a second` : 'no manager'}. Visit`}
+                accessibilityLabel={`${n.name}: ${sh.managed ? rate(G.shopEarnings(game, n.id)).replace(/\/s$/, ' a second').replace(/\/min$/, ' a minute') : 'no manager'}. Visit`}
                 testID={`city-row-${n.id}`}
                 onPress={() => {
                   setActive(n.id);
@@ -125,7 +125,7 @@ export default function City() {
                     {fit.footprints[sh.footprint].name} · {fit.ovenGrades[sh.grade].name} ovens · {sh.drivers} driver{sh.drivers === 1 ? '' : 's'}
                   </Text>
                 </View>
-                <Text style={[styles.rowEps, !sh.managed && { color: C.ink }]}>{sh.managed ? `${money(G.shopEarnings(game, n.id))}/s` : 'no manager'}</Text>
+                <Text style={[styles.rowEps, !sh.managed && { color: C.ink }]}>{sh.managed ? rate(G.shopEarnings(game, n.id)) : 'no manager'}</Text>
               </Pressable>
             );
           })}

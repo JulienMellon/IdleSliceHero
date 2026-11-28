@@ -61,7 +61,7 @@ export const DOWNTOWN_SCENES: Scene[] = [
     neighborhood: 'downtown',
     beat: 'interlude',
     title: 'The Chair',
-    trigger: { kind: 'after', neighborhood: 'downtown', scene: 'downtown-1', seconds: 190 },
+    trigger: { kind: 'after', neighborhood: 'downtown', scene: 'downtown-1', seconds: 126 },
     panels: [
       {
         backdrop: 'shop',
@@ -91,6 +91,44 @@ export const DOWNTOWN_SCENES: Scene[] = [
         lines: [
           { speaker: 'Nonna Rosa', text: 'That man. He walks past my window again and again. He thinks I don’t see.' },
           { speaker: 'Nonna Rosa', text: 'I never forget a face, cara. Even one hiding in a collar.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'downtown-1c',
+    city: 'home',
+    character: 'nonna-rosa',
+    neighborhood: 'downtown',
+    beat: 'interlude',
+    title: 'The Newspaper',
+    trigger: { kind: 'after', neighborhood: 'downtown', scene: 'downtown-1b', seconds: 126 },
+    panels: [
+      {
+        backdrop: 'downtown',
+        cast: [{ id: 'mr-smith', mood: 'neutral' }],
+        caption: 'Across the street, a newspaper with eye holes. It has been there all morning.',
+        lines: [
+          { speaker: 'Trench Coat', text: 'Surveillance log. Subject has a chair. Subject sits in it.' },
+          { speaker: 'Trench Coat', text: 'Subject has not moved since breakfast. Neither have I. My legs hate this.' },
+        ],
+      },
+      {
+        backdrop: 'shop',
+        cast: [{ id: 'nonna-rosa', mood: 'happy' }],
+        lines: [
+          { speaker: 'Nonna Rosa', text: 'Cara, the newspaper across the street. Wave to it.' },
+          { speaker: 'You', text: 'Nonna, that’s the trench coat guy.' },
+          { speaker: 'Nonna Rosa', text: 'I know. Is polite. You wave, so he knows we know.' },
+        ],
+      },
+      {
+        backdrop: 'downtown',
+        cast: [{ id: 'mr-smith', mood: 'surprised' }],
+        caption: 'The newspaper waves back. Then it remembers itself.',
+        lines: [
+          { speaker: 'Trench Coat', text: 'They know. Do they know? Abort. Walk casually.' },
+          { speaker: 'Trench Coat', text: 'Note for HQ: the smell from that oven is a problem. Requesting nose plugs.' },
         ],
       },
     ],
@@ -137,7 +175,7 @@ export const DOWNTOWN_SCENES: Scene[] = [
     neighborhood: 'downtown',
     beat: 'interlude',
     title: 'The Fine Print',
-    trigger: { kind: 'after', neighborhood: 'downtown', scene: 'downtown-2', seconds: 186 },
+    trigger: { kind: 'after', neighborhood: 'downtown', scene: 'downtown-2', seconds: 184 },
     panels: [
       {
         backdrop: 'shop',

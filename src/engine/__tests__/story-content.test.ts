@@ -10,15 +10,16 @@ const hire = (s: Scene) => s.trigger.kind === 'manager';
 const interludes = HOME_SCENES.filter((s) => s.beat === 'interlude' && !hire(s));
 const text = (s: Scene) => s.panels.flatMap((p) => [p.caption ?? '', p.propText ?? '', ...p.lines.map((l) => l.text)]).join(' | ');
 
-// v5.25 (cards E10, T3): 51 scenes: W6's twelve interludes (downtown-1b, 2b, 3b, 4b, 4c, suburbs-1a, suburbs-1b, suburbs-2b, waterfront-1b, 1c, 1d)
-describe('the 51 scenes', () => {
-  it('are 24 main beats, 22 interludes and 5 hire scenes, with unique ids', () => {
-    expect(HOME_SCENES).toHaveLength(51);
-    expect(new Set(HOME_SCENES.map((s) => s.id)).size).toBe(51);
+// v5.25 (cards E10, T3): 52 scenes: W6's thirteen interludes (downtown-1b, 1c, 2b, 3b, 4b, 4c, suburbs-1a, suburbs-1b, suburbs-2b, waterfront-1b, 1c, 1d)
+describe('the 52 scenes', () => {
+  it('are 24 main beats, 23 interludes and 5 hire scenes, with unique ids', () => {
+    expect(HOME_SCENES).toHaveLength(52);
+    expect(new Set(HOME_SCENES.map((s) => s.id)).size).toBe(52);
     expect(HOME_SCENES.filter((s) => s.beat !== 'interlude')).toHaveLength(24);
     expect(interludes.map((s) => s.id).sort()).toEqual(
       [
         'downtown-1b',
+        'downtown-1c',
         'downtown-2b',
         'downtown-3b',
         'downtown-4b',
