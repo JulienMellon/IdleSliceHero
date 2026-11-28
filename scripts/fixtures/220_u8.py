@@ -74,7 +74,10 @@ def run(ctx):
 
     # 220d: Go on the "Beat MegaSlice" row (chapter 8): the Suburbs shop with the rival band glowing, then dark
     try:
-        page = seeded_page(browser, chapter_save(8)); settle(page, 1.0)
+        sv = chapter_save(8)
+        # E9: the rival waits for Suburbs at two stars: all three heads hired and the Flagship footprint
+        sv["shops"] = dict(sv["shops"], suburbs=dict(sv["shops"]["suburbs"], heads={"prep": True, "oven": True, "counter": True}, footprint=4))
+        page = seeded_page(browser, sv); settle(page, 1.0)
         tid(page, "goal").click(); advance(page, 700)
         expect(page, "story-go", 3000)
         tid(page, "story-go").click(); advance(page, 500)

@@ -197,6 +197,8 @@ export const StationCard = memo(StationCardView);
 function StationCardView(props: {
   icon: ReactNode;
   title: string;
+  /** Lines the title may take (default 2); the renovation offer's "Renovate Downtown for 2x income" needs 3 in a half-width card. */
+  titleLines?: number;
   level?: string;
   detail: string;
   cost: number | null;
@@ -236,7 +238,7 @@ function StationCardView(props: {
       <View style={styles.cardHead}>
         <View style={styles.icon}>{typeof props.icon === 'string' ? <Text style={styles.iconText}>{props.icon}</Text> : props.icon}</View>
         <View style={{ flex: 1 }}>
-          <Text style={styles.title} numberOfLines={2}>
+          <Text style={styles.title} numberOfLines={props.titleLines ?? 2}>
             {props.title}
             {props.level ? <Text style={styles.level}> {props.level}</Text> : null}
           </Text>

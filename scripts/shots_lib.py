@@ -71,6 +71,15 @@ MID_SAVE = {
 }
 # What a save from before v6 got on load: the hire scene of each manager already hired counts as seen. A v7+ fixture save lists them itself.
 HIRES = lambda hoods: [f"{h}-hire" for h in hoods if h != "downtown"]
+
+def scenes_of(hoods):
+    """Every cut-scene id the home pack tells in `hoods` (the chapters, the hire scenes and the interludes), read from the pack's source,
+    so a save that has 'told the story' stays told when a scene is added."""
+    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "content", "cities", "home", "scenes")
+    out = []
+    for h in hoods:
+        out += re.findall(r"^    id: '(" + h + r"-[\w]+)'", open(os.path.join(d, h + ".ts"), encoding="utf8").read(), re.M)
+    return out
 report = {"version": VERSION, "errors": [], "shots": [], "loaded": False}
 if VIEWPORT:
     report["viewport"] = f"{VIEWPORT[0]}x{VIEWPORT[1]}"

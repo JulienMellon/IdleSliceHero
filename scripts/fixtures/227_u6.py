@@ -65,7 +65,7 @@ def run(ctx):
         page = seeded_page(b, shop_save(CLASSIC + DINER, diamonds=500))
         open_vanity(page)
         expect_text(page, "vanity-progress-set:classic", r"4/4 pieces", 3000)
-        expect_text(page, "vanity-done-set:classic", r"Nonna Rosa: Now it looks like Rosa", 3000)
+        expect_text(page, "vanity-done-set:classic", r"Nonna Rosa: Looks like Rosa.s now, cara", 3000)
         expect_text(page, "vanity-progress-set:diner", r"2/4 pieces", 3000)
         scroll_to(page, "vanity-section-set:diner", top=True)
         shot(page, "227b-set-half", 0.3)
