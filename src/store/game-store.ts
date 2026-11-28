@@ -39,6 +39,7 @@ import { startRivalChallenge } from '../engine/features/layers/rival';
 import { buyRack as buyRackTier, rackPrice } from '../engine/features/layers/boats';
 import { ackMastery } from '../engine/features/mastery';
 import { ackRecipes } from '../engine/features/recipes';
+import { buyRenoDecor as buyDecorReno, nextRenoCost, renoDecorPrice, renovate as renovateShopEngine } from '../engine/features/renovation';
 import { claimFreeGift, type FreeGiftClaimedEvent } from '../engine/features/free-gift';
 import { fixJam as fixOvenJam } from '../engine/features/layers/shifts';
 import { setMenu as setUniversityMenu } from '../engine/features/layers/menu';
@@ -158,6 +159,10 @@ interface Store {
   giftClaimed: (FreeGiftClaimedEvent & { at: number }) | null;
   /** v5.25 (card S7): tap the gift box in the shop: claim the waiting gift (engine `claimFreeGift`). False when none waits. */
   claimShopGift: () => boolean;
+  /** v5.25 (E10): pay for the shop's next renovation (engine `renovate`): stations start over, the level goes up. False, with the reason in the toast, when it cannot. */
+  renovate: (shop: NeighborhoodId) => boolean;
+  /** v5.25 (E10): buy one of a renovation's decor items with cash (engine `buyRenoDecor`). False, with the reason in the toast, when it cannot. */
+  buyRenoDecor: (shop: NeighborhoodId, item: string) => boolean;
   /** v5.25: the reward moment has shown the claimed gift; clears `giftClaimed`. */
   ackGift: () => void;
 
@@ -665,6 +670,11 @@ export const useGame = create<Store>((set, get) => {
       set({ giftClaimed: { ...r.event, at } });
       return true;
     },
+
+    renovate: (shop) =>
+      commit(renovateShopEngine(get().game, shop), { name: 'Renovation', cost: nextRenoCost(get().game, shop) }, () => ({ type: 'collect', size: 2 })),
+
+    buyRenoDecor: (shop, item) => commit(buyDecorReno(get().game, shop, item), { name: 'Decor', cost: renoDecorPrice(get().game, shop, item) }, plain('decor')),
 
     ackGift: () => {
       if (get().giftClaimed) set({ giftClaimed: null });

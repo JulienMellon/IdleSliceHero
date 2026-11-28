@@ -4,7 +4,7 @@ Keep this file under 40 lines. It is the only file the orchestrator edits by han
 
 ```
 version: 5.25                   # v5.24 closed 2026-11-27 at r3 (critic 0 bug 0 major 6 minor carried; code APPROVED 1 medium U40; story advisory 9 minor)
-step: waves                         # setup | waves | verify | review | fix | close
+step: verify                        # setup | waves | verify | review | fix | close
 round: r1              # r1 | r2 | r3
 last_shots: v5.24-r3                # r3 verify: True 0 [], layout 0 new; 7 changed vs v5.24-r2
 codecritic_range_start: afa3189   # v5.25 start (v5.24 closed commit)
@@ -41,3 +41,4 @@ next: S13 stopped at the 5-hour limit mid-wave 4 (tree tsc pass, npm test 4 red 
 - 2026-11-28 S14 U7 done (4199 green; U40 D586 D573 S106 fixed); resumed for whole pizza-capacity text. Store renovate/buyRenoDecor live in reno-state.ts -> E10 later. Unverified: D586 D573.
 - 2026-11-28 S14 U7 resume done (whole capacity + trip text; 4212 green; multipliers x1.5 left as factors). E10 store move waits for A6.
 - 2026-11-28 S14 A6 done (splash, ears audible, reno/gift moments via store; Jest only). Open for Julien: title card up 1.2-2 s, so splash plays only its first phrase (~7.3 s hold to reach arrival). E10 store move launched.
+- 2026-11-28 S14 E10 store move done (renovate, buyRenoDecor in game-store; 4219 green). Waves done; verify.

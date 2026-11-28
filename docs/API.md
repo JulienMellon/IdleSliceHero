@@ -568,14 +568,18 @@
 - types: WeeklyChestPrize, GiftStatus
 
 ## src/engine/story.ts
-- prerequisites(scene: Scene): string[] — src/engine/story.ts:12 — Every scene a scene waits for: its `requires`, and the scene an `after` trigger counts from.
-- triggerPasses(s: GameState, scene: Scene): boolean — src/engine/story.ts:18 — The scene's own trigger, ignoring `requires`.
-- sceneTriggered(s: GameState, scene: Scene): boolean — src/engine/story.ts:46 — The scene may play: every scene it requires has been seen and its trigger has passed (the day's pac…
-- sceneWaitSeconds(s: GameState, scene: Scene, lastSceneEndPlay: number | null): number — src/engine/story.ts:59 — Play seconds a scene whose trigger has passed still waits on the story's pacing: 0 when it may play…
-- pendingScenes(s: GameState, scenes: Scene[]): Scene[] — src/engine/story.ts:72 — Unseen scenes whose triggers pass, in story order (earliest first); main beats come before interlud…
-- scenesById(scenes: readonly Scene[]): ReadonlyMap<string, Scene> — src/engine/story.ts:82
-- challengeOffered(s: GameState, id: NeighborhoodId): boolean — src/engine/story.ts:92 — The rival challenge in `id` may be taken now: the MegaSlice shop is open there (beat 3 seen, and fr…
-- migrateStory(game: GameState, fromVersion: number): GameState — src/engine/story.ts:105 — The story part of `migrate` (idempotent, so it runs on every load).
+- prerequisites(scene: Scene): string[] — src/engine/story.ts:13 — Every scene a scene waits for: its `requires`, and the scene an `after` trigger counts from.
+- triggerPasses(s: GameState, scene: Scene): boolean — src/engine/story.ts:19 — The scene's own trigger, ignoring `requires`.
+- sceneTriggered(s: GameState, scene: Scene): boolean — src/engine/story.ts:47 — The scene may play: every scene it requires has been seen and its trigger has passed (the day's pac…
+- sceneWaitSeconds(s: GameState, scene: Scene, lastSceneEndPlay: number | null): number — src/engine/story.ts:60 — Play seconds a scene whose trigger has passed still waits on the story's pacing: 0 when it may play…
+- gateFacts(s: GameState): GateFacts — src/engine/story.ts:73 — What a scene's extra gate (content `SCENE_GATES`) asks of this game: the boats open, a shop's manag…
+- pendingScenes(s: GameState, scenes: Scene[]): Scene[] — src/engine/story.ts:83 — Unseen scenes whose triggers pass, in story order (earliest first); main beats come before interlud…
+- scenesById(scenes: readonly Scene[]): ReadonlyMap<string, Scene> — src/engine/story.ts:96
+- challengeOffered(s: GameState, id: NeighborhoodId): boolean — src/engine/story.ts:106 — The rival challenge in `id` may be taken now: the MegaSlice shop is open there (beat 3 seen, and fr…
+- migrateStory(game: GameState, fromVersion: number): GameState — src/engine/story.ts:119 — The story part of `migrate` (idempotent, so it runs on every load).
+- ambientPlayed(s: Pick<GameState, 'sceneAt'>, beat: AmbientBeat): boolean — src/engine/story.ts:148 — The beat has played: its key is stamped in `sceneAt` (saved, and kept by a franchise, with the play…
+- dueAmbient(s: GameState): AmbientBeat[] — src/engine/story.ts:151 — The ambient beats due now and not played yet, in table order: the scene they follow was seen long e…
+- markAmbientPlayed(s: GameState, beat: AmbientBeat): GameState — src/engine/story.ts:157 — Record a beat as played (once, ever), stamped with the play second.
 
 ## src/engine/teaser.ts
 - TEASER_COMPLETE — src/engine/teaser.ts:24
@@ -624,9 +628,12 @@
 - types: SetProgress, SetCompleteEvent
 
 ## src/content/cities/index.ts
+- AmbientBeat (re-export) — src/content/cities/index.ts:8
+- CityAmbient (re-export) — src/content/cities/index.ts:8
 - CityDef (re-export) — src/content/cities/index.ts:8
 - CityFit (re-export) — src/content/cities/index.ts:8
 - CityTeaser (re-export) — src/content/cities/index.ts:8
+- GateFacts (re-export) — src/content/cities/index.ts:8
 - LayerKind (re-export) — src/content/cities/index.ts:8
 - HOME_ID — src/content/cities/index.ts:11 — The id of the city a new game starts in, and the one an old save (from before cities) belongs to.
 - CITIES: Record<string, CityDef> — src/content/cities/index.ts:13
@@ -640,9 +647,11 @@
 - sceneHood(city: CityDef, id: NeighborhoodId): NeighborhoodId — src/content/cities/index.ts:86 — The home neighbourhood whose shop art (sky, front, room, street prop) draws a shop in `city`: the h…
 
 ## src/content/cities/types.ts
-- LAYER_KINDS — src/content/cities/types.ts:78 — The layers a neighbourhood can play (card K1: the layer modules key off this, not a neighbourhood i…
-- FIT_KEYS: readonly (keyof CityFit)[] — src/content/cities/types.ts:220 — Every key a `CityFit` must have (the schema test checks a pack against this).
-- types: NeighborhoodDef, PerkDef, OvenGrade, FootprintTier, VehicleDef, LayerKind, CityFit, CityBid, ChapterTaskKind, ChapterTask, Chapter, Lieutenant, BarkTable, OrderCast, NightOvenLines, CityTeaser, CityDef
+- AmbientBeat (re-export) — src/content/cities/types.ts:9
+- GateFacts (re-export) — src/content/cities/types.ts:9
+- LAYER_KINDS — src/content/cities/types.ts:90 — The layers a neighbourhood can play (card K1: the layer modules key off this, not a neighbourhood i…
+- FIT_KEYS: readonly (keyof CityFit)[] — src/content/cities/types.ts:234 — Every key a `CityFit` must have (the schema test checks a pack against this).
+- types: CityAmbient, NeighborhoodDef, PerkDef, OvenGrade, FootprintTier, VehicleDef, LayerKind, CityFit, CityBid, ChapterTaskKind, ChapterTask, Chapter, Lieutenant, BarkTable, OrderCast, NightOvenLines, CityTeaser, CityDef
 
 ## src/content/types.ts
 - CHARACTER_IDS (re-export) — src/content/types.ts:5
@@ -678,19 +687,19 @@ FootprintTier, NeighborhoodDef, OvenGrade, PerkDef, VehicleDef, TUNING, STATIONS
 - types: CoinLaunch
 
 ## src/components/slots.tsx
-- onOvenAsk(fn: () => void) — src/components/slots.tsx:76 — The screen listens here; returns the unsubscribe.
-- askOven() — src/components/slots.tsx:83 — Ask the screen to open Nonna's night-oven sheet (it also closes the drawer, tasks and calendar).
-- askScroll (re-export) — src/components/slots.tsx:88
-- onScrollAsk (re-export) — src/components/slots.tsx:88
-- inOrder<P>(items: readonly SlotEntry<P>[]): readonly SlotEntry<P>[] — src/components/slots.tsx:91 — The entries in `order` (ascending, stable).
-- Slots({ items }: { items: readonly SlotEntry[] }) — src/components/slots.tsx:96 — Renders every entry of a prop-less slot.
-- SceneSlots({ items, shopId, width, height }: { items: readonly SlotEntry<SceneSlotProps>[]; shopId: string; w… — src/components/slots.tsx:108 — Renders every scene overlay with the shop and the scene size.
-- ReportSlots({ items, bottom }: { items: readonly SlotEntry<ShopReportSlotProps>[]; bottom: number }) — src/components/slots.tsx:120 — Renders every shop-report entry with the strip's `bottom`.
-- HUD_CHIPS: SlotEntry[] — src/components/slots.tsx:154
-- HUD_TOP_CHIPS: SlotEntry[] — src/components/slots.tsx:168
-- BANNERS: SlotEntry[] — src/components/slots.tsx:170
-- SHEETS: SlotEntry[] — src/components/slots.tsx:182
-- SHOP_REPORT: SlotEntry<ShopReportSlotProps>[] — src/components/slots.tsx:196
-- DRAWER_CARDS: SlotEntry[] — src/components/slots.tsx:198
-- SCENE_OVERLAYS: SlotEntry<SceneSlotProps>[] — src/components/slots.tsx:206
+- onOvenAsk(fn: () => void) — src/components/slots.tsx:77 — The screen listens here; returns the unsubscribe.
+- askOven() — src/components/slots.tsx:84 — Ask the screen to open Nonna's night-oven sheet (it also closes the drawer, tasks and calendar).
+- askScroll (re-export) — src/components/slots.tsx:89
+- onScrollAsk (re-export) — src/components/slots.tsx:89
+- inOrder<P>(items: readonly SlotEntry<P>[]): readonly SlotEntry<P>[] — src/components/slots.tsx:92 — The entries in `order` (ascending, stable).
+- Slots({ items }: { items: readonly SlotEntry[] }) — src/components/slots.tsx:97 — Renders every entry of a prop-less slot.
+- SceneSlots({ items, shopId, width, height }: { items: readonly SlotEntry<SceneSlotProps>[]; shopId: string; w… — src/components/slots.tsx:109 — Renders every scene overlay with the shop and the scene size.
+- ReportSlots({ items, bottom }: { items: readonly SlotEntry<ShopReportSlotProps>[]; bottom: number }) — src/components/slots.tsx:121 — Renders every shop-report entry with the strip's `bottom`.
+- HUD_CHIPS: SlotEntry[] — src/components/slots.tsx:155
+- HUD_TOP_CHIPS: SlotEntry[] — src/components/slots.tsx:169
+- BANNERS: SlotEntry[] — src/components/slots.tsx:171
+- SHEETS: SlotEntry[] — src/components/slots.tsx:183
+- SHOP_REPORT: SlotEntry<ShopReportSlotProps>[] — src/components/slots.tsx:200
+- DRAWER_CARDS: SlotEntry[] — src/components/slots.tsx:202
+- SCENE_OVERLAYS: SlotEntry<SceneSlotProps>[] — src/components/slots.tsx:210
 - types: SlotProps, SceneSlotProps, ShopReportSlotProps, SlotEntry
