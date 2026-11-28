@@ -39,6 +39,7 @@ import { startRivalChallenge } from '../engine/features/layers/rival';
 import { buyRack as buyRackTier, rackPrice } from '../engine/features/layers/boats';
 import { ackMastery } from '../engine/features/mastery';
 import { ackRecipes } from '../engine/features/recipes';
+import { claimFreeGift, type FreeGiftClaimedEvent } from '../engine/features/free-gift';
 import { fixJam as fixOvenJam } from '../engine/features/layers/shifts';
 import { setMenu as setUniversityMenu } from '../engine/features/layers/menu';
 import { ackCritic as ackUptownCritic, buyIngredients as buyUptownIngredients, ingredientsPrice } from '../engine/features/layers/stars';
@@ -153,6 +154,12 @@ interface Store {
   toast: { text: string; at: number; need?: number } | null;
   /** v5.25 (card T3): an ambient bark: `speaker` says `text` over `shop`'s kitchen for HEAD_BARKS.seconds (the scene draws it; not saved). Its banner twin uses `toast`. */
   ambientBark: { key: string; text: string; speaker: string; shop: NeighborhoodId; at: number } | null;
+  /** v5.25 (card S7): the shop's free gift box was tapped and claimed: E9's `free_gift_claimed` event, for U7's reward moment (not saved). `ackGift` clears it. */
+  giftClaimed: (FreeGiftClaimedEvent & { at: number }) | null;
+  /** v5.25 (card S7): tap the gift box in the shop: claim the waiting gift (engine `claimFreeGift`). False when none waits. */
+  claimShopGift: () => boolean;
+  /** v5.25: the reward moment has shown the claimed gift; clears `giftClaimed`. */
+  ackGift: () => void;
 
   load: () => Promise<void>;
   save: () => Promise<void>;
@@ -456,6 +463,7 @@ export const useGame = create<Store>((set, get) => {
     playing: null,
     toast: null,
     ambientBark: null,
+    giftClaimed: null,
     bonusHold: false,
     layerHold: false,
     background: false,
@@ -647,6 +655,20 @@ export const useGame = create<Store>((set, get) => {
     },
 
     setMenu: (pepperoni, knots) => commit(setUniversityMenu(get().game, pepperoni, knots), undefined, () => ({ type: 'click' })),
+
+    claimShopGift: () => {
+      const at = gameNow();
+      const r = claimFreeGift(get().game, at);
+      if (!r.ok) return commit(r);
+      const before = get().game.cash;
+      commit(r, undefined, () => ({ type: 'collect', size: collectSize(r.event.cash, before) }));
+      set({ giftClaimed: { ...r.event, at } });
+      return true;
+    },
+
+    ackGift: () => {
+      if (get().giftClaimed) set({ giftClaimed: null });
+    },
 
     fixJam: () => commit(fixOvenJam(get().game), undefined, () => ({ type: 'click' })),
 

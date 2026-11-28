@@ -21,7 +21,7 @@ import { useGame } from '../store/game-store';
 import { emitAudio } from '../audio/bus';
 import { CHEER_SECONDS, emitPayout, onCheer } from './pulse-bus';
 import { Backdrop } from './scene/background';
-import { useClock, usePerfMarks } from './scene/clock';
+import { useClock, usePerfMarks, useReducedMotion } from './scene/clock';
 import { SceneDefs } from './scene/defs';
 import { FRONT_ROW_Y, LEDGE_Y, PROP_Y, SIGN_Y, STOOL_Y, TREE_Y, moreTagRect, waitTagRect, type Layout } from './scene/layout';
 import { seatPalette } from './scene/palette';
@@ -49,7 +49,10 @@ import { VISITOR_LOOK, cameoGeom, sayLines, visitLine, visitShown, visitTagLabel
 import { CHIP_RISE, CHIP_SECONDS, bounceStep, bounceTransforms, clearPillX, confettiStep, ladderProps, menuRect, wallRects, type Placed } from './scene/ladder';
 import { ChalkSign, DoorLeaf, Doormat, FrontWall, Planter, RoomShell, SceneOverlays, StreetProp } from './scene/room';
 import { FasciaSign } from './scene/facade';
-import { SILL_SORT, fixtureSpots, hasFixture, renoDressOf, renoSpots } from './scene/renovation-art';
+import { SILL_SORT, fixtureSpots, giftSpot, hasFixture, renoDressOf, renoSpots } from './scene/renovation-art';
+import { GiftBox } from './scene/gift-box';
+import { giftPose, giftTapRect } from './scene/gift';
+import { freeGiftReady } from '../engine/features/free-gift';
 import { ChromeCounter, OvenArch, PlankDeck, RopeRail, RenoDecor } from './scene/renovation-props';
 import { fasciaSignBox, overlaySpan, slideInto, visibleSpan } from './scene/viewport';
 import {
@@ -440,6 +443,11 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
   const placed = useMemo(() => ladderProps(lay, ladderInput(fin)), [lay, ...finDeps]);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- deps are lay + every value of `fin`, the builder's only inputs
   const furniture = useMemo(() => buildFurniture(lay, fin, placed), [lay, placed, ...finDeps]);
+  // the free gift's box (v5.25, card S7): at its one fixed free place while a gift waits; it bobs and glints (gift.ts), or stands still with Reduce Motion
+  const stillGift = useReducedMotion();
+  const giftAt = useMemo(() => giftSpot(lay, id, fin.vehicle, fin.idleShop), [lay, id, fin.vehicle, fin.idleShop]);
+  const gift = giftAt && freeGiftReady(game, nowMs) ? giftAt : null;
+  const giftNow = gift ? giftPose(clock, stillGift) : null;
   // the backlog as piles (piles.ts): rolled dough on the pass, boxed pies on the counter, bags on the pickup shelf, 0-5 of each from the pies waiting against one batch.
   // The places are found once per layout and ladder (clear of heads, badges, the mat and the ladder's props); the drawing is rebuilt only when a count moves
   const spots = useMemo(
@@ -547,6 +555,18 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
       ),
     },
     ...piles,
+    ...(gift && giftNow
+      ? [
+          {
+            y: gift.sortY,
+            el: (
+              <G key="gift-box" transform={`translate(${gift.ax} ${gift.ay}) scale(${gift.k})`}>
+                <GiftBox bob={giftNow.bob} glint={giftNow.glint} />
+              </G>
+            ),
+          },
+        ]
+      : []),
     ...sidewalkItems(lay, side.patio, waitText, moreText),
     ...cast.map((c) => ({ y: c.sortY, el: <Person key={c.key} {...c.props} /> })),
     ...(visit && cameo
@@ -1185,6 +1205,26 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
           </G>
         </Svg>
       </Pressable>
+      {/* the free gift's box is tapped here (44 pt at least, over the drawing): a tap claims it and E9's `free_gift_claimed` goes to U7's moment */}
+      {gift &&
+        (() => {
+          const r = giftTapRect(gift.rect, fit.s);
+          return (
+            <Pressable
+              testID="gift-box"
+              accessibilityRole="button"
+              accessibilityLabel="Free gift"
+              onPress={() => useGame.getState().claimShopGift()}
+              style={{
+                position: 'absolute',
+                left: fit.ox + (r.x0 + shift) * fit.s,
+                top: fit.oy + r.y0 * fit.s,
+                width: (r.x1 - r.x0) * fit.s,
+                height: (r.y1 - r.y0) * fit.s,
+              }}
+            />
+          );
+        })()}
       {/* the SCENE_OVERLAYS slot: above the floor and furniture, below the HUD; nothing while the slot is empty */}
       <SceneViewContext.Provider value={overlayView}>
         <SceneOverlays shopId={id} width={cw} height={height} />

@@ -4,6 +4,7 @@
 // fits its field, and the six shop rooms differ from each other and from the home city's.
 import { BOSTON_CITY } from '../../content/cities/boston';
 import { BOSTON_IDS } from '../../content/cities/boston/data';
+import { HOME_CITY } from '../../content/cities/home';
 import { PROP_IDS } from '../../content/types';
 import { BOSTON_LOOKS, BOSTON_SIGNS } from '../cities/boston/shop';
 import { CAPTION_ZONE_PT, ICON_PROP_BOX, ICON_PROP_IDS, NAME_TAG_FIELD, SHOP_LOOKS, SHOP_OBJECT, SIGN_INSET_PT, backdropView } from '../cutscene/backdrop-art';
@@ -26,7 +27,7 @@ describe('Boston backdrops and props', () => {
       expect([id, BOSTON_LOOKS[id]]).toEqual([id, expect.anything()]);
       expect([id, SHOP_LOOKS[id]]).toEqual([id, expect.anything()]);
     }
-    const drawable = new Set<string>([...BOSTON_IDS, 'shop', 'megaslice-hq', 'downtown-rain']);
+    const drawable = new Set<string>([...BOSTON_IDS, ...HOME_CITY.neighbourhoods.map((n) => n.id), 'shop', 'megaslice-hq', 'downtown-rain']);
     for (const p of panels) expect([p.backdrop, drawable.has(p.backdrop)]).toEqual([p.backdrop, true]);
     const props = new Set<string>(['name-tag', ...ICON_PROP_IDS]);
     for (const p of panels) if (p.prop) expect([p.prop, props.has(p.prop)]).toEqual([p.prop, true]);

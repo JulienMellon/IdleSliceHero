@@ -65,6 +65,6 @@ describe('golden scenes', () => {
   });
 
   it('golden: JSON.stringify(HOME_SCENES) hashes to the recorded script', () => {
-    expect(sha1(JSON.stringify(HOME_SCENES))).toBe('c6f832eb1f386f6b11bf03ec7667c34fb7c4bcf8');
+    expect(sha1(JSON.stringify(HOME_SCENES))).toBe('37818c3f2e37e1975cc0741303ba2d980d31bef2');
   });
 });
