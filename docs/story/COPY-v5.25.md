@@ -216,6 +216,25 @@ Lands in: T3. Placeholders, filled by code: `{shop}` neighbourhood name, `{mult}
 | `scene.downtown-1b.p3.line1` | | | Nonna Rosa | That man. He walks past my window again and again. He thinks I don’t see. |
 | `scene.downtown-1b.p3.line2` | | | Nonna Rosa | I never forget a face, cara. Even one hiding in a collar. |
 
+### 5.1b downtown-1c
+| key | value |
+| --- | --- |
+| `scene.downtown-1c.title` | The Newspaper |
+| `scene.downtown-1c.trigger` | after downtown-1b +126 s |
+| `scene.downtown-1c.meta` | city home · character nonna-rosa · neighborhood downtown · beat interlude |
+
+| key | backdrop | cast | speaker | text |
+| --- | --- | --- | --- | --- |
+| `scene.downtown-1c.p1.caption` | downtown | mr-smith (neutral) | — | Across the street, a newspaper with eye holes. It has been there all morning. |
+| `scene.downtown-1c.p1.line1` | | | Trench Coat | Surveillance log. Subject has a chair. Subject sits in it. |
+| `scene.downtown-1c.p1.line2` | | | Trench Coat | Subject has not moved since breakfast. Neither have I. My legs hate this. |
+| `scene.downtown-1c.p2.line1` | shop | nonna-rosa (happy) | Nonna Rosa | Cara, the newspaper across the street. Wave to it. |
+| `scene.downtown-1c.p2.line2` | | | You | Nonna, that’s the trench coat guy. |
+| `scene.downtown-1c.p2.line3` | | | Nonna Rosa | I know. Is polite. You wave, so he knows we know. |
+| `scene.downtown-1c.p3.caption` | downtown | mr-smith (surprised) | — | The newspaper waves back. Then it remembers itself. |
+| `scene.downtown-1c.p3.line1` | | | Trench Coat | They know. Do they know? Abort. Walk casually. |
+| `scene.downtown-1c.p3.line2` | | | Trench Coat | Note for HQ: the smell from that oven is a problem. Requesting nose plugs. |
+
 ### 5.2 downtown-2b
 | key | value |
 | --- | --- |
