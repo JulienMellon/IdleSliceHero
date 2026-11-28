@@ -13,7 +13,8 @@ import { useGame } from '../store/game-store';
 import { onAudio, type AudioEvent } from './bus';
 import { DUCK, EXCLUSIVE_CUES, PurchaseChain, VoiceLimiter, audioHood, collectSize, musicFor, panelCue, SCENE_INDEX } from './logic';
 import { MUSIC, SFX, STINGS, STORY, type SfxId, type StoryCueId } from './manifest';
-import { createMixer, type Catalog, type Mixer } from './mixer';
+import { createMixer, CROSSFADE_MS, type Catalog, type Mixer } from './mixer';
+import { MOMENT_SFX, MomentGate, RenoWatch, renoTotal, splashStep, type Moment } from './moments';
 import { createOutput } from './output';
 import { useAudioPrefs } from './prefs';
 import { EARS, ShopEars } from './shop-ears';
@@ -199,6 +200,8 @@ function handle(e: AudioEvent) {
       return gain > 0 ? mixer.sfx('rush', { gain }) : undefined;
     }
     case 'cash': {
+      // the pop a moment's own tap also pays is part of the moment (card A6: nothing stacks on it inside 300 ms)
+      if (moments.covers(now)) return;
       const gain = popLimiter.hit(now);
       return gain > 0 ? mixer.sfx('cash', { gain, jitter: 2 }) : undefined;
     }
@@ -231,11 +234,37 @@ function handle(e: AudioEvent) {
     case 'offline-open':
       return; // played from the store subscription once the save is loaded (AU44)
     case 'collect':
-      return mixer.sfx('collect', { variant: e.size, jitter: 0 });
+      // a renovation or a free gift emits a Collect in the same tap; its own moment sound replaces it. The store has the news a tick later, so ask then.
+      return void setTimeout(() => {
+        if (!moments.covers(Date.now())) mixer.sfx('collect', { variant: e.size, jitter: 0 });
+      }, 0);
     case 'scene-panel':
       return onPanel(e.sceneId, e.panel);
     case 'scene-skip':
       return mixer.skip(SKIP_FADE_MS);
+  }
+}
+
+// ------------------------------------------------------------------------------------------------ moments (card A6)
+const moments = new MomentGate();
+const renoWatch = new RenoWatch();
+let splashStarted = false;
+
+/** A renovation or a free gift sounds: its voices from the bank, together, and the window opens so no third sound lands on them. */
+function playMoment(m: Moment) {
+  moments.open(Date.now());
+  for (const v of MOMENT_SFX[m]) mixer.sfx(v.sfx, { gain: v.gain, jitter: v.jitter });
+}
+
+/** The splash theme plays while the title card shows and fades out, into the city's bed, when play starts (it needs Music on, like every story cue). */
+function followSplash(s: ReturnType<typeof useGame.getState>) {
+  const step = splashStep(s, splashStarted);
+  if (step === 'start') {
+    splashStarted = true;
+    mixer.story('splash_theme', true);
+  } else if (step === 'end') {
+    splashStarted = false;
+    if (mixer.storyNow?.id === 'splash_theme') mixer.stopStory(CROSSFADE_MS);
   }
 }
 
@@ -270,8 +299,16 @@ function listenToShop(s: ReturnType<typeof useGame.getState>) {
     tipping: view.state === 'tipping',
     baked: shop.line.baked,
     sold: shop.sold,
+    order: newestOrder(shop.line.departures),
   });
   for (const sound of heard) mixer.sfx(sound, { jitter: 0 });
+}
+
+/** The id of the newest delivery on the road (driver departures take ids in order), 0 when none. */
+function newestOrder(departures: readonly { id: number; kind: string }[]): number {
+  let n = 0;
+  for (const d of departures) if (d.kind === 'driver' && d.id > n) n = d.id;
+  return n;
 }
 
 const popLimiter = new VoiceLimiter();
@@ -317,9 +354,22 @@ export function startAudio() {
   let lastSeen = useGame.getState().game.seenScenes.length;
   let lastOffline = useGame.getState().offline;
   let lastLoaded = useGame.getState().loaded;
+  let lastGift = useGame.getState().giftClaimed;
+  let lastReno = useGame.getState().game.renovation;
+  let renoLoaded = false;
   useGame.subscribe((s) => {
     warmRare(s);
     listenToShop(s);
+    followSplash(s);
+    if (s.giftClaimed !== lastGift) {
+      if (s.giftClaimed) playMoment('free_gift_claimed');
+      lastGift = s.giftClaimed;
+    }
+    if (s.game.renovation !== lastReno || s.loaded !== renoLoaded) {
+      lastReno = s.game.renovation;
+      renoLoaded = s.loaded;
+      if (renoWatch.step(s.loaded, renoTotal(s.game.renovation))) playMoment('renovated');
+    }
     if (s.playing !== lastPlaying) {
       if (!s.playing) {
         scenePanelCue = 'none';

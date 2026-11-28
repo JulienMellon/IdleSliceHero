@@ -38,3 +38,4 @@ next: S13 stopped at the 5-hour limit mid-wave 4 (tree tsc pass, npm test 4 red 
 - 2026-11-28 S14 T3 partial (downtown-1c landed, 1b at +126 s; gap 3.08 dl-2b->dl-3). Scene-count tests -> U7. W6 writing downtown-2c.
 - 2026-11-28 S14 W6 done (downtown-2c 'The Evidence'). T3 resumed to land it.
 - 2026-11-28 S14 T3 done (downtown-1c, 2c; longest session-1 gap 3.0 min; 53 scenes). A6 launched.
+- 2026-11-28 S14 U7 done (4199 green; U40 D586 D573 S106 fixed); resumed for whole pizza-capacity text. Store renovate/buyRenoDecor live in reno-state.ts -> E10 later. Unverified: D586 D573.
