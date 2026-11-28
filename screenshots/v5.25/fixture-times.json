@@ -2,7 +2,7 @@
  "full": true,
  "fixtures": {
   "05_midgame.py": {
-   "s": 27.5,
+   "s": 27.3,
    "shots": [
     "05-mid-game.png",
     "05a-upgrades-sheet.png",
@@ -17,8 +17,10 @@
    ]
   },
   "106_t2.py": {
-   "s": 155.9,
+   "s": 132.0,
    "shots": [
+    "106-franchise-confirm.png",
+    "107-franchise-moment.png",
     "108-boston-city.png",
     "109-north-end.png",
     "110-southie.png",
@@ -32,14 +34,14 @@
    ]
   },
   "158_c2.py": {
-   "s": 34.1,
+   "s": 33.3,
    "shots": [
     "158-coach-dial-prep.png",
     "159-coach-dial-oven.png"
    ]
   },
   "179_e2.py": {
-   "s": 17.3,
+   "s": 16.6,
    "shots": [
     "179-step7-goal.png",
     "179b-step8-story-tab.png",
@@ -49,14 +51,14 @@
    ]
   },
   "180_e1b.py": {
-   "s": 7.9,
+   "s": 7.6,
    "shots": [
     "180-build-locked.png",
     "180b-locked-tap-story.png"
    ]
   },
   "19_story_props.py": {
-   "s": 63.6,
+   "s": 62.1,
    "shots": [
     "19-recipe-card-scene.png",
     "20-offline-capped.png",
@@ -66,7 +68,7 @@
    ]
   },
   "211_s6.py": {
-   "s": 250.1,
+   "s": 235.0,
    "shots": [
     "211-wide-suburbs-rival.png",
     "212-rival-waterfront.png",
@@ -77,7 +79,7 @@
    ]
   },
   "220_u8.py": {
-   "s": 54.7,
+   "s": 46.3,
    "shots": [
     "220-step8-chapter1-line.png",
     "220b-rate-holding.png",
@@ -88,7 +90,7 @@
    ]
   },
   "222_s4.py": {
-   "s": 43.5,
+   "s": 41.2,
    "shots": [
     "222-downtown-classic.png",
     "223-suburbs-diner.png",
@@ -98,7 +100,7 @@
    ]
   },
   "228_s5.py": {
-   "s": 51.2,
+   "s": 49.9,
    "shots": [
     "228-university-dorm.png",
     "229-industrial-brick.png",
@@ -108,7 +110,7 @@
    ]
   },
   "233_reno_a.py": {
-   "s": 78.9,
+   "s": 76.1,
    "shots": [
     "233-downtown-reno-1.png",
     "234-downtown-reno-2.png",
@@ -119,7 +121,7 @@
    ]
   },
   "39_ladder.py": {
-   "s": 85.1,
+   "s": 78.3,
    "shots": [
     "39-ladder-lv10.png",
     "40-ladder-lv40.png",
@@ -132,7 +134,7 @@
    ]
   },
   "51_return.py": {
-   "s": 26.4,
+   "s": 24.7,
    "shots": [
     "51-night-oven-sheet.png",
     "52-gift-closed.png",
@@ -143,7 +145,7 @@
    ]
   },
   "74_s2a.py": {
-   "s": 180.7,
+   "s": 106.3,
    "shots": [
     "74-gameday-chip.png",
     "75-gameday-rush.png",
@@ -156,7 +158,7 @@
    ]
   },
   "98_u3.py": {
-   "s": 55.4,
+   "s": 55.5,
    "shots": [
     "98-claim-double.png",
     "99-claim-double-plus.png",
@@ -171,7 +173,7 @@
    ]
   },
   "00_boot.py": {
-   "s": 48.5,
+   "s": 48.4,
    "shots": [
     "00-title-card.png",
     "01-opening-cutscene.png",
@@ -182,14 +184,14 @@
    ]
   },
   "06_scrapbook_offline.py": {
-   "s": 13.6,
+   "s": 14.3,
    "shots": [
     "06-scrapbook.png",
     "07-offline-popup.png"
    ]
   },
   "09_lategame.py": {
-   "s": 82.3,
+   "s": 82.0,
    "shots": [
     "08-late-cutscene.png",
     "09-late-game.png",
@@ -209,7 +211,7 @@
    ]
   },
   "140_v2.py": {
-   "s": 222.0,
+   "s": 215.6,
    "shots": [
     "140-restaurant-kitchen.png",
     "141-restaurant-dining.png",
@@ -222,7 +224,7 @@
    ]
   },
   "153_c1.py": {
-   "s": 22.3,
+   "s": 22.1,
    "shots": [
     "153-coach-step1.png",
     "154-coach-step6.png",
@@ -230,7 +232,7 @@
    ]
   },
   "160_c3.py": {
-   "s": 50.6,
+   "s": 50.1,
    "shots": [
     "160-step1-prep.png",
     "161-step2-prep-dial.png",
@@ -245,7 +247,7 @@
    ]
   },
   "192_e4.py": {
-   "s": 13.8,
+   "s": 13.7,
    "shots": [
     "192-report-coach-strip.png",
     "193-report-coach-bar.png",
@@ -253,7 +255,7 @@
    ]
   },
   "195_u5.py": {
-   "s": 30.4,
+   "s": 29.9,
    "shots": [
     "195-style-tab-nudge.png",
     "196-boosters-buy.png",
@@ -261,7 +263,7 @@
    ]
   },
   "205_n1.py": {
-   "s": 31.0,
+   "s": 29.6,
    "shots": [
     "205-n1-loading.png",
     "206-n1-starter.png",
@@ -272,7 +274,7 @@
    ]
   },
   "239_reno_b.py": {
-   "s": 37.7,
+   "s": 36.5,
    "shots": [
     "239-university-reno-3.png",
     "240-industrial-reno-3.png",
@@ -282,7 +284,7 @@
    ]
   },
   "29_rewards.py": {
-   "s": 34.5,
+   "s": 32.3,
    "shots": [
     "29-hud-rewards.png",
     "30-tasks-daily.png",
@@ -294,7 +296,7 @@
    ]
   },
   "47_hooks.py": {
-   "s": 55.1,
+   "s": 53.2,
    "shots": [
     "47-golden-pizza.png",
     "47a-golden-gift.png",
@@ -306,7 +308,7 @@
    ]
   },
   "56_u1.py": {
-   "s": 180.0,
+   "s": 106.9,
    "shots": [
     "58-boston-card.png",
     "56-post-story-goal.png",
@@ -315,6 +317,8 @@
     "59-attack-banner.png",
     "60-challenge-behind.png",
     "61-challenge-won.png",
+    "62-event-countdown-chip.png",
+    "62b-event-banner.png",
     "63-scrapbook-recipes.png",
     "64-vanity-tab.png",
     "64b-booster-shelf.png",
@@ -322,7 +326,7 @@
    ]
   },
   "66_s1.py": {
-   "s": 137.9,
+   "s": 130.6,
    "shots": [
     "66-gold-oven-awning.png",
     "67-woodfired-neon.png",
@@ -335,7 +339,7 @@
    ]
   },
   "90_t1b.py": {
-   "s": 72.2,
+   "s": 73.3,
    "shots": [
     "90-mr-smith.png",
     "91-name-tag.png",
@@ -350,7 +354,7 @@
    ]
   },
   "130_p1.py": {
-   "s": 193.7,
+   "s": 191.3,
    "shots": [
     "130-report-tipping.png",
     "131-report-slammed.png",
@@ -363,7 +367,7 @@
    ]
   },
   "148_u4.py": {
-   "s": 67.3,
+   "s": 65.6,
    "shots": [
     "148-first-20s.png",
     "149-offer-golden-waits.png",
@@ -373,14 +377,14 @@
    ]
   },
   "156_u0.py": {
-   "s": 7.2,
+   "s": 6.9,
    "shots": [
     "156-chip-before-takeover.png",
     "157-store-before-takeover.png"
    ]
   },
   "175_u2.py": {
-   "s": 44.9,
+   "s": 43.0,
    "shots": [
     "175-story-half.png",
     "176-story-done.png",
@@ -391,7 +395,7 @@
    ]
   },
   "178_u1b.py": {
-   "s": 93.0,
+   "s": 90.6,
    "shots": [
     "178-goal-start.png",
     "178b-goal-half.png",
@@ -408,7 +412,7 @@
    ]
   },
   "181_u3.py": {
-   "s": 30.6,
+   "s": 30.3,
    "shots": [
     "181-report-strip.png",
     "182-report-short-ovens.png",
@@ -418,7 +422,7 @@
    ]
   },
   "186_s3.py": {
-   "s": 207.5,
+   "s": 201.8,
    "shots": [
     "186-state-short-ovens.png",
     "187-state-short-drivers.png",
@@ -426,7 +430,7 @@
    ]
   },
   "189_u4.py": {
-   "s": 16.3,
+   "s": 16.2,
    "shots": [
     "189-sidewalk-short-ovens.png",
     "190-drawer-short-ovens.png",
@@ -434,21 +438,21 @@
    ]
   },
   "209_e6.py": {
-   "s": 50.1,
+   "s": 48.3,
    "shots": [
     "209-store-intro-chip.png",
     "210-store-intro-starter.png"
    ]
   },
   "221_u7.py": {
-   "s": 40.0,
+   "s": 38.4,
    "shots": [
     "221-city-no-manager.png",
     "221b-missed-zero.png"
    ]
   },
   "227_u6.py": {
-   "s": 30.6,
+   "s": 29.5,
    "shots": [
     "227-vanity-fresh.png",
     "227b-set-half.png",
@@ -456,7 +460,7 @@
    ]
   },
   "244_u7_moments.py": {
-   "s": 34.7,
+   "s": 31.6,
    "shots": [
     "244-renovate-offer.png",
     "245-renovate-confirm.png",
@@ -467,13 +471,13 @@
    ]
   },
   "24_settings.py": {
-   "s": 19.1,
+   "s": 17.6,
    "shots": [
     "24-settings-audio.png"
    ]
   },
   "34_sidewalk.py": {
-   "s": 50.4,
+   "s": 47.1,
    "shots": [
     "34-sidewalk-expand.png",
     "35-sidewalk-bundle.png",
@@ -483,7 +487,7 @@
    ]
   },
   "82_s2b.py": {
-   "s": 92.8,
+   "s": 90.1,
    "shots": [
     "82-menu-sheet.png",
     "83-zones-locked.png",

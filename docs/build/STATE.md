@@ -4,9 +4,9 @@ Keep this file under 40 lines. It is the only file the orchestrator edits by han
 
 ```
 version: 5.25                   # v5.24 closed 2026-11-27 at r3 (critic 0 bug 0 major 6 minor carried; code APPROVED 1 medium U40; story advisory 9 minor)
-step: verify                        # setup | waves | verify | review | fix | close
+step: review                        # setup | waves | verify | review | fix | close
 round: r1              # r1 | r2 | r3
-last_shots: v5.24-r3                # r3 verify: True 0 [], layout 0 new; 7 changed vs v5.24-r2
+last_shots: v5.25                   # r1 verify: True 0, layout 0 new; 226 changed vs v5.24-r3
 codecritic_range_start: afa3189   # v5.25 start (v5.24 closed commit)
 cards:                 # todo | running | done | partial | blocked
   E8 done | N3 done | E10 done | W6 done | E9 done | S6 done | S7 done | T3 done | U7 done | A6 done
@@ -46,3 +46,4 @@ next: S13 stopped at the 5-hour limit mid-wave 4 (tree tsc pass, npm test 4 red 
 - 2026-11-28 S14 S6 verify fix done (211_s6, 74_s2a footprints for D493 gates). T3 on 106_t2.
 - 2026-11-28 S14 U7 verify fix done (56_u1/62 interludes via scenes_of, 220_u8, 227_u6, 244 clip). Waiting T3 106_t2, then re-verify.
 - 2026-11-28 S14 T3 verify fix done (106_t2 seen scenes via scenes_of). Re-verify v5.25.
+- 2026-11-28 S14 verify v5.25 pass (True 0, layout 0). r1 reviews launched.

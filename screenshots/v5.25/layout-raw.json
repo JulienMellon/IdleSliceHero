@@ -758,6 +758,8 @@
  ],
  "17-suburbs-locked": [],
  "18-sold-sign-scene": [],
+ "106-franchise-confirm": [],
+ "107-franchise-moment": [],
  "108-boston-city": [],
  "109-north-end": [],
  "110-southie": [],
@@ -3590,11 +3592,6 @@
  "243-gift-claimed": [],
  "244-renovate-offer": [
   {
-   "kind": "clip",
-   "key": "(none) | Renovate Downtown for #x income",
-   "detail": "text 51.0 px high in 34.0 px (2 lines)"
-  },
-  {
    "kind": "tap",
    "key": "open-scrapbook",
    "detail": "40x40"
@@ -4592,7 +4589,43 @@
  ],
  "55-scrapbook-teaser": [],
  "58-boston-card": [],
- "56-post-story-goal": [],
+ "56-post-story-goal": [
+  {
+   "kind": "tap",
+   "key": "open-scrapbook",
+   "detail": "40x40"
+  },
+  {
+   "kind": "tap",
+   "key": "open-tasks",
+   "detail": "40x40"
+  },
+  {
+   "kind": "tap",
+   "key": "open-gift",
+   "detail": "40x40"
+  },
+  {
+   "kind": "tap",
+   "key": "shop-chip",
+   "detail": "40x40"
+  },
+  {
+   "kind": "tap",
+   "key": "open-city",
+   "detail": "40x40"
+  },
+  {
+   "kind": "tap",
+   "key": "buy-amount",
+   "detail": "40x55"
+  },
+  {
+   "kind": "tap",
+   "key": "open-upgrades",
+   "detail": "42x55"
+  }
+ ],
  "57-city-stars-boston": [],
  "59b-attack-marked-tile": [],
  "59-attack-banner": [
@@ -4670,6 +4703,80 @@
   }
  ],
  "61-challenge-won": [
+  {
+   "kind": "tap",
+   "key": "open-scrapbook",
+   "detail": "40x40"
+  },
+  {
+   "kind": "tap",
+   "key": "open-tasks",
+   "detail": "40x40"
+  },
+  {
+   "kind": "tap",
+   "key": "open-gift",
+   "detail": "40x40"
+  },
+  {
+   "kind": "tap",
+   "key": "shop-chip",
+   "detail": "40x40"
+  },
+  {
+   "kind": "tap",
+   "key": "open-city",
+   "detail": "40x40"
+  },
+  {
+   "kind": "tap",
+   "key": "buy-amount",
+   "detail": "40x55"
+  },
+  {
+   "kind": "tap",
+   "key": "open-upgrades",
+   "detail": "42x55"
+  }
+ ],
+ "62-event-countdown-chip": [
+  {
+   "kind": "tap",
+   "key": "open-scrapbook",
+   "detail": "40x40"
+  },
+  {
+   "kind": "tap",
+   "key": "open-tasks",
+   "detail": "40x40"
+  },
+  {
+   "kind": "tap",
+   "key": "open-gift",
+   "detail": "40x40"
+  },
+  {
+   "kind": "tap",
+   "key": "shop-chip",
+   "detail": "40x40"
+  },
+  {
+   "kind": "tap",
+   "key": "open-city",
+   "detail": "40x40"
+  },
+  {
+   "kind": "tap",
+   "key": "buy-amount",
+   "detail": "40x55"
+  },
+  {
+   "kind": "tap",
+   "key": "open-upgrades",
+   "detail": "42x55"
+  }
+ ],
+ "62b-event-banner": [
   {
    "kind": "tap",
    "key": "open-scrapbook",

@@ -1,17 +1,6 @@
 {
- "new": 1,
- "findings": [
-  {
-   "kind": "clip",
-   "key": "(none) | Renovate Downtown for #x income",
-   "shots": [
-    "244-renovate-offer"
-   ],
-   "detail": [
-    "text 51.0 px high in 34.0 px (2 lines)"
-   ]
-  }
- ],
+ "new": 0,
+ "findings": [],
  "allowed": 9,
  "stale": []
 }

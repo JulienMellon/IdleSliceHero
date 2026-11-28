@@ -1,21 +1,6 @@
 {
   "version": "v5.25",
-  "errors": [
-    "106_t2 106/107 failed: Locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"open-city\\\"]\").first\n    - locator resolved to <button tabindex=\"0\" role=\"button\" type=\"button\" aria-label=\"City map\" data-testid=\"open-city\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-yb283t r-y47klf r-eu3ka r-1777fci r-1aockid\">\u2026</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <path fill=\"url(#soonFade)\" d=\"M0 0 L320 0 L309.09626441250185 82.82209443280664 Z M0 0 L277.1281292110204 159.99999999999997 L226.27416997969522 226.2741699796952 Z M0 0 L160.00000000000003 277.12812921102034 L82.82209443280671 309.0962644125018 Z M0 0 L1.9594348786357652e-14 320 L-82.82209443280661 309.09626441250185 Z M0 0 L-159.99999999999994 277.1281292110204 L-226.2741699796952 226.27416997969522 Z M0 0 L-277.1281292110204 159.99999999999997 L-309.09626441250185 82.82209443280658 Z M0 0 L-320 \u2026></path> from <div class=\"css-g5y9jx r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af r-nidz89 r-12vffkv\">\u2026</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <path fill=\"url(#soonFade)\" d=\"M0 0 L320 0 L309.09626441250185 82.82209443280664 Z M0 0 L277.1281292110204 159.99999999999997 L226.27416997969522 226.2741699796952 Z M0 0 L160.00000000000003 277.12812921102034 L82.82209443280671 309.0962644125018 Z M0 0 L1.9594348786357652e-14 320 L-82.82209443280661 309.09626441250185 Z M0 0 L-159.99999999999994 277.1281292110204 L-226.2741699796952 226.27416997969522 Z M0 0 L-277.1281292110204 159.99999999999997 L-309.09626441250185 82.82209443280658 Z M0 0 L-320 \u2026></path> from <div class=\"css-g5y9jx r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af r-nidz89 r-12vffkv\">\u2026</div> subtree intercepts pointer events\n  2 \u00d7 retrying click action\n      - waiting 100ms\n      - waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"css-g5y9jx r-1awozwy r-13awgt0 r-1i71y14 r-1777fci r-1dtv205 r-cxgwc0\">\u2026</div> from <div class=\"css-g5y9jx r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af r-nidz89 r-12vffkv\">\u2026</div> subtree intercepts pointer events\n  9 \u00d7 retrying click action\n      - waiting 500ms\n      - waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <path fill=\"url(#soonFade)\" d=\"M0 0 L320 0 L309.09626441250185 82.82209443280664 Z M0 0 L277.1281292110204 159.99999999999997 L226.27416997969522 226.2741699796952 Z M0 0 L160.00000000000003 277.12812921102034 L82.82209443280671 309.0962644125018 Z M0 0 L1.9594348786357652e-14 320 L-82.82209443280661 309.09626441250185 Z M0 0 L-159.99999999999994 277.1281292110204 L-226.2741699796952 226.27416997969522 Z M0 0 L-277.1281292110204 159.99999999999997 L-309.09626441250185 82.82209443280658 Z M0 0 L-320 \u2026></path> from <div class=\"css-g5y9jx r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af r-nidz89 r-12vffkv\">\u2026</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 500ms\n      - waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <path fill=\"url(#soonFade)\" d=\"M0 0 L320 0 L309.09626441250185 82.82209443280664 Z M0 0 L277.1281292110204 159.99999999999997 L226.27416997969522 226.2741699796952 Z M0 0 L160.00000000000003 277.12812921102034 L82.82209443280671 309.0962644125018 Z M0 0 L1.9594348786357652e-14 320 L-82.82209443280661 309.09626441250185 Z M0 0 L-159.99999999999994 277.1281292110204 L-226.2741699796952 226.27416997969522 Z M0 0 L-277.1281292110204 159.99999999999997 L-309.09626441250185 82.82209443280658 Z M0 0 L-320 \u2026></path> from <div class=\"css-g5y9jx r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af r-nidz89 r-12vffkv\">\u2026</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 500ms\n      - waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"css-g5y9jx r-1awozwy r-13awgt0 r-1i71y14 r-1777fci r-1dtv205 r-cxgwc0\">\u2026</div> from <div class=\"css-g5y9jx r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af r-nidz89 r-12vffkv\">\u2026</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 500ms\n      - waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"css-g5y9jx r-1awozwy r-13awgt0 r-1i71y14 r-1777fci r-1dtv205 r-cxgwc0\">\u2026</div> from <div class=\"css-g5y9jx r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af r-nidz89 r-12vffkv\">\u2026</div> subtree intercepts pointer events\n  2 \u00d7 retrying click action\n      - waiting 500ms\n      - waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <path fill=\"url(#soonFade)\" d=\"M0 0 L320 0 L309.09626441250185 82.82209443280664 Z M0 0 L277.1281292110204 159.99999999999997 L226.27416997969522 226.2741699796952 Z M0 0 L160.00000000000003 277.12812921102034 L82.82209443280671 309.0962644125018 Z M0 0 L1.9594348786357652e-14 320 L-82.82209443280661 309.09626441250185 Z M0 0 L-159.99999999999994 277.1281292110204 L-226.2741699796952 226.27416997969522 Z M0 0 L-277.1281292110204 159.99999999999997 L-309.09626441250185 82.82209443280658 Z M0 0 L-320 \u2026></path> from <div class=\"css-g5y9jx r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af r-nidz89 r-12vffkv\">\u2026</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting 500ms\n",
-    "fixture 211_s6.py: expected testid \"rival-shop\" before shot 212-rival-waterfront",
-    "fixture 220_u8.py: expected testid \"rival-shop\" before shot 220d-go-win-glow",
-    "fixture 74_s2a: scrolling to the rack card failed: Locator.scroll_into_view_if_needed: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"buy-rack\\\"]\").first\n",
-    "fixture 74_s2a.py: expected testid \"buy-rack\" before shot 77-rack-card",
-    "fixture 74_s2a.py: expected testid \"rival-shop\" before shot 79-rival-open",
-    "fixture 74_s2a.py: expected testid \"rival-tag\" before shot 79-rival-open",
-    "fixture 74_s2a.py: expected testid \"rival-chip\" before shot 80-rival-challenge-behind",
-    "fixture 74_s2a.py: expected testid \"rival-rush\" before shot 80-rival-challenge-behind",
-    "fixture 74_s2a.py: expected testid \"rival-chip\" before shot 81-rival-closed",
-    "fixture 74_s2a.py: expected testid \"rival-won\" before shot 81-rival-closed",
-    "fixture 56_u1.py: expected testid \"soon-card\" before shot 58-boston-card",
-    "U1 62 failed: Locator.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"gift-close\\\"]\").first\n    - locator resolved to <button tabindex=\"0\" role=\"button\" type=\"button\" data-testid=\"gift-close\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-1pz39u2 r-14lw9ot r-1pa9r9e r-t23y2h r-d045u9 r-1ugchlj r-1777fci\">\u2026</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"css-g5y9jx r-1awozwy r-13awgt0 r-1i71y14 r-1777fci r-1dtv205 r-cxgwc0\">\u2026</div> from <div class=\"css-g5y9jx r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af r-nidz89 r-12vffkv\">\u2026</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div dir=\"auto\" class=\"css-146c3p1 r-oskvj8 r-r5s1d7 r-a023e6 r-rjixqe r-cediw7 r-q4m81j r-gk7n9i\">Your crew is packing the sauce. Keep the ovens ho\u2026</div> from <div class=\"css-g5y9jx r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af r-nidz89 r-12vffkv\">\u2026</div> subtree intercepts pointer events\n  2 \u00d7 retrying click action\n      - waiting 100ms\n      - waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <path fill=\"url(#soonFade)\" d=\"M0 0 L320 0 L309.09626441250185 82.82209443280664 Z M0 0 L277.1281292110204 159.99999999999997 L226.27416997969522 226.2741699796952 Z M0 0 L160.00000000000003 277.12812921102034 L82.82209443280671 309.0962644125018 Z M0 0 L1.9594348786357652e-14 320 L-82.82209443280661 309.09626441250185 Z M0 0 L-159.99999999999994 277.1281292110204 L-226.2741699796952 226.27416997969522 Z M0 0 L-277.1281292110204 159.99999999999997 L-309.09626441250185 82.82209443280658 Z M0 0 L-320 \u2026></path> from <div class=\"css-g5y9jx r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af r-nidz89 r-12vffkv\">\u2026</div> subtree intercepts pointer events\n  9 \u00d7 retrying click action\n      - waiting 500ms\n      - waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"css-g5y9jx r-1awozwy r-13awgt0 r-1i71y14 r-1777fci r-1dtv205 r-cxgwc0\">\u2026</div> from <div class=\"css-g5y9jx r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af r-nidz89 r-12vffkv\">\u2026</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 500ms\n      - waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div dir=\"auto\" class=\"css-146c3p1 r-oskvj8 r-r5s1d7 r-a023e6 r-rjixqe r-cediw7 r-q4m81j r-gk7n9i\">Your crew is packing the sauce. Keep the ovens ho\u2026</div> from <div class=\"css-g5y9jx r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af r-nidz89 r-12vffkv\">\u2026</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 500ms\n      - waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <path fill=\"url(#soonFade)\" d=\"M0 0 L320 0 L309.09626441250185 82.82209443280664 Z M0 0 L277.1281292110204 159.99999999999997 L226.27416997969522 226.2741699796952 Z M0 0 L160.00000000000003 277.12812921102034 L82.82209443280671 309.0962644125018 Z M0 0 L1.9594348786357652e-14 320 L-82.82209443280661 309.09626441250185 Z M0 0 L-159.99999999999994 277.1281292110204 L-226.2741699796952 226.27416997969522 Z M0 0 L-277.1281292110204 159.99999999999997 L-309.09626441250185 82.82209443280658 Z M0 0 L-320 \u2026></path> from <div class=\"css-g5y9jx r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af r-nidz89 r-12vffkv\">\u2026</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 500ms\n      - waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <path fill=\"url(#soonFade)\" d=\"M0 0 L320 0 L309.09626441250185 82.82209443280664 Z M0 0 L277.1281292110204 159.99999999999997 L226.27416997969522 226.2741699796952 Z M0 0 L160.00000000000003 277.12812921102034 L82.82209443280671 309.0962644125018 Z M0 0 L1.9594348786357652e-14 320 L-82.82209443280661 309.09626441250185 Z M0 0 L-159.99999999999994 277.1281292110204 L-226.2741699796952 226.27416997969522 Z M0 0 L-277.1281292110204 159.99999999999997 L-309.09626441250185 82.82209443280658 Z M0 0 L-320 \u2026></path> from <div class=\"css-g5y9jx r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af r-nidz89 r-12vffkv\">\u2026</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div class=\"css-g5y9jx r-1awozwy r-13awgt0 r-1i71y14 r-1777fci r-1dtv205 r-cxgwc0\">\u2026</div> from <div class=\"css-g5y9jx r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af r-nidz89 r-12vffkv\">\u2026</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n",
-    "fixture 227_u6.py: expected text /Nonna Rosa: Now it looks like Rosa/ in testid \"vanity-done-set:classic\" before shot 227b-set-half"
-  ],
+  "errors": [],
   "shots": [
     "/home/user/IdleSliceHero/screenshots/v5.25/00-title-card.png",
     "/home/user/IdleSliceHero/screenshots/v5.25/01-opening-cutscene.png",
@@ -50,6 +35,8 @@
     "/home/user/IdleSliceHero/screenshots/v5.25/16-tied-bundle-drawer.png",
     "/home/user/IdleSliceHero/screenshots/v5.25/17-suburbs-locked.png",
     "/home/user/IdleSliceHero/screenshots/v5.25/18-sold-sign-scene.png",
+    "/home/user/IdleSliceHero/screenshots/v5.25/106-franchise-confirm.png",
+    "/home/user/IdleSliceHero/screenshots/v5.25/107-franchise-moment.png",
     "/home/user/IdleSliceHero/screenshots/v5.25/108-boston-city.png",
     "/home/user/IdleSliceHero/screenshots/v5.25/109-north-end.png",
     "/home/user/IdleSliceHero/screenshots/v5.25/110-southie.png",
@@ -238,6 +225,8 @@
     "/home/user/IdleSliceHero/screenshots/v5.25/59-attack-banner.png",
     "/home/user/IdleSliceHero/screenshots/v5.25/60-challenge-behind.png",
     "/home/user/IdleSliceHero/screenshots/v5.25/61-challenge-won.png",
+    "/home/user/IdleSliceHero/screenshots/v5.25/62-event-countdown-chip.png",
+    "/home/user/IdleSliceHero/screenshots/v5.25/62b-event-banner.png",
     "/home/user/IdleSliceHero/screenshots/v5.25/63-scrapbook-recipes.png",
     "/home/user/IdleSliceHero/screenshots/v5.25/64-vanity-tab.png",
     "/home/user/IdleSliceHero/screenshots/v5.25/64b-booster-shelf.png",
@@ -296,29 +285,29 @@
       "downtown.m4a @2.4",
       "bubble_1.m4a @2.4",
       "triumph_downtown.m4a @5.5",
-      "bubble_2.m4a @5.5",
+      "bubble_0.m4a @5.5",
       "bubble_1.m4a @6.8",
       "bubble_2.m4a @8.1",
       "bubble_0.m4a @9.4",
-      "recipe.m4a @9.7"
+      "recipe.m4a @9.8"
     ],
     "opening": [
-      "downtown_sparse.m4a @3.0",
-      "bubble_0.m4a @3.2",
-      "bubble_2.m4a @4.3"
+      "downtown_sparse.m4a @2.9",
+      "bubble_0.m4a @3.1",
+      "bubble_2.m4a @4.2"
     ],
     "offline": [
-      "suburbs.m4a @2.2"
+      "suburbs.m4a @2.1"
     ],
     "session": [
       "suburbs.m4a @2.2",
       "rush_1.m4a @6.1",
-      "rush_3.m4a @6.3",
+      "rush_2.m4a @6.4",
       "rush_0.m4a @6.6",
-      "rush_1.m4a @6.8",
-      "rush_0.m4a @7.1",
+      "rush_1.m4a @6.9",
+      "rush_2.m4a @7.1",
       "phone_ring_0.m4a @7.2",
-      "rush_2.m4a @7.3",
+      "rush_1.m4a @7.4",
       "click_0.m4a @8.6",
       "downtown.m4a @8.6"
     ]
