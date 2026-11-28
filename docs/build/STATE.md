@@ -45,3 +45,4 @@ next: S13 stopped at the 5-hour limit mid-wave 4 (tree tsc pass, npm test 4 red 
 - 2026-11-28 S14 verify v5.25: True 14 errors (rival/rack/soon-card fixtures, 2 click timeouts), layout 1 new (244 Renovate offer clip). U7 + S6 fixing; 106_t2 (T3) queued.
 - 2026-11-28 S14 S6 verify fix done (211_s6, 74_s2a footprints for D493 gates). T3 on 106_t2.
 - 2026-11-28 S14 U7 verify fix done (56_u1/62 interludes via scenes_of, 220_u8, 227_u6, 244 clip). Waiting T3 106_t2, then re-verify.
+- 2026-11-28 S14 T3 verify fix done (106_t2 seen scenes via scenes_of). Re-verify v5.25.
