@@ -42,3 +42,4 @@ next: S13 stopped at the 5-hour limit mid-wave 4 (tree tsc pass, npm test 4 red 
 - 2026-11-28 S14 U7 resume done (whole capacity + trip text; 4212 green; multipliers x1.5 left as factors). E10 store move waits for A6.
 - 2026-11-28 S14 A6 done (splash, ears audible, reno/gift moments via store; Jest only). Open for Julien: title card up 1.2-2 s, so splash plays only its first phrase (~7.3 s hold to reach arrival). E10 store move launched.
 - 2026-11-28 S14 E10 store move done (renovate, buyRenoDecor in game-store; 4219 green). Waves done; verify.
+- 2026-11-28 S14 verify v5.25: True 14 errors (rival/rack/soon-card fixtures, 2 click timeouts), layout 1 new (244 Renovate offer clip). U7 + S6 fixing; 106_t2 (T3) queued.
