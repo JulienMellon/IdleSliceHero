@@ -82,6 +82,9 @@ describe('advanceLine', () => {
     expect(a.ok).toBe(true);
     if (!a.ok) return;
     expect(tapStation(a.line, 'prep', r).ok).toBe(false); // still prepping
+    // G125: the refusal names whole seconds, rounded up, never "1.5 s"
+    const wait = tapStation(a.line, 'prep', r);
+    expect(!wait.ok && wait.reason).toMatch(/· \d+ s$/);
     const l = advanceLine(a.line, 10, r, MANUAL).line;
     expect(l.prepped).toBe(4);
     const b = tapStation(l, 'oven', r);

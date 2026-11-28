@@ -10,12 +10,14 @@ import { HOME_SCENES } from '../../content/scenes/home';
 import { COPY as CHAPTER_COPY } from '../../content/copy/home/chapters';
 import { CHAPTERS_KEY, newChapterSave, saveOf } from '../../engine/chapters';
 import * as G from '../../engine/game';
+import { withRivalGate } from '../../engine/features/layers/__tests__/gate-helpers';
 import {
   CHAPTER_DIAMONDS,
   clockText,
   hasStory,
   rewardsTabLocked,
   storyRewardText,
+  storyTask,
   storyView,
   tabLockedText,
   TASKS_CLOSE_TARGET,
@@ -289,5 +291,21 @@ describe('the teaser fits two lines at 375 wide', () => {
   it('the type is 10 pt or more and the portrait 36 pt', () => {
     expect(TEASER.font).toBeGreaterThanOrEqual(10);
     expect(TEASER.portrait).toBe(36);
+  });
+});
+
+describe('a rival row the star gate holds shut (G124)', () => {
+  const win = HOME_CHAPTERS.flatMap((c) => c.tasks).find((t) => t.kind === 'win' && t.shop === 'suburbs')!;
+  it('says what is needed and sends Go to the shop that earns it', () => {
+    const row = storyTask(G.newGame(0), win);
+    expect(row.gate).toBe('Earn 2 stars in Suburbs first');
+    expect(row.go).toBe('stars');
+    expect(row.shop).toBe('suburbs');
+    expect(row.spoken).toContain('Earn 2 stars in Suburbs first');
+  });
+  it('is the plain win row once the gate is met', () => {
+    const row = storyTask(withRivalGate(G.newGame(0)), win);
+    expect(row.gate).toBe('');
+    expect(row.go).toBe('win');
   });
 });

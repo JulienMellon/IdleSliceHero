@@ -288,6 +288,7 @@ export function Hud({
   scrapRing,
   coachLit = false,
   cheer = null,
+  lift = false,
 }: {
   /** G98: small round chips in the top row, after the gift (the HUD_TOP_CHIPS slot); the goal bar keeps its width. */ topChips?: React.ReactNode;
   /** The chips at the end of the goal row (the HUD_CHIPS slot); the screen passes `<Slots items={HUD_CHIPS} />`. */ chips?: React.ReactNode;
@@ -307,6 +308,8 @@ export function Hud({
   coachLit?: boolean;
   /** D541: the goal's task was just done: a tick pops on the bar, and a done chapter gets a ribbon. `id` is new for each one. */
   cheer?: (GoalCheer & { id: number }) | null;
+  /** D592: a reward moment is up: the bar stands over its dim (and takes no touch), so the coins land on a lit cash pill. */
+  lift?: boolean;
 }) {
   const shown = useCountUp(cash);
   const [flash] = useState(() => new Animated.Value(1));
@@ -377,7 +380,7 @@ export function Hud({
     ]).start(() => setRibbonOn(false));
   }, [cheer, tickPop, ribbonShow]);
   return (
-    <View style={styles.hud}>
+    <View style={[styles.hud, lift && { zIndex: Z.hudLift }]} pointerEvents={lift ? 'none' : 'auto'}>
       <View style={styles.hudTop}>
         <Pressable
           onPress={onScrapbook}

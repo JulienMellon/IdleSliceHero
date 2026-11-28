@@ -26,12 +26,13 @@ import { HOME_SCENES } from '../../content/scenes/home';
 import * as G from '../../engine/game';
 import { useGame } from '../game-store';
 
-/** Every scene seen (so none queues), Waterfront's first at play second 0, and `played` ambient beats already stamped. */
+/** Waterfront on screen, every scene seen (so none queues), Waterfront's first at play second 0, and `played` ambient beats already stamped. */
 const game = (playSeconds: number, played: string[] = []): G.GameState => {
   const g = G.newGame(Date.now());
   const seen = HOME_SCENES.map((s) => s.id);
   return {
     ...g,
+    active: 'waterfront',
     tutorial: G.TUTORIAL_DONE,
     playSeconds,
     seenScenes: seen,
@@ -86,6 +87,24 @@ describe('ambient beats in the store', () => {
     expect(stamped()).toContain('ambient.wf.4');
     jest.advanceTimersByTime(4000);
     expect(useGame.getState().toast).toBeNull();
+  });
+
+  it('a bark for a shop that is not on screen is not stamped; it plays after switching, and never under a hold (C209, T147)', () => {
+    // only barks are due: the banners (a toast shows anywhere) are already played
+    const banners = HOME_AMBIENT.filter((b) => b.kind === 'banner').map((b) => b.key);
+    start({ ...game(200, banners), active: 'downtown' });
+    useGame.getState().tick(0.1);
+    expect(useGame.getState().ambientBark).toBeNull();
+    expect(stamped()).toEqual(banners);
+    // a hold (a drawer or a layer card) plays nothing either
+    useGame.setState({ game: { ...useGame.getState().game, active: 'waterfront' }, bonusHold: true });
+    useGame.getState().tick(0.1);
+    expect(useGame.getState().ambientBark).toBeNull();
+    expect(stamped()).toEqual(banners);
+    useGame.setState({ bonusHold: false });
+    useGame.getState().tick(0.1);
+    expect(useGame.getState().ambientBark).toMatchObject({ key: 'ambient.wf.1', shop: 'waterfront' });
+    expect(stamped()).toContain('ambient.wf.1');
   });
 
   it('waits while a scene plays, the title card is up or the welcome-back popup is open', () => {

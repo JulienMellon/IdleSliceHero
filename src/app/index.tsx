@@ -33,7 +33,8 @@ import { HeadFace } from '@/components/scene/head-face';
 import Svg from 'react-native-svg';
 import { CURB_Y, SCENE_H, sceneFrame, sceneView, Storefront } from '@/components/storefront';
 import { usePerfMarks } from '@/components/scene/clock';
-import { RenoBlock, useMomentUp } from '@/components/reno-ui';
+import { useMomentUp } from '@/components/moment-ui';
+import { RenoBlock } from '@/components/reno-ui';
 import { useRenoUi } from '@/components/reno-state';
 import { ShopTabs, StationCard } from '@/components/shop-ui';
 import { Z } from '@/components/z-order';
@@ -258,7 +259,8 @@ export default function GameScreen() {
         return;
       }
       setActive(shop);
-      if (kind === 'hire' || kind === 'bid') setDrawerOpen(true);
+      // G124: a rival row the gate holds shut: the shop whose stars it needs, its upgrade list open on the star card
+      if (kind === 'hire' || kind === 'bid' || kind === 'stars') setDrawerOpen(true);
       // D547: a "Beat MegaSlice" row lands on the shop with the rival's band glowing for 2 s
       if (kind === 'win') emitRivalGlow(shop);
     },
@@ -439,6 +441,7 @@ export default function GameScreen() {
         chips={<Slots items={HUD_CHIPS} />}
         topChips={<Slots items={HUD_TOP_CHIPS} />}
         scrapRing={ring}
+        lift={momentUp}
         coachLit={!!coachFlow.view && coachFlow.view.mode !== 'free' && !coachFlow.view.targets.includes('hud:goal')}
       />
       <ShopTabs game={game} boostMult={hud.mult} onSelect={setActive} onBuild={build} />
@@ -450,7 +453,7 @@ export default function GameScreen() {
             id={id}
             width={area.w}
             height={area.h}
-            paused={covered || drawerOpen || tasksOpen || giftOpen || !focused}
+            paused={covered || drawerOpen || tasksOpen || giftOpen || !focused || momentUp}
             onTap={onShopTap}
             onStation={onStationTap}
           />
@@ -531,6 +534,7 @@ export default function GameScreen() {
                 )}
                 {/* the DRAWER_CARDS slot: city-wide cards */}
                 <Slots items={DRAWER_CARDS} />
+                <RenoBlock game={game} id={id} teaching={!!coach} part="foot" />
                 <Text style={styles.section}>{drawer.decorTitle}</Text>
                 {drawer.decor.map(drawerCard)}
                 <Text style={styles.footer}>
@@ -600,7 +604,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.tomato },
   sceneArea: { flex: 1, overflow: 'hidden', backgroundColor: '#BFE0F7' },
   coachLayer: { ...StyleSheet.absoluteFill, zIndex: Z.coach },
-  reportCoachLayer: { ...StyleSheet.absoluteFill, zIndex: Z.offline },
+  reportCoachLayer: { ...StyleSheet.absoluteFill, zIndex: Z.reportCoach },
   giftLayer: { ...StyleSheet.absoluteFill, zIndex: Z.gift },
   ovenLayer: { ...StyleSheet.absoluteFill, zIndex: Z.nightOven },
   sheetsLayer: { ...StyleSheet.absoluteFill, zIndex: Z.sheets },

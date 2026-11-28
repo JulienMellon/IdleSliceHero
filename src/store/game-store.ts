@@ -297,9 +297,10 @@ export const useGame = create<Store>((set, get) => {
   const playAmbient = () => {
     const { game, ambientBark, toast } = get();
     const at = gameNow();
-    if (!get().titleDone || tutorialHoldsStory(game) || get().offline) return;
+    if (!get().titleDone || tutorialHoldsStory(game) || get().offline || bonusBlocked(get())) return;
     if (ambientBark || (toast && at - toast.at < 3000) || at - lastAmbientAt < HEAD_BARKS.gap * 1000) return;
-    const beat = dueAmbient(game)[0];
+    // C209: a bark is drawn over its own shop's head, so it waits until that shop is on screen; it is not stamped as played while unseen
+    const beat = dueAmbient(game).find((b) => b.kind !== 'bark' || b.shop === game.active);
     if (!beat) return;
     lastAmbientAt = at;
     const text = t(beat.key, {}, cityOf(game).id);
@@ -407,7 +408,12 @@ export const useGame = create<Store>((set, get) => {
       await pendingSave;
       const raw = await AsyncStorage.getItem(SAVE_KEY);
       if (raw) {
-        const saved = G.migrate(JSON.parse(raw), now);
+        const parsed: unknown = JSON.parse(raw);
+        let saved = G.migrate(parsed, now);
+        // C210: an economy reset (migrate returns a new game) keeps what the player paid for, as resetGame does (the Founder awning)
+        const savedEconomy = (parsed as { economy?: unknown } | null)?.economy;
+        if (typeof savedEconomy !== 'number' || savedEconomy < G.ECONOMY)
+          saved = standingGrants(purchases.owned()).reduce((g, grant) => applyGrant(g, grant, now), saved);
         const r = G.applyOffline(saved, now);
         // an order that ran out while away is over (silently); the pies sold meanwhile don't count toward one that didn't
         game = R.refreshRewards(B.bonusAway(O.returnFromAway(saved, r.state, r.awaySeconds), r.awaySeconds), now);

@@ -53,6 +53,7 @@ import { SILL_SORT, fixtureSpots, giftSpot, hasFixture, renoDressOf, renoSpots }
 import { GiftBox } from './scene/gift-box';
 import { giftPose, giftTapRect } from './scene/gift';
 import { freeGiftReady } from '../engine/features/free-gift';
+import { showGiftHintOnce } from './gift-hint';
 import { ChromeCounter, OvenArch, PlankDeck, RopeRail, RenoDecor } from './scene/renovation-props';
 import { fasciaSignBox, overlaySpan, slideInto, visibleSpan } from './scene/viewport';
 import {
@@ -143,6 +144,9 @@ import { emitCoin } from './pulse-bus';
 import { BADGE_R, COIN_FLIGHT, badgeAt, badgeModels, badgeRowY, badgeXs, MIN_TAP_PT, placePops, popsCover, stationAt, stationRects } from './scene/stations';
 import { coachReporter, type CoachInput } from './scene/coach-rects';
 import { registerTarget } from './coach/targets';
+
+/** D588: the gift box is drawn this many times its scene size, so it reads at phone scale (its tap target is 44 pt at least either way). */
+const GIFT_SCALE = 1.5;
 
 export { CURB_Y, SCENE_H, sceneFit, sceneFrame, sceneView } from './scene/projection';
 
@@ -448,6 +452,11 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
   const giftAt = useMemo(() => giftSpot(lay, id, fin.vehicle, fin.idleShop), [lay, id, fin.vehicle, fin.idleShop]);
   const gift = giftAt && freeGiftReady(game, nowMs) ? giftAt : null;
   const giftNow = gift ? giftPose(clock, stillGift) : null;
+  // D588: the first gift box of a launch says what it is, once
+  const giftUp = !!gift;
+  useEffect(() => {
+    if (giftUp) showGiftHintOnce();
+  }, [giftUp]);
   // the backlog as piles (piles.ts): rolled dough on the pass, boxed pies on the counter, bags on the pickup shelf, 0-5 of each from the pies waiting against one batch.
   // The places are found once per layout and ladder (clear of heads, badges, the mat and the ladder's props); the drawing is rebuilt only when a count moves
   const spots = useMemo(
@@ -560,8 +569,14 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
           {
             y: gift.sortY,
             el: (
-              <G key="gift-box" transform={`translate(${gift.ax} ${gift.ay}) scale(${gift.k})`}>
+              <G key="gift-box" transform={`translate(${gift.ax} ${gift.ay}) scale(${gift.k * GIFT_SCALE})`}>
                 <GiftBox bob={giftNow.bob} glint={giftNow.glint} />
+                {/* D588: a red "!" badge on the lid, so the box reads as something to tap and not as a prop */}
+                <G transform={`translate(8 ${-22 - giftNow.bob})`}>
+                  <Circle r={4.2} fill="#D9443A" stroke="#3B1F14" strokeWidth={0.9} />
+                  <Rect x={-0.55} y={-2.4} width={1.1} height={2.9} rx={0.4} fill="#fff" />
+                  <Circle cy={1.8} r={0.65} fill="#fff" />
+                </G>
               </G>
             ),
           },
@@ -1213,7 +1228,7 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
             <Pressable
               testID="gift-box"
               accessibilityRole="button"
-              accessibilityLabel="Free gift"
+              accessibilityLabel="Gift box"
               onPress={() => useGame.getState().claimShopGift()}
               style={{
                 position: 'absolute',

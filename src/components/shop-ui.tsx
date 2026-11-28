@@ -150,7 +150,12 @@ export function ShopTabs({
               <Text style={styles.tabName}>{n.name}</Text>
               <Text style={[styles.tabSub, (active || !Game.runsItself(shop)) && { color: C.ink }]}>{Game.runsItself(shop) ? rate(eps) : 'you run it'}</Text>
               {/* v5.15: the shop's three mastery stars (heads, Flagship, golden ovens) */}
-              {showPips(shop) && <StarPips testID={`stars-${n.id}`} bits={pipBits(starPips(shop, cityOf(game)))} size={10} />}
+              {/* D589: on a cream chip, so gold stars never vanish on the gold selected tab */}
+              {showPips(shop) && (
+                <View style={styles.pipChip}>
+                  <StarPips testID={`stars-${n.id}`} bits={pipBits(starPips(shop, cityOf(game)))} size={10} />
+                </View>
+              )}
               {/* D586: a half set shows only in its own shop, so its tab says how far along it is */}
               {chip && (
                 <Text testID={`set-chip-${n.id}`} style={styles.setChip} numberOfLines={1} accessibilityElementsHidden importantForAccessibility="no">
@@ -276,6 +281,7 @@ const styles = StyleSheet.create({
   tabActive: { backgroundColor: C.cheese, borderColor: '#FFFFFF', borderWidth: 3, transform: [{ translateY: -1 }] },
   tabName: { fontFamily: F.bold, fontSize: 13, color: C.ink },
   tabSub: { fontFamily: F.semi, fontSize: 11, color: C.basilDark },
+  pipChip: { backgroundColor: '#FFF6E3', borderRadius: 6, paddingHorizontal: 4, borderWidth: 1, borderColor: 'rgba(59,31,20,0.25)' },
   setChip: { fontFamily: F.bold, fontSize: 10, lineHeight: 12, color: C.tomatoDark },
   tabLocked: { minWidth: 40, backgroundColor: 'rgba(255,255,255,0.25)', borderColor: 'transparent', justifyContent: 'center' },
   tabLockedText: { fontSize: 14 },

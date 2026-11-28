@@ -5,9 +5,9 @@ import { RENO_NUMERALS, renoNameKey, type RenoVars } from '../content/copy/home/
 import { cityOf } from '../content/cities';
 import { RENO_MAX, RENO_MULT, renoItems, renoShopOf, type RenoShop } from '../content/renovation';
 import type { NeighborhoodId } from '../content/types';
-import { canRenovate, nextRenoCost, renoDecorOffer, renoDecorPrice, renoLevel, renovateLock } from '../engine/features/renovation';
-import { money } from '../engine/format';
-import { perkOf, type GameState } from '../engine/game';
+import { canRenovate, nextRenoCost, renovate, renoDecorOffer, renoDecorPrice, renoLevel, renovateLock } from '../engine/features/renovation';
+import { money, rate } from '../engine/format';
+import { perkOf, shopEarnings, type GameState } from '../engine/game';
 import { DECOR_BOOST } from '../content/tuning';
 import { showPips } from './endgame/mastery-model';
 
@@ -67,8 +67,10 @@ export interface ConfirmView {
   title: string;
   /** "Renovation II". */
   level: string;
-  /** The left column: what starts over, with each station's level now and after ("Prep 12 → 1"). */
-  resets: { head: string; line: string; stations: string[] };
+  /** D591: the payoff as a hero line: "2x" big, and what it is of ("2x income in Downtown" in full, for the screen reader). */
+  hero: { mult: string; line: string };
+  /** The left column: what starts over, with each station's level now and after ("Prep 12 → 1"), and what that does to the rate at first ("$12/s → $4/s at first"; null when it does not drop). */
+  resets: { head: string; line: string; stations: string[]; rate: string | null };
   /** The right column: what stays, then what the shop gains. */
   keeps: { head: string; lines: string[] };
   gains: { head: string; lines: string[] };
@@ -87,6 +89,16 @@ const STATIONS = [
   ['tables', 'Tables'],
 ] as const;
 
+/** D591: what the shop earns now and right after the renovation (the engine's own reset, priced as if the player could pay), when it is less: "Income $12/s → $4/s at first". */
+function rateDrop(g: GameState, shop: NeighborhoodId, cost: number): string | null {
+  const r = renovate({ ...g, cash: Math.max(g.cash, cost) }, shop);
+  if (!r.ok) return null;
+  const now = shopEarnings(g, shop);
+  const after = shopEarnings(r.state, shop);
+  const [a, b] = [rate(now), rate(after)];
+  return after < now && a !== b ? `Income ${a} → ${b} at first` : null;
+}
+
 /** The confirm screen for the shop's next renovation, or null when it has none (fully renovated, or not in the city). */
 export function renoConfirm(g: GameState, shop: NeighborhoodId): ConfirmView | null {
   const sh = g.shops[shop];
@@ -103,10 +115,12 @@ export function renoConfirm(g: GameState, shop: NeighborhoodId): ConfirmView | n
     shop,
     title: t('reno.confirm.title', { shop: name }),
     level: t('reno.confirm.level', { numeral }),
+    hero: { mult: `${mult}x`, line: t('reno.confirm.gains.1', { mult, shop: name }) },
     resets: {
       head: t('reno.confirm.resets.head'),
       line: t('reno.confirm.resets.1'),
       stations: STATIONS.map(([k, label]) => `${label} ${Math.floor(sh[k])} → 1`),
+      rate: rateDrop(g, shop, cost),
     },
     keeps: { head: t('reno.confirm.keeps.head'), lines: [1, 2, 3, 4].map((i) => t(`reno.confirm.keeps.${i}`)) },
     gains: {

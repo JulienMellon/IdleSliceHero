@@ -48,3 +48,4 @@ next: S13 stopped at the 5-hour limit mid-wave 4 (tree tsc pass, npm test 4 red 
 - 2026-11-28 S14 T3 verify fix done (106_t2 seen scenes via scenes_of). Re-verify v5.25.
 - 2026-11-28 S14 verify v5.25 pass (True 0, layout 0). r1 reviews launched.
 - 2026-11-28 S14 r1 gate not met (critic 2 bug 2 major; code 1 high C209). Fix round r2: U7 + E9 first, then E8 E10 S6 S7 N3 A6.
+- 2026-11-28 S14 r2 E9 done (C209 C210 G125 fixed, tests only; G124 -> U7 goal-model). E8 launched.

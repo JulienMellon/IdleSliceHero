@@ -86,6 +86,21 @@ describe('Start over keeps what was paid for (C129)', () => {
   });
 });
 
+describe('an economy reset on load keeps what was paid for (C210, T148)', () => {
+  it('an economy-3 save resets but keeps the Founder awning of an owned Starter Pack', async () => {
+    owned.splice(0, owned.length, 'starter_pack');
+    await useGame.getState().load();
+    await useGame.getState().save();
+    mem.save = JSON.stringify({ ...JSON.parse(mem.save as string), economy: 3, cash: 123456 });
+    await useGame.getState().load();
+    const g = useGame.getState().game;
+    expect(g.cash).toBeLessThan(123456); // reset: the old purse is gone
+    expect(g.rewards.cosmetics).toContain('awning-founder');
+    expect(g.rewards.worn).toContain('awning-founder');
+    expect(g.rewards.boosts).toEqual([]);
+  });
+});
+
 describe('bonusBlocked (C124, T96)', () => {
   const calm = { playing: null, offline: null, titleDone: true, bonusHold: false, layerHold: false };
   it('holds for a layer card, a drawer, a scene, the popup and the title card; passes when none is up', () => {

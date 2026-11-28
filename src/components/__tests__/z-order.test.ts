@@ -7,8 +7,8 @@ import { Z, type ZLayer } from '../z-order';
 const src = (p: string) => readFileSync(join(__dirname, '..', '..', p), 'utf8');
 
 describe('the game screen stacking order (G118, D543, K5)', () => {
-  it('runs HUD < coach < gift < night oven < SHEETS < offline popup < coins', () => {
-    const order: ZLayer[] = ['hud', 'coach', 'gift', 'nightOven', 'sheets', 'offline', 'coins'];
+  it('runs HUD < coach < gift < night oven < SHEETS < lifted HUD < report coach < offline popup < coins', () => {
+    const order: ZLayer[] = ['hud', 'coach', 'gift', 'nightOven', 'sheets', 'hudLift', 'reportCoach', 'offline', 'coins'];
     for (let i = 1; i < order.length; i++) expect(Z[order[i]]).toBeGreaterThan(Z[order[i - 1]]);
   });
 
@@ -28,6 +28,7 @@ describe('the game screen stacking order (G118, D543, K5)', () => {
     expect(index).toContain('Z.gift');
     expect(index).toContain('Z.nightOven');
     expect(index).toContain('Z.sheets');
+    expect(index).toContain('Z.reportCoach');
     expect(index).toContain('Z.offline');
     expect(index).toContain('Z.coins');
     expect(src('components/game-ui.tsx')).toMatch(/hud:\s*\{[^}]*zIndex: Z\.hud/);

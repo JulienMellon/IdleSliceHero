@@ -77,6 +77,12 @@ describe('renoConfirm', () => {
     expect(c.gains.lines[3]).toBe('3 new decor items to buy');
   });
 
+  it('leads with the payoff as a hero, and says what the reset does to the rate (D591)', () => {
+    const c = renoConfirm(game(1e9), 'downtown')!;
+    expect(c.hero).toEqual({ mult: '2x', line: '2x income in Downtown' });
+    expect(c.resets.rate).toMatch(/^Income \$\S+\/s → \$\S+\/s at first$/);
+  });
+
   it('puts the price on the button, with "Not yet" always there; short of cash, the button says what it needs', () => {
     const c = renoConfirm(game(1e9), 'downtown')!;
     expect(c.button).toBe('Renovate for $250K');

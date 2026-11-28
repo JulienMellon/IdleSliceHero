@@ -30,6 +30,7 @@ import {
   type MergedSlot,
   needText,
   sidewalkSlots,
+  stationCap,
   stationModels,
   stationTitle,
   stationViews,
@@ -513,7 +514,9 @@ describe('capacity on the cards (U4)', () => {
     expect(capacityFit(c, 200)).toBe('446→486');
     expect(capacityFit({ now: 5810, after: 6240 }, 200)).toBe('5.81K→6.24K');
     expect(capacityFit({ now: 5810, after: 6240 }, 54)).toBe('5.8K→6.2K');
-    expect(capacityFit({ now: 5810, after: 6240 }, 40)).toBe('6K→6K');
+    // D593: "6K→6K" shows no gain: a card too narrow for the gain keeps the current value alone, a wider one says the gain
+    expect(capacityFit({ now: 5810, after: 6240 }, 40)).toBe('6K');
+    expect(capacityFit({ now: 2300, after: 2340 }, 54)).toBe('+40/min');
     // v5.22: "124K→129K" drew an ellipsis in a 51 pt card (layout check): the unit is said once, and a card too narrow for that keeps the current value
     expect(capacityFit({ now: 124000, after: 129000 }, 60)).toBe('124K→129K');
     expect(capacityFit({ now: 124000, after: 129000 }, 51)).toBe('124→129K');
@@ -533,7 +536,12 @@ describe('capacity on the cards (U4)', () => {
   });
   test('D551: every format the line can take reads as one of four shapes, and the current value is never dropped', () => {
     const num = '(?:<1|\\d+(?:\\.\\d+)?)'; // "<1": a station under one a minute (v5.25)
-    const shapes = [new RegExp(`^${num}[KM]?→${num}[KM]?$`), new RegExp(`^${num}→${num}[KM]$`), new RegExp(`^${num}[KM]?$`)];
+    const shapes = [
+      new RegExp(`^${num}[KM]?→${num}[KM]?$`),
+      new RegExp(`^${num}→${num}[KM]$`),
+      new RegExp(`^${num}[KM]?$`),
+      new RegExp(`^\\+${num}[KM]?/min$`),
+    ];
     const nows = [0, 0.4, 4.5, 18, 99, 446, 999, 1234, 5810, 12400, 58100, 124000, 293000, 999000, 1.2e6, 4.56e7];
     for (const w of [30, 40, 46, 51, 54, 60, 80, 200])
       for (const now of nows)
@@ -542,6 +550,7 @@ describe('capacity on the cards (U4)', () => {
           const line = capacityFit({ now, after }, w);
           expect(shapes.some((re) => re.test(line))).toBe(true);
           // the left side is the current value at some precision, or the whole line is it: never the "after" alone
+          if (line.startsWith('+')) continue; // D593: the gain alone, when both ends round to one figure
           const left = line.split('→')[0];
           const times = (u: string) => (u === 'K' ? 1e3 : u === 'M' ? 1e6 : 1);
           // "124→129K" says its unit once, for both; any other reading of a bare left number is its own
@@ -588,6 +597,16 @@ describe('capacity on the cards (U4)', () => {
         Math.max(stationViews(b, 'downtown').find((v) => v.key === 'ovens')!.cap!.now, 1e-9),
       6,
     );
+  });
+  test('T132: stationCap takes a hand-tapped station\u2019s now from what was made (the report), after scaled by the machine ratio; a station nobody taps stays the machine numbers', () => {
+    const g0 = shopState({ prep: 10, ovens: 5, counter: 10, drivers: 10, managed: false, heads: { prep: true, oven: false, counter: true } }, 0);
+    let a = g0;
+    for (let i = 0; i < 4; i++) a = G.playTick(a, 1, g0.lastSavedAt + 1000 * (i + 1));
+    const v = service.reportView(a, 'downtown', a.lastSavedAt);
+    expect(v.you.ovens).toBe(true);
+    expect(stationCap(a, 'downtown', 'ovens').now).toBe(v.capacity.ovens);
+    // drivers are never tapped by hand: the machine's own number, whatever was made
+    expect(stationCap(a, 'downtown', 'drivers')).toEqual(stationCap({ ...a, cash: a.cash + 1 }, 'downtown', 'drivers'));
   });
   test('the hire button says what the hire does in words, no number', () => {
     expect(headTakes('Marco', 'prep')).toBe('Marco takes the prep table');
