@@ -9,7 +9,7 @@ round: r1              # r1 | r2 | r3
 last_shots: v5.24-r3                # r3 verify: True 0 [], layout 0 new; 7 changed vs v5.24-r2
 codecritic_range_start: afa3189   # v5.25 start (v5.24 closed commit)
 cards:                 # todo | running | done | partial | blocked
-  E8 done | N3 done | E10 done | W6 done | E9 done | S6 done | S7 running | T3 partial | U7 todo | A6 todo
+  E8 done | N3 done | E10 done | W6 done | E9 done | S6 done | S7 done | T3 partial | U7 todo | A6 todo
 reviews:               # latest review file per critic, with verdict and counts
   critic: docs/build/v5.24/review-r3-critic.md (r3 NOT SATISFIED, minors only -> close; bug 0 major 0 minor 6; E1 U2 S2 N1; D577 D586 D572 D573 D564 D570 carried)
   code:   docs/build/v5.24/review-r3-code.md (r3 APPROVED; blocker/high 0 medium 1 low 33; E6 U16 S4 N7 A1; U40 carried)
@@ -32,3 +32,4 @@ next: S13 stopped at the 5-hour limit mid-wave 4 (tree tsc pass, npm test 4 red 
 - 2026-11-28 S13 stopped: 5-hour limit hit with T3 (suburbs-1a, S67) and S7 (renovation art 2, ambient bubble) mid-run. WIP committed; next: resumes wave 4.
 - 2026-11-28 S14 merged S13 WIP; T3 and S7 relaunched with Resume line (wave 4).
 - 2026-11-28 S14 T3 partial (suburbs-1a, S67 done; gap 3.17 min dl-1 to dl-1b; manager-pacing red -> E10). Queued: W6 2nd Downtown interlude, then T3.
+- 2026-11-28 S14 S7 done (gift box + claim, ambient bubble, reno art b; out-of-scope store/storefront edits accepted). W6 launched for 2nd Downtown interlude.

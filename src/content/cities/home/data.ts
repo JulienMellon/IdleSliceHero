@@ -91,7 +91,7 @@ export const NEIGHBORHOODS: NeighborhoodDef[] = [
     orderValue: 12,
     buildCost: 200_000,
     costMult: 2000,
-    managerCost: 20000000,
+    managerCost: 60000000,
     headsCost: 400000,
     x: 18,
     y: 9,

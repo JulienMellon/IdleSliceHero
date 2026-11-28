@@ -17,7 +17,7 @@
   - while ready, a gentle bob and a glint every few seconds, with no text;
   - a tap calls `claimFreeGift` and emits `free_gift_claimed` for U7's moment;
   - hidden while not ready.
-- [ ] **3. Fixture:** shots of University, Industrial and Uptown at III with all their decor; the gift box ready in Downtown; a shot right after the tap (the U7 moment appears once U7 lands). Use `expect()` before each.
+- [x] **3. Fixture:** shots of University, Industrial and Uptown at III with all their decor; the gift box ready in Downtown; a shot right after the tap (the U7 moment appears once U7 lands). Use `expect()` before each.
 
 ## Checks
 - `npx tsc --noEmit`
