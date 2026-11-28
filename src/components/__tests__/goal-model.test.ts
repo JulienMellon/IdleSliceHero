@@ -394,3 +394,18 @@ describe('the `tasks` route param opens the list (E1b)', () => {
     expect(tasksParamTab('nope')).toBeNull();
   });
 });
+
+describe('a rival row the star gate holds shut (G124)', () => {
+  const n = HOME_CHAPTERS.findIndex((c) => c.tasks.some((t) => t.kind === 'win' && t.shop === 'suburbs')) + 1;
+  const k = HOME_CHAPTERS[n - 1].tasks.findIndex((t) => t.kind === 'win' && t.shop === 'suburbs');
+  test('the bar names the gate where the amount goes, and the Story row beside it leads to that shop', () => {
+    const g = stateAt(n, k);
+    const goal = chapterGoal(g)!;
+    expect(goal.label).toContain('Beat MegaSlice');
+    expect(goal.text).toBe('★★ Suburbs');
+    expect(goal.tiny).toBe(`Ch ${n} · ★★ Suburbs`);
+    const row = storyView(g, null).tasks.find((x) => x.key === goal.key)!;
+    expect(row.gate).toBe('Earn 2 stars in Suburbs first');
+    expect([row.go, row.shop]).toEqual(['stars', 'suburbs']);
+  });
+});

@@ -12,7 +12,7 @@ import { goalAmount } from '../engine/format';
 import { C } from '../theme';
 import { copy } from './endgame/copy-text';
 import { nextStarLine, starName } from './endgame/mastery-model';
-import { clockText, storyTask, type TasksTab } from './rewards-model';
+import { clockText, rivalGateShut, storyTask, type TasksTab } from './rewards-model';
 
 export const GOAL_BAR = {
   /** The bar's own border (pt); the fill and the clipped copy live inside it. */
@@ -274,6 +274,20 @@ export function chapterGoal(g: GameState, lastSceneEndPlay: number | null = null
     const short = own !== undefined ? t(`task.kind.${row.task.kind}.short`, { target: row.task.target, shop }, g.city) : shortTask(shown.label, shop);
     // a hire or a build is paid for in cash: the bar shows the cash against that task's own price ("$12 / $400"); it still never offers the purchase
     const price = taskPrice(g, row.task);
+    // G124: a rival row the star gate holds shut shows the gate in the amount's place ("★★ Suburbs"); the bar's tap opens the Story tab, whose row has the Go that leads there
+    const gate = row.task.kind === 'win' ? rivalGateShut(g) : null;
+    if (gate) {
+      return {
+        label: `${ch} \u00B7 ${shown.label}`,
+        short: `${ch} \u00B7 ${short}`,
+        tiny: `${ch} \u00B7 ${gate.short}`,
+        text: gate.short,
+        current: 0,
+        target: 1,
+        key: row.task.key,
+        ready: false,
+      };
+    }
     return {
       label: `${ch} \u00B7 ${shown.label}`,
       short: `${ch} \u00B7 ${short}`,

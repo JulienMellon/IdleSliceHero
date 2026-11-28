@@ -18,7 +18,7 @@ describe('formatting (playtest bug 6)', () => {
     expect(rate(NaN)).toBe('<$1/min');
   });
   it('goal bar prints both amounts the same way', () => {
-    expect(goalAmount(1500, 1500)).toBe(`${money(1500, true)} / ${money(1500, true)}`);
+    expect(goalAmount(1500, 1500)).toBe(`${money(1500)} / ${money(1500)}`);
     expect(goalAmount(1500, 1500)).toBe('$1.5K / $1.5K');
   });
 });

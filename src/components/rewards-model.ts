@@ -462,12 +462,12 @@ export interface StoryView {
 export const storyRewardText = (r: StoryReward): string => `${r.scene ? '\u{1F3AC} ' : ''}${r.label}${r.diamonds > 0 ? ` \u00B7 \u{1F48E} ${r.diamonds}` : ''}`;
 
 /** G124: the rival's gate is shut (Suburbs needs its stars): the shop to earn them in and the line that says so; null when the gate is open or the city has none. */
-function rivalGateShut(g: GameState): { shop: NeighborhoodId; line: string } | null {
+export function rivalGateShut(g: GameState): { shop: NeighborhoodId; line: string; short: string } | null {
   if (rivalGateMet(g)) return null;
   const shop = gateHood(g, LAYER_GATES.rival);
   if (!shop) return null;
   const name = def(shop, cityOf(g)).name;
-  return { shop, line: `Earn ${LAYER_GATES.rival.stars} stars in ${name} first` };
+  return { shop, line: `Earn ${LAYER_GATES.rival.stars} stars in ${name} first`, short: `${'\u2605'.repeat(LAYER_GATES.rival.stars)} ${name}` };
 }
 
 /** One task as the Story tab and the goal bar read it (the bar formats only the next one). */
