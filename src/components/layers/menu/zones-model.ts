@@ -9,10 +9,10 @@ import { COPY } from './copy';
 
 export const DRONES_NOTE = COPY['zone.drone.trip'];
 
-/** "6s" / "2.4s": a trip's length (one decimal under 10 s). */
+/** "6s" / "3s": a trip's length in whole seconds (v5.25: no decimals on screen). */
 export function tripText(seconds: number): string {
   if (!(seconds > 0)) return '0s';
-  return seconds < 10 ? `${Math.round(seconds * 10) / 10}s` : `${Math.round(seconds)}s`;
+  return `${Math.max(1, Math.round(seconds))}s`;
 }
 
 export interface ZoneCell {

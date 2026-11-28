@@ -92,10 +92,11 @@ const STATION: Record<StationKey, { what: G.Upgrade; name: string }> = {
 
 // ---------- what a station can handle: "18/min → 22" ----------
 
-/** Pizzas (or deliveries) a minute as a card writes them: whole from 10 up, one decimal below (a counter at 4.5/min is not "5"). */
+/** Pizzas (or deliveries) a minute as a card writes them: always a whole number (v5.25), "<1" for a station that does under one a minute, "0" for none. */
 export const perMinute = (n: number): string => {
   const x = Math.max(0, n);
-  return x >= 10 ? count(Math.round(x)) : String(Math.round(x * 10) / 10);
+  if (x > 0 && x < 1) return '<1';
+  return count(Math.round(x));
 };
 
 /** "18/min → 22": what the station handles now, and after the buy. The spaces around the arrow do not break: a number never wraps alone. */

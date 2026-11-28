@@ -485,7 +485,10 @@ describe('capacity on the cards (U4)', () => {
 
   test('the numbers: whole from 10 up, one decimal below, "18/min → 22"', () => {
     expect(perMinute(18.4)).toBe('18');
-    expect(perMinute(4.46)).toBe('4.5');
+    expect(perMinute(4.46)).toBe('4');
+    expect(perMinute(4.5)).toBe('5');
+    expect(perMinute(0.6)).toBe('<1');
+    expect(capacityText(0.6, 1.4)).toBe('<1/min\u00A0→\u00A01');
     expect(perMinute(4)).toBe('4');
     expect(perMinute(0)).toBe('0');
     expect(perMinute(1234)).toBe('1.23K');
