@@ -175,7 +175,7 @@ export const DOWNTOWN_SCENES: Scene[] = [
     neighborhood: 'downtown',
     beat: 'interlude',
     title: 'The Fine Print',
-    trigger: { kind: 'after', neighborhood: 'downtown', scene: 'downtown-2', seconds: 184 },
+    trigger: { kind: 'after', neighborhood: 'downtown', scene: 'downtown-2', seconds: 123 },
     panels: [
       {
         backdrop: 'shop',
@@ -203,6 +203,44 @@ export const DOWNTOWN_SCENES: Scene[] = [
         lines: [
           { speaker: 'Nonna Rosa', text: 'Fancy car. Nobody fancy comes Downtown, cara. Unless they want something.' },
           { speaker: 'Nonna Rosa', text: 'So we bake. If somebody comes, they find us busy.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'downtown-2c',
+    city: 'home',
+    character: 'nonna-rosa',
+    neighborhood: 'downtown',
+    beat: 'interlude',
+    title: 'The Evidence',
+    trigger: { kind: 'after', neighborhood: 'downtown', scene: 'downtown-2b', seconds: 123 },
+    panels: [
+      {
+        backdrop: 'downtown',
+        cast: [{ id: 'mr-smith', mood: 'neutral' }],
+        caption: 'A pay phone on the corner. The trench coat dials, a pizza box under his arm.',
+        lines: [
+          { speaker: 'Trench Coat', text: 'Agent reporting. Their phone rings all day. I know. I am most of the calls.' },
+          { speaker: 'Trench Coat', text: 'Evidence secured. Large pepperoni. Still warm. Taking it in for analysis.' },
+        ],
+      },
+      {
+        backdrop: 'shop',
+        cast: [{ id: 'nonna-rosa', mood: 'happy' }],
+        lines: [
+          { speaker: 'Nonna Rosa', text: 'Mr. Smith ordered again, cara. Large pepperoni. Always the large pepperoni.' },
+          { speaker: 'You', text: 'He pays in MegaSlice coupons, Nonna.' },
+          { speaker: 'Nonna Rosa', text: 'So? The table still wobbles on the other side.' },
+        ],
+      },
+      {
+        backdrop: 'downtown',
+        cast: [{ id: 'mr-smith', mood: 'surprised' }],
+        caption: 'Back at the pay phone. The box is empty. There is sauce on the collar.',
+        lines: [
+          { speaker: 'Trench Coat', text: 'Analysis complete. HQ, the crust is a problem. A delicious problem.' },
+          { speaker: 'Trench Coat', text: 'Nose plugs no longer needed. Requesting more evidence. Daily.' },
         ],
       },
     ],
