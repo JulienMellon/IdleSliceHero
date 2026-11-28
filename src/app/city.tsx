@@ -11,7 +11,8 @@ import { cityOf } from '@/content/cities';
 import { CityPicker } from '@/components/franchise/city-picker';
 import { managersText } from '@/components/franchise/franchise-model';
 import { mapArtFor } from '@/components/franchise/map-art';
-import { money } from '@/engine/format';
+import { rate } from '@/engine/format';
+import { rateSpoken } from '@/components/a11y-labels';
 import * as G from '@/engine/game';
 import { useGame } from '@/store/game-store';
 import { TAP } from '@/components/tap-targets';
@@ -110,7 +111,7 @@ export default function City() {
               <Pressable
                 key={n.id}
                 accessibilityRole="button"
-                accessibilityLabel={`${n.name}: ${sh.managed ? rate(G.shopEarnings(game, n.id)).replace(/\/s$/, ' a second').replace(/\/min$/, ' a minute') : 'no manager'}. Visit`}
+                accessibilityLabel={`${n.name}: ${sh.managed ? rateSpoken(rate(G.shopEarnings(game, n.id))) : 'no manager'}. Visit`}
                 testID={`city-row-${n.id}`}
                 onPress={() => {
                   setActive(n.id);

@@ -19,6 +19,7 @@ import { showLockedTabs } from '../engine/tutorial';
 import { shopStars } from '../engine/features/mastery';
 import { pipBits, showPips, starPips } from './endgame/mastery-model';
 import { StarPips } from './endgame/star-pips';
+import { rateSpoken } from './a11y-labels';
 import { setChip } from './set-chip-model';
 
 export function ShopTabs({
@@ -137,11 +138,7 @@ export function ShopTabs({
               testID={`tab-${n.id}`}
               accessibilityRole="tab"
               accessibilityLabel={`${n.name}, ${
-                Game.runsItself(shop)
-                  ? rate(eps)
-                      .replace(/\/s$/, ' a second')
-                      .replace(/\/min$/, ' a minute')
-                  : 'you run it'
+                Game.runsItself(shop) ? rateSpoken(rate(eps)) : 'you run it'
               }${showPips(shop) ? `, ${shopStars(shop, cityOf(game))} of 3 stars` : ''}${chip ? `, ${chip.label} pieces` : ''}`}
               accessibilityState={{ selected: active }}
               onPress={() => {

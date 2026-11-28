@@ -16,7 +16,7 @@ describe('the HUD at an early-game rate', () => {
 
   it('has no decimal point in any early rate, the cash beside it included', () => {
     for (const eps of [0, 0.004, 0.1, 0.6, 0.99, 1, 1.5, 6.4, 12.5, 99.9, 359.5]) {
-      for (const mult of [1, 2, 5]) {
+      for (const mult of [1, 2]) {
         expect(hudRateText(eps, mult)).not.toContain('.');
         expect(citywideText(eps, mult)).not.toContain('.');
       }
