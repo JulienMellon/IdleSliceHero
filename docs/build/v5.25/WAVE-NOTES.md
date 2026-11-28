@@ -42,3 +42,4 @@
 - W4 W6 S14: downtown-1c 'The Newspaper' in COPY-v5.25.md s5.1b (trigger after downtown-1b +126 s). T3 lands it and moves downtown-1b to ~+126 s after downtown-1 (code has +190, copy row +180) unless the W2 tutorial hold forbids it.
 - W4 T3 S14: downtown-1c landed (52 scenes, 23 interludes); longest gap 3.08 min (downtown-2b 9.42 -> downtown-3 12.5). W6 writes downtown-2c, T3 lands it. scrapbook-model and visitor-lines tests hard-code 51 -> U7 derives from data.
 - W4 W6 S14: downtown-2c 'The Evidence' in COPY s5.2b (after downtown-2b +92 s); T3 lands it (53 scenes).
+- W4 T3 S14: 53 scenes / 24 interludes; triggers 1b +126, 1c +126, 2b +123, 2c +123 s; SESSION1_MISSES.maxSceneGapMinutes 3. S106 (rewards-model.ts:330 'Golden Oven') still open -> U7.

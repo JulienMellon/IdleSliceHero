@@ -459,7 +459,17 @@ const styles = StyleSheet.create({
   maxedTitle: { fontFamily: F.bold, fontSize: 14, color: C.ink },
   maxedDetail: { fontFamily: F.regular, fontSize: 12, color: C.inkSoft },
   maxedLabel: { fontFamily: F.bold, fontSize: 12, color: C.basilDark },
-  scrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(30,14,8,0.72)', alignItems: 'center', justifyContent: 'center', padding: 16 },
+  scrim: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(30,14,8,0.72)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 16,
+  },
   sheet: {
     width: '100%',
     maxWidth: 380,

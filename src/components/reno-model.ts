@@ -147,7 +147,13 @@ export function renoDecorCards(g: GameState, shop: NeighborhoodId): DecorCardVie
   const out: DecorCardView[] = [];
   const sh = g.shops[shop];
   const pct = Math.round(((sh ? perkOf(shop, sh, cityOf(g))?.decorBoost : undefined) ?? DECOR_BOOST) * 100);
-  for (const id of renoDecorOffer(g, shop)) {
+  // the newest level's items first: they are what the player has just earned, and they must be in view when the list opens
+  const offer = renoDecorOffer(g, shop);
+  const byLevel = [0, 3, 6]
+    .filter((i) => i < offer.length)
+    .reverse()
+    .flatMap((i) => offer.slice(i, i + 3));
+  for (const id of byLevel) {
     const price = renoDecorPrice(g, shop, id);
     if (price === null) continue;
     out.push({ id, set, thing: id.split('-').slice(2).join('-'), name: t(renoNameKey(id)), detail: `+${pct}% pizza price`, price, label: money(price) });

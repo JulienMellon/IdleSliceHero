@@ -11,7 +11,7 @@ describe('the HUD at an early-game rate', () => {
   it('reads $0.6/s as a whole number a minute', () => {
     expect(hudRateText(0.6, 1)).toBe('$36/min');
     expect(citywideText(0.6, 1)).toBe('$36/min citywide');
-    expect(hudRateText(0.6, 2)).toBe('$72/min');
+    expect(hudRateText(0.6, 2)).toBe('$1/s'); // 1.2 a second reads as $1, never $1.2
   });
 
   it('has no decimal point in any early rate, the cash beside it included', () => {

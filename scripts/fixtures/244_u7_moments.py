@@ -1,0 +1,77 @@
+"""Shots 244-249 (v5.25, card U7): the renovation offer and confirm screen, the two reward moments, whole numbers on the HUD.
+
+244 Downtown at three stars with the cash for it: the upgrade list opens on the Renovate card (level and price on the button) · 245 the confirm screen: "Starts over" with each
+station's level, "You keep" and "You gain" beside it, the price on the button, "Not yet" under it · 246 the renovation moment mid count-up (plaque I in, the multiplier between x1 and
+x2... on the way) · 247 the moment over: the upgrade list with the three new decor items first · 248 a free gift opened mid count-up (lid off, the cash counting, no bark yet) ·
+249 the cash HUD at an early-game rate: "$36/min"-style words, no decimal point.
+Saves are stamped from T0; time moves with advance().
+"""
+from shots_lib import *  # seeded_page, settle, shot, tid, expect, expect_text, wait_for, advance, hood_save, ...
+
+HEADS = {"prep": True, "oven": True, "counter": True}
+DECOR = {"plants": 1, "flooring": 1, "tables": 1, "walls": 1, "signage": 1}
+
+
+def star_save(level=0):
+    """Downtown at three stars (all heads, the Flagship footprint, the golden oven) with the cash for the next renovation."""
+    sv = hood_save("downtown", cash=1e6, vehicle=1, prep=30, ovens=30, counter=30, drivers=14, tables=8, grade=4, footprint=4, sold=4000, heads=HEADS, decor=DECOR)
+    sv.update(lastSavedAt=T0_MS, rewards={"giftShownDay": day_str()})
+    if level:
+        sv["renovation"] = {"downtown": {"level": level, "decor": []}}
+    return sv
+
+
+def run(ctx):
+    b = ctx.browser
+
+    page = seeded_page(b, star_save())
+    settle(page, 2.0)
+    tid(page, "open-upgrades").click()
+    expect(page, "renovate-offer")
+    shot(page, "244-renovate-offer", 0.4)
+
+    tid(page, "renovate-offer").click()
+    expect(page, "reno-confirm-sheet")
+    expect(page, "reno-cancel")
+    shot(page, "245-renovate-confirm", 0.4)
+
+    tid(page, "reno-cancel").click()
+
+    # the moment, at Renovation III (x1 up to x4): the plaque has dropped in and the count is part-way
+    page = seeded_page(b, star_save(2))
+    settle(page, 2.0)
+    tid(page, "open-upgrades").click()
+    tid(page, "renovate-offer").click()
+    expect(page, "reno-confirm-sheet")
+    tid(page, "reno-confirm").click()
+    expect(page, "moment-reno")
+    expect_text(page, "moment-mult", r"^2x$")
+    shot(page, "246-renovation-moment", 0.05)
+
+    # the end: "Back to work" closes it and the upgrade list opens on the new decor
+    advance(page, 3000)
+    expect(page, "moment-done")
+    tid(page, "moment-done").click()
+    expect(page, "reno-decor-chandelier")
+    shot(page, "247-renovated-list", 0.5)
+
+    # a free gift: tap the box, and shoot the count part-way
+    sv = hood_save("downtown", cash=5e5, vehicle=1, prep=30, ovens=30, counter=30, drivers=14, tables=8, grade=1, footprint=1, sold=4000, heads=HEADS, decor=DECOR)
+    sv.update(lastSavedAt=T0_MS, rewards={"giftShownDay": day_str()})
+    sv["x"] = {"freeGift": {"nextAt": T0_MS, "count": 2, "ready": True}}
+    page = seeded_page(b, sv)
+    settle(page, 2.0)
+    expect(page, "gift-box")
+    tid(page, "gift-box").click()
+    expect(page, "moment-gift")
+    expect_text(page, "moment-cash", r"^\+\$[1-9]")
+    shot(page, "248-gift-moment", 0.1)
+
+    # the cash HUD at an early rate: a one-level shop, a few dollars
+    sv = dict(MID_SAVE, cash=14, active="downtown", scrapbookViewed=8, lastSavedAt=T0_MS, rewards={"giftShownDay": day_str()})
+    sv["shops"] = dict(MID_SAVE["shops"], downtown=shop(prep=1, ovens=1, counter=1, drivers=1, tables=1, sold=30), suburbs=shop(built=False, managed=False), waterfront=shop(built=False, managed=False))
+    sv["seenScenes"] = ["downtown-1", "downtown-2", "downtown-3"]
+    page = seeded_page(b, sv)
+    settle(page, 1.0)
+    expect(page, "cash")
+    shot(page, "249-hud-early-rate", 0.5)

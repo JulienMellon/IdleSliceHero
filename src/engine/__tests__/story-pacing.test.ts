@@ -30,7 +30,7 @@ const won = (s: G.GameState, id: NeighborhoodId): G.GameState => ({ ...s, x: { .
 const after = (id: string) => (scene(id).trigger as { seconds: number }).seconds;
 const ids = (list: { id: string }[]) => list.map((x) => x.id);
 /** Everything in Downtown played, so no Downtown scene is waiting in front of the scene a test is about. */
-const DT = ['downtown-1', 'downtown-1b', 'downtown-1c', 'downtown-2', 'downtown-2b', 'downtown-3', 'downtown-3b', 'downtown-4'];
+const DT = ['downtown-1', 'downtown-1b', 'downtown-1c', 'downtown-2', 'downtown-2b', 'downtown-2c', 'downtown-3', 'downtown-3b', 'downtown-4'];
 
 describe('story pacing (v3.7)', () => {
   it('the first scene after a launch or return plays straight away', () => {
@@ -48,7 +48,7 @@ describe('story pacing (v3.7)', () => {
   });
   it('Downtown’s beat 4 (a pizza count) waits 120 s of play after beat 3 (S45)', () => {
     const dt = withShop(
-      seenUpTo(['downtown-1', 'downtown-1b', 'downtown-1c', 'downtown-2', 'downtown-2b', 'downtown-3'], 500, { 'downtown-3': 400 }),
+      seenUpTo(['downtown-1', 'downtown-1b', 'downtown-1c', 'downtown-2', 'downtown-2b', 'downtown-2c', 'downtown-3'], 500, { 'downtown-3': 400 }),
       'downtown',
       {
         sold: countOf('downtown-4'),

@@ -109,4 +109,10 @@ describe('renoDecorCards', () => {
     expect(cards.every((c) => c.name.length > 0 && !c.name.startsWith('reno.') && c.price > 0 && /^\$/.test(c.label))).toBe(true);
     expect(cards[0].detail).toMatch(/^\+\d+% pizza price$/);
   });
+
+  it('puts the newest level first, so the three new items are in view when the list opens', () => {
+    let g = ok(renovate(game(1e12), 'downtown')).state;
+    g = ok(renovate(g, 'downtown')).state;
+    expect(renoDecorCards(g, 'downtown').map((c) => c.thing)).toEqual(['pendant-lamps', 'vespa', 'herb-box', 'espresso', 'wine-rack', 'chalkboard']);
+  });
 });
