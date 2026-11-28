@@ -255,6 +255,25 @@ Lands in: T3. Placeholders, filled by code: `{shop}` neighbourhood name, `{mult}
 | `scene.downtown-2b.p3.line1` | | | Nonna Rosa | Fancy car. Nobody fancy comes Downtown, cara. Unless they want something. |
 | `scene.downtown-2b.p3.line2` | | | Nonna Rosa | So we bake. If somebody comes, they find us busy. |
 
+### 5.2b downtown-2c
+| key | value |
+| --- | --- |
+| `scene.downtown-2c.title` | The Evidence |
+| `scene.downtown-2c.trigger` | after downtown-2b +92 s |
+| `scene.downtown-2c.meta` | city home · character nonna-rosa · neighborhood downtown · beat interlude |
+
+| key | backdrop | cast | speaker | text |
+| --- | --- | --- | --- | --- |
+| `scene.downtown-2c.p1.caption` | downtown | mr-smith (neutral) | — | A pay phone on the corner. The trench coat dials, a pizza box under his arm. |
+| `scene.downtown-2c.p1.line1` | | | Trench Coat | Agent reporting. Their phone rings all day. I know. I am most of the calls. |
+| `scene.downtown-2c.p1.line2` | | | Trench Coat | Evidence secured. Large pepperoni. Still warm. Taking it in for analysis. |
+| `scene.downtown-2c.p2.line1` | shop | nonna-rosa (happy) | Nonna Rosa | Mr. Smith ordered again, cara. Large pepperoni. Always the large pepperoni. |
+| `scene.downtown-2c.p2.line2` | | | You | He pays in MegaSlice coupons, Nonna. |
+| `scene.downtown-2c.p2.line3` | | | Nonna Rosa | So? The table still wobbles on the other side. |
+| `scene.downtown-2c.p3.caption` | downtown | mr-smith (surprised) | — | Back at the pay phone. The box is empty. There is sauce on the collar. |
+| `scene.downtown-2c.p3.line1` | | | Trench Coat | Analysis complete. HQ, the crust is a problem. A delicious problem. |
+| `scene.downtown-2c.p3.line2` | | | Trench Coat | Nose plugs no longer needed. Requesting more evidence. Daily. |
+
 ### 5.3 downtown-3b
 | key | value |
 | --- | --- |
