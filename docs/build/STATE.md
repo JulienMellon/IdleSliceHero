@@ -11,7 +11,7 @@ codecritic_range_start: 09a19ac   # v5.26 start (v5.25 closed commit)
 cards:                 # todo | running | done | partial | blocked
   E11 done, W7 done, S8 done, T4 done, U8 done, N4 done, U9 done, A7 done
 reviews:               # latest review file per critic, with verdict and counts
-  critic: docs/build/v5.26/review-r1-critic.md (r1 NOT SATISFIED; bug 1 major 0 minor 7; E1 U7)
+  critic: docs/build/v5.26/review-r2-critic.md (r2 SATISFIED; bug 0 major 0 minor 2; U2)
   code:   docs/build/v5.26/review-r1-code.md (r1 APPROVED; blocker/high 0 medium 1 low 9; E5 U2 S1 N1 A1)
   story:  docs/build/v5.26/review-r1-story.md (r1 SATISFIED advisory; bug 0 major 0 minor 3; E1 U1 T1)
   audio:  docs/build/v5.26/review-r1-audio.md (r1 SATISFIED; bug 0 major 0 minor 4; A5)
@@ -50,3 +50,4 @@ next: v5.26 planned; run S15-v5.26.md from wave 1
 - 2026-11-29 S15 r2 S8 partial (C224; D573 needs shop-view nowMs → A7 resumed).
 - 2026-11-29 S15 r2 A7 done (D573 clock; shot 214 unchanged). Verify v5.26-r2.
 - 2026-11-29 S15 verify v5.26-r2 pass (True 0, layout 0; 35 changed). r2 critic + code re-checks launched.
+- 2026-11-29 S15 r2 critic SATISFIED (0 bug, 0 major, 2 minor U: D505 D599). Waiting code.
