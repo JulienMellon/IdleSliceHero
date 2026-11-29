@@ -27,6 +27,8 @@ export interface SceneLine {
   text: string;
   /** The line plays only when this scene has been seen (a manager speaking before or after their hire scene); otherwise the panel plays without it. */
   ifSeen?: string;
+  /** The inverse of `ifSeen`: the line plays only while this scene has NOT been seen (a stand-in line that the later scene replaces). */
+  unlessSeen?: string;
 }
 
 /** One character on stage. */

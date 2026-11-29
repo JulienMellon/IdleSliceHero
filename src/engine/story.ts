@@ -78,7 +78,7 @@ export const gateFacts = (s: GameState): GateFacts => ({
 
 /**
  * Unseen scenes whose triggers pass, in story order (earliest first); main beats come before interludes when both are ready. An interlude with a gate
- * (waterfront-1c waits for the boats, waterfront-1d only while Waterfront has no manager, the head interludes for their head) also waits for it.
+ * (waterfront-1c waits for the boats, the head interludes for their head; waterfront-1d always plays) also waits for it.
  */
 export function pendingScenes(s: GameState, scenes: Scene[]): Scene[] {
   const seen = new Set(s.seenScenes);

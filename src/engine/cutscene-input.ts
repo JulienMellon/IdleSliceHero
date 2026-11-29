@@ -34,9 +34,13 @@ export function sceneHeading(scene: Pick<Scene, 'title' | 'neighborhood' | 'beat
   return `${hoodName(scene.neighborhood)} · ${scene.beat === 'interlude' ? 'Interlude' : `Act ${scene.beat}`}`;
 }
 
-/** The scene as it plays for this save: a line that waits on another scene (`ifSeen`: a manager speaking before their hire scene) is left out until that scene has been seen. */
+/**
+ * The scene as it plays for this save: a line that waits on another scene (`ifSeen`: a manager speaking before their hire scene) is left out until that
+ * scene has been seen; a line with `unlessSeen` is the inverse, left out once that scene has been seen.
+ */
 export function resolveScene(scene: Scene, seenScenes: readonly string[]): Scene {
-  const gone = (l: SceneLine) => l.ifSeen !== undefined && !seenScenes.includes(l.ifSeen);
+  const gone = (l: SceneLine) =>
+    (l.ifSeen !== undefined && !seenScenes.includes(l.ifSeen)) || (l.unlessSeen !== undefined && seenScenes.includes(l.unlessSeen));
   if (!scene.panels.some((p) => p.lines.some(gone))) return scene;
   return { ...scene, panels: scene.panels.map((p) => (p.lines.some(gone) ? { ...p, lines: p.lines.filter((l) => !gone(l)) } : p)) };
 }

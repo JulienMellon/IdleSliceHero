@@ -141,6 +141,7 @@ export function problemsOf(city: CityDef): string[] {
       if (!speakers.has(norm(l.speaker))) at(s.id, `${where}.speaker`, `"${l.speaker}" is not a known speaker of this city`);
       if (l.text.length > MAX_BUBBLE) at(s.id, `${where}.text`, `${l.text.length} characters (max ${MAX_BUBBLE})`);
       if (l.ifSeen && !ids.has(l.ifSeen)) at(s.id, `${where}.ifSeen`, `"${l.ifSeen}" is not a scene of this city`);
+      if (l.unlessSeen && !ids.has(l.unlessSeen)) at(s.id, `${where}.unlessSeen`, `"${l.unlessSeen}" is not a scene of this city`);
     }
   }
   // no cycles in what scenes wait for

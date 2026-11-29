@@ -89,7 +89,12 @@ describe('references between scenes', () => {
         expect(byId.has(id)).toBe(true);
         expect(id).not.toBe(s.id);
       }
-    for (const s of HOME_SCENES) for (const p of s.panels) for (const l of p.lines) if (l.ifSeen) expect(byId.get(l.ifSeen)?.trigger.kind).toBe('manager');
+    for (const s of HOME_SCENES)
+      for (const p of s.panels)
+        for (const l of p.lines) {
+          if (l.ifSeen) expect(byId.get(l.ifSeen)?.trigger.kind).toBe('manager');
+          if (l.unlessSeen) expect(byId.has(l.unlessSeen)).toBe(true);
+        }
   });
   it('the graph has no cycles', () => {
     const state = new Map<string, 'open' | 'done'>();

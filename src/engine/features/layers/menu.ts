@@ -169,11 +169,25 @@ export function zonesView(g: GameState): ZonesView {
   const shop = shopOf(g);
   const fit = cityOf(g).fit;
   const drones = isDrones(g.vehicle, fit);
+  // a city with no menu shop (C154): the map is off and every zone is closed
+  if (!shop) {
+    const closed = ZONES.zones.map((z) => ({
+      id: z.id,
+      name: z.name,
+      distance: z.distance,
+      share: 0,
+      open: false,
+      opensAt: z.footprint,
+      tripSeconds: tripSeconds(g.vehicle, fit) * (drones ? 1 : z.distance),
+      perSecond: 0,
+    }));
+    return { active: false, drones, averageDistance: 0, deliveryRate: 0, zones: closed };
+  }
   const open = openZones(shop);
   const openShare = open.reduce((t, z) => t + z.share, 0);
   const rate = zoneDeliveryRate(shop, g.vehicle, fit);
   return {
-    active: !!shop?.built,
+    active: shop.built,
     drones,
     averageDistance: averageDistance(shop, g.vehicle, fit),
     deliveryRate: rate,
@@ -198,13 +212,15 @@ export function zonesView(g: GameState): ZonesView {
  * keeps the plain menu). Pure; the sim's player sets it, and the menu card can offer it.
  */
 export function bestMix(g: GameState, now: number = g.lastSavedAt): MenuState {
+  const id = hoodOf(g);
   const shop = shopOf(g);
+  if (id === null || !shop) return fresh();
   let best = fresh();
   let bestRate = -1;
   for (let p = 0; p <= 100; p += MENU.searchStep) {
     for (let k = 0; p + k <= 100; k += MENU.searchStep) {
       const t = write(g, { pepperoni: p, knots: k });
-      const rate = shopRevenue(hoodOf(g), shop, g.vehicle, featureMults(t, hoodOf(g), now), cityOf(g));
+      const rate = shopRevenue(id, shop, g.vehicle, featureMults(t, id, now), cityOf(g));
       if (rate > bestRate + 1e-9) {
         best = { pepperoni: p, knots: k };
         bestRate = rate;
