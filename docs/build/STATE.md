@@ -4,9 +4,9 @@ Keep this file under 40 lines. It is the only file the orchestrator edits by han
 
 ```
 version: 5.26                   # v5.25 closed 2026-11-29 at r3 (critic SATISFIED 0 bug 0 major 3 minor U; code APPROVED 29 low; story advisory 6 minor; audio SATISFIED 4 minor)
-step: verify                         # setup | waves | verify | review | fix | close
+step: review                         # setup | waves | verify | review | fix | close
 round: r1              # r1 | r2 | r3
-last_shots: v5.25-r3                # r3 verify: True 0, layout 0 new; 67 changed vs r2
+last_shots: v5.26                # r1 verify: True 0, layout 0 new; 49 changed vs v5.25-r3
 codecritic_range_start: 09a19ac   # v5.26 start (v5.25 closed commit)
 cards:                 # todo | running | done | partial | blocked
   E11 done, W7 done, S8 done, T4 done, U8 done, N4 done, U9 done, A7 done
@@ -41,3 +41,4 @@ next: v5.26 planned; run S15-v5.26.md from wave 1
 - 2026-11-29 S15 W4 S8 follow-up done (storefront sharedReportView, U38). Waiting U8.
 - 2026-11-29 S15 W3 U8 done (S89 → E11 resumed).
 - 2026-11-29 S15 verify v5.26 fail: True 10 errors (192_e4 report coach + 178_u1b goal → E11; 220_u8 story-next → U9), layout 0. 3 new 41 changed.
+- 2026-11-29 S15 verify v5.26 pass (True 0, layout 0; 3 new 49 changed). r1 reviews launched.
