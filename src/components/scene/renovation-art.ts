@@ -226,8 +226,8 @@ export function renoSpots(lay: Layout, set: RenoShop, id: NeighborhoodId, vehicl
 export const GIFT = 'gift';
 /** D588: the gift box is drawn this many times its own size (storefront.tsx), so it reads at phone scale; its footprint below is the drawn one, badge and bob included. */
 export const GIFT_SCALE = 1.5;
-/** The gift box's drawing box on the dining floor: the box and bow 9 either side and 22 up, the "!" badge to 12.4 right (its top pokes 4 above the bow), and the bob's 1.8 above, all at `GIFT_SCALE`. */
-const GIFT_DEF: Def = { mount: 'floor', box: { x0: -9 * GIFT_SCALE, x1: 12.4 * GIFT_SCALE, y0: -(22 + 1.8) * GIFT_SCALE, y1: 1 } };
+/** The gift box's drawing box on the dining floor: the box and bow 9 either side and 22 up at `GIFT_SCALE` (the "!" badge on the lid's corner and the 1.8 bob poke out of it a little). */
+const GIFT_DEF: Def = { mount: 'floor', box: { x0: -9 * GIFT_SCALE, x1: 9 * GIFT_SCALE, y0: -22 * GIFT_SCALE, y1: 1 } };
 const defOf = (set: RenoShop | null, thing: string): Def => (thing === GIFT ? GIFT_DEF : DEFS[`${set}/${thing}`]);
 
 /**
@@ -310,7 +310,7 @@ function spotsOf(lay: Layout, set: RenoShop | null, id: NeighborhoodId, vehicle:
     if (shareOf(door, r) > STATION_MAX || shareOf(mat, r) > STATION_MAX || hits(r, dsign)) return false;
     if (hits(r, door)) return false;
     if (r.x0 < frameL || r.x1 > frameR) return false;
-    // the gift box is never hidden by a person standing before it, nor does it hide one: it keeps off every figure's box (the staff, the order spots and the diners)
+    // the gift box (drawn 1.5x, D588) never covers a head, and no more than a third of the body of a figure standing deeper (the staff, the order spots and the diners)
     if (thing === GIFT && people.some((p) => hits(r, p.head) || (p.y > sortY && hits(r, p.box) && shareOf(p.box, r) > 0.35))) return false;
     // the stations' rects: only the counter's own things stand on the counter's; nothing else may lie over more than a tenth of one
     for (const st of ['prep', 'oven', 'counter'] as const) {
@@ -398,31 +398,38 @@ function spotsOf(lay: Layout, set: RenoShop | null, id: NeighborhoodId, vehicle:
     } else if (mount === 'floor') {
       // the dining floor: the medallion mid-room, the stools in front of the counter, the booth on the window side, the jukebox and the gumball machine toward the door
       const prefX =
-        thing === 'medallion' || thing === 'champagne-tower' || thing === 'anvil-table'
+        thing === 'medallion' || thing === 'champagne-tower'
           ? mid
-          : thing === GIFT
-            ? lay.L + 22
-            : thing === 'stools' || thing === 'conveyor'
-              ? (lay.counter.x0 + lay.counter.x1) / 2
-              : thing === 'booth' || thing === 'couch'
-                ? lay.L + 30
-                : thing === 'bean-bag' || thing === 'vending'
-                  ? lay.L + 14
-                  : thing === 'boiler' || thing === 'piano'
-                    ? lay.R - 16
-                    : lay.door.x0 - (thing === 'gumball' ? 14 : 36);
+          : thing === 'anvil-table'
+            ? lay.L + 46
+            : thing === GIFT
+              ? lay.L + 22
+              : thing === 'stools' || thing === 'conveyor'
+                ? (lay.counter.x0 + lay.counter.x1) / 2
+                : thing === 'booth' || thing === 'couch'
+                  ? lay.L + 30
+                  : thing === 'bean-bag' || thing === 'vending'
+                    ? lay.L + 14
+                    : thing === 'boiler'
+                      ? lay.L + 16
+                      : thing === 'piano'
+                        ? lay.R - 16
+                        : lay.door.x0 - (thing === 'gumball' ? 14 : 36);
       const ys =
         thing === GIFT
           ? [10, 16, 24, 32, 42, 52, 62]
-          : thing === 'medallion' || thing === 'champagne-tower' || thing === 'anvil-table'
-            ? [24, 32, 40, 48]
-            : thing === 'stools' || thing === 'conveyor'
-              ? [54, 50, 46]
-              : thing === 'couch' || thing === 'piano'
-                ? [54, 46, 38, 30]
-                : [12, 18, 26, 34, 44, 54];
+          : thing === 'boiler' || thing === 'anvil-table'
+            ? [92, 86, 80, 74, 68, 62, 54] // D595: against the back wall, out of the walk lanes
+            : thing === 'medallion' || thing === 'champagne-tower'
+              ? [24, 32, 40, 48]
+              : thing === 'stools' || thing === 'conveyor'
+                ? [54, 50, 46]
+                : thing === 'couch' || thing === 'piano'
+                  ? [54, 46, 38, 30]
+                  : [12, 18, 26, 34, 44, 54];
       for (const y of ys)
-        for (const x of range(lay.L + 14, lay.R - 14, 4)) {
+        // the gift box keeps to the window side of the room (its first 70%), so the decor that likes the door side keeps its places
+        for (const x of range(lay.L + 14, thing === GIFT ? lay.L + (lay.R - lay.L) * 0.7 : lay.R - 14, 4)) {
           const [ax, ay] = P(x, y, 0);
           const k = kAt(y) * 1.05;
           cands.push({ ax, ay, k: thing === 'medallion' ? kAt(y) : k, sortY: thing === 'medallion' ? 200 : y, pref: [P(prefX, y)[0], ay - 10] });

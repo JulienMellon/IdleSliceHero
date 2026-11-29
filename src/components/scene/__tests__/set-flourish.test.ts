@@ -18,6 +18,7 @@ import {
   flourishKey,
   flourishLine,
   flourishOn,
+  gameReplaced,
   hoodOfSet,
   seedPlayed,
 } from '../set-flourish';
@@ -136,5 +137,14 @@ describe('the diners cheer', () => {
     expect(seated.backHand[1]).toBe(seated.hand[1]);
     expect(seated.backHand[0]).toBe(-seated.hand[0]);
     expect(eating.hand[1]).toBeGreaterThan(eating.by);
+  });
+});
+
+describe('a load seeds again (C207)', () => {
+  test('a game whose play time is behind the last frame is a different one; one that only ticked on is the same', () => {
+    expect(gameReplaced(-1, 5)).toBe(false);
+    expect(gameReplaced(100, 100.5)).toBe(false);
+    expect(gameReplaced(100, 100)).toBe(false);
+    expect(gameReplaced(100, 40)).toBe(true);
   });
 });

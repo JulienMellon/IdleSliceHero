@@ -8,7 +8,7 @@
 // Everything is drawn in a 393×680 "scene" box that is scaled to cover the available area,
 // anchored to the bottom so the sidewalk and street are always visible (taller screens show more sky).
 import { useNavigation } from 'expo-router';
-import { memo, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactElement } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactElement } from 'react';
 import { Platform, Pressable, ScrollView, View } from 'react-native';
 import Svg, { Circle, G, Path, Rect, Text as SvgText } from 'react-native-svg';
 import { F } from '../theme';
@@ -69,6 +69,7 @@ import {
   flourishKey,
   flourishLine,
   flourishOn,
+  gameReplaced,
   seedPlayed,
   type Flourish,
 } from './scene/set-flourish';
@@ -187,6 +188,8 @@ const barkMemory = new Map<NeighborhoodId, BarkMem>();
 const flourished = new Set<string>();
 /** Set once the loaded save's `setsDone` is in `flourished`: a set completed before the load never celebrates; one completed since does, the first time its shop is seen. */
 let flourishSeeded = false;
+/** The last frame's `playSeconds`: a smaller one means a load replaced the game, and the seed is done again (`gameReplaced`). */
+let flourishPlay = -1;
 
 /** Per-shop character seed (stable crowd per neighbourhood). */
 const seedFor = (id: string) => Array.from(id).reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 997, 7) * 97;
@@ -450,6 +453,20 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
   const giftAt = useMemo(() => giftSpot(lay, id, fin.vehicle, fin.idleShop), [lay, id, fin.vehicle, fin.idleShop]);
   const gift = giftAt && freeGiftReady(game, nowMs) ? giftAt : null;
   const giftNow = gift ? giftPose(clock, stillGift) : null;
+  // M79: the tap button's style and handler are made when the gift, the scene's scale or its place change, not every frame
+  const giftRect = gift?.rect;
+  const giftStyle = useMemo(() => {
+    if (!giftRect) return null;
+    const r = giftTapRect(giftRect, fit.s);
+    return {
+      position: 'absolute' as const,
+      left: fit.ox + (r.x0 + shift) * fit.s,
+      top: fit.oy + r.y0 * fit.s,
+      width: (r.x1 - r.x0) * fit.s,
+      height: (r.y1 - r.y0) * fit.s,
+    };
+  }, [giftRect, fit.s, fit.ox, fit.oy, shift]);
+  const claimGift = useCallback(() => useGame.getState().claimShopGift(), []);
   // D588: the first gift box of a launch says what it is, once
   const giftUp = !!gift;
   useEffect(() => {
@@ -668,7 +685,10 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
     // nothing starts while a refusal, a hello or a milestone line is up (or a cut-scene plays); the rest of the rules are `nextBark`'s
     const g = useGame.getState();
     const wall = gameNow() / 1000;
+    if (g.loaded && gameReplaced(flourishPlay, g.game.playSeconds)) flourishSeeded = false; // C207: a load put another game in the store
+    if (g.loaded) flourishPlay = g.game.playSeconds;
     if (!flourishSeeded && g.loaded) {
+      flourished.clear();
       seedPlayed(flourished, g.game.rewards.setsDone);
       flourishSeeded = true;
     }
@@ -751,7 +771,8 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
     [key, rushTaps, rushBucket, visitAt],
   );
   // back-wall rects the rush pill keeps clear of: the menu board and the ladder's wall props (D406)
-  const pillAvoid = useMemo(() => [...(menuRect(lay) ? [menuRect(lay)!] : []), ...wallRects(placed)], [lay, placed]);
+  const menu = useMemo(() => menuRect(lay), [lay]);
+  const pillAvoid = useMemo(() => [...(menu ? [menu] : []), ...wallRects(placed)], [menu, placed]);
   const badges = badgeModels({ line, auto, managed: shop.managed, next, tapBatch: Game.tapBatch(shop), since });
   // the "tap me" pulse and the miss nudge step on the 7.5 Hz pose clock, 6 levels, so the badge memo holds (M43)
   const poseT = Math.floor(clock * 7.5) / 7.5;
@@ -1077,7 +1098,7 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
                 sceneW={span.x1}
                 x0={span.x0}
                 x={bxs.counter}
-                y={flourishBubbleRect(fText, bxs.counter, by, walls, menuRect(lay)).y}
+                y={flourishBubbleRect(fText, bxs.counter, by, walls, menu).y}
                 text={fText}
                 wall0={walls.x0}
                 wall1={walls.x1}
@@ -1219,25 +1240,7 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
         </Svg>
       </Pressable>
       {/* the free gift's box is tapped here (44 pt at least, over the drawing): a tap claims it and E9's `free_gift_claimed` goes to U7's moment */}
-      {gift &&
-        (() => {
-          const r = giftTapRect(gift.rect, fit.s);
-          return (
-            <Pressable
-              testID="gift-box"
-              accessibilityRole="button"
-              accessibilityLabel="Gift box"
-              onPress={() => useGame.getState().claimShopGift()}
-              style={{
-                position: 'absolute',
-                left: fit.ox + (r.x0 + shift) * fit.s,
-                top: fit.oy + r.y0 * fit.s,
-                width: (r.x1 - r.x0) * fit.s,
-                height: (r.y1 - r.y0) * fit.s,
-              }}
-            />
-          );
-        })()}
+      {giftStyle && <Pressable testID="gift-box" accessibilityRole="button" accessibilityLabel="Gift box" onPress={claimGift} style={giftStyle} />}
       {/* the SCENE_OVERLAYS slot: above the floor and furniture, below the HUD; nothing while the slot is empty */}
       <SceneViewContext.Provider value={overlayView}>
         <SceneOverlays shopId={id} width={cw} height={height} />

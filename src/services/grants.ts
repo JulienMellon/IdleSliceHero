@@ -17,7 +17,7 @@ export interface Grant {
 
 export const FOUNDER_COSMETIC = 'awning-founder';
 
-/** The Starter Pack's cash. A placeholder until E8's fitted number lands (WAVE-NOTES was empty when this was written): about a third of Suburbs' $20K. */
+/** The Starter Pack's cash: E8's fitted 6,667 (about a third of the way to Suburbs, WAVE-NOTES W1 N3/E8), rounded to 7,000. */
 export const STARTER_CASH = 7000;
 
 /** Starter pack ($2.99): $7K cash (E8's fit: about a third of the way to Suburbs), 400 diamonds, a 2x boost for 30 min and the founder awning (card N3). */

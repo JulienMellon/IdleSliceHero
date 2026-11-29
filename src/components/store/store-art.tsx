@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 
 import { C, F } from '../../theme';
-import { BoostIcon, DiamondIcon } from '../icons';
+import { BoostIcon, CoinIcon, DiamondIcon } from '../icons';
 import { AWNING_COLORS, AWNING_VIEW, awningStripes } from './awning-art';
 import type { ProductId } from '../../services/types';
 import type { Chip } from './store-model';
@@ -143,6 +143,7 @@ function AwningGlyph({ size }: { size: number }) {
 }
 
 function ChipIcon({ kind }: { kind: Chip['kind'] }) {
+  if (kind === 'cash') return <CoinIcon size={28} />;
   if (kind === 'diamonds') return <DiamondIcon size={28} />;
   if (kind === 'boost') return <BoostIcon size={28} />;
   return <AwningGlyph size={28} />;

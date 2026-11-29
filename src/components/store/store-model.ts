@@ -78,19 +78,20 @@ export const PRODUCT_ORDER: readonly ProductId[] = ['starter_pack', 'nonnas_plus
 
 /** What a pack holds, shown as a small card (D496): the numbers come from the grant itself, so the art can't drift from what is paid. */
 export interface Chip {
-  kind: 'diamonds' | 'boost' | 'awning';
+  kind: 'cash' | 'diamonds' | 'boost' | 'awning';
   title: string;
   sub: string;
 }
 
 /**
  * The content chips of a bundle: one per thing it gives. A plain diamond pack or Plus has none (its card says it).
- * `income` is the player's cash per second (the rewards' income): the boost chip says what the boost earns at that pace, "about".
+ * The boost chip says it in plain words (D570: no "≈ $" value claim). The cash chip uses `store.starter.item.cash` (D594).
  */
-export function productChips(id: ProductId, income = 0, lookPrices: readonly number[] = ALL_LOOK_PRICES): Chip[] {
+export function productChips(id: ProductId, lookPrices: readonly number[] = ALL_LOOK_PRICES): Chip[] {
   const g = GRANTS[id];
   if (!g.boost && !g.cosmetic) return [];
   const out: Chip[] = [];
+  if (g.cash) out.push({ kind: 'cash', title: t('store.starter.item.cash', { cash: money(g.cash) }), sub: 'Paid when you buy' });
   if (g.diamonds > 0)
     out.push({
       kind: 'diamonds',
@@ -101,16 +102,12 @@ export function productChips(id: ProductId, income = 0, lookPrices: readonly num
           : 'diamonds',
     });
   if (g.boost) {
-    const cash = income * g.boost.hours * 3600;
     out.push({
       kind: 'boost',
       title: `${g.boost.mult}× · ${boostSpan(g.boost.hours)}`,
-      sub:
-        cash > 0
-          ? t('store.chip.boost', { cash: money(cash) })
-          : t('store.chip.boost.plain', {
-              span: g.boost.hours === 24 ? 'a full day' : g.boost.hours < 1 ? `${Math.round(g.boost.hours * 60)} minutes` : `${g.boost.hours} hours`,
-            }),
+      sub: t('store.chip.boost.plain', {
+        span: g.boost.hours === 24 ? 'a full day' : g.boost.hours < 1 ? `${Math.round(g.boost.hours * 60)} minutes` : `${g.boost.hours} hours`,
+      }),
     });
   }
   if (g.cosmetic) out.push({ kind: 'awning', title: 'Founder awning', sub: t('store.chip.awning') });
@@ -180,12 +177,10 @@ export interface RowContext {
   firstUsed: readonly ProductId[];
   /** Rewarded ads taken in the last 7 days. */
   adCount: number;
-  /** Cash per second at the player's pace (the rewards' income). */
-  income: number;
   /** The prices of the looks for sale the player does not own, cheapest first (G121, G123): what "Enough for N looks" counts. The whole catalog when unknown. */
   lookPrices: readonly number[];
 }
-export const NO_CONTEXT: RowContext = { amounts: null, firstUsed: [], adCount: 0, income: 0, lookPrices: ALL_LOOK_PRICES };
+export const NO_CONTEXT: RowContext = { amounts: null, firstUsed: [], adCount: 0, lookPrices: ALL_LOOK_PRICES };
 
 export interface ProductRow {
   id: ProductId;
@@ -250,7 +245,7 @@ export function productRows(prices: Prices, owned: readonly ProductId[], ctx: Ro
       nonna: id === 'starter_pack' ? t('store.starter.nonna') : null,
       base: split ? split.base : null,
       bonus: split && split.bonus > 0 ? t('store.bonus', { n: split.bonus.toLocaleString('en-US') }) : null,
-      chips: productChips(id, ctx.income, ctx.lookPrices),
+      chips: productChips(id, ctx.lookPrices),
       rate: id === 'starter_pack' && starterClaims ? t('store.starter.rate') : null,
       adLine: id === 'nonnas_plus' && ctx.adCount >= 2 ? t('store.plus.ads', { n: ctx.adCount }) : null,
       once: id === 'nonnas_plus' ? t('store.plus.once') : null,
