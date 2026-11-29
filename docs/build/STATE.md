@@ -4,8 +4,8 @@ Keep this file under 40 lines. It is the only file the orchestrator edits by han
 
 ```
 version: 5.25                   # v5.24 closed 2026-11-27 at r3 (critic 0 bug 0 major 6 minor carried; code APPROVED 1 medium U40; story advisory 9 minor)
-step: fix                           # setup | waves | verify | review | fix | close
-round: r1              # r1 | r2 | r3
+step: verify                        # setup | waves | verify | review | fix | close
+round: r2              # r1 | r2 | r3
 last_shots: v5.25                   # r1 verify: True 0, layout 0 new; 226 changed vs v5.24-r3
 codecritic_range_start: afa3189   # v5.25 start (v5.24 closed commit)
 cards:                 # todo | running | done | partial | blocked
@@ -56,3 +56,4 @@ next: S13 stopped at the 5-hour limit mid-wave 4 (tree tsc pass, npm test 4 red 
 - 2026-11-29 S14 r2 N3 done (D594 D570 C213). E10 launched.
 - 2026-11-29 S14 r2 E10 done (no rows in its files; E low rows U42 T147 T148 C203 C154 M75 A45 C179 carry). T3 launched.
 - 2026-11-29 S14 r2 T3 done (S110-S113, D588 pieLine, C177 + copy keys). Waiting S6.
+- 2026-11-29 S14 r2 S6 partial (D587 surfaces, D597, gift footprint; D595 D577 D572 open). Verify v5.25-r2.
