@@ -308,7 +308,7 @@ function listenToShop(s: ReturnType<typeof useGame.getState>) {
     earsHood = id;
     ears.reset();
   }
-  const view = sharedReportView.get(s.game, id, s.game.lastSavedAt); // U38: the scene reads the same second's view
+  const view = sharedReportView.get(s.game, id, s.tickAt); // U38: the scene reads the same second's view
   const shop = s.game.shops[id];
   const heard = ears.step(now, {
     live: true,

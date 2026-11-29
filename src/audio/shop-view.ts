@@ -3,7 +3,7 @@ import type { NeighborhoodId } from '../content/types';
 import type { GameState } from '../engine/game';
 import { reportView, type ReportView } from '../engine/features/service';
 
-/** One `reportView` per shop per wall-clock second (the game tick's stamp, `lastSavedAt`, is what both callers pass). */
+/** One `reportView` per shop per wall-clock second (`nowMs` is the game tick's `tickAt`, which both callers pass and the view is read at). */
 export class ReportViewCache {
   private sec = -1;
   private id: NeighborhoodId | '' = '';
@@ -22,7 +22,7 @@ export class ReportViewCache {
     this.id = id;
     this.city = g.city;
     this.played = g.playSeconds;
-    this.view = this.read(g, id, g.lastSavedAt);
+    this.view = this.read(g, id, nowMs);
     return this.view;
   }
   reset() {
