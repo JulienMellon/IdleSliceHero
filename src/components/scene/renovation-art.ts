@@ -428,8 +428,8 @@ function spotsOf(lay: Layout, set: RenoShop | null, id: NeighborhoodId, vehicle:
                   ? [54, 46, 38, 30]
                   : [12, 18, 26, 34, 44, 54];
       for (const y of ys)
-        // the gift box keeps to the window side of the room (its first 70%), so the decor that likes the door side keeps its places
-        for (const x of range(lay.L + 14, thing === GIFT ? lay.L + (lay.R - lay.L) * 0.7 : lay.R - 14, 4)) {
+        // the gift box in the starter room keeps to its window half, so the decor that likes the door side keeps its places
+        for (const x of range(lay.L + 14, thing === GIFT && lay.fp === 0 ? lay.L + (lay.R - lay.L) / 2 : lay.R - 14, 4)) {
           const [ax, ay] = P(x, y, 0);
           const k = kAt(y) * 1.05;
           cands.push({ ax, ay, k: thing === 'medallion' ? kAt(y) : k, sortY: thing === 'medallion' ? 200 : y, pref: [P(prefX, y)[0], ay - 10] });
@@ -539,7 +539,7 @@ export function fixtureSpots(lay: Layout): FixtureSpots {
     rail: { ...rail, y: P(0, 0, 0)[1] + 6 },
     deck: { x0: lay.L, x1: lay.R },
     room: { x0: lay.L, x1: lay.R },
-    pools: lay.tables.map((tb) => ({ cx: P(tb.x, tb.y)[0], cy: P(tb.x, tb.y)[1], rx: (34 * kAt(tb.y)) / kAt(0) })),
+    pools: lay.tables.map((tb) => ({ cx: P(tb.x, tb.y)[0], cy: P(tb.x, tb.y)[1], rx: (48 * kAt(tb.y)) / kAt(0) })),
     sortY: FIXTURE_SORT,
   };
 }

@@ -46,3 +46,4 @@
 - W5 U7 S14: renovate/buyRenoDecor run from src/components/reno-state.ts (no store action yet; route to E10 to move into game-store.ts). Fixture 244_u7_moments.py (shots 244-249). Unverified for critic: D586, D573, confirm screen at 375 wide, decor icons at 30 pt.
 - R2 U7 S14: T3 to do: rename src/content/hooks.ts:72 giftLine (golden pie's line, D588); add copy keys chapter.pin (C177) and the reno rate-drop line (literal in reno-model.ts).
 - R2 N3 S14: copy key store.chip.boost now unused (T3 deletes); new chip line 'Paid when you buy' is N3's wording, not in the copy tables (T3 to adopt as a key).
+- R2 T3 S14: new keys chapter.pin ({n}), reno.metal.1-3, reno.confirm.resets.rate ({from},{to}), store.chip.cash.sub; BONUS_VIEW.giftLine is now pieLine; waterfront-1d always plays. Open: story.ts:81 stale comment (E).

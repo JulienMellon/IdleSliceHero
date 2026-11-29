@@ -55,3 +55,4 @@ next: S13 stopped at the 5-hour limit mid-wave 4 (tree tsc pass, npm test 4 red 
 - 2026-11-29 S14 r2 A6 done (AU88 AU89 AU91 AU92 AU93 fixed, AU90 partial; Jest only). N3 launched.
 - 2026-11-29 S14 r2 N3 done (D594 D570 C213). E10 launched.
 - 2026-11-29 S14 r2 E10 done (no rows in its files; E low rows U42 T147 T148 C203 C154 M75 A45 C179 carry). T3 launched.
+- 2026-11-29 S14 r2 T3 done (S110-S113, D588 pieLine, C177 + copy keys). Waiting S6.

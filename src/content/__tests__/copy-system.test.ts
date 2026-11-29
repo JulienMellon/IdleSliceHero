@@ -114,8 +114,8 @@ describe('v5.25 copy (card T3, docs/story/COPY-v5.25.md)', () => {
         .sort(),
     );
   });
-  test('the renovation section has its 103 strings, the gift 6 and the ambient beats 13', () => {
-    expect(Object.keys(RENOVATION)).toHaveLength(103);
+  test('the renovation section has its 107 strings, the gift 6 and the ambient beats 13', () => {
+    expect(Object.keys(RENOVATION)).toHaveLength(107);
     expect(Object.keys(FREE_GIFT)).toHaveLength(6);
     expect(Object.keys(AMBIENT)).toHaveLength(13);
   });

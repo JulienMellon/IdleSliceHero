@@ -15,6 +15,10 @@ export interface RenoVars {
   shop: string;
   mult: number;
   numeral: (typeof RENO_NUMERALS)[number];
+  /** Bronze, Silver or Gold (`reno.metal.<level>`). */
+  metal: string;
+  from: string;
+  to: string;
   fixture: string;
   cash: string;
   n: number;
@@ -28,7 +32,9 @@ export const COPY = {
   'reno.confirm.title': 'Renovate {shop}?',
   'reno.confirm.level': 'Renovation {numeral}',
   'reno.confirm.resets.head': 'Starts over',
-  'reno.confirm.resets.1': 'Station levels start over',
+  'reno.confirm.resets.1': 'Station levels go back to 1',
+  // R2 D591: the first-minutes rate line under it; {from} and {to} are rate() strings ("$12/s").
+  'reno.confirm.resets.rate': 'Income {from} → {to} at first',
   'reno.confirm.keeps.head': 'You keep',
   'reno.confirm.keeps.1': 'Your cash',
   'reno.confirm.keeps.2': 'Your whole staff',
@@ -36,7 +42,7 @@ export const COPY = {
   'reno.confirm.keeps.4': 'Decor you’ve already bought',
   'reno.confirm.gains.head': 'You gain',
   'reno.confirm.gains.1': '{mult}x income in {shop}',
-  'reno.confirm.gains.2': 'Plaque {numeral} by the door',
+  'reno.confirm.gains.2': '{metal} plaque by the door',
   'reno.confirm.gains.3': 'New fixture: {fixture}',
   'reno.confirm.gains.4': '{n} new decor items to buy',
   'reno.confirm.cost': 'Cost: {cash}',
@@ -48,9 +54,13 @@ export const COPY = {
   'reno.button.done': 'Back to work',
   'reno.button.maxed': 'Fully renovated',
   // 1.4 Reward banners
-  'reno.banner.1': 'Bronze plaque up! {mult}x income',
-  'reno.banner.2': 'Silver plaque up! {mult}x income',
-  'reno.banner.3': 'Gold plaque up! {mult}x income',
+  'reno.banner.1': 'Bronze plaque up in {shop}! {mult}x income',
+  'reno.banner.2': 'Silver plaque up in {shop}! {mult}x income',
+  'reno.banner.3': 'Gold plaque up in {shop}! {mult}x income',
+  // R2 S111: the plaque's metal, by level (the confirm line and the banner say the same word).
+  'reno.metal.1': 'Bronze',
+  'reno.metal.2': 'Silver',
+  'reno.metal.3': 'Gold',
   // 1.5 Cast barks
   'reno.bark.1': 'So shiny! Don’t worry, I’ll get flour on it soon.',
   'reno.bark.2': 'New paint, same fire. Nobody touches my oven. Still.',

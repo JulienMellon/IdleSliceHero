@@ -97,7 +97,7 @@ export function renoPlan(g: GameState, shop: NeighborhoodId, level: 1 | 2 | 3): 
     level,
     numeral: RENO_NUMERALS[level],
     plaque: t(`reno.plaque.${level}`, { shop: name }),
-    banner: t(`reno.banner.${level}`, { mult: to }),
+    banner: t(`reno.banner.${level}`, { mult: to, shop: name }),
     from: 1,
     to,
     bark: renoBark(g, level),

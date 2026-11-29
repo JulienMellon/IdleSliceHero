@@ -15,7 +15,7 @@ Lands in: T3. Placeholders, filled by code: `{shop}` neighbourhood name, `{mult}
 | `reno.confirm.title` | Renovate {shop}? |
 | `reno.confirm.level` | Renovation {numeral} |
 | `reno.confirm.resets.head` | Starts over |
-| `reno.confirm.resets.1` | Station levels start over |
+| `reno.confirm.resets.1` | Station levels go back to 1 |
 | `reno.confirm.keeps.head` | You keep |
 | `reno.confirm.keeps.1` | Your cash |
 | `reno.confirm.keeps.2` | Your whole staff |
@@ -23,7 +23,7 @@ Lands in: T3. Placeholders, filled by code: `{shop}` neighbourhood name, `{mult}
 | `reno.confirm.keeps.4` | Decor you’ve already bought |
 | `reno.confirm.gains.head` | You gain |
 | `reno.confirm.gains.1` | {mult}x income in {shop} |
-| `reno.confirm.gains.2` | Plaque {numeral} by the door |
+| `reno.confirm.gains.2` | {metal} plaque by the door |
 | `reno.confirm.gains.3` | New fixture: {fixture} |
 | `reno.confirm.gains.4` | {n} new decor items to buy |
 | `reno.confirm.cost` | Cost: {cash} |
@@ -41,9 +41,9 @@ Lands in: T3. Placeholders, filled by code: `{shop}` neighbourhood name, `{mult}
 ### 1.4 Reward banners
 | key | text |
 | --- | --- |
-| `reno.banner.1` | Bronze plaque up! {mult}x income |
-| `reno.banner.2` | Silver plaque up! {mult}x income |
-| `reno.banner.3` | Gold plaque up! {mult}x income |
+| `reno.banner.1` | Bronze plaque up in {shop}! {mult}x income |
+| `reno.banner.2` | Silver plaque up in {shop}! {mult}x income |
+| `reno.banner.3` | Gold plaque up in {shop}! {mult}x income |
 
 ### 1.5 Cast barks
 | key | speaker | text |
@@ -278,7 +278,7 @@ Lands in: T3. Placeholders, filled by code: `{shop}` neighbourhood name, `{mult}
 | key | value |
 | --- | --- |
 | `scene.downtown-3b.title` | Real Bread |
-| `scene.downtown-3b.trigger` | after downtown-3 +200 s |
+| `scene.downtown-3b.trigger` | after downtown-3 +165 s |
 | `scene.downtown-3b.meta` | city home · character nonna-rosa · neighborhood downtown · beat interlude |
 
 | key | backdrop | cast | speaker | text |
@@ -297,7 +297,7 @@ Lands in: T3. Placeholders, filled by code: `{shop}` neighbourhood name, `{mult}
 | key | value |
 | --- | --- |
 | `scene.suburbs-2b.title` | Pizza Practice |
-| `scene.suburbs-2b.trigger` | after suburbs-2 +180 s |
+| `scene.suburbs-2b.trigger` | after suburbs-2 +135 s |
 | `scene.suburbs-2b.meta` | city home · character dale · neighborhood suburbs · beat interlude |
 
 | key | backdrop | cast | speaker | text |
@@ -424,7 +424,7 @@ Lands in: T3. Placeholders, filled by code: `{shop}` neighbourhood name, `{mult}
 | key | value |
 | --- | --- |
 | `scene.waterfront-1d.title` | Don’t Tell Rosa |
-| `scene.waterfront-1d.trigger` | after downtown-4c +540 s, only while Waterfront has no manager |
+| `scene.waterfront-1d.trigger` | after downtown-4c +540 s (always plays, S110) |
 | `scene.waterfront-1d.meta` | city home · character marisol · neighborhood waterfront · beat interlude |
 
 | key | backdrop | cast | speaker | text |
@@ -434,8 +434,8 @@ Lands in: T3. Placeholders, filled by code: `{shop}` neighbourhood name, `{mult}
 | `scene.waterfront-1d.p2.caption` | waterfront | marisol (happy) | — | Marisol takes a slice. Then another. Slowly. |
 | `scene.waterfront-1d.p2.line1` | | | Captain Marisol | Fine. It’s good. Don’t you dare tell her I said so. |
 | `scene.waterfront-1d.p2.line2` | | | You | My lips are sealed, Captain. |
-| `scene.waterfront-1d.p3.line1` | shop | marisol (neutral) | Captain Marisol | Look at this crowd, kid. A shop this busy needs a manager. |
-| `scene.waterfront-1d.p3.line2` | | | Captain Marisol | Hire one, and I’ll make an introduction. I know a fellow. |
+| `scene.waterfront-1d.p3.line1` | shop | marisol (neutral) | Captain Marisol | Look at this crowd, kid. A shop this busy runs on good hands. |
+| `scene.waterfront-1d.p3.line2` | | | Captain Marisol | Keep them fed, and the pier is yours. I know a fellow or two. |
 
 ### 6.7 Ambient beats (one every 3 min between the interludes)
 | key | trigger | shop | kind | speaker | text |

@@ -261,7 +261,7 @@ function Golden({
       </View>
       {gift && !toastUp && (
         <Animated.View testID="golden-gift" pointerEvents="none" style={[styles.gift, { transform: [{ translateX: labelShift }] }]}>
-          <Text style={styles.giftText}>{BONUS_VIEW.giftLine}</Text>
+          <Text style={styles.giftText}>{BONUS_VIEW.pieLine}</Text>
         </Animated.View>
       )}
     </Animated.View>

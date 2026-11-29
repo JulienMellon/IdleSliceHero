@@ -96,7 +96,7 @@ function rateDrop(g: GameState, shop: NeighborhoodId, cost: number): string | nu
   const now = shopEarnings(g, shop);
   const after = shopEarnings(r.state, shop);
   const [a, b] = [rate(now), rate(after)];
-  return after < now && a !== b ? `Income ${a} → ${b} at first` : null;
+  return after < now && a !== b ? t('reno.confirm.resets.rate', { from: a, to: b }) : null;
 }
 
 /** The confirm screen for the shop's next renovation, or null when it has none (fully renovated, or not in the city). */
@@ -127,7 +127,7 @@ export function renoConfirm(g: GameState, shop: NeighborhoodId): ConfirmView | n
       head: t('reno.confirm.gains.head'),
       lines: [
         t('reno.confirm.gains.1', { mult, shop: name }),
-        t('reno.confirm.gains.2', { numeral }),
+        t('reno.confirm.gains.2', { metal: t(`reno.metal.${next}`) }),
         t('reno.confirm.gains.3', { fixture }),
         t('reno.confirm.gains.4', { n: items?.decor.length ?? 3 }),
       ],

@@ -91,7 +91,7 @@ export function productChips(id: ProductId, lookPrices: readonly number[] = ALL_
   const g = GRANTS[id];
   if (!g.boost && !g.cosmetic) return [];
   const out: Chip[] = [];
-  if (g.cash) out.push({ kind: 'cash', title: t('store.starter.item.cash', { cash: money(g.cash) }), sub: 'Paid when you buy' });
+  if (g.cash) out.push({ kind: 'cash', title: t('store.starter.item.cash', { cash: money(g.cash) }), sub: t('store.chip.cash.sub') });
   if (g.diamonds > 0)
     out.push({
       kind: 'diamonds',

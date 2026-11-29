@@ -143,8 +143,8 @@ export const WATERFRONT_SCENES: Scene[] = [
         backdrop: 'shop',
         cast: [{ id: 'marisol', mood: 'neutral' }],
         lines: [
-          { speaker: 'Captain Marisol', text: 'Look at this crowd, kid. A shop this busy needs a manager.' },
-          { speaker: 'Captain Marisol', text: 'Hire one, and I’ll make an introduction. I know a fellow.' },
+          { speaker: 'Captain Marisol', text: 'Look at this crowd, kid. A shop this busy runs on good hands.' },
+          { speaker: 'Captain Marisol', text: 'Keep them fed, and the pier is yours. I know a fellow or two.' },
         ],
       },
     ],

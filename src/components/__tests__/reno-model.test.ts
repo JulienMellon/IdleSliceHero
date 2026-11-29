@@ -72,7 +72,7 @@ describe('renoConfirm', () => {
     expect(c.resets.stations).toEqual(['Prep 40 → 1', 'Ovens 40 → 1', 'Counter 40 → 1', 'Drivers 40 → 1', 'Tables 40 → 1']);
     expect(c.keeps.lines).toEqual(['Your cash', 'Your whole staff', 'Every neighborhood you’ve opened', 'Decor you’ve already bought']);
     expect(c.gains.lines[0]).toBe('2x income in Downtown');
-    expect(c.gains.lines[1]).toBe('Plaque I by the door');
+    expect(c.gains.lines[1]).toBe('Bronze plaque by the door');
     expect(c.gains.lines[2]).toBe('New fixture: Scalloped awning');
     expect(c.gains.lines[3]).toBe('3 new decor items to buy');
   });

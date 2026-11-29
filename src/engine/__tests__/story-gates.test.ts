@@ -21,7 +21,7 @@ const heads = (g: G.GameState, kinds: Partial<Record<'prep' | 'oven' | 'counter'
 
 describe('an interlude with a gate waits for it', () => {
   it('names the gates the content gives', () => {
-    expect(Object.keys(SCENE_GATES).sort()).toEqual(['waterfront-1b', 'waterfront-1c', 'waterfront-1d']);
+    expect(Object.keys(SCENE_GATES).sort()).toEqual(['waterfront-1b', 'waterfront-1c']);
   });
 
   it('waterfront-1b (Gus) waits for the oven head', () => {
@@ -43,10 +43,10 @@ describe('an interlude with a gate waits for it', () => {
     expect(ids(withStars(finn, 0, 1))).not.toContain('waterfront-1c');
   });
 
-  it('waterfront-1d plays only while Waterfront has no manager', () => {
+  it('waterfront-1d always plays, managed or not (S110)', () => {
     const g = stretch(['waterfront-1', 'downtown-4c']);
     expect(ids(g)).toContain('waterfront-1d');
-    expect(ids(shopOf(g, 'waterfront', { managed: true }))).not.toContain('waterfront-1d');
+    expect(ids(shopOf(g, 'waterfront', { managed: true }))).toContain('waterfront-1d');
   });
 
   it('a scene with no gate is unaffected', () => {
@@ -83,7 +83,7 @@ describe('ambient beats', () => {
     expect(dueAmbient({ ...loaded, playSeconds: 400 }).map((b) => b.key)).toEqual(['ambient.wf.2']);
   });
 
-  it('wf.13 (and waterfront-1d) are for a Waterfront with no manager only', () => {
+  it('wf.13 is for a Waterfront with no manager only', () => {
     const last = HOME_AMBIENT[12];
     const g = { ...stretch(['waterfront-1d'], { 'waterfront-1d': 0 }), playSeconds: 1000 };
     expect(dueAmbient(g).map((b) => b.key)).toContain(last.key);

@@ -142,13 +142,13 @@ export const LightPools = memo(function LightPools({ spots }: { spots: string })
     <G>
       <Defs>
         <RadialGradient id="renoPool" cx="50%" cy="50%" r="50%">
-          <Stop offset="0" stopColor="#FFE08A" stopOpacity={0.8} />
-          <Stop offset="0.55" stopColor="#FFD166" stopOpacity={0.4} />
-          <Stop offset="1" stopColor="#FFD166" stopOpacity={0} />
+          <Stop offset="0" stopColor="#FFF3C0" stopOpacity={0.95} />
+          <Stop offset="0.55" stopColor="#FFE08A" stopOpacity={0.6} />
+          <Stop offset="1" stopColor="#FFE08A" stopOpacity={0} />
         </RadialGradient>
       </Defs>
       {list.map(([cx, cy, rx], i) => (
-        <Ellipse key={i} cx={cx} cy={cy} rx={rx} ry={rx * 0.38} fill="url(#renoPool)" />
+        <Ellipse key={i} cx={cx} cy={cy} rx={rx} ry={rx * 0.42} fill="url(#renoPool)" />
       ))}
     </G>
   );

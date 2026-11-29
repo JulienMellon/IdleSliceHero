@@ -15,7 +15,7 @@ export const COPY = {
   'store.starter.ribbon': 'ONE PER OWNER',
   'store.chip.diamonds': 'Enough for {n} shop looks',
   'store.chip.awning': 'Only in this pack',
-  'store.chip.boost': "≈ {cash} at your shop's pace",
+  'store.chip.cash.sub': 'Paid when you buy',
   'store.starter.rate': 'Most diamonds per dollar in the store',
   'store.pack.diamonds_80.title': 'Pinch of Diamonds',
   'store.pack.diamonds_500.title': 'Box of Diamonds',

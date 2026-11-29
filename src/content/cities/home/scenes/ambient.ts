@@ -58,7 +58,7 @@ export const HOME_AMBIENT: readonly AmbientBeat[] = [
 export interface SceneGate {
   /** Not before the boats are open (`boatsOpen`, engine/features/layers/gates.ts). */
   boats?: true;
-  /** Only while this shop has no manager: once it has one, the scene never plays. */
+  /** Only while this shop has no manager: once it has one, the scene never plays (no scene uses it now: S110 made waterfront-1d always play). */
   noManager?: NeighborhoodId;
   /** Only once this shop's head of that kind is hired (the scene speaks as that head). */
   heads?: readonly { shop: NeighborhoodId; kind: HeadKind }[];
@@ -71,7 +71,6 @@ export interface SceneGate {
 export const SCENE_GATES: Readonly<Record<string, SceneGate>> = {
   'waterfront-1b': { heads: [{ shop: 'waterfront', kind: 'oven' }] },
   'waterfront-1c': { boats: true, heads: [{ shop: 'waterfront', kind: 'prep' }] },
-  'waterfront-1d': { noManager: 'waterfront' },
 };
 
 /** What a gate asks of the game, as plain values (the engine builds it from the game state). */
