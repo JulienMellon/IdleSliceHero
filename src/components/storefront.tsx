@@ -96,7 +96,8 @@ import { counterattack } from '../engine/features/counterattack';
 import { coachTargets, hintsAllowed, shopTutorialDone } from '../engine/tutorial';
 import { gainAnchor, ovenGain } from './scene/oven-gain';
 import type { BarkTable } from '../content/cities/types';
-import { reportActive, reportView, symptomAsks } from '../engine/features/service';
+import { reportActive, symptomAsks, type ReportView } from '../engine/features/service';
+import { sharedReportView } from '../audio/shop-view';
 import { jamView } from '../engine/features/layers/shifts';
 import {
   heads as headsFeature,
@@ -277,7 +278,7 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
     momentsKey: '',
   });
   const eventAt = useRef({ sec: -1, ev: null as ReturnType<typeof activeEvent> });
-  const repAt = useRef({ sec: -1, view: null as ReturnType<typeof reportView> | null, live: false });
+  const repAt = useRef({ sec: -1, view: null as ReportView | null, live: false });
   // wall ms when this shop's scene was opened (the scene remounts per shop): the rush hint shows for the start of a visit
   const [visitAt] = useState(() => gameNow());
 
@@ -365,7 +366,7 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
   if (eventAt.current.sec !== nowSec) eventAt.current = { sec: nowSec, ev: activeEvent(nowSec * 1000, game) };
   const evLook = eventLook(eventAt.current.ev, id, running);
   // the shop report once a second too: the cold line's share (step 4) and the symptoms (the workers' poses, the piles, the off-screen cues)
-  if (repAt.current.sec !== nowSec) repAt.current = { sec: nowSec, view: reportView(game, id, game.lastSavedAt), live: reportActive(game, id) };
+  if (repAt.current.sec !== nowSec) repAt.current = { sec: nowSec, view: sharedReportView.get(game, id, game.lastSavedAt), live: reportActive(game, id) };
   const rep = repAt.current.view!;
   // from a shop's first head the scene shows its state: the backlog as piles, the workers' poses, the line and its walk-outs (v5.22)
   const live = repAt.current.live;

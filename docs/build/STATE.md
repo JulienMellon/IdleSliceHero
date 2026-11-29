@@ -38,3 +38,4 @@ next: v5.26 planned; run S15-v5.26.md from wave 1
 - 2026-11-29 S15 W3 N4 done (M71 left by design). U9 launched beside U8.
 - 2026-11-29 S15 W4 U9 done (C219 C220 T140 A41 U27; C151 already). Waiting U8.
 - 2026-11-29 S15 W4 A7 done (AU94; U38 needs index.tsx → U8, storefront → S8 resumed).
+- 2026-11-29 S15 W4 S8 follow-up done (storefront sharedReportView, U38). Waiting U8.

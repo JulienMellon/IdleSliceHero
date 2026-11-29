@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { setGameFocus } from '../audio/director';
 import { CoinLayer } from '@/components/coin-layer';
 import { CoachOverlay } from '@/components/coach/overlay';
 import { useCoachTarget } from '@/components/coach/targets';
