@@ -203,10 +203,9 @@ describe('the goal bar is the next chapter task (U1)', () => {
     expect([g.current, g.target, g.ready]).toEqual([212, 424, false]);
     expect(goalBarLayout(g.current, g.target, g.ready, 351).pct).toBe(0.5);
   });
-  test('the hire comes before the long serve count (D533), and the serve follows once it is hired', () => {
-    const open = stateAt(2, 0, 212);
-    expect(chapterGoal(open)!.label).toBe('Ch 2 \u00B7 Hire Lucia, head baker');
-    expect(chapterGoal(serving(2, 212))!.key).toBe('task.downtown-2.1');
+  test("the bar follows the list's first open row (S89): the serve count first, the hire once the serve is done", () => {
+    expect(chapterGoal(stateAt(2, 0, 212))!.key).toBe('task.downtown-2.1');
+    expect(chapterGoal(stateAt(2, 1))!.label).toBe('Ch 2 \u00B7 Hire Lucia, head baker');
   });
   test("it is the Story tab's own line for the same task, so the bar and the list never disagree", () => {
     for (const g of [stateAt(2, 0, 50), serving(2, 50), stateAt(3, 1, 50), serving(10, 50), stateAt(20, 1, 50)]) {
@@ -227,12 +226,12 @@ describe('the goal bar is the next chapter task (U1)', () => {
     const b = chapterGoal(serving(2, 300))!;
     expect(b.key).toBe(a.key);
     expect(b.label).toBe(a.label);
-    const c = chapterGoal(stateAt(2, 0, 300))!;
+    const c = chapterGoal(stateAt(2, 1))!;
     expect(c.key).not.toBe(a.key);
     expect(c.label).not.toBe(a.label);
   });
   test('D532: a hire or a build shows the cash against its own price, and fills with the cash', () => {
-    const g = chapterGoal({ ...stateAt(2, 0), cash: 12 })!;
+    const g = chapterGoal({ ...stateAt(2, 1), cash: 12 })!;
     expect(g.label).toBe('Ch 2 \u00B7 Hire Lucia, head baker');
     expect(g.text).toBe('$12 / ' + money(headCost('downtown', 'oven')));
     expect([g.current, g.target]).toEqual([12, headCost('downtown', 'oven')]);
@@ -252,7 +251,7 @@ describe('the goal bar is the next chapter task (U1)', () => {
     const g = chapterGoal(serving(2, 212))!;
     expect(g.short).toBe('Ch 2 \u00B7 Serve 424 pies');
     expect(g.tiny).toBe('Ch 2 \u00B7 212/424');
-    const h = chapterGoal(stateAt(2, 0, 212))!;
+    const h = chapterGoal(stateAt(2, 1))!;
     expect(h.short).toBe('Ch 2 \u00B7 Hire Lucia');
     expect(h.tiny).toBe('Ch 2 \u00B7 Hire Lucia');
     expect(shortTask('Serve 424 pies in Downtown', 'Downtown')).toBe('Serve 424 pies');
@@ -438,13 +437,14 @@ describe('a rival row the star gate holds shut (G124)', () => {
   });
 });
 
-describe('the Story list marks the row the goal bar shows (T150, S89)', () => {
-  // the row the list calls the bar's: the flagged one (the bar skipped ahead), else the list's first open task
+describe("the goal bar follows the Story list's first open row (T150, S89)", () => {
+  // the row the bar shows is the list's first open task (S89), so no row carries a mark of its own
   const listPick = (g: G.GameState): string | undefined => {
     const tasks = storyView(g, null).tasks;
-    return (tasks.find((x) => x.next) ?? tasks.find((x) => !x.done))?.key;
+    expect(tasks.some((x) => x.next)).toBe(false);
+    return tasks.find((x) => !x.done)?.key;
   };
-  test("markNext's pick equals the engine's nextTask across every chapter, with each task open in turn and with the first k done", () => {
+  test("the list's first open row equals the engine's nextTask across every chapter, with each task open in turn and with the first k done", () => {
     const bad: string[] = [];
     HOME_CHAPTERS.forEach((c, i) => {
       const n = i + 1;

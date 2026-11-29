@@ -422,7 +422,7 @@ export interface StoryTask {
   shop: NeighborhoodId;
   /** G124: a task the player cannot start yet because a layer's gate is shut ("Earn 2 stars in Suburbs first"); '' when open. Its Go opens that shop's stars. */
   gate: string;
-  /** S89: the goal bar's pick when it is not the first open task of the list (the bar leads with a hire or a rate before a long serve count): the row says so. */
+  /** S89: always false now: the goal bar follows the list's first open row (`nextTask`), so no row needs a mark of its own. Kept for the row's `next` prop. */
   next: boolean;
 }
 
@@ -514,17 +514,6 @@ export function storyTask(g: GameState, task: ChapterTask): StoryTask {
   };
 }
 
-/**
- * S89: flag the row the goal bar shows when the bar skips ahead of the list's first open task, so the two never look like they disagree. The pick is read off the rows
- * already built (C200), by the engine's own rule (`nextTask`: the tutorial's chapter in order, else the first open task that is not a serve count, else the first open one).
- */
-export function markNext(c: Pick<Chapter, 'free'>, kinds: readonly ChapterTask['kind'][], tasks: StoryTask[]): StoryTask[] {
-  const open = tasks.map((row, i) => ({ row, kind: kinds[i] })).filter((x) => !x.row.done);
-  const pick = (c.free ? open[0] : (open.find((x) => x.kind !== 'serve') ?? open[0]))?.row.key;
-  if (!pick || pick === open[0]?.row.key) return tasks;
-  return tasks.map((row) => (row.key === pick && !row.done ? { ...row, next: true } : row));
-}
-
 /** The reward row of a chapter: the scene, plus what the scene opens (the takeover opens Daily and Weekly) and the diamonds. A free chapter (the tutorial's) has no scene to come: its beat has played. */
 function storyReward(g: GameState, c: Chapter, number: number): StoryReward {
   // a free chapter pays nothing (`chapterDiamonds`, which `payChapter` pays by): its row only points on, with no diamonds
@@ -551,11 +540,7 @@ export function storyView(g: GameState, lastSceneEnd: number | null): StoryView 
     // D545: the tutorial's chapter too has Nonna's line and her portrait (its scene opened the game, but the card reads like the other chapters')
     teaser: t(`${c.key}.teaser`, {}, g.city),
     who: scenesById(cityOf(g).scenes).get(c.sceneId)?.character ?? null,
-    tasks: markNext(
-      c,
-      visibleTasks(c).map((task) => task.kind),
-      visibleTasks(c).map((task) => storyTask(g, task)),
-    ),
+    tasks: visibleTasks(c).map((task) => storyTask(g, task)),
     reward: storyReward(g, c, number),
     coming: after && !c.free ? `Coming up \u00B7 Chapter ${number + 1} \u00B7 ${t(`${after.key}.title`, {}, g.city)}` : '',
     wait: ready ? t('chapter.ready', { time: clockText(ready.secondsLeft) }, g.city) : null,

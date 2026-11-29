@@ -8,7 +8,7 @@ import type { NeighborhoodId } from '../../content/types';
 import { HOME_COPY } from '../../content/copy';
 import { HOME_SCENES } from '../../content/scenes/home';
 import { COPY as CHAPTER_COPY } from '../../content/copy/home/chapters';
-import { CHAPTERS_KEY, newChapterSave, saveOf } from '../../engine/chapters';
+import { CHAPTERS_KEY, newChapterSave, nextTask, saveOf } from '../../engine/chapters';
 import * as G from '../../engine/game';
 import { withRivalGate } from '../../engine/features/layers/__tests__/gate-helpers';
 import {
@@ -158,11 +158,12 @@ describe('the chapter whose scene is the takeover', () => {
 });
 
 describe('the row the goal bar picks (S89)', () => {
-  it('is marked when the bar skips ahead of the first open task: chapter 2 leads with the serve count, the bar with the hire', () => {
+  it('is the list’s first open row, so none is marked: chapter 2 leads with the serve count, and so does the bar', () => {
     const v = storyView(midway(), null);
-    expect(v.tasks.map((t) => t.next)).toEqual([false, true, false]);
+    expect(v.tasks.map((t) => t.next)).toEqual([false, false, false]);
+    expect(nextTask(midway())?.task.key).toBe(v.tasks[0].key);
   });
-  it('is not marked in the tutorial chapter, where the list order is the bar order', () => {
+  it('is not marked in the tutorial chapter either', () => {
     const g = withShop({ ...G.newGame(0), seenScenes: ['downtown-1'] }, 'downtown', { sold: 4 });
     expect(storyView(g, null).tasks.some((t) => t.next)).toBe(false);
   });

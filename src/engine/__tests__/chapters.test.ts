@@ -285,7 +285,7 @@ describe('the next shop waits for the chapter (E1b)', () => {
     const s = upTo('suburbs', 'suburbs-2');
     expect(G.buildLock(s, 'waterfront')).not.toBeNull();
     expect(currentChapter(s)).toBe(chapter('suburbs-2'));
-    expect(nextTask(s)?.task.key).toBe(task('suburbs-2', 2).key);
+    expect(nextTask(s)?.task.key).toBe(task('suburbs-2', 1).key); // the list's first open row (S89)
   });
 });
 
@@ -464,10 +464,12 @@ describe('the selectors', () => {
     const rows = chapterTasks(s);
     expect(rows.map((r) => r.task.kind)).toEqual(['serve', 'hire', 'rate']);
     expect(rows[0]).toMatchObject({ current: 100, target: 424, done: false });
-    // the bar shows what the player can act on before the long serve count
-    expect(nextTask(s)?.task.key).toBe('task.downtown-2.2');
+    // the bar follows the list's first open row (S89), the serve count first
+    expect(nextTask(s)?.task.key).toBe('task.downtown-2.1');
     const hired = withShop(s, 'downtown', { heads: { prep: true, oven: true, counter: false } });
-    expect(nextTask(hired)?.task.key).toBe('task.downtown-2.3');
+    expect(nextTask(hired)?.task.key).toBe('task.downtown-2.1');
+    // with the serve done it is the next open row
+    expect(nextTask(withShop(hired, 'downtown', { sold: 424 }))?.task.key).toBe('task.downtown-2.3');
     // with only the serve left it is the serve
     expect(nextTask(saved(hired, { best: { [task('downtown-2', 3).key]: 6 } }))?.task.key).toBe('task.downtown-2.1');
     expect(nextTask(withTasksDone(s))).toBeNull();
