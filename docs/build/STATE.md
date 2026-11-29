@@ -40,3 +40,4 @@ next: v5.26 planned; run S15-v5.26.md from wave 1
 - 2026-11-29 S15 W4 A7 done (AU94; U38 needs index.tsx → U8, storefront → S8 resumed).
 - 2026-11-29 S15 W4 S8 follow-up done (storefront sharedReportView, U38). Waiting U8.
 - 2026-11-29 S15 W3 U8 done (S89 → E11 resumed).
+- 2026-11-29 S15 verify v5.26 fail: True 10 errors (192_e4 report coach + 178_u1b goal → E11; 220_u8 story-next → U9), layout 0. 3 new 41 changed.
