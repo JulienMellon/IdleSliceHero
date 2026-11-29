@@ -666,6 +666,10 @@ export function createMixer(deps: MixerDeps) {
     get track() {
       return current;
     },
+    /** The loop is sounding (a browser that refused `play()` reports false). */
+    musicPlaying() {
+      return !!current && out.playing(musicId(current));
+    },
   };
 }
 

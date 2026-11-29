@@ -359,12 +359,17 @@ export function startAudio() {
   onAudio(handle);
 
   if (Platform.OS === 'web' && typeof document !== 'undefined') {
+    // A browser only lets a sound start inside a gesture it accepts: iOS Safari takes click and touchend, not pointerdown. A refused play() leaves the
+    // loop not playing, so every gesture retries until the loop is sounding, then the listeners go.
+    const events = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const;
     const unlock = () => {
       mixer.unlock();
-      document.removeEventListener('pointerdown', unlock);
       refreshMusic();
+      setTimeout(() => {
+        if (!mixer.musicOn() || mixer.musicPlaying()) for (const e of events) document.removeEventListener(e, unlock, true);
+      }, 300);
     };
-    document.addEventListener('pointerdown', unlock);
+    for (const e of events) document.addEventListener(e, unlock, true);
   }
 
   let lastPlaying = useGame.getState().playing;

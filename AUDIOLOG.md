@@ -4,12 +4,13 @@ The **audiocritic** (`.claude/agents/audiocritic.md`) reviews music, sound effec
 
 **Next ID: AU91.**
 
-## Note for the next session (2026-11-29, Julien): no music on the phone
-- **Report:** sound effects play, music does not. Effects and stingers run on `react-native-audio-api`; music loops and story cues (splash theme, triumphs) run on `expo-audio`. The web build (all expo-audio) plays music fine in a headless run, so the fault is the phone's expo-audio path, probably the two libraries sharing the iOS audio session (`output.native.ts` sets category `ambient`; `startAudio` sets expo-audio's mode).
-- **Asked, not yet answered:** iPhone or Android; Expo Go, dev build or TestFlight; does the splash theme or a triumph (also expo-audio) sound; ring switch position. Proposed a temporary Settings readout of the music player (playing, volume, position, error) to settle it on the device.
-- **Done this session:** music is no longer held back until the first tap on web (`director.ts` boots unlocked; the first pointerdown still retries if the browser refused). This does not fix the phone report.
-- **Julien's decision pending:** two audio libraries cost a shared session, two code paths and no automated phone check. Recommendation: fix this bug first, then plan one library (audio-api for all, music streamed or stored smaller; a decoded 90 s loop is about 33 MB against the 20 MB budget). Write the plan and get approval first (CLAUDE.md: plan mode for design tradeoffs).
-- **To do (Julien, 2026-11-29):** update the GitHub README (`README.md`) next session.
+## Note for the next session (2026-11-29, Julien): no music in the published web test
+- **Report:** in the web test artifacts Claude published, effects play and music does not. So this is the web path (all expo-audio), not the native split I first suspected.
+- **Likely cause:** the music was started from a `pointerdown` listener that removed itself after one press. iOS Safari only unlocks audio on `click` or `touchend`, so the first `play()` was refused (expo-audio's web player then reports not playing) and nothing retried. Effects played because later taps fire them from accepted gestures. Chromium accepts `pointerdown`, which is why headless runs always played.
+- **Fixed (not heard on a phone):** `director.ts` boots unlocked and retries on pointerdown, pointerup, touchend, click and keydown until the loop is sounding (`mixer.musicPlaying()`). Chromium run with the default autoplay policy still plays. Julien to confirm on the phone with the next published build; if it is still silent, add a readout of the music element's state (paused, error) to Settings.
+- **Still true:** a browser cannot start sound with no gesture at all, so "music on open" on web means the first tap. The title card's splash theme is a story cue started once at load; if the browser refuses it, it is not retried.
+- **To do (Julien, 2026-11-29):** update the GitHub README (`README.md`).
+- **Decision, only if native matters:** two audio libraries on a phone build (audio-api for effects, expo-audio for music) share one iOS session; consider one library then. Not needed for the web test.
 
 ## Current state: the music rewrite, closed 2026-11-22 (Julien: "Yes on the music reel music go")
 **Brief (Julien, 2026-11-15):** the instruments at the front "sound like an awful set of bagpipes or maybe horns"; he asked for "a lofi score with jazz chords and swinging drum patterns that create a relaxed groove", across the whole score. It outranks every older line. Code: `tools/audio/compose.py`, `jazz.py`, `palette.py` (the build enforces it).
