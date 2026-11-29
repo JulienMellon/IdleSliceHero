@@ -9,7 +9,7 @@ round: r1              # r1 | r2 | r3
 last_shots: v5.25-r3                # r3 verify: True 0, layout 0 new; 67 changed vs r2
 codecritic_range_start: 09a19ac   # v5.26 start (v5.25 closed commit)
 cards:                 # todo | running | done | partial | blocked
-  E11 done, W7 done, S8 done, T4 done, U8 running, N4 done, U9 done, A7 done
+  E11 done, W7 done, S8 done, T4 done, U8 partial, N4 done, U9 done, A7 done
 reviews:               # latest review file per critic, with verdict and counts
   critic: docs/build/v5.25/review-r3-critic.md (r3 SATISFIED; bug 0 major 0 minor 3; U3)
   code:   docs/build/v5.25/review-r3-code.md (r3 APPROVED; blocker/high 0 medium 0 low 29; E8 U8 S5 T1 N6 A1)
@@ -39,3 +39,4 @@ next: v5.26 planned; run S15-v5.26.md from wave 1
 - 2026-11-29 S15 W4 U9 done (C219 C220 T140 A41 U27; C151 already). Waiting U8.
 - 2026-11-29 S15 W4 A7 done (AU94; U38 needs index.tsx → U8, storefront → S8 resumed).
 - 2026-11-29 S15 W4 S8 follow-up done (storefront sharedReportView, U38). Waiting U8.
+- 2026-11-29 S15 W3 U8 partial (S89 → E11 resumed).
