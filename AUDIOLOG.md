@@ -9,6 +9,7 @@ The **audiocritic** (`.claude/agents/audiocritic.md`) reviews music, sound effec
 - **Asked, not yet answered:** iPhone or Android; Expo Go, dev build or TestFlight; does the splash theme or a triumph (also expo-audio) sound; ring switch position. Proposed a temporary Settings readout of the music player (playing, volume, position, error) to settle it on the device.
 - **Done this session:** music is no longer held back until the first tap on web (`director.ts` boots unlocked; the first pointerdown still retries if the browser refused). This does not fix the phone report.
 - **Julien's decision pending:** two audio libraries cost a shared session, two code paths and no automated phone check. Recommendation: fix this bug first, then plan one library (audio-api for all, music streamed or stored smaller; a decoded 90 s loop is about 33 MB against the 20 MB budget). Write the plan and get approval first (CLAUDE.md: plan mode for design tradeoffs).
+- **To do (Julien, 2026-11-29):** update the GitHub README (`README.md`) next session.
 
 ## Current state: the music rewrite, closed 2026-11-22 (Julien: "Yes on the music reel music go")
 **Brief (Julien, 2026-11-15):** the instruments at the front "sound like an awful set of bagpipes or maybe horns"; he asked for "a lofi score with jazz chords and swinging drum patterns that create a relaxed groove", across the whole score. It outranks every older line. Code: `tools/audio/compose.py`, `jazz.py`, `palette.py` (the build enforces it).
