@@ -62,7 +62,9 @@ def run(ctx):
     try:
         # a few pies short: it finishes within a second of load; shoot while the chip flashes gold with the thank-you and the coins fly
         page = seeded_page(browser, hooks_save(order={"active": {"hood": "suburbs", "target": 1100, "startSold": 3908, "left": 80, "variant": 0}}))
+        quiet_start(page)  # D596: clear the due scene first, so the shot is the chip's gold frame and not the interlude over it
         expect(page, "order-done", 15000)
+        expect(page, "order-reward-done", 3000)
         shot(page, "50-order-success", 0.2)
     except Exception as e:
         report["errors"].append(f"order success shot failed: {e}")

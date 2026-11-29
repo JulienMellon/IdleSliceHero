@@ -3,6 +3,7 @@
 import { MENU } from '../../../content/layers';
 import type { MenuView } from '../../../engine/features/layers/menu';
 import { dressed } from '../../../content/copy';
+import { multiplierText } from '../../multiplier';
 import { COPY } from './copy';
 
 export type RecipeId = 'cheese' | 'pepperoni' | 'knots';
@@ -64,7 +65,7 @@ export function recipeRows(m: Mix, city?: string): RecipeRow[] {
       name: COPY[`menu.${id}.name` as const],
       line: dressed(city, `menu.${id}.line`, COPY[`menu.${id}.line` as const]),
       pct: m[id],
-      price: `Pays ×${r.price}`,
+      price: `Pays ${multiplierText(r.price)}`,
       time: effects.length ? effects.join(' · ') : 'Steady',
       canPlus: stepMix(m, id, 1) !== null,
       canMinus: stepMix(m, id, -1) !== null,
@@ -72,7 +73,7 @@ export function recipeRows(m: Mix, city?: string): RecipeRow[] {
   });
 }
 
-const x2 = (n: number) => `×${(Math.round(n * 100) / 100).toString()}`;
+const x2 = multiplierText;
 
 /** The mix's total effect in one line: what a pizza pays, and the prep and oven speed. */
 export function effectLine(v: Pick<MenuView, 'valueMult' | 'prepRate' | 'ovenRate'>): string {

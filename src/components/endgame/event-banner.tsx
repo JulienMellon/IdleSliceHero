@@ -1,4 +1,4 @@
-// The banner while a weekly event runs (BANNERS stack): "Friday Night Rush!  ×1.5 · 1h 12m". Nothing otherwise: the hour before an event
+// The banner while a weekly event runs (BANNERS stack): "Friday Night Rush!  +50% · 1h 12m" (a whole multiplier reads "×2"; multiplier.ts). Nothing otherwise: the hour before an event
 // is the HUD chip (event-chip.tsx). Repaints once a minute (the text it shows), never per game tick.
 import { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';

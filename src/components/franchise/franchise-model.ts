@@ -6,6 +6,7 @@ import { CITY_ORDER, cityIndex } from '../../content/franchise';
 import { canFranchise, franchiseCount, franchiseGain, multiplierNow, starsOf } from '../../engine/features/franchise';
 import { money } from '../../engine/format';
 import type { GameState } from '../../engine/game';
+import { multiplierText } from '../multiplier';
 
 /** The sheet asks twice (`ask`, then `sure`); the moment is the send-off, and its button is what commits. */
 export type FlowStep = 'ask' | 'sure' | 'moment';
@@ -15,8 +16,8 @@ export const advance = (s: FlowStep): FlowStep | 'commit' => (s === 'ask' ? 'sur
 /** The step a "back" press returns to, or null to close the sheet. The moment cannot be left once reached (the player has said yes twice). */
 export const retreat = (s: FlowStep): FlowStep | null => (s === 'sure' ? 'ask' : s === 'ask' ? null : 'moment');
 
-/** "×1.0", "×2.3": a multiplier to one decimal. */
-export const times = (m: number): string => `×${(Math.round(m * 10) / 10).toFixed(1)}`;
+/** "×1", "×2", "+30%" (×1.3): a multiplier as the player reads it (multiplier.ts). */
+export const times = multiplierText;
 
 export interface SheetView {
   from: string;

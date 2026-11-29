@@ -236,6 +236,20 @@ describe('the sheet', () => {
 });
 
 describe('the strip', () => {
+  test('D573: a walk-out counts as missed, so the line never reads "Missed 0/min" while a customer walks out', () => {
+    const noSymptoms = { prep: null, ovens: null, counter: null, drivers: null, floor: null } as const;
+    const base = { served: 40, missed: 0.3, wanted: 41, state: 'normal' as const };
+    expect(reportLine({ ...base, symptoms: noSymptoms })).toBe('Served 40/min · Missed 0/min');
+    expect(reportLine({ ...base, symptoms: { ...noSymptoms, floor: 'walkout' } })).toBe('Served 40/min · Missed 1/min');
+    expect(reportLine({ ...base, missed: 0, symptoms: { ...noSymptoms, floor: 'walkout' } })).toBe('Served 40/min · Missed 0/min');
+  });
+  test('C201: the strip takes `idle` from its caller (the model stops importing the sidewalk model)', () => {
+    const { g, now } = shortOvens();
+    expect(stripModel(g, 'downtown', now).idle).toBe(false);
+    expect(stripModel(g, 'downtown', now, true).idle).toBe(true);
+    const src = fs.readFileSync(path.join(__dirname, '..', 'report-model.ts'), 'utf8');
+    expect(src).not.toMatch(/sidewalk-model/);
+  });
   test('one line: served and missed a minute, and nothing else', () => {
     only(() => {
       const { g, now } = shortOvens();

@@ -3,13 +3,14 @@ import type { ShiftView } from '../../../engine/features/layers/shifts';
 import { fill } from '../../report/report-model';
 import { mmss } from '../layer-model';
 import { dressed } from '../../../content/copy';
+import { multiplierText } from '../../multiplier';
 import { COPY } from './copy';
 
 type ShiftId = 'day' | 'swing' | 'night';
 const NAME = { day: COPY['layer.industrial.shift.day'], swing: COPY['layer.industrial.shift.swing'], night: COPY['layer.industrial.shift.night'] } as const;
 
 /** "×2": what the shift pays on top of the demand, or '' when it pays the plain price. */
-export const payTag = (valueMult: number): string => (valueMult > 1 ? `×${Math.round(valueMult * 10) / 10}` : '');
+export const payTag = (valueMult: number): string => (valueMult > 1 ? multiplierText(valueMult) : '');
 
 /** The HUD chip: the shift on the clock over the time to the next ("Night ×2" / "6:40"). */
 export function shiftChip(v: Pick<ShiftView, 'name' | 'valueMult' | 'left'>): { rows: [string, string]; label: string } {
@@ -46,7 +47,7 @@ export interface ShiftRow {
   now: boolean;
 }
 
-const x = (n: number) => `×${Math.round(n * 100) / 100}`;
+const x = multiplierText;
 
 /** The sheet's three shift rows in order, the one on the clock marked. */
 export function shiftRows(current: string, shifts: readonly { id: ShiftId; demand: number; value: number }[], city?: string): ShiftRow[] {

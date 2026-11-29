@@ -14,6 +14,7 @@ import { firstHood } from '../../engine/game';
 import { useGame } from '../../store/game-store';
 import { C, F } from '../../theme';
 import { useCoachTarget } from '../coach/targets';
+import { hireOnSidewalk } from '../sidewalk-model';
 import { emitCheer, emitCoin } from '../pulse-bus';
 import { Portrait } from '../portrait/index';
 import { useMotion } from '../scene/clock';
@@ -46,7 +47,7 @@ function ManagerBadge({ hood }: { hood: NeighborhoodId }) {
 }
 
 export const ReportStrip = memo(function ReportStrip({ bottom }: { bottom: number }) {
-  const m = useGame(useShallow((s) => stripModel(s.game, s.game.active, s.tickAt)));
+  const m = useGame(useShallow((s) => stripModel(s.game, s.game.active, s.tickAt, hireOnSidewalk(s.game.shops[s.game.active], s.game.active, cityOf(s.game)))));
   const hood = useGame((s) => s.game.active);
   const target = useCoachTarget(REPORT_TARGET.strip);
   const { width: screenW } = useWindowDimensions();

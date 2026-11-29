@@ -15,6 +15,8 @@ import { Portrait } from './portrait/index';
 import { useMotion } from './scene/clock';
 
 const DAY_KEY = 'slice-empire/title-day';
+/** How long the card stands before it goes by itself (ms): when it was already shown today, and on the first launch of the day (v5.26: 1.5x the old 1.2 / 2 s). A tap skips it. */
+export const TITLE_MS = { seen: 1800, first: 3000 } as const;
 const RAYS = Array.from({ length: 12 }, (_, i) => {
   const a = (i / 12) * Math.PI * 2;
   const b = a + Math.PI / 12;
@@ -44,7 +46,7 @@ export function TitleCard({ onDone }: { onDone: () => void }) {
       .catch(() => null)
       .then((seen) => {
         if (!alive) return;
-        timer = setTimeout(finish, seen === today ? 1200 : 2000);
+        timer = setTimeout(finish, seen === today ? TITLE_MS.seen : TITLE_MS.first);
         AsyncStorage.setItem(DAY_KEY, today).catch(() => {});
       });
     return () => {

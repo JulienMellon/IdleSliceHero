@@ -17,4 +17,4 @@
 - [x] **5. M71.** Split the dev snapshots per city if it stays one import per city (Defaults); otherwise say why. Left: two cities, generator is scripts/test-snapshots.ts (out of scope).
 - [x] **6. T115.** `check-no-test-mode.sh` also greps normal bundles for `test-cheats-v1` and a snapshot string. Run it.
 - [x] **7. T117.** `dev/jumps.ts:53` rebase shifts every wall stamp in every snapshot row; test.
-- [ ] **8. Checks.** `npx tsc --noEmit 2>&1 | tail -3`, `npm test 2>&1 | tail -6`, `bash scripts/check-no-test-mode.sh 2>&1 | tail -3`.
+- [x] **8. Checks.** `npx tsc --noEmit 2>&1 | tail -3`, `npm test 2>&1 | tail -6`, `bash scripts/check-no-test-mode.sh 2>&1 | tail -3`.
