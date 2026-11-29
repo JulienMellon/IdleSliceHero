@@ -9,7 +9,7 @@ round: r1              # r1 | r2 | r3
 last_shots: v5.25-r3                # r3 verify: True 0, layout 0 new; 67 changed vs r2
 codecritic_range_start: 09a19ac   # v5.26 start (v5.25 closed commit)
 cards:                 # todo | running | done | partial | blocked
-  E11 done, W7 done, S8 running, T4 done, U8 todo, N4 running, U9 todo, A7 todo
+  E11 done, W7 done, S8 done, T4 done, U8 running, N4 running, U9 todo, A7 todo
 reviews:               # latest review file per critic, with verdict and counts
   critic: docs/build/v5.25/review-r3-critic.md (r3 SATISFIED; bug 0 major 0 minor 3; U3)
   code:   docs/build/v5.25/review-r3-code.md (r3 APPROVED; blocker/high 0 medium 0 low 29; E8 U8 S5 T1 N6 A1)
@@ -34,3 +34,4 @@ next: v5.26 planned; run S15-v5.26.md from wave 1
 - 2026-11-29 S15 W2 T4 done (C221 S111 fixed; S110 needs unlessSeen, routed to E11).
 - 2026-11-29 S15 W1 E11 done (unlessSeen added for T4; tsc+4261 tests green). S8 launched, T4 resumed.
 - 2026-11-29 S15 W2 T4 done (C221 S110 S111; Unverified S110 S111). N4 launched beside S8.
+- 2026-11-29 S15 W2 S8 done (C207 C218 T151 M70 C154; D481 Unverified). U8 launched beside N4.

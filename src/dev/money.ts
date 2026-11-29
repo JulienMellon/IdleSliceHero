@@ -1,7 +1,7 @@
 // Card X2, the Money section's actions (the rows are in x2-sections.tsx). Pure TS over the store's public API, so a node test can drive them.
 // Free buys and the store's answer are module state elsewhere (engine/game.ts, services/purchases.web.ts); here they are only switched and saved.
 import { earningsPerSecond, setFreeBuys } from '../engine/game';
-import { setTestBuyAnswer } from '../services/purchases.web';
+import { setTestBuyAnswer } from '../services';
 import { useGame } from '../store/game-store';
 import { saveCheats } from './cheat-prefs';
 

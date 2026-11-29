@@ -1,4 +1,6 @@
 /// <reference types="jest" />
+import * as fs from 'fs';
+import * as path from 'path';
 import { MAX_CONCURRENT_BOOSTS } from '../../../content/rewards';
 import * as G from '../../../engine/game';
 import { GRANTS } from '../../../services/grants';
@@ -277,6 +279,19 @@ describe('the store cards (card N1)', () => {
     expect([seen.first('diamonds_80'), seen.first('diamonds_80'), seen.first('diamonds_500')]).toEqual([true, false, true]);
     seen.reset();
     expect(seen.first('diamonds_80')).toBe(true);
+  });
+  test('a Store-tab switch does not re-send pack_card_seen, a Shop close and reopen does (T136)', () => {
+    const seen = createSeenOnce();
+    const cards = ['diamonds_80', 'diamonds_500'];
+    const mount = () => cards.filter((id) => seen.first(id));
+    seen.reset(); // the Shop opens (shop.tsx calls resetPacksSeen once per opening)
+    expect(mount()).toEqual(cards);
+    expect(mount()).toEqual([]); // away to another tab and back: the cards mount again, nothing is sent
+    seen.reset(); // the Shop closes and opens again
+    expect(mount()).toEqual(cards);
+    // the store tab never resets the count itself: only the export, called from shop.tsx
+    const src = fs.readFileSync(path.join(__dirname, '..', 'store-tab.tsx'), 'utf8');
+    expect(src.match(/packsSeen\.reset\(\)/g)).toHaveLength(1);
   });
   test('the Starter card: Nonna, the ribbon, three chips with game units and no struck-through price', () => {
     const r = row('starter_pack');

@@ -16,14 +16,14 @@ The v5.17/v5.18 rows, quoted:
 - Do not touch: `src/store/**` (E11 adds `loadGen`; you only read it), copy.
 
 ## Steps
-- [ ] **1. C207.** `storefront.tsx:688` `gameReplaced` compares E11's store `loadGen`, so forward loads are not missed. Extend the set-flourish test.
-- [ ] **2. C218.** `renovation-art.ts` `surfaceNodes`: recount (pools are G+2 ellipses plus defs) or count the rendered nodes of the memo components.
-- [ ] **3. T151.** Test that the storefront van gap and `RivalScene` placement agree on a scrolled wide shop.
-- [ ] **4. M70.** `night-tint.tsx:48`: `useMemo` `nightFeather` on L, R and frame width.
-- [ ] **5. D481.** MegaSlice store on the far kerb at about 60% scale, shutters visible (Defaults). Run the `cover` check (Q8, `src/components/scene/protected.ts`).
-- [ ] **6. D512.** Clamp every scene bubble inside the 393 pt viewport. Test the clamp at both edges.
-- [ ] **7. D514.** Cold-line guests queue inside the door, clear of the report strip, with a frost tint while cold (≥ 10 pt state cue, README s11). `cover` check.
-- [ ] **8. Checks.** `npx tsc --noEmit 2>&1 | tail -3`, `npm test 2>&1 | tail -6`.
+- [x] **1. C207.** `storefront.tsx:688` `gameReplaced` compares E11's store `loadGen`, so forward loads are not missed. Extend the set-flourish test.
+- [x] **2. C218.** `renovation-art.ts` `surfaceNodes`: recount (pools are G+2 ellipses plus defs) or count the rendered nodes of the memo components.
+- [x] **3. T151.** Test that the storefront van gap and `RivalScene` placement agree on a scrolled wide shop.
+- [x] **4. M70.** `night-tint.tsx:48`: `useMemo` `nightFeather` on L, R and frame width.
+- [x] **5. D481.** MegaSlice store on the far kerb at about 60% scale, shutters visible (Defaults). Run the `cover` check (Q8, `src/components/scene/protected.ts`).
+- [x] **6. D512.** Clamp every scene bubble inside the 393 pt viewport. Test the clamp at both edges.
+- [x] **7. D514.** Cold-line guests queue inside the door, clear of the report strip, with a frost tint while cold (≥ 10 pt state cue, README s11). `cover` check.
+- [x] **8. Checks.** `npx tsc --noEmit 2>&1 | tail -3`, `npm test 2>&1 | tail -6`.
 
 ## Fixtures
 `140_v2`, `09_lategame` (one `--only` run each).

@@ -52,10 +52,11 @@ import { analytics, EVENTS, onGrant, purchases, startServices, type Grant } from
 import { standingGrants } from './standing';
 import type { Station } from '../engine/pipeline';
 import { gameNow, gameSpeed } from '../engine/clock';
+import { TEST_SAVE_KEY } from '../dev/test-mode';
 
 // X1 (v5.19-test): the test build saves under its own keys, so a cheated save can never become a real one. The comparison is written out
 // in full on purpose (src/dev/README.md): the normal build folds it to the v1 keys.
-const SAVE_KEY = process.env.EXPO_PUBLIC_TEST_MODE === '1' ? 'slice-empire/save/test-v1' : 'slice-empire/save/v1';
+const SAVE_KEY = process.env.EXPO_PUBLIC_TEST_MODE === '1' ? TEST_SAVE_KEY : 'slice-empire/save/v1';
 const PREFS_KEY = activePrefsKey();
 // end X1
 

@@ -4,6 +4,7 @@ import { analytics, startAnalytics } from './analytics';
 import { crash, startCrash } from './crash';
 import { EVENTS } from './events';
 import { purchases as rawPurchases, startPurchases } from './purchases';
+export { setTestBuyAnswer, testBuyAnswerOn } from './purchases';
 import { grantBus, privacy } from './runtime';
 import type { Ads, Purchases } from './types';
 
