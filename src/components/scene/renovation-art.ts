@@ -224,8 +224,10 @@ export function renoSpots(lay: Layout, set: RenoShop, id: NeighborhoodId, vehicl
 
 /** The thing the free gift's box is placed as: first of all, so every shop (renovated or not) gives it the same place and the decor goes round it. */
 export const GIFT = 'gift';
-/** The gift box's drawing box: 18 wide, 17 tall, on the dining floor. */
-const GIFT_DEF: Def = { mount: 'floor', box: box(9, 16) };
+/** D588: the gift box is drawn this many times its own size (storefront.tsx), so it reads at phone scale; its footprint below is the drawn one, badge and bob included. */
+export const GIFT_SCALE = 1.5;
+/** The gift box's drawing box on the dining floor: the box and bow 9 either side and 22 up, the "!" badge to 12.4 right (its top pokes 4 above the bow), and the bob's 1.8 above, all at `GIFT_SCALE`. */
+const GIFT_DEF: Def = { mount: 'floor', box: { x0: -9 * GIFT_SCALE, x1: 12.4 * GIFT_SCALE, y0: -(22 + 1.8) * GIFT_SCALE, y1: 1 } };
 const defOf = (set: RenoShop | null, thing: string): Def => (thing === GIFT ? GIFT_DEF : DEFS[`${set}/${thing}`]);
 
 /**
@@ -313,7 +315,9 @@ function spotsOf(lay: Layout, set: RenoShop | null, id: NeighborhoodId, vehicle:
     // the stations' rects: only the counter's own things stand on the counter's; nothing else may lie over more than a tenth of one
     for (const st of ['prep', 'oven', 'counter'] as const) {
       if (st === 'counter' && mount === 'counter') continue;
-      if (shareOf(stRects[st], r) > STATION_MAX || (mount === 'wall' || mount === 'hang' ? hits(r, stRects[st]) : false)) return false;
+      // (the gift box keeps to half the share: the mirrored plan's station rects are not the plain plan's, flipped, to the last unit)
+      if (shareOf(stRects[st], r) > (thing === GIFT ? STATION_MAX / 2 : STATION_MAX) || (mount === 'wall' || mount === 'hang' ? hits(r, stRects[st]) : false))
+        return false;
     }
     // a thing drawn over people must stay off their heads: only people standing deeper than the thing can be covered
     if (mount !== 'wall' && mount !== 'hang' && mount !== 'kitchen') for (const p of heads) if (p.y > sortY && hits(r, p.head)) return false;
@@ -409,7 +413,7 @@ function spotsOf(lay: Layout, set: RenoShop | null, id: NeighborhoodId, vehicle:
                     : lay.door.x0 - (thing === 'gumball' ? 14 : 36);
       const ys =
         thing === GIFT
-          ? [10, 16, 24, 32]
+          ? [10, 16, 24, 32, 42, 52, 62]
           : thing === 'medallion' || thing === 'champagne-tower' || thing === 'anvil-table'
             ? [24, 32, 40, 48]
             : thing === 'stools' || thing === 'conveyor'
@@ -480,6 +484,30 @@ export interface FixtureSpots {
   rail: { x0: number; x1: number; y: number };
   /** The plank deck's room x range. */
   deck: { x0: number; x1: number };
+  /** The room's walls and floor (room x range) for Downtown's wainscot, hardwood floor and brass counter (`surfacesOf`). */
+  room: { x0: number; x1: number };
+  /** One pool of lamp light on the floor per table: centre, half-width (screen units). */
+  pools: { cx: number; cy: number; rx: number }[];
+  /** The painter's depths the pieces sort at (A49): named here, next to `SILL_SORT`, so the storefront holds no magic numbers. */
+  sortY: typeof FIXTURE_SORT;
+}
+
+/** The depths the fixture pieces sort at (larger = further back = drawn first): the floors under everything, then the wall panelling, then the pools of light. */
+export const FIXTURE_SORT = { arch: D - 5, counter: 63.8, deck: 500, wainscot: 499, pools: 498 } as const;
+
+/**
+ * The big surfaces a Downtown renovation changes (D587: levels I to III must read at phone size, so each tier brings one large surface on top of its awning, oven arch and gold sign):
+ * I green wainscot with a gold rail round the walls, II a hardwood floor, III a brass counter front and pools of lamp light on the floor. They stack: III wears all three.
+ */
+export interface Surfaces {
+  wainscot: boolean;
+  floor: boolean;
+  brass: boolean;
+  pools: boolean;
+}
+export function surfacesOf(d: Pick<RenoDress, 'renoSet' | 'renoLevel'>): Surfaces {
+  const on = d.renoSet === 'downtown';
+  return { wainscot: on && d.renoLevel >= 1, floor: on && d.renoLevel >= 2, brass: on && d.renoLevel >= 3, pools: on && d.renoLevel >= 3 };
 }
 
 export function fixtureSpots(lay: Layout): FixtureSpots {
@@ -503,6 +531,9 @@ export function fixtureSpots(lay: Layout): FixtureSpots {
     counter: { x0: cx0, x1: cx1, bandY: P(0, 64, 35)[1], footY: P(0, 64, 0)[1] },
     rail: { ...rail, y: P(0, 0, 0)[1] + 6 },
     deck: { x0: lay.L, x1: lay.R },
+    room: { x0: lay.L, x1: lay.R },
+    pools: lay.tables.map((tb) => ({ cx: P(tb.x, tb.y)[0], cy: P(tb.x, tb.y)[1], rx: (34 * kAt(tb.y)) / kAt(0) })),
+    sortY: FIXTURE_SORT,
   };
 }
 

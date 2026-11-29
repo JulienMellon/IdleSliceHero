@@ -11,16 +11,21 @@ export interface MomentVoice {
   sfx: 'milestone' | 'sparkle';
   gain: number;
   jitter: number;
+  /** A fixed pitch shift in semitones (AU91). */
+  semis?: number;
 }
+
+/** How long the splash theme fades out under the city's bed once play starts, ms (AU90: longer than the 600 ms crossfade, so the card's short stay does not cut the phrase). */
+export const SPLASH_TAIL_MS = 5000;
 
 /**
  * What each moment plays, all from the existing bank (nothing new is rendered).
- * `renovated`: the biggest celebratory effects that stay resident, layered as a pair: the milestone chord (-19 LUFS, peak -6.6) with the sparkle on top.
+ * `renovated`: the biggest celebratory effects that stay resident, layered as a pair: the milestone chord (-19 LUFS, peak -6.6) a major third up (AU91: a purchase's own milestone plays it as recorded) with the sparkle on top.
  * `free_gift_claimed`: the lighter one, the sparkle alone. Two voices at most for any moment, so the pair is the only "stack" the window allows.
  */
 export const MOMENT_SFX: Readonly<Record<Moment, readonly MomentVoice[]>> = {
   renovated: [
-    { sfx: 'milestone', gain: 1, jitter: 0 },
+    { sfx: 'milestone', gain: 1, jitter: 0, semis: 4 },
     { sfx: 'sparkle', gain: 1, jitter: 0.5 },
   ],
   free_gift_claimed: [{ sfx: 'sparkle', gain: 1, jitter: 0.5 }],

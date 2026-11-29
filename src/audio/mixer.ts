@@ -291,12 +291,13 @@ export function createMixer(deps: MixerDeps) {
   }
 
   // ------------------------------------------------------------------------------------------ effects
-  function sfx(id: string, opts: { variant?: number; gain?: number; jitter?: number } = {}) {
+  /** `semis`: a fixed pitch shift in semitones on top of the random `jitter` (AU91: a moment's chord sits above the plain one). */
+  function sfx(id: string, opts: { variant?: number; gain?: number; jitter?: number; semis?: number } = {}) {
     if (!prefs().sound || !unlocked || !appActive) return;
     const n = catalog.sfxCount(id);
     const v = Math.min(n - 1, opts.variant ?? nextVariant(lastVariant.get(id) ?? -1, n, random()));
     lastVariant.set(id, v);
-    const semis = (random() * 2 - 1) * (opts.jitter ?? 1);
+    const semis = (opts.semis ?? 0) + (random() * 2 - 1) * (opts.jitter ?? 1);
     const under = gate.busy(now()) ? SFX_UNDER_STING : 1;
     const key = `${id}/${v}`;
     const oid = sfxId(id, v);

@@ -1,5 +1,5 @@
 // Card A6: the splash theme, the renovation and the free gift. Pure rules, and the splash cue through a real mixer on a recording output.
-import { MOMENT_SFX, MOMENT_WINDOW_MS, MomentGate, RenoWatch, renoTotal, splashStep } from '../moments';
+import { MOMENT_SFX, MOMENT_WINDOW_MS, MomentGate, RenoWatch, SPLASH_TAIL_MS, renoTotal, splashStep } from '../moments';
 import { CROSSFADE_MS, createMixer, type Catalog } from '../mixer';
 import { createSilentOutput, type AudioOutput } from '../output-core';
 
@@ -42,9 +42,13 @@ describe('splash theme', () => {
     mixer.story('splash_theme', true);
     expect(calls).toEqual(['play story:splash_theme']);
     expect(mixer.storyNow?.id).toBe('splash_theme');
-    mixer.stopStory(CROSSFADE_MS);
-    expect(calls).toContain(`stop story:splash_theme ${CROSSFADE_MS}`);
+    mixer.stopStory(SPLASH_TAIL_MS);
+    expect(calls).toContain(`stop story:splash_theme ${SPLASH_TAIL_MS}`);
     expect(mixer.storyNow).toBeNull();
+  });
+
+  it('AU90: the director fades the splash out over a tail longer than the crossfade, since the card is up 1.2 to 2 s', () => {
+    expect(SPLASH_TAIL_MS).toBeGreaterThan(CROSSFADE_MS * 2);
   });
 
   it('is silent with Music off', () => {
@@ -65,6 +69,18 @@ describe('renovation and gift sounds', () => {
     const { calls, mixer } = setup();
     for (const v of MOMENT_SFX.renovated) mixer.sfx(v.sfx, { gain: v.gain, jitter: v.jitter });
     expect(calls).toEqual(['play sfx:milestone/0', 'play sfx:sparkle/0']);
+  });
+
+  it('AU91: the renovation chord is pitched above the plain milestone, which plays as recorded', () => {
+    const rates: number[] = [];
+    const out: AudioOutput = { ...createSilentOutput(), play: (id, o) => void (id === 'sfx:milestone/0' && rates.push(o?.rate ?? 1)) };
+    const mixer = createMixer({ out, catalog: CATALOG, prefs: () => ({ music: true, sound: true }), random: () => 0.5 });
+    mixer.boot({ unlocked: true });
+    mixer.sfx('milestone', { jitter: 0 });
+    const chord = MOMENT_SFX.renovated[0];
+    mixer.sfx(chord.sfx, { gain: chord.gain, jitter: chord.jitter, semis: chord.semis });
+    expect(rates[0]).toBe(1);
+    expect(rates[1]).toBeCloseTo(Math.pow(2, 4 / 12), 5);
   });
 
   it('a plain Collect or cash pop inside 300 ms of a moment (either side) is covered; later ones are not', () => {

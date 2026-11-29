@@ -51,3 +51,4 @@ next: S13 stopped at the 5-hour limit mid-wave 4 (tree tsc pass, npm test 4 red 
 - 2026-11-28 S14 r2 E9 done (C209 C210 G125 fixed, tests only; G124 -> U7 goal-model). E8 launched.
 - 2026-11-28 S14 r2 U7 partial (G124 D588 D589-D593 + 10 more fixed; 4230 green). Routed: C212 D573 -> E8; D597 + D587 -> S6; giftLine rename, chapter.pin, rate-drop copy key -> T3 (queued). Unverified: D588 D589 D590 D593 D596.
 - 2026-11-28 S14 r2 E8 done (C211 C212; D573 no engine change). A6 launched.
+- 2026-11-29 S14 S6 and A6 r2 died at the 5-hour limit mid-run (tree tsc pass). Resumed.

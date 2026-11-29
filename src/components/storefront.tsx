@@ -49,12 +49,13 @@ import { VISITOR_LOOK, cameoGeom, sayLines, visitLine, visitShown, visitTagLabel
 import { CHIP_RISE, CHIP_SECONDS, bounceStep, bounceTransforms, clearPillX, confettiStep, ladderProps, menuRect, wallRects, type Placed } from './scene/ladder';
 import { ChalkSign, DoorLeaf, Doormat, FrontWall, Planter, RoomShell, SceneOverlays, StreetProp } from './scene/room';
 import { FasciaSign } from './scene/facade';
-import { SILL_SORT, fixtureSpots, giftSpot, hasFixture, renoDressOf, renoSpots } from './scene/renovation-art';
+import { GIFT_SCALE, SILL_SORT, fixtureSpots, giftSpot, hasFixture, renoDressOf, renoSpots, surfacesOf } from './scene/renovation-art';
 import { GiftBox } from './scene/gift-box';
 import { giftPose, giftTapRect } from './scene/gift';
 import { freeGiftReady } from '../engine/features/free-gift';
 import { showGiftHintOnce } from './gift-hint';
 import { ChromeCounter, OvenArch, PlankDeck, RopeRail, RenoDecor } from './scene/renovation-props';
+import { BrassCounter, HardwoodFloor, LightPools, Wainscot } from './scene/renovation-surfaces';
 import { fasciaSignBox, overlaySpan, slideInto, visibleSpan } from './scene/viewport';
 import {
   CREST_R,
@@ -144,9 +145,6 @@ import { emitCoin } from './pulse-bus';
 import { BADGE_R, COIN_FLIGHT, badgeAt, badgeModels, badgeRowY, badgeXs, MIN_TAP_PT, placePops, popsCover, stationAt, stationRects } from './scene/stations';
 import { coachReporter, type CoachInput } from './scene/coach-rects';
 import { registerTarget } from './coach/targets';
-
-/** D588: the gift box is drawn this many times its scene size, so it reads at phone scale (its tap target is 44 pt at least either way). */
-const GIFT_SCALE = 1.5;
 
 export { CURB_Y, SCENE_H, sceneFit, sceneFrame, sceneView } from './scene/projection';
 
@@ -1314,11 +1312,19 @@ function renovationPieces(lay: Layout, fin: FurnitureInputs): { y: number; el: R
   const out: { y: number; el: ReactElement }[] = [];
   if (fin.renoSet === '' || fin.renoLevel === 0) return out;
   const fx = fixtureSpots(lay);
+  const sy = fx.sortY;
+  const sf = surfacesOf(fin);
   if (hasFixture(fin, 'oven-arch'))
-    fx.arches.forEach((a, i) => out.push({ y: D - 5, el: <OvenArch key={`arch${i}`} cx={a.cx} top={a.top} bottom={a.bottom} w={a.w} /> }));
-  if (hasFixture(fin, 'chrome-counter')) out.push({ y: 63.8, el: <ChromeCounter key="apron" {...fx.counter} /> });
-  if (hasFixture(fin, 'plank-deck')) out.push({ y: 500, el: <PlankDeck key="deck" {...fx.deck} /> });
+    fx.arches.forEach((a, i) => out.push({ y: sy.arch, el: <OvenArch key={`arch${i}`} cx={a.cx} top={a.top} bottom={a.bottom} w={a.w} /> }));
+  if (hasFixture(fin, 'chrome-counter')) out.push({ y: sy.counter, el: <ChromeCounter key="apron" {...fx.counter} /> });
+  if (hasFixture(fin, 'plank-deck')) out.push({ y: sy.deck, el: <PlankDeck key="deck" {...fx.deck} /> });
   if (hasFixture(fin, 'rope-rail') && !fin.idleShop) out.push({ y: SILL_SORT, el: <RopeRail key="rail" {...fx.rail} /> });
+  // Downtown's big surfaces (D587): wainscot (I), hardwood floor (II), brass counter and lamp pools (III)
+  if (sf.wainscot) out.push({ y: sy.wainscot, el: <Wainscot key="wainscot" {...fx.room} /> });
+  if (sf.floor) out.push({ y: sy.deck, el: <HardwoodFloor key="floor" {...fx.room} /> });
+  if (sf.pools)
+    out.push({ y: sy.pools, el: <LightPools key="pools" spots={fx.pools.map((p) => `${p.cx.toFixed(1)},${p.cy.toFixed(1)},${p.rx.toFixed(1)}`).join(';')} /> });
+  if (sf.brass) out.push({ y: sy.counter, el: <BrassCounter key="brass" {...fx.counter} /> });
   const bought = new Set(fin.renoDecor.split(',').filter(Boolean));
   for (const p of renoSpots(lay, fin.renoSet, fin.id, fin.vehicle, fin.idleShop))
     if (bought.has(p.thing))

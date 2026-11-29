@@ -25,6 +25,7 @@ import {
   renoDressOf,
   renoPlaqueRect,
   renoSpots,
+  surfacesOf,
   thingOf,
 } from '../renovation-art';
 import { shopLayout } from '../shop-layout';
@@ -184,5 +185,28 @@ describe('the plaque and the fixtures', () => {
     expect(f.counter.footY).toBeGreaterThan(f.counter.bandY + 9);
     expect(f.rail.x1).toBeGreaterThan(f.rail.x0 + 36);
     expect(f.deck).toEqual({ x0: draw.L, x1: draw.R });
+  });
+});
+
+describe("Downtown's big surfaces (D587)", () => {
+  const at = (renoLevel: number, renoSet: RenoShop | '' = 'downtown') => surfacesOf({ renoSet, renoLevel });
+  test('each level brings one more large surface and they stack: wainscot, hardwood floor, brass counter with lamp pools', () => {
+    expect(at(0)).toEqual({ wainscot: false, floor: false, brass: false, pools: false });
+    expect(at(1)).toEqual({ wainscot: true, floor: false, brass: false, pools: false });
+    expect(at(2)).toEqual({ wainscot: true, floor: true, brass: false, pools: false });
+    expect(at(3)).toEqual({ wainscot: true, floor: true, brass: true, pools: true });
+  });
+  test('only Downtown wears them', () => {
+    for (const set of ART.filter((x) => x !== 'downtown')) expect(at(3, set)).toEqual({ wainscot: false, floor: false, brass: false, pools: false });
+  });
+  test('the pieces have a pool per table, 6 pt or more wide, and sort floor, wainscot, pools, counter from the back', () => {
+    const { draw } = shopLayout('downtown', lv(3, 100), CITIES.home);
+    const f = fixtureSpots(draw);
+    expect(f.pools).toHaveLength(draw.tables.length);
+    for (const p of f.pools) expect(p.rx).toBeGreaterThan(6);
+    expect(f.room).toEqual({ x0: draw.L, x1: draw.R });
+    expect(f.sortY.deck).toBeGreaterThan(f.sortY.wainscot);
+    expect(f.sortY.wainscot).toBeGreaterThan(f.sortY.pools);
+    expect(f.sortY.pools).toBeGreaterThan(f.sortY.counter);
   });
 });

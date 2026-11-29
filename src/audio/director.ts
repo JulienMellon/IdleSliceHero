@@ -13,11 +13,11 @@ import { useGame } from '../store/game-store';
 import { onAudio, type AudioEvent } from './bus';
 import { DUCK, EXCLUSIVE_CUES, PurchaseChain, VoiceLimiter, audioHood, collectSize, musicFor, panelCue, SCENE_INDEX } from './logic';
 import { MUSIC, SFX, STINGS, STORY, type SfxId, type StoryCueId } from './manifest';
-import { createMixer, CROSSFADE_MS, type Catalog, type Mixer } from './mixer';
-import { MOMENT_SFX, MomentGate, RenoWatch, renoTotal, splashStep, type Moment } from './moments';
+import { createMixer, type Catalog, type Mixer } from './mixer';
+import { MOMENT_SFX, MomentGate, RenoWatch, SPLASH_TAIL_MS, renoTotal, splashStep, type Moment } from './moments';
 import { createOutput } from './output';
 import { useAudioPrefs } from './prefs';
-import { EARS, ShopEars } from './shop-ears';
+import { EARS, ShopEars, earVoice } from './shop-ears';
 
 const SKIP_FADE_MS = 400;
 const STING_OUT_MS = 150; // a scene's first panel clears gameplay stingers (AU27)
@@ -253,7 +253,7 @@ let splashStarted = false;
 /** A renovation or a free gift sounds: its voices from the bank, together, and the window opens so no third sound lands on them. */
 function playMoment(m: Moment) {
   moments.open(Date.now());
-  for (const v of MOMENT_SFX[m]) mixer.sfx(v.sfx, { gain: v.gain, jitter: v.jitter });
+  for (const v of MOMENT_SFX[m]) mixer.sfx(v.sfx, { gain: v.gain, jitter: v.jitter, semis: v.semis });
 }
 
 /** The splash theme plays while the title card shows and fades out, into the city's bed, when play starts (it needs Music on, like every story cue). */
@@ -264,7 +264,8 @@ function followSplash(s: ReturnType<typeof useGame.getState>) {
     mixer.story('splash_theme', true);
   } else if (step === 'end') {
     splashStarted = false;
-    if (mixer.storyNow?.id === 'splash_theme') mixer.stopStory(CROSSFADE_MS);
+    // AU90: the card is up 1.2 to 2 s, so the cue is not cut at the crossfade: the bed comes back at once and the theme fades out under it
+    if (mixer.storyNow?.id === 'splash_theme') mixer.stopStory(SPLASH_TAIL_MS);
   }
 }
 
@@ -281,6 +282,7 @@ function listenToShop(s: ReturnType<typeof useGame.getState>) {
   const now = Date.now();
   if (now - earsAt < EARS.pollMs) return;
   earsAt = now;
+  if (moments.covers(now)) return; // AU92: a renovation or a gift owns its 300 ms; the ear looks again a second later
   const id = s.game.active;
   if (!s.loaded || s.playing || s.offline || !useAudioPrefs.getState().sound || !mixer.appActive || !reportActive(s.game, id)) {
     ears.reset();
@@ -301,7 +303,7 @@ function listenToShop(s: ReturnType<typeof useGame.getState>) {
     sold: shop.sold,
     order: newestOrder(shop.line.departures),
   });
-  for (const sound of heard) mixer.sfx(sound, { jitter: 0 });
+  for (const sound of heard) mixer.sfx(sound, earVoice(sound, Math.random));
 }
 
 /** The id of the newest delivery on the road (driver departures take ids in order), 0 when none. */
