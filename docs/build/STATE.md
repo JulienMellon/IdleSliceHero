@@ -4,14 +4,14 @@ Keep this file under 40 lines. It is the only file the orchestrator edits by han
 
 ```
 version: 5.26                   # v5.25 closed 2026-11-29 at r3 (critic SATISFIED 0 bug 0 major 3 minor U; code APPROVED 29 low; story advisory 6 minor; audio SATISFIED 4 minor)
-step: review                         # setup | waves | verify | review | fix | close
-round: r1              # r1 | r2 | r3
+step: fix                         # setup | waves | verify | review | fix | close
+round: r2              # r1 | r2 | r3
 last_shots: v5.26                # r1 verify: True 0, layout 0 new; 49 changed vs v5.25-r3
 codecritic_range_start: 09a19ac   # v5.26 start (v5.25 closed commit)
 cards:                 # todo | running | done | partial | blocked
   E11 done, W7 done, S8 done, T4 done, U8 done, N4 done, U9 done, A7 done
 reviews:               # latest review file per critic, with verdict and counts
-  critic: docs/build/v5.25/review-r3-critic.md (r3 SATISFIED; bug 0 major 0 minor 3; U3)
+  critic: docs/build/v5.26/review-r1-critic.md (r1 NOT SATISFIED; bug 1 major 0 minor 7; E1 U7)
   code:   docs/build/v5.26/review-r1-code.md (r1 APPROVED; blocker/high 0 medium 1 low 9; E5 U2 S1 N1 A1)
   story:  docs/build/v5.26/review-r1-story.md (r1 SATISFIED advisory; bug 0 major 0 minor 3; E1 U1 T1)
   audio:  docs/build/v5.26/review-r1-audio.md (r1 SATISFIED; bug 0 major 0 minor 4; A5)
@@ -42,3 +42,4 @@ next: v5.26 planned; run S15-v5.26.md from wave 1
 - 2026-11-29 S15 W3 U8 done (S89 → E11 resumed).
 - 2026-11-29 S15 verify v5.26 fail: True 10 errors (192_e4 report coach + 178_u1b goal → E11; 220_u8 story-next → U9), layout 0. 3 new 41 changed.
 - 2026-11-29 S15 verify v5.26 pass (True 0, layout 0; 3 new 49 changed). r1 reviews launched.
+- 2026-11-29 S15 r1 gate: code APPROVED, critic NOT SATISFIED (G126 bug franchise multiplier, 7 minor). Fix round r2: U8 + E11, then U9.

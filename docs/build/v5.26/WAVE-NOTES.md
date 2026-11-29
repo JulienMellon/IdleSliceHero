@@ -12,3 +12,4 @@
 - W3 U8 S15: src/components/multiplier.ts multiplierText (×2, +50%, no decimal point); drawer reads "+50% prep & counter". title-card TITLE_MS {seen:1800, first:3000}. index.tsx setGameFocus wired (U38 complete). stripModel(g,id,now,idle). D573 D586 D505 already in code (tests/fixture asserts). D596 fixed. S89 routed to E11 (chapters.ts nextTask, rewards-model.ts markNext). Unverified: D586 (227b doesn't frame the tab strip), D505 (81), D573 (214).
 - W4 E11 S15: S89 — nextTask = first open row; markNext deleted (StoryTask.next always false). Report coach now lights only when 'report' is the first open row (check in play).
 - W5 E11 S15: verify fixes — chapters.ts coachTask(g) (old pick) for reportCoachStarts; markNext marks the first open row (story-next back); 178_u1b save marks downtown-2.1 done.
+- W r2 S15: multiplier rule revised for G126: below ×2 fractional → +N%; ×2 and above → whole ×N; same unit on both sides of a from→to.
