@@ -26,7 +26,7 @@ import { SceneDefs } from './scene/defs';
 import { FRONT_ROW_Y, LEDGE_Y, PROP_Y, SIGN_Y, STOOL_Y, TREE_Y, moreTagRect, waitTagRect, type Layout } from './scene/layout';
 import { seatPalette } from './scene/palette';
 import { GUEST_SHIRTS, HAIR_COLORS, hash32, Person } from './scene/people';
-import { CURB_Y, D, INK, P, drawShift, openScroll, sceneToScreen, sceneView, screenToScene } from './scene/projection';
+import { CURB_Y, D, INK, P, SCENE_H, drawShift, openScroll, sceneToScreen, sceneView, screenToScene } from './scene/projection';
 import { plainOf } from './scene/layout-space';
 import { Flip } from './scene/primitives';
 import { ScrollCues } from './scroll-cues';
@@ -79,7 +79,9 @@ import { SceneViewContext } from './scene/view-context';
 import { gameNow } from '../engine/clock';
 import { publishProtected } from './scene/protected';
 import { floorYFor, liftLayout, stripTop } from './scene/strip-clear';
-import { trafficFor } from './scene/street-props';
+import { trafficFor, vanOpacity } from './scene/street-props';
+import { RIVAL_SHOP, rivalRect } from './layers/rival/rival-model';
+import { rivalPlace } from './scene/viewport';
 import { rivalOpen } from '../engine/features/layers/rival';
 import { Car, CARS, Cloud, ParkedVehicle, Sidewalk, sidewalkItems, Street } from './scene/street';
 import { buildCast, sidewalkOf } from './scene/cast';
@@ -300,6 +302,8 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
   const worldT = shift ? `translate(${shift} 0)` : undefined;
   const view = sceneView(width, height, sceneFrame);
   const fit = view.fit;
+  // what is on screen of a wide shop's drawing (scene/viewport.ts): the shop's bubbles and its name plate stay inside it, 12 pt from the edge (D511, D512; D597: so are the cash pops, in a scrolled shop the screen's edge, not the drawing's)
+  const span = visibleSpan(view.scrolls, scrollX.current, width, fit, shift, { x0: frame.x0, x1: frame.x0 + frame.width });
   // the drawing's own width on the screen: the screen's, unless the frame is wider (then it sits in a scroll view this wide)
   const cw = view.contentW;
   const driftSpan = sceneFrame.width + 200;
@@ -410,9 +414,9 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
     (d) => Math.max(0, d.left - tickSince),
     (d) => carriers.get(d.id) ?? null,
     P(lay.staff[0] + 12, 70, 78, frame),
-    frame.x0 + frame.width,
+    span.x1,
     [],
-    frame.x0,
+    span.x0,
   ).map((q) => q.rect);
   // U4: while Nonna's coach is up the scene says nothing else (tutorial.ts `hintsAllowed`)
   const hints = hintsAllowed(game);
@@ -533,10 +537,10 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
   }, [lay]);
   const bounceNow = mem.current.bounce ? bounceStep(clock - mem.current.bounce.at) : -1;
   const bouncing = bounceNow >= 0 ? mem.current.bounce!.st : null;
-  // what is on screen of a wide shop's drawing (scene/viewport.ts): the shop's bubbles and its name plate stay inside it, 12 pt from the edge (D511, D512)
-  const span = visibleSpan(view.scrolls, scrollX.current, width, fit, shift, { x0: frame.x0, x1: frame.x0 + frame.width });
   // the overlays' own span (viewport.ts `overlaySpan`): a context object that changes only when the shop moves a whole point, read by the jam's label alone (U25)
   const ovSpan = overlaySpan(view.scrolls, scrollX.current, width, cw);
+  const rivalIsOpen = rivalOpen(game, id);
+  const rivalBox = rivalIsOpen ? rivalRect(rivalPlace(fit, SCENE_H, ovSpan, RIVAL_SHOP)) : null;
   const overlayView = useMemo(() => (ovSpan ? { x0: ovSpan.x0, x1: ovSpan.x1 } : null), [ovSpan?.x0, ovSpan?.x1]); // eslint-disable-line react-hooks/exhaustive-deps -- the primitives are the deps
   const signBox = fasciaSignBox(plainOf(lay), nd.name);
   const signC = lay.mirrored ? 2 * frame.vanishX - signBox.fcx : signBox.fcx;
@@ -998,12 +1002,15 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
               })()}
             {rep.state === 'cold' && <ColdFrost x={frame.x0 - 20} w={frame.width + 40} frontY={frontY} />}
           </G>
-          {trafficFor(CARS, rivalOpen(game, id)).map((c, i) => {
+          {trafficFor(CARS, rivalIsOpen).map((c, i) => {
             const dir = c.lane === 0 ? -1 : 1;
             const raw = (c.offset + clock * c.speed) % driftSpan;
             const x = dir === 1 ? raw - 100 : sceneFrame.width + 100 - raw;
+            // D572: the rival's van keeps out of the rival shop's segment (its own sign reads the same word)
+            const alpha = c.megaslice ? vanOpacity(x, rivalBox) : 1;
+            if (alpha <= 0) return null;
             return (
-              <G key={i} transform={`translate(${x} ${c.lane === 0 ? CURB_Y + 30 : CURB_Y + 70}) scale(0.86)`}>
+              <G key={i} opacity={alpha} transform={`translate(${x} ${c.lane === 0 ? CURB_Y + 30 : CURB_Y + 70}) scale(0.86)`}>
                 <Car x={0} y={0} color={c.color} kind={c.kind} dir={dir as 1 | -1} />
               </G>
             );
@@ -1229,8 +1236,8 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
               </G>
             )}
             <DeparturePops
-              sceneW={frame.x0 + frame.width}
-              x0={frame.x0}
+              sceneW={span.x1}
+              x0={span.x0}
               deps={line.departures}
               left={(d) => leftNow(d.left)}
               anchor={(d) => carriers.get(d.id) ?? null}

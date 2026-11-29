@@ -4,7 +4,7 @@ import { HOME_CHAPTERS } from '../../content/cities/home/chapters';
 import { cityOf } from '../../content/cities';
 import { CITY_NAME } from '../../content/cities/home/data';
 import { HOME_SCENES } from '../../content/scenes/home';
-import { CHAPTERS_KEY, newChapterSave } from '../../engine/chapters';
+import { CHAPTERS_KEY, newChapterSave, nextTask } from '../../engine/chapters';
 import { count, goalAmount, money, pizzas } from '../../engine/format';
 import * as G from '../../engine/game';
 import { withRivalGate } from '../../engine/features/layers/__tests__/gate-helpers';
@@ -37,6 +37,7 @@ import {
   withoutShop,
   tasksParamTab,
 } from '../goal-model';
+import { chipWidth } from '../layers/layer-model';
 import { storyView } from '../rewards-model';
 const lum = (hex: string) => {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
@@ -411,5 +412,53 @@ describe('a rival row the star gate holds shut (G124)', () => {
     const row = storyView(g, null).tasks.find((x) => x.key === goal.key)!;
     expect(row.gate).toBe('Earn 2 stars in Suburbs first');
     expect([row.go, row.shop]).toEqual(['stars', 'suburbs']);
+  });
+
+  // The bar's width is the screen less the HUD's 24 pt margins, less each chip beside it and its 8 pt gap (game-ui goalRow). Widths: the night-oven
+  // chip 44, the Game Day chip chipWidth('Game Day 8:37'), the Rating chip 44.
+  const chip = (text: string) => chipWidth(text);
+  const STATES: [string, number[]][] = [
+    ['the goal bar with the gated "Beat MegaSlice" row, plain', []],
+    ['narrowed by a Game Day chip', [44, chip('Game Day 8:37')]],
+    ['narrowed by a Rating chip', [44, 44]],
+    ['narrowed by both a Game Day chip and a Rating chip', [44, chip('Game Day 8:37'), 44]],
+  ];
+  const SCREENS = [320, 375, 393, 430];
+  test.each(STATES)('the "\u2605\u2605 Suburbs" gate stays visible and whole: %s (at 320, 375, 393 and 430 pt)', (_name, chips) => {
+    const goal = chapterGoal(stateAt(n, k))!;
+    const bad: string[] = [];
+    for (const screen of SCREENS) {
+      const barW = screen - 24 - chips.reduce((a, w) => a + w + 8, 0);
+      const line = goalLine(goal, barW);
+      const shown = `${line.label} ${line.text ?? ''}`;
+      if (!shown.includes('\u2605\u2605 Suburbs')) bad.push(`${screen} (bar ${barW}): "${shown}" lost the gate`);
+      else if (!goalFitsWhole(line.label, line.text ?? '', barW)) bad.push(`${screen} (bar ${barW}): "${shown}" does not fit whole`);
+    }
+    expect(bad).toEqual([]);
+  });
+});
+
+describe('the Story list marks the row the goal bar shows (T150, S89)', () => {
+  // the row the list calls the bar's: the flagged one (the bar skipped ahead), else the list's first open task
+  const listPick = (g: G.GameState): string | undefined => {
+    const tasks = storyView(g, null).tasks;
+    return (tasks.find((x) => x.next) ?? tasks.find((x) => !x.done))?.key;
+  };
+  test("markNext's pick equals the engine's nextTask across every chapter, with each task open in turn and with the first k done", () => {
+    const bad: string[] = [];
+    HOME_CHAPTERS.forEach((c, i) => {
+      const n = i + 1;
+      const states: [string, G.GameState][] = c.tasks.map((_, k) => [`first ${k} done`, stateAt(n, k)]);
+      // every task but j done: the open one is j, whatever kind it is
+      c.tasks.forEach((_, j) => {
+        const g = { ...G.newGame(0), seenScenes: HOME_CHAPTERS.slice(0, n - 1).map((x) => x.sceneId) };
+        states.push([`only ${j} open`, doneKeys(g, [...(n > 1 ? OPENING : []), ...c.tasks.filter((__, q) => q !== j).map((x) => x.key)])]);
+      });
+      for (const [name, g] of states) {
+        const engine = nextTask(g)?.task.key;
+        if (engine !== listPick(g)) bad.push(`ch ${n} ${name}: engine ${engine}, list ${listPick(g)}`);
+      }
+    });
+    expect(bad).toEqual([]);
   });
 });

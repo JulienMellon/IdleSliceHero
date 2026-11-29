@@ -257,6 +257,8 @@ export interface Goal {
   short?: string;
   /** The shortest form, for the narrowest bar (goal-model `goalLine`). */
   tiny?: string;
+  /** G124: a word the bar always shows (goal-model `goalLine`). */
+  keep?: string;
   current: number;
   target: number;
   /** Shown instead of a money amount, e.g. "9/24". */

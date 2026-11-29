@@ -221,14 +221,43 @@ export const FrontWall = memo(function FrontWall({
         const sign = doorwaySignRect(lay);
         const [, gTop] = P(0, 0, 196);
         const [, bTop] = P(0, 0, FRONT_TOP - 20);
-        const brick = (x0: number, x1: number, top: number, bot: number) => (
-          <G>
-            <Rect x={x0} y={top} width={x1 - x0} height={bot - top} fill={look.pilaster} stroke={INK} strokeWidth={1.1} />
-            {Array.from({ length: Math.floor((bot - top) / 8) }).map((_, i) => (
-              <Path key={i} d={`M${x0} ${top + 8 * (i + 1)} H${x1}`} stroke={look.seam} strokeWidth={0.7} />
-            ))}
-          </G>
-        );
+        const brick = (x0: number, x1: number, top: number, bot: number) => {
+          // D577: a marble wall is panels with a vein each, not the courses of a brick or clapboard wall (rows of lines read as boards)
+          const panels = Math.max(1, Math.round((bot - top) / 40));
+          const ph = (bot - top) / panels;
+          const pw = x1 - x0;
+          return (
+            <G>
+              <Rect x={x0} y={top} width={pw} height={bot - top} fill={look.pilaster} stroke={INK} strokeWidth={1.1} />
+              {look.facade === 'marble'
+                ? Array.from({ length: panels }).map((_, i) => {
+                    const y = top + ph * i;
+                    return (
+                      <G key={i}>
+                        {i > 0 && <Path d={`M${x0} ${y} H${x1}`} stroke={look.seam} strokeWidth={1.2} />}
+                        <Path
+                          d={`M${x0 + pw * 0.15} ${y + ph * 0.08} Q${x0 + pw * 0.6} ${y + ph * 0.2} ${x0 + pw * 0.35} ${y + ph * 0.5} T${x0 + pw * 0.7} ${y + ph * 0.92}`}
+                          stroke={SET_MARBLE.vein}
+                          strokeWidth={1.3}
+                          fill="none"
+                          opacity={0.85}
+                        />
+                        <Path
+                          d={`M${x0 + pw * 0.85} ${y + ph * 0.15} Q${x0 + pw * 0.55} ${y + ph * 0.35} ${x0 + pw * 0.66} ${y + ph * 0.55}`}
+                          stroke={SET_MARBLE.vein}
+                          strokeWidth={0.9}
+                          fill="none"
+                          opacity={0.7}
+                        />
+                      </G>
+                    );
+                  })
+                : Array.from({ length: Math.floor((bot - top) / 8) }).map((_, i) => (
+                    <Path key={i} d={`M${x0} ${top + 8 * (i + 1)} H${x1}`} stroke={look.seam} strokeWidth={0.7} />
+                  ))}
+            </G>
+          );
+        };
         return (
           <G>
             {/* shop window above the entrance */}

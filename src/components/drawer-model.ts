@@ -104,6 +104,8 @@ export function drawerKey({ game, id }: DrawerInput): string {
 }
 
 interface LevelPart extends Omit<DrawerView, 'line' | 'cards' | 'decor'> {
+  /** U37: the grade's lift of the ovens' capacity, so a hand-tapped shop's grade line is made again per tick without a what-if. */
+  gradeRatio: number;
   cards: DrawerCard[];
   decor: DrawerCard[];
 }
@@ -126,10 +128,16 @@ function handLine(game: G.GameState, id: NeighborhoodId, k: 'prep' | 'ovens' | '
   const shop = game.shops[id];
   return k === 'prep' ? `${cap} · batch ${G.tapBatch(shop)} (bigger at Lv ${G.nextBatchLevel(shop)})` : cap;
 }
-function gradeLine(game: G.GameState, id: NeighborhoodId, next: string): string {
-  const m = stationCap(game, id, 'ovens');
+/** U37: how much one grade lifts the ovens' capacity (after / now), from the levels alone: asked once per level part, never per tick. */
+function gradeRatio(game: G.GameState, id: NeighborhoodId): number {
+  const now = stationCap(game, id, 'ovens').now;
   const after = capacityAfter(game, id, 'grade', game.lastSavedAt);
-  return `→ ${next} ×2 · Ovens ${capacityText(m.now, after)}`;
+  return now > 0 ? after / now : 1;
+}
+/** The grade card's line: the ovens' capacity now (the live number) and after the grade (the cached ratio of it). */
+function gradeLine(game: G.GameState, id: NeighborhoodId, next: string, ratio: number): string {
+  const now = stationCap(game, id, 'ovens').now;
+  return `→ ${next} ×2 · Ovens ${capacityText(now, now * ratio)}`;
 }
 
 function buildLevelPart({ game, id }: DrawerInput): LevelPart {
@@ -177,6 +185,7 @@ function buildLevelPart({ game, id }: DrawerInput): LevelPart {
   })();
   const walkIns = capacityText(G.walkInRate(shop) * 60, G.walkInRate({ ...shop, tables: shop.tables + 1 }) * 60);
   const gradeNext = fit.ovenGrades[shop.grade + 1];
+  const ratio = gradeNext ? gradeRatio(game, id) : 1;
   const fpNext = fit.footprints[shop.footprint + 1];
   const fleetLockRaw = G.nextVehicleLock(game);
   const fleetLock = fleetLockRaw ? G.vehicleLockLabel(fleetLockRaw) : null;
@@ -252,7 +261,7 @@ function buildLevelPart({ game, id }: DrawerInput): LevelPart {
       icon: { t: 'station', what: 'grade' },
       title: 'Grade',
       level: fit.ovenGrades[shop.grade].name,
-      detail: gradeNext ? gradeLine(game, id, gradeNext.name) : 'Finest ovens in town',
+      detail: gradeNext ? gradeLine(game, id, gradeNext.name, ratio) : 'Finest ovens in town',
     }),
     card('expand', {
       icon: { t: 'station', what: 'expand' },
@@ -300,6 +309,7 @@ function buildLevelPart({ game, id }: DrawerInput): LevelPart {
   });
 
   return {
+    gradeRatio: ratio,
     title: `Rosa’s · ${nd.name}`,
     idleBanner: idleShop,
     perkBanner: perk ? `★ ${perk.who}’s perk: ${perk.text}` : null,
@@ -315,14 +325,14 @@ const withCash = (c: DrawerCard, cash: number) => ({ ...c, canBuy: G.canAfford({
 /** The drawer's whole model for one shop: the cached level part plus what cash and time decide (`canBuy`, the header's line). */
 export function drawerCards(input: DrawerInput): DrawerView {
   const { game, id } = input;
-  const { cards, decor, ...rest } = levelPart(input);
+  const { cards, decor, gradeRatio: ratio, ...rest } = levelPart(input);
   // a hand-tapped station's numbers move every tick: those cards' lines are made again from the cached machine numbers (U34)
   const byHand = tapsByHand(game, id);
   const fresh = (c: DrawerCard): DrawerCard => {
     const k = c.key;
     if (!byHand || (k !== 'prep' && k !== 'ovens' && k !== 'counter' && k !== 'grade') || G.upgradeLock(game, id, k)) return c;
     const next = game.shops[id] && cityOf(game).fit.ovenGrades[game.shops[id].grade + 1];
-    return { ...c, detail: k === 'grade' ? (next ? gradeLine(game, id, next.name) : c.detail) : handLine(game, id, k) };
+    return { ...c, detail: k === 'grade' ? (next ? gradeLine(game, id, next.name, ratio) : c.detail) : handLine(game, id, k) };
   };
   return {
     ...rest,

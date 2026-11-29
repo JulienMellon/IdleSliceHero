@@ -13,6 +13,8 @@ import { BuyButton, haptic } from './game-ui';
 import {
   buttonAt,
   coinAt,
+  fireOnce,
+  forgetMoment,
   frameAt,
   giftPlan,
   kickAt,
@@ -33,15 +35,16 @@ import { RenoPlaque } from './scene/renovation-props';
 import { useMotion } from './scene/clock';
 
 /** A moment's clock: whole ms since it started, ticking at 30 fps until its button is up (then it stops, and the moment closes itself after `autoCloseMs`). */
-function useMoment(plan: RenoPlan | GiftPlan, onClose: () => void) {
+function useMoment(momentKey: string, plan: RenoPlan | GiftPlan, onClose: () => void) {
   const [ms, setMs] = useState(0);
   const target = useRef<ComponentRef<typeof View>>(null);
   const done = useRef(false);
   const close = useCallback(() => {
     if (done.current) return;
     done.current = true;
+    forgetMoment(momentKey);
     onClose();
-  }, [onClose]);
+  }, [onClose, momentKey]);
   useEffect(() => {
     const t0 = Date.now();
     const end = buttonAt(plan);
@@ -56,6 +59,8 @@ function useMoment(plan: RenoPlan | GiftPlan, onClose: () => void) {
       flights.push(
         setTimeout(
           () => {
+            // C214: a coin that already left before the moment was covered does not leave again when it is uncovered
+            if (!fireOnce(momentKey, `coin${i}`)) return;
             target.current?.measureInWindow?.((x: number, y: number, w: number, h: number) => {
               emitCoin({ x: x + w / 2 + (i - 1) * 14, y: y + h / 2, ms: 460 });
               if (i === 0) emitPayout();
@@ -65,14 +70,14 @@ function useMoment(plan: RenoPlan | GiftPlan, onClose: () => void) {
         ),
       );
     }
-    haptic('success');
+    if (fireOnce(momentKey, 'haptic')) haptic('success');
     const auto = setTimeout(close, end + MOMENT.autoCloseMs);
     return () => {
       clearInterval(id);
       clearTimeout(auto);
       flights.forEach(clearTimeout);
     };
-  }, [plan, close]);
+  }, [plan, close, momentKey]);
   return { ms, target, close };
 }
 
@@ -111,7 +116,7 @@ function Done({ label, frame, onPress }: { label: string; frame: Frame; onPress:
 
 /** The renovation moment: the plaque drops in, the multiplier counts up (x1 to xN), coins fly to the cash, the cast answers. It ends on the shop's upgrade list, where the decor is. */
 export function RenoMoment({ plan, onClose }: { plan: RenoPlan; onClose: () => void }) {
-  const { ms, target, close } = useMoment(plan, onClose);
+  const { ms, target, close } = useMoment(`reno-${plan.shop}-${plan.level}`, plan, onClose);
   const frame = frameAt(plan, ms);
   const { slide } = useMotion();
   const set = renoShopOf(plan.shop, cityOf(useGame.getState().game)) ?? '';
@@ -180,8 +185,8 @@ function GiftArt({ open }: { open: number }) {
 }
 
 /** The gift moment: the box opens centre stage, the cash (and the diamonds, when it holds any) count up, coins fly to the cash, a cast member answers. */
-export function GiftMoment({ plan, onClose }: { plan: GiftPlan; onClose: () => void }) {
-  const { ms, target, close } = useMoment(plan, onClose);
+export function GiftMoment({ plan, onClose, momentKey = 'gift' }: { plan: GiftPlan; onClose: () => void; momentKey?: string }) {
+  const { ms, target, close } = useMoment(momentKey, plan, onClose);
   const frame = frameAt(plan, ms);
   const { slide } = useMotion();
   return (
@@ -220,16 +225,16 @@ export function MomentLayer() {
   const covered = useGame((s) => !!s.playing || !!s.offline || !s.titleDone);
   if (covered) return null;
   if (reno) return <RenoMoment key={`reno-${reno.shop}-${reno.level}`} plan={reno} onClose={useRenoUi.getState().endMoment} />;
-  if (gift) return <GiftHost key={`gift-${gift.at}`} cash={gift.cash} diamonds={gift.diamonds} />;
+  if (gift) return <GiftHost key={`gift-${gift.at}`} at={gift.at} cash={gift.cash} diamonds={gift.diamonds} />;
   return null;
 }
 
-function GiftHost({ cash, diamonds }: { cash: number; diamonds: number }) {
+function GiftHost({ at, cash, diamonds }: { at: number; cash: number; diamonds: number }) {
   const [plan] = useState(() => {
     const g = useGame.getState().game;
     return giftPlan(g, { cash, diamonds }, giftCount(g));
   });
-  return <GiftMoment plan={plan} onClose={useGame.getState().ackGift} />;
+  return <GiftMoment plan={plan} momentKey={`gift-${at}`} onClose={useGame.getState().ackGift} />;
 }
 
 /** The moment on screen (or about to be): the main screen holds everything else back while it is. */

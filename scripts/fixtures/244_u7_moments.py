@@ -1,6 +1,6 @@
 """Shots 244-249 (v5.25, card U7): the renovation offer and confirm screen, the two reward moments, whole numbers on the HUD.
 
-244 Downtown at three stars with the cash for it: the upgrade list opens on the Renovate card (level and price on the button) · 245 the confirm screen: "Starts over" with each
+244 Downtown at three stars with the cash for it: the upgrade list opens on the Renovate card (level and price on the button) · 245 the confirm screen (245b the same at 375 x 667): "Starts over" with each
 station's level, "You keep" and "You gain" beside it, the price on the button, "Not yet" under it · 246 the renovation moment mid count-up (plaque I in, the multiplier between x1 and
 x2... on the way) · 247 the moment over: the upgrade list with the three new decor items first · 248 a free gift opened mid count-up (lid off, the cash counting, no bark yet) ·
 249 the cash HUD at an early-game rate: "$36/min"-style words, no decimal point.
@@ -36,6 +36,15 @@ def run(ctx):
     expect(page, "reno-hero")  # D591: the payoff first, big
     expect(page, "reno-rate-drop")
     shot(page, "245-renovate-confirm", 0.4)
+
+    # D596: the same screen on the narrowest phone we ship for (375 x 667): both columns, the price on the button and "Not yet" all stay on screen
+    page.set_viewport_size({"width": 375, "height": 667})
+    settle(page, 0.8)
+    expect(page, "reno-confirm")
+    cancel = tid(page, "reno-cancel").bounding_box()
+    if not cancel or cancel["y"] + cancel["height"] > 667 or cancel["x"] < 0 or cancel["x"] + cancel["width"] > 375:
+        raise AssertionError(f"D596: the cancel button is off a 375 x 667 screen: {cancel}")
+    shot(page, "245b-renovate-confirm-375", 0.4)
 
     tid(page, "reno-cancel").click()
 

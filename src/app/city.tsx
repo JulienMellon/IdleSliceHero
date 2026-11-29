@@ -57,16 +57,11 @@ export default function City() {
           width={width}
           height={mapH}
           onFranchised={() => router.back()}
-          onPress={(id) => {
+          onPress={(id, lot) => {
             if (game.shops[id].built) {
               setActive(id);
               router.back();
-            } else if (
-              lotView(
-                game,
-                NEIGHBORHOODS.find((n) => n.id === id)!,
-              ).kind === 'chapter'
-            ) {
+            } else if (lot.kind === 'chapter') {
               // E1b: a lot held by a chapter opens the task list on its Story tab, where the chapter's tasks are
               router.dismissTo(LOCKED_LOT_TAP);
             } else if (build(id)) router.back();

@@ -15,7 +15,7 @@ import { BuyButton } from './game-ui';
 import { scrimStyle } from './moment-ui';
 import { buyReno, renovateShop, useRenoUi } from './reno-state';
 import { canRenovate } from '../engine/features/renovation';
-import { renoConfirm, renoDecorCards, renoOffer, type ConfirmView, type DecorCardView } from './reno-model';
+import { renoConfirm, renoDecorCards, renoOffer, stationLevels, type ConfirmView, type DecorCardView } from './reno-model';
 import { DEFS, plaqueFrame } from './scene/renovation-art';
 import { RenoDecor, RenoPlaque } from './scene/renovation-props';
 import { StationCard } from './shop-ui';
@@ -235,14 +235,14 @@ function ConfirmBody({ view, onCancel }: { view: ConfirmView; onCancel: () => vo
 /** The confirm screen: what starts over (left) and what the shop keeps and gains (right), the price on the button, "Not yet" always in view. */
 export function RenoConfirmSheet() {
   const shop = useRenoUi((s) => s.confirm);
-  // U44: only what the view reads, each a value that holds still between ticks: the shop's own record, the renovation table, the city and whether the player can pay
+  // U44: only what the view reads, each a value that holds still between ticks: the shop's station levels as one string, the renovation table, the city and whether the player can pay
   // (the whole game is a new object on every tick)
-  const row = useGame((s) => (shop ? s.game.shops[shop] : undefined));
+  const levelsKey = useGame((s) => (shop ? stationLevels(s.game.shops[shop]) : ''));
   const levels = useGame((s) => s.game.renovation);
   const city = useGame((s) => s.game.city);
   const affordable = useGame((s) => !!shop && canRenovate(s.game, shop));
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the keys above are the view's inputs; the game itself is read once per change of them
-  const view = useMemo(() => (shop ? renoConfirm(useGame.getState().game, shop) : null), [shop, row, levels, city, affordable]);
+  const view = useMemo(() => (shop ? renoConfirm(useGame.getState().game, shop) : null), [shop, levelsKey, levels, city, affordable]);
   const close = useRenoUi.getState().closeConfirm;
   if (!shop || !view) return null;
   return (

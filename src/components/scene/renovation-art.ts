@@ -517,6 +517,33 @@ export function surfacesOf(d: Pick<RenoDress, 'renoSet' | 'renoLevel'>): Surface
   return { wainscot: on && d.renoLevel >= 1, floor: on && d.renoLevel >= 2, brass: on && d.renoLevel >= 3, pools: on && d.renoLevel >= 3 };
 }
 
+/** How many panels the wainscot has along the back wall (room x range `x0` to `x1`) and along the left wall: the drawing's rule (renovation-surfaces.tsx), so the node budget counts the same. */
+export const wainscotPanels = (x0: number, x1: number): { back: number; side: number } => ({ back: Math.max(4, Math.round((x1 - x0) / 34)), side: 5 });
+/** How many boards the hardwood floor has across the room. */
+export const floorBoards = (x0: number, x1: number): number => Math.max(6, Math.round((x1 - x0) / 22));
+/** How many raised panels the brass counter front has across `w` screen units. */
+export const brassPanels = (w: number): number => Math.max(3, Math.round(w / 22));
+
+/**
+ * The SVG nodes the surfaces add (M80: they are static and memoised, but each is an entry in the per-frame painter's sort, so the full Downtown III's total is budgeted).
+ * Counted from the same panel and board rules the drawing uses.
+ */
+export function surfaceNodes(d: Pick<RenoDress, 'renoSet' | 'renoLevel'>, fx: Pick<FixtureSpots, 'room' | 'counter' | 'pools'>): number {
+  const sf = surfacesOf(d);
+  let n = 0;
+  if (sf.wainscot) {
+    const { back, side } = wainscotPanels(fx.room.x0, fx.room.x1);
+    n += 1 + 2 * back + 3 + (1 + side + 2); // back field, two shapes a panel, plinth and rail (2); left field, a panel each, plinth and rail
+  }
+  if (sf.floor) {
+    const boards = floorBoards(fx.room.x0, fx.room.x1);
+    n += 1 + boards * (1 + 3) + 5; // base, a board and three seams each, two baseboards, the inlay line, the foot and the varnish
+  }
+  if (sf.brass) n += 1 + brassPanels(fx.counter.x1 - fx.counter.x0) * 2 + 3; // front, two shapes a panel, the foot and the rail
+  if (sf.pools) n += fx.pools.length * 2;
+  return n;
+}
+
 export function fixtureSpots(lay: Layout): FixtureSpots {
   const arches = lay.ovens
     .filter((o) => o.chimney)

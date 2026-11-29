@@ -1,7 +1,10 @@
 /// <reference types="jest" />
 // D432: the Suburbs' picket fence was an orphan fragment (rails and pickets floating, cut off at both ends, nothing behind it).
 import { PROP_HALF_W } from './draw-layout';
-import { CARS, PICKET, trafficFor } from '../street-props';
+import { CARS, PICKET, VAN_HALF_W, trafficFor, vanOpacity } from '../street-props';
+import { RIVAL_SHOP, rivalRect } from '../../layers/rival/rival-model';
+import { rivalPlace } from '../viewport';
+import { SCENE_H } from '../projection';
 
 describe('the picket fence (D432)', () => {
   test('it starts and stops: a capped post at each end, the pickets between them, all standing on a bed that is wider than the fence', () => {
@@ -55,5 +58,21 @@ describe('the MegaSlice van (D491)', () => {
     expect(closed.some((c) => c.kind === 'van')).toBe(false);
     expect(open).toHaveLength(CARS.length);
     expect(closed).toHaveLength(CARS.length - 1);
+  });
+});
+
+describe('the van keeps out of the rival shop (D572)', () => {
+  const rect = rivalRect(rivalPlace({ s: 1, ox: 0 }, SCENE_H, null, RIVAL_SHOP));
+  test('no part of the van is drawn over the shop, and it is whole well clear of it', () => {
+    for (let x = rect.x0 - 200; x <= rect.x1 + 200; x += 2) {
+      const over = x + VAN_HALF_W > rect.x0 && x - VAN_HALF_W < rect.x1;
+      if (over) expect(vanOpacity(x, rect)).toBe(0);
+    }
+    expect(vanOpacity(rect.x1 + VAN_HALF_W + 100, rect)).toBe(1);
+    expect(vanOpacity(rect.x0 - VAN_HALF_W - 100, rect)).toBe(1);
+    expect(vanOpacity((rect.x0 + rect.x1) / 2, rect)).toBe(0);
+  });
+  test('without the rival shop it is always whole', () => {
+    expect(vanOpacity((rect.x0 + rect.x1) / 2, null)).toBe(1);
   });
 });

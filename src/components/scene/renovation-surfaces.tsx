@@ -4,6 +4,7 @@ import { memo } from 'react';
 import { Defs, Ellipse, G, Path, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { D, INK, P, pts } from './projection';
+import { brassPanels, floorBoards, wainscotPanels } from './renovation-art';
 
 const GREEN = '#2F6B4A';
 const GREEN_LIGHT = '#3E8A60';
@@ -22,9 +23,8 @@ const WZ = 46;
  * Behind everything on the walls; the oven bank, the prep bench and the wall decor stand over it.
  */
 export const Wainscot = memo(function Wainscot({ x0, x1 }: { x0: number; x1: number }) {
-  const backN = Math.max(4, Math.round((x1 - x0) / 34));
+  const { back: backN, side: sideN } = wainscotPanels(x0, x1);
   const bw = (x1 - x0) / backN;
-  const sideN = 5;
   const sw = D / sideN;
   return (
     <G>
@@ -76,7 +76,7 @@ export const Wainscot = memo(function Wainscot({ x0, x1 }: { x0: number; x1: num
  */
 export const HardwoodFloor = memo(function HardwoodFloor({ x0, x1 }: { x0: number; x1: number }) {
   const tones = ['#C48A4F', '#B87C42', '#CD9660', '#B07440'];
-  const n = Math.max(6, Math.round((x1 - x0) / 22));
+  const n = floorBoards(x0, x1);
   const w = (x1 - x0) / n;
   const seams = [28, 56, 84];
   return (
@@ -101,6 +101,8 @@ export const HardwoodFloor = memo(function HardwoodFloor({ x0, x1 }: { x0: numbe
       <Polygon points={pts([P(x1 - 6, 6), P(x1, 6), P(x1, D - 6), P(x1 - 6, D - 6)])} fill="#5A3620" opacity={0.55} />
       <Path d={`M${P(x0 + 10, 8)[0]} ${P(x0 + 10, 8)[1]} L${P(x1 - 10, 8)[0]} ${P(x1 - 10, 8)[1]}`} stroke="#4A2C18" strokeWidth={1.2} opacity={0.7} />
       <Polygon points={pts([P(x0, D - 6), P(x1, D - 6), P(x1, D), P(x0, D)])} fill="#4A2C18" />
+      {/* D598: a warm varnish over the boards, so level II's floor reads as one new surface and never as the old tiles under it */}
+      <Polygon points={pts([P(x0, 0), P(x1, 0), P(x1, D), P(x0, D)])} fill="#E8A24A" opacity={0.16} />
     </G>
   );
 });
@@ -111,7 +113,7 @@ export const HardwoodFloor = memo(function HardwoodFloor({ x0, x1 }: { x0: numbe
  */
 export const BrassCounter = memo(function BrassCounter({ x0, x1, bandY, footY }: { x0: number; x1: number; bandY: number; footY: number }) {
   const w = x1 - x0;
-  const n = Math.max(3, Math.round(w / 22));
+  const n = brassPanels(w);
   const pw = w / n;
   const top = bandY + 3.2;
   const h = footY - top;
@@ -142,13 +144,17 @@ export const LightPools = memo(function LightPools({ spots }: { spots: string })
     <G>
       <Defs>
         <RadialGradient id="renoPool" cx="50%" cy="50%" r="50%">
-          <Stop offset="0" stopColor="#FFF3C0" stopOpacity={0.95} />
-          <Stop offset="0.55" stopColor="#FFE08A" stopOpacity={0.6} />
-          <Stop offset="1" stopColor="#FFE08A" stopOpacity={0} />
+          <Stop offset="0" stopColor="#FFF3C0" stopOpacity={1} />
+          <Stop offset="0.6" stopColor="#FFD56A" stopOpacity={0.85} />
+          <Stop offset="1" stopColor="#FFC531" stopOpacity={0} />
         </RadialGradient>
       </Defs>
+      {/* D598: on the wood the glow was faint: a warm ellipse with a soft edge under each table, and a brighter one inside it */}
       {list.map(([cx, cy, rx], i) => (
-        <Ellipse key={i} cx={cx} cy={cy} rx={rx} ry={rx * 0.42} fill="url(#renoPool)" />
+        <G key={i}>
+          <Ellipse cx={cx} cy={cy} rx={rx * 1.15} ry={rx * 0.48} fill="url(#renoPool)" />
+          <Ellipse cx={cx} cy={cy} rx={rx * 0.6} ry={rx * 0.25} fill="#FFF3C0" opacity={0.55} />
+        </G>
       ))}
     </G>
   );

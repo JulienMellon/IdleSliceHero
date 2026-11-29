@@ -89,6 +89,10 @@ const STATIONS = [
   ['tables', 'Tables'],
 ] as const;
 
+/** U44: the shop's station levels as one string ("12,9,7,5,3"), whole numbers: all the confirm screen's view reads from the shop's record, and it holds still between ticks. */
+export const stationLevels = (sh: Pick<GameState['shops'][NeighborhoodId], (typeof STATIONS)[number][0]> | undefined): string =>
+  sh ? STATIONS.map(([k]) => Math.floor(sh[k])).join(',') : '';
+
 /** D591: what the shop earns now and right after the renovation (the engine's own reset, priced as if the player could pay), when it is less: "Income $12/s → $4/s at first". */
 function rateDrop(g: GameState, shop: NeighborhoodId, cost: number): string | null {
   const r = renovate({ ...g, cash: Math.max(g.cash, cost) }, shop);

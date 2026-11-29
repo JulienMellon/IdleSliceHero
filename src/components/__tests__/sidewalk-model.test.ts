@@ -574,7 +574,7 @@ describe('capacity on the cards (U4)', () => {
       spy.mockRestore();
     }
   });
-  test('U34: a hand-tapped shop whose made-by-hand number decays every tick keeps the cached model and re-asks no what-if', () => {
+  test('U34, T130: a hand-tapped shop whose made-by-hand number decays every tick keeps the cached model and re-asks no what-if', () => {
     const g0 = shopState({ prep: 10, ovens: 5, counter: 10, drivers: 10, managed: false, heads: { prep: true, oven: false, counter: true } }, 0);
     let a = g0;
     for (let i = 0; i < 4; i++) a = G.playTick(a, 1, g0.lastSavedAt + 1000 * (i + 1));
@@ -605,6 +605,20 @@ describe('capacity on the cards (U4)', () => {
     const v = service.reportView(a, 'downtown', a.lastSavedAt);
     expect(v.you.ovens).toBe(true);
     expect(stationCap(a, 'downtown', 'ovens').now).toBe(v.capacity.ovens);
+    // after is the machines' own after, scaled by what was made over what the machines do: its ratio to now is the machines' ratio
+    const machine = stationCap(g0, 'downtown', 'ovens');
+    const hand = stationCap(a, 'downtown', 'ovens');
+    if (hand.now > 0 && machine.now > 0) expect(hand.after / hand.now).toBeCloseTo(machine.after / machine.now, 6);
+    // a tick that moves only what was made (the same levels) does not ask the what-if again
+    const b = G.playTick(a, 1, a.lastSavedAt + 1000);
+    const spy = jest.spyOn(service, 'capacityAfter');
+    try {
+      stationCap(b, 'downtown', 'ovens');
+      stationCap(b, 'downtown', 'prep');
+      expect(spy).not.toHaveBeenCalled();
+    } finally {
+      spy.mockRestore();
+    }
     // drivers are never tapped by hand: the machine's own number, whatever was made
     expect(stationCap(a, 'downtown', 'drivers')).toEqual(stationCap({ ...a, cash: a.cash + 1 }, 'downtown', 'drivers'));
   });

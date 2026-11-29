@@ -35,7 +35,7 @@ import {
 } from '../engine/chapters';
 import { def, founderName, type Booster, type GameState, type Task } from '../engine/game';
 import { scenesById } from '../engine/story';
-import { t } from '../content/copy';
+import { lineOf, t } from '../content/copy';
 import type { Chapter, ChapterTask } from '../content/cities/types';
 import type { CharacterId, NeighborhoodId } from '../content/types';
 import type { CoachTargetId } from '../engine/coach-types';
@@ -467,7 +467,14 @@ export function rivalGateShut(g: GameState): { shop: NeighborhoodId; line: strin
   const shop = gateHood(g, LAYER_GATES.rival);
   if (!shop) return null;
   const name = def(shop, cityOf(g)).name;
-  return { shop, line: `Earn ${LAYER_GATES.rival.stars} stars in ${name} first`, short: `${'\u2605'.repeat(LAYER_GATES.rival.stars)} ${name}` };
+  // C215: the copy tables' lines (task.gate.line, task.gate.short; {n} stars, {stars} the star marks, {shop}), the English kept until they land
+  const vars = { n: LAYER_GATES.rival.stars, stars: '\u2605'.repeat(LAYER_GATES.rival.stars), shop: name };
+  const own = (key: string, fallback: string) => (lineOf(key, g.city) !== undefined ? t(key, vars, g.city) : fallback);
+  return {
+    shop,
+    line: own('task.gate.line', `Earn ${vars.n} stars in ${name} first`),
+    short: own('task.gate.short', `${vars.stars} ${name}`),
+  };
 }
 
 /** One task as the Story tab and the goal bar read it (the bar formats only the next one). */

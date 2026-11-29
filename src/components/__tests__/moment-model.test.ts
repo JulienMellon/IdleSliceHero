@@ -2,7 +2,22 @@
 // The two reward moments (v5.25, card U7): a renovation (plaque, x1 to xN count, coins, bark) and a free gift opened (cash and diamonds count up, coins, bark).
 import '../../engine/features';
 import * as G from '../../engine/game';
-import { buttonAt, coinAt, countEnd, frameAt, giftBark, giftPlan, kickAt, MOMENT, MOMENT_COINS, popScale, renoBark, renoPlan } from '../moment-model';
+import {
+  buttonAt,
+  coinAt,
+  countEnd,
+  fireOnce,
+  forgetMoment,
+  frameAt,
+  giftBark,
+  giftPlan,
+  kickAt,
+  MOMENT,
+  MOMENT_COINS,
+  popScale,
+  renoBark,
+  renoPlan,
+} from '../moment-model';
 
 const home = (heads: Partial<Record<'prep' | 'oven' | 'counter', boolean>>): G.GameState => {
   const g = G.newGame(0);
@@ -126,5 +141,32 @@ describe('the gift moment', () => {
     expect(frameAt(plan, countEnd(plan) + MOMENT.barkAfter).bark).toBe(true);
     expect(frameAt(plan, buttonAt(plan)).button).toBe(true);
     expect(plan.bark.text).toBe('A box for you, cara. Open it. Is rude to make it wait.');
+  });
+});
+
+describe('a covered moment does not replay its one-shots (C214, T149)', () => {
+  // useMoment's effect runs once per mount: it asks fireOnce for the haptic at mount and for coin i when its timer goes off
+  const mount = (key: string, upTo: number) => {
+    const fired: string[] = [];
+    if (fireOnce(key, 'haptic')) fired.push('haptic');
+    for (let i = 0; i < MOMENT_COINS; i++) if (i < upTo && fireOnce(key, `coin${i}`)) fired.push(`coin${i}`);
+    return fired;
+  };
+  test('cover a gift after its first coin and uncover it: the haptic and each coin fire once in all', () => {
+    const key = 'gift-test-1';
+    const first = mount(key, 1); // covered after coin 0 left
+    const second = mount(key, MOMENT_COINS); // uncovered: it mounts again and runs to the end
+    expect([...first, ...second].sort()).toEqual(['coin0', 'coin1', 'coin2', 'haptic']);
+    expect(second).not.toContain('haptic');
+    expect(second).not.toContain('coin0');
+    forgetMoment(key);
+  });
+  test('a closed moment is forgotten, so the next one with the same key plays whole', () => {
+    const key = 'reno-test-2';
+    expect(mount(key, MOMENT_COINS)).toHaveLength(1 + MOMENT_COINS);
+    expect(mount(key, MOMENT_COINS)).toEqual([]);
+    forgetMoment(key);
+    expect(mount(key, MOMENT_COINS)).toHaveLength(1 + MOMENT_COINS);
+    forgetMoment(key);
   });
 });

@@ -25,6 +25,7 @@ import {
   renoDressOf,
   renoPlaqueRect,
   renoSpots,
+  surfaceNodes,
   surfacesOf,
   thingOf,
 } from '../renovation-art';
@@ -208,5 +209,27 @@ describe("Downtown's big surfaces (D587)", () => {
     expect(f.sortY.deck).toBeGreaterThan(f.sortY.wainscot);
     expect(f.sortY.wainscot).toBeGreaterThan(f.sortY.pools);
     expect(f.sortY.pools).toBeGreaterThan(f.sortY.counter);
+  });
+});
+
+describe('the surfaces stay inside a node budget (M80)', () => {
+  // Downtown III wears the wainscot, the hardwood floor, the brass counter and the pools of light: static, but each is an entry in the per-frame painter's sort
+  test('the three levels add up: each tier adds nodes, and the full Downtown III stays under 180 on every footprint (176 on the Flagship, 96 on a corner shop: the boards are most of it)', () => {
+    const city = Object.values(CITIES)[0];
+    const id = hoodIds(city)[0];
+    const set = RENO_SHOPS[0];
+    for (let fp = 0; fp < city.fit.footprints.length; fp++) {
+      const { draw } = shopLayout(id, lv(fp, 30), city);
+      const fx = fixtureSpots(draw);
+      const at = (renoLevel: number) => surfaceNodes({ renoSet: set, renoLevel }, fx);
+      expect(at(0)).toBe(0);
+      expect(at(1)).toBeGreaterThan(0);
+      expect(at(2)).toBeGreaterThan(at(1));
+      expect(at(3)).toBeGreaterThan(at(2));
+      expect(at(3)).toBeLessThan(180);
+    }
+    // a shop of another set has no surfaces at all
+    const { draw } = shopLayout(id, lv(1, 30), city);
+    expect(surfaceNodes({ renoSet: RENO_SHOPS[1], renoLevel: 3 }, fixtureSpots(draw))).toBe(0);
   });
 });

@@ -444,7 +444,7 @@ export default function GameScreen() {
         lift={momentUp}
         coachLit={!!coachFlow.view && coachFlow.view.mode !== 'free' && !coachFlow.view.targets.includes('hud:goal')}
       />
-      <ShopTabs game={game} boostMult={hud.mult} onSelect={setActive} onBuild={build} />
+      <ShopTabs game={game} boostMult={hud.mult} onSelect={setActive} onBuild={build} onHeld={onGoal} />
       <View style={styles.sceneArea} onLayout={(e) => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
         {area.w > 0 && (
           <Storefront

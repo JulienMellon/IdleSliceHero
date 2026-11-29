@@ -59,3 +59,4 @@ next: S13 stopped at the 5-hour limit mid-wave 4 (tree tsc pass, npm test 4 red 
 - 2026-11-29 S14 r2 S6 partial (D587 surfaces, D597, gift footprint; D595 D577 D572 open). Verify v5.25-r2.
 - 2026-11-29 S14 verify v5.25-r2 pass (True 0, layout 0). r2 re-checks launched.
 - 2026-11-29 S14 r2 gate: code APPROVED, critic NOT SATISFIED (G124 bug 2nd time, 7 minors). Fix round r3: U7 (G124 test-first) + S6.
+- 2026-11-29 S14 r3 U7 done (G124 test-first fixed, shots 175c 178i; D596 245b; 10 code rows). Carried: task.gate.* copy keys (T, English fallback in place).

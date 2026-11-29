@@ -6,7 +6,7 @@ import { FOOTPRINTS, OVEN_GRADES } from '../../content/cities/home/fit';
 import { hoodIds } from '../../content/cities';
 import * as G from '../../engine/game';
 import { renovate } from '../../engine/features/renovation';
-import { renoConfirm, renoDecorCards, renoOffer } from '../reno-model';
+import { renoConfirm, renoDecorCards, renoOffer, stationLevels } from '../reno-model';
 
 const HOME = hoodIds(HOME_CITY);
 
@@ -62,6 +62,17 @@ describe('renoOffer', () => {
     const done = renoOffer(g, 'downtown');
     expect(done.kind).toBe('maxed');
     expect(done.kind === 'maxed' && done.label).toBe('Fully renovated');
+  });
+});
+
+describe('stationLevels (U44)', () => {
+  it('is one string of whole levels that a tick of sales does not change, so the confirm view is not rebuilt at 5 Hz', () => {
+    const g = game(1e9);
+    expect(stationLevels(g.shops.downtown)).toBe('40,40,40,40,40');
+    const ticked = { ...g.shops.downtown, sold: g.shops.downtown.sold + 3, made: 7.5 };
+    expect(stationLevels(ticked)).toBe(stationLevels(g.shops.downtown));
+    expect(stationLevels({ ...g.shops.downtown, ovens: 41 })).toBe('40,41,40,40,40');
+    expect(stationLevels(undefined)).toBe('');
   });
 });
 

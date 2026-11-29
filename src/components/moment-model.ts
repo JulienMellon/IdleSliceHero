@@ -33,6 +33,21 @@ export const MOMENT = {
 export const MOMENT_COINS = 3;
 export const COIN_GAP_MS = 140;
 
+// C214: a moment covered by a story scene or the welcome-back popup unmounts, and uncovering it mounts it again. Its one-shot effects (the haptic, each coin,
+// the cash kick) are recorded here by key, so the second mount does not replay them; the key is forgotten when the moment closes.
+const fired = new Set<string>();
+/** True the first time `key`'s `part` ("haptic", "coin0") is asked for, false after: the caller does the effect only on true. */
+export function fireOnce(key: string, part: string): boolean {
+  const id = `${key}:${part}`;
+  if (fired.has(id)) return false;
+  fired.add(id);
+  return true;
+}
+/** A moment is over: its one-shots may fire again for the next moment with the same key. */
+export function forgetMoment(key: string): void {
+  for (const id of [...fired]) if (id.startsWith(`${key}:`)) fired.delete(id);
+}
+
 /** Who speaks a bark: a head of the first shop (by station), or Nonna. */
 export type Speaker = { who: 'nonna'; name: string } | { who: 'head'; kind: HeadKind; name: string };
 export interface Bark {

@@ -27,11 +27,14 @@ export function ShopTabs({
   boostMult = 1,
   onSelect,
   onBuild,
+  onHeld,
 }: {
   game: Game.GameState;
   /** The running income boost: the chips show what the shop earns now. */ boostMult?: number;
   onSelect: (id: NeighborhoodId) => void;
   onBuild: (id: NeighborhoodId) => boolean;
+  /** C176: a tap on a tab a chapter holds shut opens the Story tab, as the City's row does; without it the tab stays unpressable. */
+  onHeld?: () => void;
 }) {
   // v5.18: the tabs are the current city's neighbourhoods
   const NEIGHBORHOODS = cityOf(game).neighbourhoods;
@@ -88,6 +91,34 @@ export function ShopTabs({
             // G87: held back by Nonna's takeover, the tab is a dashed, unpressable lot with the City screen's countdown ("Nonna in 110"), not a green "Build"
             const lot = lotView(game, n);
             if (lot.locked) {
+              const sub = lot.pinsLeft !== null ? piesToGo(lot.pinsLeft, game.city) : lot.pin;
+              const body = (
+                <>
+                  <Text style={[styles.tabName, { color: C.inkSoft }]}>+ {n.name}</Text>
+                  <Text style={[styles.tabSub, { color: C.inkSoft }]} numberOfLines={1}>
+                    {/* D503: "N pies to go" formatted from the lot's own count (city-model lotView.pinsLeft), not a slice of the pin */}
+                    {sub}
+                  </Text>
+                </>
+              );
+              // C176: held by a chapter, the tab is a button to the Story tab, where that chapter's tasks are
+              if (lot.kind === 'chapter' && onHeld)
+                return (
+                  <Pressable
+                    key={n.id}
+                    onLayout={onTab(i)}
+                    testID={`build-${n.id}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${n.name}, ${sub}. Opens the Story tab`}
+                    onPress={() => {
+                      haptic('light');
+                      onHeld();
+                    }}
+                    style={[styles.tab, styles.tabBuild, styles.tabHeld]}
+                  >
+                    {body}
+                  </Pressable>
+                );
               return (
                 <View
                   key={n.id}
@@ -96,11 +127,7 @@ export function ShopTabs({
                   accessibilityState={{ disabled: true }}
                   style={[styles.tab, styles.tabBuild, styles.tabHeld]}
                 >
-                  <Text style={[styles.tabName, { color: C.inkSoft }]}>+ {n.name}</Text>
-                  <Text style={[styles.tabSub, { color: C.inkSoft }]} numberOfLines={1}>
-                    {/* D503: "N pies to go" formatted from the lot's own count (city-model lotView.pinsLeft), not a slice of the pin */}
-                    {lot.pinsLeft !== null ? piesToGo(lot.pinsLeft, game.city) : lot.pin}
-                  </Text>
+                  {body}
                 </View>
               );
             }

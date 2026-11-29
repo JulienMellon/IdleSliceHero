@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { lotView } from './city-model';
+import { lotView, type LotView } from './city-model';
 import { LOOKS } from './scene/identity';
 // City overview: every neighborhood and its pizzeria at a glance. Tap one to visit it (or build it).
 import Svg, { Circle, Ellipse, G, Path, Rect, Text as SvgText } from 'react-native-svg';
@@ -136,7 +136,8 @@ export function CityMap({
   game: Game.GameState;
   width: number;
   height: number;
-  onPress: (id: NeighborhoodId) => void;
+  /** C177: the lot's own view comes with the id, so the screen never recomputes it. */
+  onPress: (id: NeighborhoodId, lot: LotView) => void;
   /** The franchise went through: the screen leaves the old city. */ onFranchised?: () => void;
 }) {
   // v5.15: the shop under attack is marked
@@ -212,7 +213,7 @@ export function CityMap({
           // the card's second line; a long one ("needs manager", "Opens after Ch 8") is set a little smaller so it stays inside the 22-wide card (D540)
           const pinText = shop.built ? (shop.managed ? rate(eps) : 'needs manager') : lot.pin;
           return (
-            <G key={n.id} onPress={() => onPress(n.id)} opacity={lot.dim ? 0.7 : 1}>
+            <G key={n.id} onPress={() => onPress(n.id, lot)} opacity={lot.dim ? 0.7 : 1}>
               {active && <Circle cx={n.x} cy={n.y} r={12} fill={C.cheese} opacity={0.55} />}
               {attacked === n.id && (
                 <Circle testID={`city-attack-${n.id}`} cx={n.x} cy={n.y} r={12} fill="none" stroke={C.tomato} strokeWidth={0.9} strokeDasharray="2 1.4" />

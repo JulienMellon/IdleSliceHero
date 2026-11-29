@@ -111,6 +111,30 @@ describe('the drawer cache (M32)', () => {
     }
   });
 
+  it('U37: a hand-tapped shop\u2019s grade line is made again per tick without a what-if', () => {
+    const g0 = withShop(base(1e9), 'downtown', {
+      prep: 10,
+      ovens: 5,
+      counter: 10,
+      drivers: 10,
+      managed: false,
+      heads: { prep: true, oven: false, counter: true },
+    });
+    let a = g0;
+    for (let i = 0; i < 4; i++) a = G.playTick(a, 1, g0.lastSavedAt + 1000 * (i + 1));
+    const b = G.playTick(a, 1, a.lastSavedAt + 1000);
+    expect(service.reportView(a, 'downtown', a.lastSavedAt).you.ovens).toBe(true);
+    const grade = (s: G.GameState) => drawerCards({ game: s, id: 'downtown' }).cards.find((c) => c.key === 'grade')!.detail;
+    expect(grade(a)).toMatch(/^→ \w+ ×2 · Ovens /);
+    const cap = jest.spyOn(service, 'capacityAfter');
+    try {
+      expect(grade(b)).toMatch(/^→ \w+ ×2 · Ovens /);
+      expect(cap).not.toHaveBeenCalled();
+    } finally {
+      jest.restoreAllMocks();
+    }
+  });
+
   it('keys on every shop, the fleet and Nonna’s countdown, never on cash', () => {
     const s = base();
     expect(drawerKey({ game: { ...s, cash: 5 }, id: 'downtown' })).toBe(drawerKey({ game: s, id: 'downtown' }));
