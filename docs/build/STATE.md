@@ -9,7 +9,7 @@ round: r1              # r1 | r2 | r3
 last_shots: v5.25-r3                # r3 verify: True 0, layout 0 new; 67 changed vs r2
 codecritic_range_start: 09a19ac   # v5.26 start (v5.25 closed commit)
 cards:                 # todo | running | done | partial | blocked
-  E11 todo, W7 todo, S8 todo, T4 todo, U8 todo, N4 todo, U9 todo, A7 todo
+  E11 running, W7 running, S8 todo, T4 todo, U8 todo, N4 todo, U9 todo, A7 todo
 reviews:               # latest review file per critic, with verdict and counts
   critic: docs/build/v5.25/review-r3-critic.md (r3 SATISFIED; bug 0 major 0 minor 3; U3)
   code:   docs/build/v5.25/review-r3-code.md (r3 APPROVED; blocker/high 0 medium 0 low 29; E8 U8 S5 T1 N6 A1)
