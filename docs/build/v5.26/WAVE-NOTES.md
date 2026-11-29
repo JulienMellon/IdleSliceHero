@@ -13,3 +13,4 @@
 - W4 E11 S15: S89 — nextTask = first open row; markNext deleted (StoryTask.next always false). Report coach now lights only when 'report' is the first open row (check in play).
 - W5 E11 S15: verify fixes — chapters.ts coachTask(g) (old pick) for reportCoachStarts; markNext marks the first open row (story-next back); 178_u1b save marks downtown-2.1 done.
 - W r2 S15: multiplier rule revised for G126: below ×2 fractional → +N%; ×2 and above → whole ×N; same unit on both sides of a from→to.
+- r2 U8 S15: G126 fixed (×1 → ×342, shot 106); multiplierPair/multiplierList, U+2212 negatives; holdsBonus(g, bannerOpen, now, revealUp); new shot 227d (D586). Queued: D573 → S8 (storefront.tsx:369 share report view with strip); D599 D601 → U9 (moment-ui.tsx:143 multiplierText; coach).

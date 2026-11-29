@@ -1,7 +1,8 @@
-"""Shots 227-227b (v5.24, card U6): the Vanity tab.
+"""Shots 227-227d (v5.24, card U6): the Vanity tab.
 
 227  a fresh tab: this week's four on top (two by two, each with its thumbnail, name and tier price), then the first set with its "0/4 pieces"
 227b a half set (Mudhens diner, "2/4 pieces") framed from its header, its Owned pieces and "Mudhens diner · shows in Suburbs"; the complete set (Rosa's classic) is asserted above it
+227d the main screen after 227b: the Suburbs hood tab wears the "2/4" set chip (D586)
 227c every look owned: no Featured row, every set with its check and done line, every button Wear or Worn
 Asserted before each shot: the Featured four, the progress texts, the done line, the price on a button; the tab scrolls to the generic looks. All owned
 is asserted too (no Featured, every set done). Game time moves only through advance().
@@ -70,6 +71,10 @@ def run(ctx):
         scroll_to(page, "vanity-section-set:diner", top=True)
         expect_text(page, "set-chip-suburbs", r"2/4", 3000)  # D586: the half set also shows as a "2/4" chip on its hood's tab
         shot(page, "227b-set-half", 0.3)
+        # D586: back on the main screen the Suburbs tab wears the "2/4" chip
+        tid(page, "back").click()
+        expect_text(page, "set-chip-suburbs", r"2/4", 5000)
+        shot(page, "227d-set-chip-tab", 0.5)
     except Exception as e:
         report["errors"].append(f"U6 227b failed: {e}")
 

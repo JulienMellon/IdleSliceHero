@@ -59,7 +59,7 @@ describe('the recipe rows', () => {
     expect(rows.map((r) => r.pct)).toEqual([50, 30, 20]);
     expect(rows[0]).toMatchObject({ name: 'Cheese', price: 'Pays ×1', time: 'Steady' });
     expect(rows[1]).toMatchObject({ name: 'Pepperoni', price: 'Pays +40%', time: '+30% prep time' });
-    expect(rows[2]).toMatchObject({ name: 'Garlic Knots', price: 'Pays -40%', time: '−50% oven time' });
+    expect(rows[2]).toMatchObject({ name: 'Garlic Knots', price: 'Pays −40%', time: '−50% oven time' });
     expect(rows.every((r) => r.canPlus && r.canMinus)).toBe(true);
     expect(recipeRows(cheese).map((r) => [r.canPlus, r.canMinus])).toEqual([
       [false, true],
@@ -74,6 +74,6 @@ describe('the recipe rows', () => {
   });
 
   it('sums the mix in one line', () => {
-    expect(effectLine({ valueMult: 1.12, prepRate: 0.9615384615, ovenRate: 1.1428571 })).toBe('Pays +12% · Prep -4% · Oven +14%');
+    expect(effectLine({ valueMult: 1.12, prepRate: 0.9615384615, ovenRate: 1.1428571 })).toBe('Pays +12% · Prep −4% · Oven +14%');
   });
 });

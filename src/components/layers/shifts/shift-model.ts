@@ -3,7 +3,7 @@ import type { ShiftView } from '../../../engine/features/layers/shifts';
 import { fill } from '../../report/report-model';
 import { mmss } from '../layer-model';
 import { dressed } from '../../../content/copy';
-import { multiplierText } from '../../multiplier';
+import { multiplierList, multiplierText } from '../../multiplier';
 import { COPY } from './copy';
 
 type ShiftId = 'day' | 'swing' | 'night';
@@ -47,11 +47,15 @@ export interface ShiftRow {
   now: boolean;
 }
 
-const x = multiplierText;
+/** "demand +20% · pays ×2" is one unit for both (C223): "demand ×1 · pays ×2". */
+const shiftEffect = (demand: number, value: number): string => {
+  const [d, v] = multiplierList([demand, value]);
+  return `demand ${d} · pays ${v}`;
+};
 
 /** The sheet's three shift rows in order, the one on the clock marked. */
 export function shiftRows(current: string, shifts: readonly { id: ShiftId; demand: number; value: number }[], city?: string): ShiftRow[] {
-  return shifts.map((s) => ({ id: s.id, name: shiftName(s.id, city), effect: `demand ${x(s.demand)} · pays ${x(s.value)}`, now: s.id === current }));
+  return shifts.map((s) => ({ id: s.id, name: shiftName(s.id, city), effect: shiftEffect(s.demand, s.value), now: s.id === current }));
 }
 
 // ---------- the tint's shape (D484) ----------

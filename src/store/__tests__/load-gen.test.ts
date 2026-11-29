@@ -35,8 +35,12 @@ describe('loadGen', () => {
     else process.env.EXPO_PUBLIC_TEST_MODE = was;
   });
 
-  it('load bumps it once', async () => {
+  it('a cold load bumps it once; a resume load (the game already loaded) keeps it (C222)', async () => {
+    useGame.setState({ loaded: false });
     const before = gen();
+    await useGame.getState().load();
+    expect(useGame.getState().loaded).toBe(true);
+    expect(gen()).toBe(before + 1);
     await useGame.getState().load();
     expect(gen()).toBe(before + 1);
   });

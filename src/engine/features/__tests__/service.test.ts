@@ -527,3 +527,15 @@ describe('symptom barks (v5.22)', () => {
     expect(at('milestone', 'pile', 'attack')).toBe('attack');
   });
 });
+
+describe('a settled shop (M75, U45)', () => {
+  test('nothing is being made and every reading has settled: 300 ticks on, one more tick leaves the shop row as the same object', () => {
+    only(() => {
+      // one head, at the counter; prep and the ovens wait for the player's hands, so no pie moves and the averages ease to rest (and snap there)
+      const { g, now } = play(kitchen({ prep: 5, ovens: 5, counter: 5 }, { counter: true }), 300);
+      const row = (x: G.GameState) => (x.x.service as { shops: Record<string, unknown> }).shops.downtown;
+      const next = G.playTick(g, 1, now + 1000);
+      expect(row(next)).toBe(row(g));
+    });
+  });
+});

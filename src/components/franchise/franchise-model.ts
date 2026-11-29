@@ -6,7 +6,7 @@ import { CITY_ORDER, cityIndex } from '../../content/franchise';
 import { canFranchise, franchiseCount, franchiseGain, multiplierNow, starsOf } from '../../engine/features/franchise';
 import { money } from '../../engine/format';
 import type { GameState } from '../../engine/game';
-import { multiplierText } from '../multiplier';
+import { multiplierPair, multiplierText } from '../multiplier';
 
 /** The sheet asks twice (`ask`, then `sure`); the moment is the send-off, and its button is what commits. */
 export type FlowStep = 'ask' | 'sure' | 'moment';
@@ -16,7 +16,7 @@ export const advance = (s: FlowStep): FlowStep | 'commit' => (s === 'ask' ? 'sur
 /** The step a "back" press returns to, or null to close the sheet. The moment cannot be left once reached (the player has said yes twice). */
 export const retreat = (s: FlowStep): FlowStep | null => (s === 'sure' ? 'ask' : s === 'ask' ? null : 'moment');
 
-/** "×1", "×2", "+30%" (×1.3): a multiplier as the player reads it (multiplier.ts). */
+/** "×1", "×342", "+30%" (×1.3): one multiplier as the player reads it (multiplier.ts); a from → to pair goes through `multiplierPair`. */
 export const times = multiplierText;
 
 export interface SheetView {
@@ -56,7 +56,7 @@ export function sheetView(g: GameState): SheetView | null {
     ],
     giveUp: [`Your cash (${money(g.cash)})`, `All ${built} pizzerias and their upgrades`, 'The fleet and the night oven', 'Open orders and layer progress'],
     starsLine: gain.stars > 0 ? `+${gain.stars} Franchise Star${gain.stars === 1 ? '' : 's'} (${gain.totalStars} in all)` : 'No new Franchise Stars yet',
-    multiplierLine: `Every pizza, in every city: ${times(gain.multiplierBefore)} → ${times(gain.multiplierAfter)}`,
+    multiplierLine: `Every pizza, in every city: ${multiplierPair(gain.multiplierBefore, gain.multiplierAfter).join(' → ')}`,
     go: [`Franchise to ${to}`, `Yes, start ${to}`],
     cancel: 'Not yet',
     warning: 'This cannot be undone.',

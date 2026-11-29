@@ -7,7 +7,7 @@
 // owning the Starter Pack ends either.
 import { cityOf, type CityDef } from '../content/cities';
 import { t } from '../content/copy';
-import { coachTask, currentChapter, markCoachDone, saveOf } from './chapters';
+import { currentChapter, markCoachDone, nextTask, saveOf } from './chapters';
 import type { CoachMode, CoachTargetId } from './coach-types';
 import { reportActive } from './features/service';
 import { money } from './format';
@@ -255,7 +255,7 @@ export const reportCoachLive = (s: G.GameState): boolean => marks(s).includes(RE
 function reportCoachStarts(s: G.GameState): boolean {
   // the cheap answers first: this runs on every render of the game screen, and a save that has opened the report (nearly all of them, for good) stops here (U36, C180)
   if (saveOf(s).report || marks(s).includes(REPORT_COACH) || coachMode(s) !== null) return false;
-  const row = coachTask(s);
+  const row = nextTask(s);
   // the strip is the active shop's: the coach points at it only while the task's shop is the one on screen
   return !!row && row.task.kind === 'report' && !row.done && s.active === row.task.shop && reportActive(s, row.task.shop);
 }

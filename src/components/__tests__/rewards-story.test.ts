@@ -97,15 +97,15 @@ describe('chapter 2 half way', () => {
     expect(v.coming).toBe('Coming up · Chapter 3 · Corporate Crust');
   });
   it('gives a Go to the tasks done by going somewhere, and none to a count', () => {
-    expect(v.tasks.map((t) => t.go)).toEqual(['', 'hire', '']);
+    expect(v.tasks.map((t) => t.go)).toEqual(['hire', '', '']);
   });
   it('reads the chapter number, title and its tasks from the save', () => {
     expect(v.number).toBe(2);
     expect(v.title).toBe('First Regulars');
-    expect(v.tasks.map((t) => t.label)).toEqual(['Serve 424 pies in Downtown', 'Hire Lucia, head baker', 'Hold 6/min in Downtown']);
+    expect(v.tasks.map((t) => t.label)).toEqual(['Hire Lucia, head baker', 'Hold 6/min in Downtown', 'Serve 424 pies in Downtown']);
   });
   it('gives a count its bar and "212/424", and a hire or a build only a tick', () => {
-    const [serve, hire, rate] = v.tasks;
+    const [hire, rate, serve] = v.tasks; // D602: what can be done now is listed before the long serve count
     expect(serve).toMatchObject({ bar: true, done: false, progress: '212/424', pct: 0.5 });
     expect(hire).toMatchObject({ bar: false, done: false, progress: '' });
     expect(rate).toMatchObject({ bar: true, done: false, progress: '0/6' });
@@ -117,7 +117,7 @@ describe('chapter 2 half way', () => {
   });
   it('ticks a task that is done and keeps its bar full', () => {
     const s = withShop(midway(), 'downtown', { heads: { ...G.noHeads(), oven: true } });
-    const [, hire] = storyView(s, null).tasks;
+    const [hire] = storyView(s, null).tasks;
     expect(hire.done).toBe(true);
     expect(hire.spoken).toBe('Hire Lucia, head baker, done');
   });
@@ -144,7 +144,7 @@ describe('the report task (D539)', () => {
     const g = doneKeys({ ...G.newGame(0), seenScenes: ['downtown-1', 'downtown-2'] }, CH1);
     const v = storyView(g, null);
     expect(v.number).toBe(3);
-    expect(v.tasks.map((t) => t.label)).toEqual(['Serve 941 pies in Downtown', 'Hire Benny, head cashier', 'Read the Downtown shop report']);
+    expect(v.tasks.map((t) => t.label)).toEqual(['Hire Benny, head cashier', 'Read the Downtown shop report', 'Serve 941 pies in Downtown']);
   });
 });
 
@@ -179,19 +179,19 @@ describe('a rate being held (D537)', () => {
   });
   it('reads "6/6 · holding" with a full bar once it is at or over the target, and says the seconds aloud', () => {
     for (const lo of [6, 8]) {
-      const rate = storyView(held(lo, 12.4), null).tasks[2];
+      const rate = storyView(held(lo, 12.4), null).tasks[1];
       expect(rate.progress).toBe('6/6 · holding');
       expect(rate.pct).toBe(1);
       expect(rate.spoken).toContain(`holding ${lo} a minute for 12 of 30 seconds`);
     }
   });
   it('shows the lowest rate so far, short of the target, as a count', () => {
-    const rate = storyView(held(4, 5), null).tasks[2];
+    const rate = storyView(held(4, 5), null).tasks[1];
     expect(rate.progress).toBe('4/6');
     expect(rate.pct).toBeCloseTo(4 / 6);
   });
   it('is the plain count with nothing measured', () => {
-    expect(storyView(midway(), null).tasks[2].progress).toBe('0/6');
+    expect(storyView(midway(), null).tasks[1].progress).toBe('0/6');
   });
 });
 

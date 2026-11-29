@@ -69,7 +69,7 @@ describe('the tint and the whistle', () => {
       ['Swing Shift', true],
       ['Night Shift', false],
     ]);
-    expect(rows[2].effect).toBe('demand +20% · pays ×2');
+    expect(rows[2].effect).toBe('demand ×1 · pays ×2');
   });
 });
 

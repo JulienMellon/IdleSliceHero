@@ -408,7 +408,11 @@ export function symptomAsks(g: GameState, id: NeighborhoodId): BarkAsk[] {
 // ---------- the feature ----------
 
 /** A running average of a reading over about `tau` seconds: it moves toward `value` by `dt`. */
-const ease = (avg: number, value: number, dt: number, tau: number): number => avg + (1 - Math.exp(-dt / tau)) * (value - avg);
+const ease = (avg: number, value: number, dt: number, tau: number): number => {
+  const next = avg + (1 - Math.exp(-dt / tau)) * (value - avg);
+  // U45: within 1e-4 of the target it is there, so a settled shop stops moving and `unmoved` holds (the slice is returned as it came)
+  return Math.abs(value - next) < 1e-4 ? value : next;
+};
 const isZero = (c: ShopService): boolean =>
   c.seen === null &&
   c.on === undefined &&

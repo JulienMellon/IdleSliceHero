@@ -91,7 +91,7 @@ export const RUSH_TAPS_KEPT = 8;
 interface Store {
   game: G.GameState;
   loaded: boolean;
-  /** C207: counts the times a whole game was put in place (`load`, `resetGame`, `testSetGame`); a screen that holds game-derived state compares it to know the game was replaced, not played. Not saved. */
+  /** C207: counts the times a whole game was put in place (a cold `load`, `resetGame`, `testSetGame`); a screen that holds game-derived state compares it to know the game was replaced, not played. Not saved. */
   loadGen: number;
   offline: OfflineSummary | null;
   /** When the player last made a successful manual station tap (ms): a scene never opens mid-tap. A refused tap or a rush doesn't count. Not saved. */
@@ -458,7 +458,8 @@ export const useGame = create<Store>((set, get) => {
     set({
       game,
       loaded: true,
-      loadGen: get().loadGen + 1,
+      // C222: a resume reload (the app came back from the background) is the same game: it keeps `loadGen`, so a waiting set flourish survives it
+      loadGen: wasLoaded ? get().loadGen : get().loadGen + 1,
       offline,
       lastSceneEndPlay: resumeSceneEnd(wasLoaded ? get().lastSceneEndPlay : null, awaySeconds, game.playSeconds),
     });

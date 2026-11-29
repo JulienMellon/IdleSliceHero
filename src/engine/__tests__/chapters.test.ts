@@ -285,7 +285,7 @@ describe('the next shop waits for the chapter (E1b)', () => {
     const s = upTo('suburbs', 'suburbs-2');
     expect(G.buildLock(s, 'waterfront')).not.toBeNull();
     expect(currentChapter(s)).toBe(chapter('suburbs-2'));
-    expect(nextTask(s)?.task.key).toBe(task('suburbs-2', 1).key); // the list's first open row (S89)
+    expect(nextTask(s)?.task.key).toBe(task('suburbs-2', 2).key); // the list's first open row (S89), the hire before the serve (D602)
   });
 });
 
@@ -462,14 +462,12 @@ describe('the selectors', () => {
     const s = withShop(before('downtown-2'), 'downtown', { sold: 100 });
     expect(currentChapter(s)?.sceneId).toBe('downtown-2');
     const rows = chapterTasks(s);
-    expect(rows.map((r) => r.task.kind)).toEqual(['serve', 'hire', 'rate']);
-    expect(rows[0]).toMatchObject({ current: 100, target: 424, done: false });
-    // the bar follows the list's first open row (S89), the serve count first
-    expect(nextTask(s)?.task.key).toBe('task.downtown-2.1');
+    expect(rows.map((r) => r.task.kind)).toEqual(['hire', 'rate', 'serve']); // D602: what can be done now before the long serve count
+    expect(rows[2]).toMatchObject({ current: 100, target: 424, done: false });
+    // the bar follows the list's first open row (S89): the hire, then the rate, then the serve
+    expect(nextTask(s)?.task.key).toBe('task.downtown-2.2');
     const hired = withShop(s, 'downtown', { heads: { prep: true, oven: true, counter: false } });
-    expect(nextTask(hired)?.task.key).toBe('task.downtown-2.1');
-    // with the serve done it is the next open row
-    expect(nextTask(withShop(hired, 'downtown', { sold: 424 }))?.task.key).toBe('task.downtown-2.3');
+    expect(nextTask(hired)?.task.key).toBe('task.downtown-2.3');
     // with only the serve left it is the serve
     expect(nextTask(saved(hired, { best: { [task('downtown-2', 3).key]: 6 } }))?.task.key).toBe('task.downtown-2.1');
     expect(nextTask(withTasksDone(s))).toBeNull();
@@ -593,7 +591,7 @@ describe('a save from before chapters (v7)', () => {
 
   it('marks the chapters of seen beats done without a record, and ticks the open one from the save', () => {
     const m = G.migrate(v7('downtown-3', { shops: withShop(G.newGame(0), 'downtown', { heads: { prep: true, oven: true, counter: true } }).shops }), 0);
-    expect(chapterTasks(m).map((r) => r.done)).toEqual([false, true, false]); // (the report task waits for the sheet to be opened)
+    expect(chapterTasks(m).map((r) => r.done)).toEqual([true, false, false]); // (listed hire, report, serve (D602); the report task waits for the sheet to be opened)
     expect(chapterDone(m, chapter('downtown-2'))).toBe(true);
   });
 
@@ -671,9 +669,9 @@ describe('the wait on the pacing is one rule', () => {
 describe('what the player is shown', () => {
   it('lists the report task now the report has a reader (D539)', () => {
     expect(chapter('downtown-3').tasks).toHaveLength(3);
-    expect(visibleTasks(chapter('downtown-3')).map((t) => t.kind)).toEqual(['serve', 'hire', 'report']);
+    expect(visibleTasks(chapter('downtown-3')).map((t) => t.kind)).toEqual(['hire', 'report', 'serve']);
     const s = withShop(before('downtown-3', { x: seen([]).x }), 'downtown', { sold: 10 });
-    expect(chapterTasks(s).map((r) => r.task.kind)).toEqual(['serve', 'hire', 'report']);
+    expect(chapterTasks(s).map((r) => r.task.kind)).toEqual(['hire', 'report', 'serve']);
   });
   it('a save still in the tutorial keeps the opening’s tasks (they count done only once the tutorial is over)', () => {
     const raw = JSON.parse(JSON.stringify({ ...G.newGame(0), seenScenes: ['downtown-1'], tutorial: 9, saveVersion: 7 }));

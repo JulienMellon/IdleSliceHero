@@ -43,3 +43,4 @@ next: v5.26 planned; run S15-v5.26.md from wave 1
 - 2026-11-29 S15 verify v5.26 fail: True 10 errors (192_e4 report coach + 178_u1b goal → E11; 220_u8 story-next → U9), layout 0. 3 new 41 changed.
 - 2026-11-29 S15 verify v5.26 pass (True 0, layout 0; 3 new 49 changed). r1 reviews launched.
 - 2026-11-29 S15 r1 gate: code APPROVED, critic NOT SATISFIED (G126 bug franchise multiplier, 7 minor). Fix round r2: U8 + E11, then U9.
+- 2026-11-29 S15 r2 U8 done (G126 D586 C223 T153 D600; D505 finishing in index.tsx).

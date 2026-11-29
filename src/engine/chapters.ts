@@ -280,7 +280,20 @@ export interface TaskRow {
 }
 
 /** The tasks of a chapter the player is shown: a `report` task is done by itself until the report has a reader, so it stays out of the list (D539). */
-export const visibleTasks = (c: Chapter): ChapterTask[] => (REPORT_READER ? c.tasks : c.tasks.filter((t) => t.kind !== 'report'));
+const shown = new WeakMap<Chapter, ChapterTask[]>();
+/**
+ * D602: a task the player can act on (a hire, a build, a win, a bid, a held rate) is listed before a long `serve` count that only time and the other tasks move,
+ * so the list, and the goal bar that follows its first open row, lead with what can be done now. The opening's chapter (`free`) keeps the tutorial's order.
+ */
+export const visibleTasks = (c: Chapter): ChapterTask[] => {
+  let list = shown.get(c);
+  if (!list) {
+    const all = REPORT_READER ? c.tasks : c.tasks.filter((t) => t.kind !== 'report');
+    list = c.free ? all : [...all.filter((t) => t.kind !== 'serve'), ...all.filter((t) => t.kind === 'serve')];
+    shown.set(c, list);
+  }
+  return list;
+};
 
 /** The current chapter's tasks with their progress, in order (empty after the last chapter). */
 export function chapterTasks(g: GameState): TaskRow[] {
@@ -294,16 +307,6 @@ export function chapterTasks(g: GameState): TaskRow[] {
  */
 export function nextTask(g: GameState): TaskRow | null {
   return chapterTasks(g).find((r) => !r.done) ?? null;
-}
-
-/**
- * The task the shop report's coach follows (v5.22, E4): the first open one the player can act on, before a long `serve` count (the opening's `free`
- * chapter goes in order). It was the goal bar's pick until S89 made the bar follow the list; the coach keeps its own start rule so it begins when it always did.
- */
-export function coachTask(g: GameState): TaskRow | null {
-  const open = chapterTasks(g).filter((r) => !r.done);
-  if (currentChapter(g)?.free) return open[0] ?? null;
-  return open.find((r) => r.task.kind !== 'serve') ?? open[0] ?? null;
 }
 
 /**

@@ -204,8 +204,9 @@ describe('the goal bar is the next chapter task (U1)', () => {
     expect(goalBarLayout(g.current, g.target, g.ready, 351).pct).toBe(0.5);
   });
   test("the bar follows the list's first open row (S89): the serve count first, the hire once the serve is done", () => {
-    expect(chapterGoal(stateAt(2, 0, 212))!.key).toBe('task.downtown-2.1');
-    expect(chapterGoal(stateAt(2, 1))!.label).toBe('Ch 2 \u00B7 Hire Lucia, head baker');
+    // D602: the hire is listed before the long serve count, so the bar leads with it; the serve is the bar's task once the rest is done
+    expect(chapterGoal(stateAt(2, 0, 212))!.label).toBe('Ch 2 \u00B7 Hire Lucia, head baker');
+    expect(chapterGoal(serving(2, 212))!.key).toBe('task.downtown-2.1');
   });
   test("it is the Story tab's own line for the same task, so the bar and the list never disagree", () => {
     for (const g of [stateAt(2, 0, 50), serving(2, 50), stateAt(3, 1, 50), serving(10, 50), stateAt(20, 1, 50)]) {

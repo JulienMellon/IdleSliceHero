@@ -25,6 +25,8 @@ describe('the confirm sheet', () => {
     expect(s.to).toBe('Boston');
     expect(s.starsLine).toContain(`+${gain.stars} Franchise Stars`);
     expect(s.multiplierLine).toContain(times(gain.multiplierAfter));
+    // G126: both sides of the arrow in one unit, whole "×N" once a side reaches ×2, and no decimal point
+    expect(s.multiplierLine).toMatch(/: (×\d+ → ×\d+|[+\u2212]\d+% → [+\u2212]\d+%)$/);
     expect(franchise(g, NOW + 1000).city).toBe('boston');
   });
   it('says what is kept and what is given up, and asks twice', () => {
