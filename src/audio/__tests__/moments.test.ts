@@ -47,8 +47,52 @@ describe('splash theme', () => {
     expect(mixer.storyNow).toBeNull();
   });
 
-  it('AU90: the director fades the splash out over a tail longer than the crossfade, since the card is up 1.2 to 2 s', () => {
+  it('AU90: the director fades the splash out over a tail longer than the crossfade, since the card is up 1.8 to 3 s', () => {
     expect(SPLASH_TAIL_MS).toBeGreaterThan(CROSSFADE_MS * 2);
+  });
+
+  describe('AU94: the 5 s tail is tracked, so it can be cut', () => {
+    function fadingSplash(prefs = { music: true, sound: true }) {
+      const r = setup(prefs);
+      r.mixer.story('splash_theme', true);
+      r.mixer.stopStory(SPLASH_TAIL_MS);
+      r.calls.length = 0;
+      return r;
+    }
+
+    it('a scene cue fades the tail out in 300 ms instead of letting it ring under the cue', () => {
+      const { calls, mixer } = fadingSplash();
+      jest.advanceTimersByTime(1000);
+      mixer.story('other', true);
+      expect(calls).toContain('stop story:splash_theme 300');
+      expect(calls).toContain('play story:other');
+    });
+
+    it('Music off cuts it in 200 ms', () => {
+      const { calls, mixer } = fadingSplash();
+      mixer.musicOff();
+      expect(calls).toContain('stop story:splash_theme 200');
+    });
+
+    it('backgrounding cuts it at once', () => {
+      const { calls, mixer } = fadingSplash();
+      mixer.setAppActive(false);
+      expect(calls).toContain('stop story:splash_theme 0');
+    });
+
+    it('a skip cuts it; once the tail is over nothing is left to cut', () => {
+      const a = fadingSplash();
+      a.mixer.skip(150);
+      expect(a.calls).toContain('stop story:splash_theme 150');
+      const b = fadingSplash();
+      jest.advanceTimersByTime(SPLASH_TAIL_MS + 1);
+      b.mixer.musicOff();
+      expect(b.calls).toEqual([]);
+    });
+  });
+
+  it('the tail ends inside the file for both title-card stays (1.8 s seen, 3 s first launch of the day)', () => {
+    for (const cardMs of [1800, 3000]) expect(cardMs + SPLASH_TAIL_MS).toBeLessThan(10019);
   });
 
   it('is silent with Music off', () => {

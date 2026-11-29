@@ -43,24 +43,10 @@ export function setProgress(g: Pick<GameState, 'rewards'>, set: SetId): SetProgr
   return { set, owned, total: pieces.length, done: pieces.length > 0 && owned === pieces.length };
 }
 
-/** The event raised once when a purchase completes a set (for the scene's flourish and the Vanity tab). `at` is also saved in `rewards.setsDone`. */
-export const SET_COMPLETE = 'set_complete';
-export interface SetCompleteEvent {
-  type: typeof SET_COMPLETE;
-  set: string;
-  at: number;
-}
-
-/** The set a step finished, or null: the new `rewards.setsDone` entry between two states. */
-export function setCompleteEvent(before: Pick<GameState, 'rewards'>, after: Pick<GameState, 'rewards'>): SetCompleteEvent | null {
-  const done = after.rewards.setsDone.find((d) => !before.rewards.setsDone.some((b) => b.set === d.set));
-  return done ? { type: SET_COMPLETE, set: done.set, at: done.at } : null;
-}
-
 /**
  * Buy a look with diamonds at its tier's price: it is owned and, being new, worn at once (`grantCosmetic`). Only the looks for sale: the
  * plaque is earned. Not enough diamonds, or already owned: refused with the reason, nothing changes. When the purchase completes
- * its set, the set is pushed to `rewards.setsDone` (once: `setCompleteEvent` reads it).
+ * its set, the set is pushed to `rewards.setsDone` (once).
  */
 export function buyCosmetic(g: GameState, id: string, now: number = Date.now()): BuyResult {
   const item = soldLook(id);

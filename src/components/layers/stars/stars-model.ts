@@ -48,6 +48,7 @@ const rich = (g: GameState): GameState => ({ ...g, cash: RICH });
 export function ovenNext(g: GameState): { to: string; cost: number; steps: number } | null {
   let s = rich(g);
   const HOOD = hoodOf(g, 'stars');
+  if (!HOOD) return null; // the city has no stars shop (C154)
   const start = pointsOf(s.shops[HOOD], 0).oven;
   let cost = 0;
   const grades = cityOf(g).fit.ovenGrades;
@@ -66,6 +67,7 @@ export function ovenNext(g: GameState): { to: string; cost: number; steps: numbe
 export function decorNext(g: GameState): { tiers: number; cost: number } | null {
   let s = rich(g);
   const HOOD = hoodOf(g, 'stars');
+  if (!HOOD) return null;
   const tiersOwned = (st: GameState) => DECOR_KINDS.reduce((t, k) => t + st.shops[HOOD].decor[k], 0);
   const start = pointsOf(s.shops[HOOD], 0).decor;
   const first = tiersOwned(s);
@@ -120,7 +122,9 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 export function starsSheet(g: GameState): StarsSheet {
   const v = starsView(g);
   const c = criticView(g);
-  const shop = g.shops[hoodOf(g, 'stars')];
+  const hood = hoodOf(g, 'stars');
+  if (!hood) throw new Error('starsSheet: the city has no stars shop'); // only a city with the layer opens this sheet
+  const shop = g.shops[hood];
   const oven = ovenNext(g);
   const decor = decorNext(g);
   const tiers = DECOR_KINDS.reduce((t, k) => t + shop.decor[k], 0);

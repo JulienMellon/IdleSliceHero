@@ -96,7 +96,8 @@ import { counterattack } from '../engine/features/counterattack';
 import { coachTargets, hintsAllowed, shopTutorialDone } from '../engine/tutorial';
 import { gainAnchor, ovenGain } from './scene/oven-gain';
 import type { BarkTable } from '../content/cities/types';
-import { reportActive, reportView, symptomAsks } from '../engine/features/service';
+import { reportActive, symptomAsks, type ReportView } from '../engine/features/service';
+import { sharedReportView } from '../audio/shop-view';
 import { jamView } from '../engine/features/layers/shifts';
 import {
   heads as headsFeature,
@@ -190,8 +191,8 @@ const barkMemory = new Map<NeighborhoodId, BarkMem>();
 const flourished = new Set<string>();
 /** Set once the loaded save's `setsDone` is in `flourished`: a set completed before the load never celebrates; one completed since does, the first time its shop is seen. */
 let flourishSeeded = false;
-/** The last frame's `playSeconds`: a smaller one means a load replaced the game, and the seed is done again (`gameReplaced`). */
-let flourishPlay = -1;
+/** The last frame's store `loadGen`: a different one means a load replaced the game, and the seed is done again (`gameReplaced`). */
+let flourishGen = -1;
 
 /** Per-shop character seed (stable crowd per neighbourhood). */
 const seedFor = (id: string) => Array.from(id).reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 997, 7) * 97;
@@ -277,7 +278,7 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
     momentsKey: '',
   });
   const eventAt = useRef({ sec: -1, ev: null as ReturnType<typeof activeEvent> });
-  const repAt = useRef({ sec: -1, view: null as ReturnType<typeof reportView> | null, live: false });
+  const repAt = useRef({ sec: -1, view: null as ReportView | null, live: false });
   // wall ms when this shop's scene was opened (the scene remounts per shop): the rush hint shows for the start of a visit
   const [visitAt] = useState(() => gameNow());
 
@@ -364,8 +365,10 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
   const nowSec = Math.floor(nowMs / 1000);
   if (eventAt.current.sec !== nowSec) eventAt.current = { sec: nowSec, ev: activeEvent(nowSec * 1000, game) };
   const evLook = eventLook(eventAt.current.ev, id, running);
+  // D573: read at the tick's own stamp (`tickAt`), the clock the report strip reads at (`stripModel(g, id, s.tickAt)`), not `game.lastSavedAt`, which only moves on a save: scene and strip then agree on a walk-out
   // the shop report once a second too: the cold line's share (step 4) and the symptoms (the workers' poses, the piles, the off-screen cues)
-  if (repAt.current.sec !== nowSec) repAt.current = { sec: nowSec, view: reportView(game, id, game.lastSavedAt), live: reportActive(game, id) };
+  if (repAt.current.sec !== nowSec)
+    repAt.current = { sec: nowSec, view: sharedReportView.get(game, id, useGame.getState().tickAt), live: reportActive(game, id) };
   const rep = repAt.current.view!;
   // from a shop's first head the scene shows its state: the backlog as piles, the workers' poses, the line and its walk-outs (v5.22)
   const live = repAt.current.live;
@@ -689,8 +692,8 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
     // nothing starts while a refusal, a hello or a milestone line is up (or a cut-scene plays); the rest of the rules are `nextBark`'s
     const g = useGame.getState();
     const wall = gameNow() / 1000;
-    if (g.loaded && gameReplaced(flourishPlay, g.game.playSeconds)) flourishSeeded = false; // C207: a load put another game in the store
-    if (g.loaded) flourishPlay = g.game.playSeconds;
+    if (g.loaded && gameReplaced(flourishGen, g.loadGen)) flourishSeeded = false; // C207: a load put another game in the store
+    if (g.loaded) flourishGen = g.loadGen;
     if (!flourishSeeded && g.loaded) {
       flourished.clear();
       seedPlayed(flourished, g.game.rewards.setsDone);

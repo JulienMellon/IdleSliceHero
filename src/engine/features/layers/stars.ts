@@ -43,13 +43,18 @@ export interface StarsState {
   result: CriticResult | null;
 }
 
-const hoodOf = (g: GameState): NeighborhoodId => layerHood(cityOf(g), 'stars') ?? '';
+/** C154: this city's shop for the layer, or null when it has none (the layer is then off: every tick and hook returns early). */
+const hoodOf = (g: GameState): NeighborhoodId | null => layerHood(cityOf(g), 'stars');
+const shopOf = (g: GameState): Shop | undefined => {
+  const id = hoodOf(g);
+  return id === null ? undefined : g.shops[id];
+};
 const MAX_TIER = STARS.ingredients.length - 1;
 const spec: TimedSpec = { ...CRITIC, rushSeconds: 0 };
 const fresh = (now: number): StarsState => ({ seed: freshTimed(now).seed, n: 0, nextAt: -1, tier: 0, sign: 0, result: null });
 const read = (g: GameState): StarsState => (g.x?.[LAYER_KEYS.stars] as StarsState | undefined) ?? fresh(0);
 const write = (g: GameState, s: StarsState): GameState => ({ ...g, x: { ...g.x, [LAYER_KEYS.stars]: s } });
-const built = (g: GameState): boolean => !!g.shops[hoodOf(g)]?.built;
+const built = (g: GameState): boolean => !!shopOf(g)?.built;
 
 // ---------- the rating ----------
 
@@ -75,8 +80,15 @@ export const starsOf = (points: number): number => 1 + Math.floor((Math.max(0, M
 /** What Uptown's pizzas are worth at a star rating: 50% under 3 stars, 100% at 3 and 4, 200% at 5. */
 export const payMult = (stars: number): number => (stars >= STARS.maxStars ? STARS.pay.top : stars >= 3 ? STARS.pay.mid : STARS.pay.low);
 
+/** The points of the layer's shop as it is (a city with no stars shop has none: its pizzeria is bare). */
+function rating(g: GameState, tier: number): Points {
+  const id = hoodOf(g);
+  const shop = shopOf(g);
+  return pointsOf(shop ?? { grade: 0, decor: {} as Shop['decor'] }, tier, id === null ? 0 : renoDecorCount(g, id));
+}
+
 /** Uptown's stars right now (1 for a game that has no Uptown yet). */
-export const starsNow = (g: GameState): number => starsOf(pointsOf(g.shops[hoodOf(g)], read(g).tier, renoDecorCount(g, hoodOf(g))).total);
+export const starsNow = (g: GameState): number => starsOf(rating(g, read(g).tier).total);
 
 // ---------- Ingredients ----------
 
@@ -87,7 +99,11 @@ export const ingredientsTier = (g: GameState): number => read(g).tier;
 export function ingredientsPrice(g: GameState): number | null {
   const tier = read(g).tier;
   if (tier >= MAX_TIER) return null;
-  return Math.max(1, Math.ceil(STARS.ingredients[tier + 1].minutes * 60 * shopRevenue(hoodOf(g), g.shops[hoodOf(g)], g.vehicle, undefined, cityOf(g))));
+  const id = hoodOf(g);
+  const shop = shopOf(g);
+  // a city with no stars shop (C154) has nothing to price from: no price, never a throw
+  if (id === null || !shop) return null;
+  return Math.max(1, Math.ceil(STARS.ingredients[tier + 1].minutes * 60 * shopRevenue(id, shop, g.vehicle, undefined, cityOf(g))));
 }
 
 /** Why the next tier can't be bought yet (other than cash), or null. */
@@ -141,7 +157,7 @@ export interface StarsView {
 /** What the rating card needs, pure. */
 export function starsView(g: GameState): StarsView {
   const st = read(g);
-  const points = pointsOf(g.shops[hoodOf(g)], st.tier, renoDecorCount(g, hoodOf(g)));
+  const points = rating(g, st.tier);
   const stars = starsOf(points.total);
   return {
     active: built(g),
@@ -190,7 +206,7 @@ export function criticView(g: GameState): CriticView {
 function visit(g: GameState, st: StarsState): GameState {
   const n = st.n + 1;
   const target = criticTarget(st.seed, n);
-  const stars = starsOf(pointsOf(g.shops[hoodOf(g)], st.tier, renoDecorCount(g, hoodOf(g))).total);
+  const stars = starsOf(rating(g, st.tier).total);
   const hit = stars >= target;
   const cash = hit ? minutesToCash(g, CRITIC.rewardMinutes) : 0;
   const next: StarsState = { ...st, n, sign: st.sign + (hit ? 1 : 0), result: { target, stars, hit, cash } };

@@ -82,8 +82,13 @@ export const timedOn = (t: Timed, play: number, now: number): boolean => t.until
 
 const spec: TimedSpec = GAME_DAY;
 const read = (g: GameState): Timed => (g.x?.[LAYER_KEYS.gameDay] as Timed | undefined) ?? freshTimed(0);
-const hoodOf = (g: GameState): NeighborhoodId => layerHood(cityOf(g), 'gameDay') ?? '';
-const built = (g: GameState): boolean => !!g.shops[hoodOf(g)]?.built;
+/** C154: this city's shop for the layer, or null when it has none (the layer is then off: every tick and hook returns early). */
+const hoodOf = (g: GameState): NeighborhoodId | null => layerHood(cityOf(g), 'gameDay');
+const shopOf = (g: GameState): Shop | undefined => {
+  const id = hoodOf(g);
+  return id === null ? undefined : g.shops[id];
+};
+const built = (g: GameState): boolean => !!shopOf(g)?.built;
 
 /** Seats in the shop: the tables drawn (and the sidewalk's) times the seats at each. */
 export const seatsOf = (shop: Shop, fit: CityFit): number => GAME_DAY.seatsPerTable * (tablesShown(shop, fit) + patioTables(shop, fit));
@@ -129,7 +134,7 @@ export interface GameDayView {
 
 /** Everything the Game Day banner needs, pure. */
 export function gameDayView(g: GameState, now: number): GameDayView {
-  const shop = g.shops[hoodOf(g)];
+  const shop = shopOf(g);
   if (!shop?.built) return { active: false, rush: false, nextIn: 0, left: 0, seatsFree: 0, seats: 0 };
   const t = read(g);
   const rush = timedOn(t, g.playSeconds, now);

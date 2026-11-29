@@ -37,7 +37,7 @@ describe('the shift chip', () => {
   });
 
   it('tags only a shift that pays more', () => {
-    expect([payTag(1), payTag(2), payTag(1.5)]).toEqual(['', '×2', '×1.5']);
+    expect([payTag(1), payTag(2), payTag(1.5)]).toEqual(['', '×2', '+50%']);
   });
 });
 
@@ -69,7 +69,7 @@ describe('the tint and the whistle', () => {
       ['Swing Shift', true],
       ['Night Shift', false],
     ]);
-    expect(rows[2].effect).toBe('demand ×1.2 · pays ×2');
+    expect(rows[2].effect).toBe('demand ×1 · pays ×2');
   });
 });
 

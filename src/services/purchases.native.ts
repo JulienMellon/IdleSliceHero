@@ -65,3 +65,7 @@ export const purchases: PurchasesApi = {
   loaded: core.loaded,
 };
 export const startPurchases = core.start;
+
+/** The test panel's store answer exists on the web fake only (purchases.web.ts); on iOS these are no-ops so `@/services` has one shape everywhere. */
+export function setTestBuyAnswer(_answer: 'purchased' | null): void {}
+export const testBuyAnswerOn = (): boolean => false;

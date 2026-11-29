@@ -143,8 +143,10 @@ export const WATERFRONT_SCENES: Scene[] = [
         backdrop: 'shop',
         cast: [{ id: 'marisol', mood: 'neutral' }],
         lines: [
-          { speaker: 'Captain Marisol', text: 'Look at this crowd, kid. A shop this busy runs on good hands.' },
-          { speaker: 'Captain Marisol', text: 'Keep them fed, and the pier is yours. I know a fellow or two.' },
+          { speaker: 'Captain Marisol', text: 'Look at this crowd, kid. A shop this busy runs on good hands.', unlessSeen: 'waterfront-hire' },
+          { speaker: 'Captain Marisol', text: 'Keep them fed, and the pier is yours. I know a fellow or two.', unlessSeen: 'waterfront-hire' },
+          { speaker: 'Captain Marisol', text: 'Skip counted this crowd twice, kid. Got two numbers. First time ever.', ifSeen: 'waterfront-hire' },
+          { speaker: 'Captain Marisol', text: 'Keep them fed, and the pier is yours. Don’t tell Rosa that either.', ifSeen: 'waterfront-hire' },
         ],
       },
     ],

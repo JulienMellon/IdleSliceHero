@@ -88,6 +88,7 @@ export function redeem(ledger: Ledger, id: ProductId, transactionId: string, via
   const full = GRANTS[id];
   let grant: Grant = { ...(via === 'restore' && !isConsumable(id) ? restoredPart(full) : full) };
   const keys = [...ledger.keys, key];
+  // C187: a ledger from before v5.23 has no `first:` keys, so its first pack buy would still pay double; no IAP build has shipped (pre-launch), so no such ledger exists outside tests
   // the first paid-out purchase of a pack is recorded whichever way it came, but only a buy pays it double: a restore never does
   if (isConsumable(id) && !ledger.keys.includes(firstKey(id))) {
     keys.push(firstKey(id));

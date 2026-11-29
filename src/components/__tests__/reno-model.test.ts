@@ -6,7 +6,7 @@ import { FOOTPRINTS, OVEN_GRADES } from '../../content/cities/home/fit';
 import { hoodIds } from '../../content/cities';
 import * as G from '../../engine/game';
 import { renovate } from '../../engine/features/renovation';
-import { renoConfirm, renoDecorCards, renoOffer, stationLevels } from '../reno-model';
+import { rateKey, renoConfirm, renoDecorCards, renoOffer, stationLevels } from '../reno-model';
 
 const HOME = hoodIds(HOME_CITY);
 
@@ -131,5 +131,18 @@ describe('renoDecorCards', () => {
     let g = ok(renovate(game(1e12), 'downtown')).state;
     g = ok(renovate(g, 'downtown')).state;
     expect(renoDecorCards(g, 'downtown').map((c) => c.thing)).toEqual(['pendant-lamps', 'vespa', 'herb-box', 'espresso', 'wine-rack', 'chalkboard']);
+  });
+});
+
+describe('rateKey: the rate line’s own key (C220)', () => {
+  it('moves with the shop’s grade and its manager, which the station levels do not show', () => {
+    const g = game(1e9);
+    const sh = g.shops.downtown;
+    const base = { ...g, shops: { ...g.shops, downtown: { ...sh, managed: false, grade: 0 } } };
+    const graded = { ...base, shops: { ...base.shops, downtown: { ...base.shops.downtown, grade: 2 } } };
+    const managed = { ...base, shops: { ...base.shops, downtown: { ...base.shops.downtown, managed: true } } };
+    expect(stationLevels(graded.shops.downtown)).toBe(stationLevels(base.shops.downtown));
+    expect(rateKey(graded, 'downtown')).not.toBe(rateKey(base, 'downtown'));
+    expect(rateKey(managed, 'downtown')).not.toBe(rateKey(base, 'downtown'));
   });
 });

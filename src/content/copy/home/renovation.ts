@@ -54,9 +54,9 @@ export const COPY = {
   'reno.button.done': 'Back to work',
   'reno.button.maxed': 'Fully renovated',
   // 1.4 Reward banners
-  'reno.banner.1': 'Bronze plaque up in {shop}! {mult}x income',
-  'reno.banner.2': 'Silver plaque up in {shop}! {mult}x income',
-  'reno.banner.3': 'Gold plaque up in {shop}! {mult}x income',
+  'reno.banner.1': 'Bronze plaque in {shop}! {mult}x income',
+  'reno.banner.2': 'Silver plaque in {shop}! {mult}x income',
+  'reno.banner.3': 'Gold plaque in {shop}! {mult}x income',
   // R2 S111: the plaque's metal, by level (the confirm line and the banner say the same word).
   'reno.metal.1': 'Bronze',
   'reno.metal.2': 'Silver',

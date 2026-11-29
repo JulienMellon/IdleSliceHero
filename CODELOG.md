@@ -73,3 +73,4 @@ Fixed: C102 (T78), C103 (T79), M59. v5.12 numbers are numerically safe (max cost
 - v5.23b closed 2026-11-23: codecritic APPROVED — notes: docs/build/v5.23b/review-r2-code.md
 - v5.24 closed 2026-11-27: codecritic APPROVED — notes: docs/build/v5.24/review-r3-code.md
 - v5.25 closed 2026-11-29: codecritic APPROVED — notes: docs/build/v5.25/review-r3-code.md
+- v5.26 closed 2026-11-29: codecritic APPROVED — notes: docs/build/v5.26/review-r2-code.md

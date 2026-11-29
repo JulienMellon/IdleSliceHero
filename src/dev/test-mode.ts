@@ -3,6 +3,9 @@
 // the literal comparison itself (src/dev/README.md), because Metro collects a require() before it folds a constant it only imported.
 export const TEST_MODE = process.env.EXPO_PUBLIC_TEST_MODE === '1';
 
+/** The one place the test build's save key is written: the store saves under it in a test build, and the jumps (jumps.ts) guard and write only keys like it. */
+export const TEST_SAVE_KEY = 'slice-empire/save/test-v1';
+
 /**
  * The red TEST pill's geometry (pt): drawn 44 tall (the probe's 44 px rule, so no allowlist entry), overlaid on the HUD's lower right (position: absolute, so the HUD row keeps its height),
  * so it needs no hitSlop. `room*` is the space the HUD owns round it (any hitSlop must fit inside it:

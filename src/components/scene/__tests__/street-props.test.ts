@@ -3,8 +3,8 @@
 import { PROP_HALF_W } from './draw-layout';
 import { CARS, PICKET, VAN_HALF_W, trafficFor, vanOpacity } from '../street-props';
 import { RIVAL_SHOP, rivalRect } from '../../layers/rival/rival-model';
-import { rivalPlace } from '../viewport';
-import { SCENE_H } from '../projection';
+import { overlaySpan, rivalPlace } from '../viewport';
+import { SCENE_H, sceneFit, sceneFrame, sceneView } from '../projection';
 
 describe('the picket fence (D432)', () => {
   test('it starts and stops: a capped post at each end, the pickets between them, all standing on a bed that is wider than the fence', () => {
@@ -74,5 +74,32 @@ describe('the van keeps out of the rival shop (D572)', () => {
   });
   test('without the rival shop it is always whole', () => {
     expect(vanOpacity((rect.x0 + rect.x1) / 2, null)).toBe(1);
+  });
+});
+
+describe('the van gap and the rival shop agree on a scrolled wide shop (T151)', () => {
+  // storefront.tsx builds the van's gap from `view.fit` and the overlay span; RivalScene places the shop from `sceneFit(contentW, h, frame)` and the span it reads off SceneViewContext ({ x0, x1 })
+  test('at every scroll position the gap is the shop and its slab, and the van is gone over the shop and whole well clear of it', () => {
+    for (const fp of [3, 4]) {
+      const frame = sceneFrame(fp);
+      const v = sceneView(393, 650, frame);
+      expect(v.scrolls).toBe(true);
+      for (let x = 0; x <= v.maxScroll; x += 20) {
+        const span = overlaySpan(v.scrolls, x, 393, v.contentW)!;
+        const gap = rivalRect(rivalPlace(v.fit, SCENE_H, span, RIVAL_SHOP)); // the storefront's `rivalBox`
+        const ctx = { x0: span.x0, x1: span.x1 }; // `overlayView`
+        const shop = rivalRect(rivalPlace(sceneFit(v.contentW, 650, frame), SCENE_H, ctx, RIVAL_SHOP)); // RivalScene's `at`
+        expect(gap).toEqual(shop);
+        const mid = (shop.x0 + shop.x1) / 2;
+        expect(vanOpacity(mid, gap)).toBe(0);
+        expect(vanOpacity(shop.x0 - VAN_HALF_W + 1, gap)).toBe(0);
+        expect(vanOpacity(shop.x1 + VAN_HALF_W - 1, gap)).toBe(0);
+        expect(vanOpacity(shop.x1 + VAN_HALF_W + 100, gap)).toBe(1);
+        // the gap is where the player sees the shop: inside the scrolled view, not at the drawing's left edge
+        const left = v.fit.ox + shop.x0 * v.fit.s - Math.round(x);
+        expect(left).toBeGreaterThanOrEqual(0);
+        expect(v.fit.ox + shop.x1 * v.fit.s - Math.round(x)).toBeLessThanOrEqual(393);
+      }
+    }
   });
 });

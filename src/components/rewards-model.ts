@@ -35,7 +35,7 @@ import {
 } from '../engine/chapters';
 import { def, founderName, type Booster, type GameState, type Task } from '../engine/game';
 import { scenesById } from '../engine/story';
-import { lineOf, t } from '../content/copy';
+import { t } from '../content/copy';
 import type { Chapter, ChapterTask } from '../content/cities/types';
 import type { CharacterId, NeighborhoodId } from '../content/types';
 import type { CoachTargetId } from '../engine/coach-types';
@@ -422,7 +422,7 @@ export interface StoryTask {
   shop: NeighborhoodId;
   /** G124: a task the player cannot start yet because a layer's gate is shut ("Earn 2 stars in Suburbs first"); '' when open. Its Go opens that shop's stars. */
   gate: string;
-  /** S89: the goal bar's pick when it is not the first open task of the list (the bar leads with a hire or a rate before a long serve count): the row says so. */
+  /** S89: the goal bar's row: the first open task of the list (`nextTask` picks the same one); the row says so. */
   next: boolean;
 }
 
@@ -467,14 +467,9 @@ export function rivalGateShut(g: GameState): { shop: NeighborhoodId; line: strin
   const shop = gateHood(g, LAYER_GATES.rival);
   if (!shop) return null;
   const name = def(shop, cityOf(g)).name;
-  // C215: the copy tables' lines (task.gate.line, task.gate.short; {n} stars, {stars} the star marks, {shop}), the English kept until they land
+  // task.gate.line / task.gate.short: {n} stars, {stars} the star marks, {shop} the name
   const vars = { n: LAYER_GATES.rival.stars, stars: '\u2605'.repeat(LAYER_GATES.rival.stars), shop: name };
-  const own = (key: string, fallback: string) => (lineOf(key, g.city) !== undefined ? t(key, vars, g.city) : fallback);
-  return {
-    shop,
-    line: own('task.gate.line', `Earn ${vars.n} stars in ${name} first`),
-    short: own('task.gate.short', `${vars.stars} ${name}`),
-  };
+  return { shop, line: t('task.gate.line', vars, g.city), short: t('task.gate.short', vars, g.city) };
 }
 
 /** One task as the Story tab and the goal bar read it (the bar formats only the next one). */
@@ -519,15 +514,10 @@ export function storyTask(g: GameState, task: ChapterTask): StoryTask {
   };
 }
 
-/**
- * S89: flag the row the goal bar shows when the bar skips ahead of the list's first open task, so the two never look like they disagree. The pick is read off the rows
- * already built (C200), by the engine's own rule (`nextTask`: the tutorial's chapter in order, else the first open task that is not a serve count, else the first open one).
- */
-export function markNext(c: Pick<Chapter, 'free'>, kinds: readonly ChapterTask['kind'][], tasks: StoryTask[]): StoryTask[] {
-  const open = tasks.map((row, i) => ({ row, kind: kinds[i] })).filter((x) => !x.row.done);
-  const pick = (c.free ? open[0] : (open.find((x) => x.kind !== 'serve') ?? open[0]))?.row.key;
-  if (!pick || pick === open[0]?.row.key) return tasks;
-  return tasks.map((row) => (row.key === pick && !row.done ? { ...row, next: true } : row));
+/** S89: the goal bar follows the list's first open row (`nextTask`), so that row says so ("On the goal bar"). The rows are the ones already built (C200). */
+export function markNext(tasks: StoryTask[]): StoryTask[] {
+  const i = tasks.findIndex((row) => !row.done);
+  return i < 0 ? tasks : tasks.map((row, j) => (j === i ? { ...row, next: true } : row));
 }
 
 /** The reward row of a chapter: the scene, plus what the scene opens (the takeover opens Daily and Weekly) and the diamonds. A free chapter (the tutorial's) has no scene to come: its beat has played. */
@@ -556,11 +546,7 @@ export function storyView(g: GameState, lastSceneEnd: number | null): StoryView 
     // D545: the tutorial's chapter too has Nonna's line and her portrait (its scene opened the game, but the card reads like the other chapters')
     teaser: t(`${c.key}.teaser`, {}, g.city),
     who: scenesById(cityOf(g).scenes).get(c.sceneId)?.character ?? null,
-    tasks: markNext(
-      c,
-      visibleTasks(c).map((task) => task.kind),
-      visibleTasks(c).map((task) => storyTask(g, task)),
-    ),
+    tasks: markNext(visibleTasks(c).map((task) => storyTask(g, task))),
     reward: storyReward(g, c, number),
     coming: after && !c.free ? `Coming up \u00B7 Chapter ${number + 1} \u00B7 ${t(`${after.key}.title`, {}, g.city)}` : '',
     wait: ready ? t('chapter.ready', { time: clockText(ready.secondsLeft) }, g.city) : null,

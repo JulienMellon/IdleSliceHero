@@ -168,6 +168,8 @@ export function createMixer(deps: MixerDeps) {
   // ---- story
   let storyNow: StoryNow | null = null;
   let storyEnd: Timer | null = null;
+  /** AU94: a cue that is fading out (the splash theme's 5 s tail) is no longer `storyNow`, but a later cue, Music off, a skip or the background still cuts it. */
+  let fading: { id: string; timer: Timer } | null = null;
 
   // ---- launch
   let restQueue: string[] = [];
@@ -481,12 +483,27 @@ export function createMixer(deps: MixerDeps) {
     }, ms);
   }
 
+  /** Cut the cue that is fading out, if any, over `ms` (AU94). */
+  function cutFading(ms: number) {
+    if (!fading) return;
+    clearTimeout(fading.timer);
+    out.stop(storyId(fading.id), ms);
+    fading = null;
+  }
+
   function stopStory(ms: number, keepDuck = false) {
+    cutFading(ms);
     if (storyEnd) clearTimeout(storyEnd);
     storyEnd = null;
     const was = storyNow;
     storyNow = null;
-    if (was) out.stop(storyId(was.id), ms);
+    if (was) {
+      out.stop(storyId(was.id), ms);
+      if (ms > CUE_OUT_MS) {
+        const mine = { id: was.id, timer: setTimeout(() => void (fading === mine && (fading = null)), ms) };
+        fading = mine;
+      }
+    }
     if (!keepDuck) duck('story', null);
   }
 
@@ -573,6 +590,7 @@ export function createMixer(deps: MixerDeps) {
     if (was === active) return;
     out.setActive?.(active); // U20: an output with a clock of its own suspends it in the background
     if (!active) {
+      cutFading(0);
       if (current) out.stop(musicId(current), 0);
       if (storyNow) {
         out.stop(storyId(storyNow.id), 0);

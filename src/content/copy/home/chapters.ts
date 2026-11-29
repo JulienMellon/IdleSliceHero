@@ -122,6 +122,9 @@ export const COPY = {
   'task.kind.build': 'Build your {shop} shop',
   'task.kind.win': 'Beat MegaSlice in {shop}',
   'task.kind.win.short': 'Beat MegaSlice',
+  // C221: the gate line under a Beat-MegaSlice row while its shop needs stars; {n} the star count, {stars} that many ★ marks, {shop} the shop to earn them in.
+  'task.gate.line': 'Earn {n} stars in {shop} first',
+  'task.gate.short': '{stars} {shop}',
   'task.kind.bid': 'Win the auction in {shop}',
   'task.kind.bid.short': 'Win Pier 9',
   'task.kind.hire': 'Hire a {shop} station head',

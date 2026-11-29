@@ -28,7 +28,7 @@ import { money } from '../engine/format';
 import * as B from '../engine/bonus';
 import { buyMany, buyPlan, type BuyAmount } from '../engine/buy-many';
 import { markMissedZeroShown, markReportOpened } from '../engine/chapters';
-import { dueAmbient, markAmbientPlayed } from '../engine/story';
+import { anyAmbientSeen, dueAmbient, markAmbientPlayed } from '../engine/story';
 import * as G from '../engine/game';
 import * as N from '../engine/night-oven';
 import * as O from '../engine/orders';
@@ -52,10 +52,11 @@ import { analytics, EVENTS, onGrant, purchases, startServices, type Grant } from
 import { standingGrants } from './standing';
 import type { Station } from '../engine/pipeline';
 import { gameNow, gameSpeed } from '../engine/clock';
+import { TEST_SAVE_KEY } from '../dev/test-mode';
 
 // X1 (v5.19-test): the test build saves under its own keys, so a cheated save can never become a real one. The comparison is written out
 // in full on purpose (src/dev/README.md): the normal build folds it to the v1 keys.
-const SAVE_KEY = process.env.EXPO_PUBLIC_TEST_MODE === '1' ? 'slice-empire/save/test-v1' : 'slice-empire/save/v1';
+const SAVE_KEY = process.env.EXPO_PUBLIC_TEST_MODE === '1' ? TEST_SAVE_KEY : 'slice-empire/save/v1';
 const PREFS_KEY = activePrefsKey();
 // end X1
 
@@ -90,6 +91,8 @@ export const RUSH_TAPS_KEPT = 8;
 interface Store {
   game: G.GameState;
   loaded: boolean;
+  /** C207: counts the times a whole game was put in place (a cold `load`, `resetGame`, `testSetGame`); a screen that holds game-derived state compares it to know the game was replaced, not played. Not saved. */
+  loadGen: number;
   offline: OfflineSummary | null;
   /** When the player last made a successful manual station tap (ms): a scene never opens mid-tap. A refused tap or a rush doesn't count. Not saved. */
   lastKitchenTap: number;
@@ -277,6 +280,8 @@ const benefit = (fn: () => boolean): boolean => {
 
 /** Wall ms the last ambient beat played (not saved): the next waits a head's bubble gap. */
 let lastAmbientAt = Number.NEGATIVE_INFINITY;
+/** U42: whether any ambient beat's `after` scene is seen, for the city and seen-scene count in `key`. */
+let ambientSeen: { key: string; any: boolean } = { key: '', any: false };
 
 export const useGame = create<Store>((set, get) => {
   /** After any state change, queue the next story scene if one has triggered. */
@@ -296,6 +301,10 @@ export const useGame = create<Store>((set, get) => {
    */
   const playAmbient = () => {
     const { game, ambientBark, toast } = get();
+    // U42: no beat follows a scene this save has seen, so none can be due: skip the scan (the answer is kept per city and seen-scene count)
+    const seenKey = `${game.city}:${game.seenScenes.length}`;
+    if (ambientSeen.key !== seenKey) ambientSeen = { key: seenKey, any: anyAmbientSeen(game) };
+    if (!ambientSeen.any) return;
     const at = gameNow();
     if (!get().titleDone || tutorialHoldsStory(game) || get().offline || bonusBlocked(get())) return;
     if (ambientBark || (toast && at - toast.at < 3000) || at - lastAmbientAt < HEAD_BARKS.gap * 1000) return;
@@ -411,9 +420,7 @@ export const useGame = create<Store>((set, get) => {
         const parsed: unknown = JSON.parse(raw);
         let saved = G.migrate(parsed, now);
         // C210: an economy reset (migrate returns a new game) keeps what the player paid for, as resetGame does (the Founder awning)
-        const savedEconomy = (parsed as { economy?: unknown } | null)?.economy;
-        if (typeof savedEconomy !== 'number' || savedEconomy < G.ECONOMY)
-          saved = standingGrants(purchases.owned()).reduce((g, grant) => applyGrant(g, grant, now), saved);
+        if (G.isEconomyReset(parsed)) saved = standingGrants(purchases.owned()).reduce((g, grant) => applyGrant(g, grant, now), saved);
         const r = G.applyOffline(saved, now);
         // an order that ran out while away is over (silently); the pies sold meanwhile don't count toward one that didn't
         game = R.refreshRewards(B.bonusAway(O.returnFromAway(saved, r.state, r.awaySeconds), r.awaySeconds), now);
@@ -448,7 +455,14 @@ export const useGame = create<Store>((set, get) => {
       game = { ...game, cash: game.cash - open.earned, totalEarned: game.totalEarned - open.earned };
     }
     // a launch or a real return may play one waiting story beat straight away; a short interruption keeps the gap (C39)
-    set({ game, loaded: true, offline, lastSceneEndPlay: resumeSceneEnd(wasLoaded ? get().lastSceneEndPlay : null, awaySeconds, game.playSeconds) });
+    set({
+      game,
+      loaded: true,
+      // C222: a resume reload (the app came back from the background) is the same game: it keeps `loadGen`, so a waiting set flourish survives it
+      loadGen: wasLoaded ? get().loadGen : get().loadGen + 1,
+      offline,
+      lastSceneEndPlay: resumeSceneEnd(wasLoaded ? get().lastSceneEndPlay : null, awaySeconds, game.playSeconds),
+    });
     if (!grantsWired) {
       grantsWired = true;
       onGrant((grant) => get().receiveGrant(grant));
@@ -463,6 +477,7 @@ export const useGame = create<Store>((set, get) => {
   return {
     game: G.newGame(gameNow()),
     loaded: false,
+    loadGen: 0,
     offline: null,
     lastKitchenTap: 0,
     rushTaps: [],
@@ -921,7 +936,7 @@ export const useGame = create<Store>((set, get) => {
       const now = gameNow();
       // C129: what the player paid for is theirs after a reset (the Founder awning; Plus is the store's own flag): the standing part of each owned product
       const game = standingGrants(purchases.owned()).reduce((g, grant) => applyGrant(g, grant, now), G.newGame(now));
-      set({ game, offline: null, playing: null, lastSceneEndPlay: null, claimed: null });
+      set({ game, loadGen: get().loadGen + 1, offline: null, playing: null, lastSceneEndPlay: null, claimed: null });
       queueScene();
       void get().save();
     },
@@ -929,7 +944,7 @@ export const useGame = create<Store>((set, get) => {
     // X4 (v5.19-test): the literal check folds the body away in a normal build (src/dev/README.md)
     testSetGame: (game) => {
       if (process.env.EXPO_PUBLIC_TEST_MODE !== '1') return;
-      set({ game, offline: null, playing: null, claimed: null, lastSceneEndPlay: null, lastKitchenTap: 0 });
+      set({ game, loadGen: get().loadGen + 1, offline: null, playing: null, claimed: null, lastSceneEndPlay: null, lastKitchenTap: 0 });
       queueScene();
       void get().save();
     },

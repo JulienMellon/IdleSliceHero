@@ -44,7 +44,8 @@ describe('scrapbook model', () => {
       expect([n.id, mains]).toEqual([n.id, [...mains].sort()]);
       for (const s of list) {
         if (s.trigger.kind === 'after' && ids.includes(s.trigger.scene)) expect([s.id, ids.indexOf(s.trigger.scene) < ids.indexOf(s.id)]).toEqual([s.id, true]);
-        const speaks = list.find((o) => o.panels.some((p) => p.lines.some((l) => l.ifSeen === s.id)));
+        // an interlude's with-manager line is optional (it plays only if the hire was seen first), so only a main beat has to come after the hire scene
+        const speaks = list.find((o) => o.beat !== 'interlude' && o.panels.some((p) => p.lines.some((l) => l.ifSeen === s.id)));
         if (speaks) expect([s.id, ids.indexOf(s.id) < ids.indexOf(speaks.id)]).toEqual([s.id, true]);
       }
     }

@@ -88,7 +88,9 @@ export const skyOf = (g: GameState, bannerOpen = false, now: number = gameNow())
  * G95: the golden pizza waits while anything ahead of it shows: the order chip (any face), the challenge chip, the open attack banner, an
  * offer, or the event banner in its first moments. A collapsed banner is a 44 pt badge and flies under the pizza, so it holds nothing.
  */
-export function holdsBonus(g: GameState, bannerOpen = false, now: number = gameNow()): boolean {
+export function holdsBonus(g: GameState, bannerOpen = false, now: number = gameNow(), revealUp = false): boolean {
+  // D505: a recipe card in the middle of the sky holds the golden pizza too, so it never draws over or behind the card
+  if (revealUp) return true;
   const first = skyOf(g, bannerOpen, now);
   return first !== null && first !== 'golden';
 }

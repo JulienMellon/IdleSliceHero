@@ -13,6 +13,7 @@ import { money } from '../engine/format';
 import * as G from '../engine/game';
 import { capacityAfter } from '../engine/features/service';
 import { aOrAn } from './goal-model';
+import { multiplierText } from './multiplier';
 import { drawerLine } from './report/report-model';
 import {
   buttonTone,
@@ -268,7 +269,7 @@ function buildLevelPart({ game, id }: DrawerInput): LevelPart {
       title: 'Expand',
       level: `${shop.footprint + 1}/5`,
       detail: fpNext
-        ? `×1.5 prep & counter · Lv cap ${G.levelCap(shop)} → ${G.levelCap({ ...shop, footprint: shop.footprint + 1 })}`
+        ? `${multiplierText(1.5)} prep & counter · Lv cap ${G.levelCap(shop)} → ${G.levelCap({ ...shop, footprint: shop.footprint + 1 })}`
         : `${fit.footprints[shop.footprint].name} — biggest it gets`,
     }),
     {

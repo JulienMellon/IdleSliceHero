@@ -15,7 +15,7 @@ import { BuyButton } from './game-ui';
 import { scrimStyle } from './moment-ui';
 import { buyReno, renovateShop, useRenoUi } from './reno-state';
 import { canRenovate } from '../engine/features/renovation';
-import { renoConfirm, renoDecorCards, renoOffer, stationLevels, type ConfirmView, type DecorCardView } from './reno-model';
+import { rateKey, renoConfirm, renoDecorCards, renoOffer, stationLevels, type ConfirmView, type DecorCardView } from './reno-model';
 import { DEFS, plaqueFrame } from './scene/renovation-art';
 import { RenoDecor, RenoPlaque } from './scene/renovation-props';
 import { StationCard } from './shop-ui';
@@ -241,8 +241,10 @@ export function RenoConfirmSheet() {
   const levels = useGame((s) => s.game.renovation);
   const city = useGame((s) => s.game.city);
   const affordable = useGame((s) => !!shop && canRenovate(s.game, shop));
+  // C220: the rate line reads the shop's earnings, which also move with its grade, a manager and a boost: its text is a key too
+  const earnKey = useGame((s) => (shop ? rateKey(s.game, shop) : ''));
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the keys above are the view's inputs; the game itself is read once per change of them
-  const view = useMemo(() => (shop ? renoConfirm(useGame.getState().game, shop) : null), [shop, levelsKey, levels, city, affordable]);
+  const view = useMemo(() => (shop ? renoConfirm(useGame.getState().game, shop) : null), [shop, levelsKey, levels, city, affordable, earnKey]);
   const close = useRenoUi.getState().closeConfirm;
   if (!shop || !view) return null;
   return (

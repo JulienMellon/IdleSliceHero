@@ -2,6 +2,7 @@
 import { newGame } from '../../../engine/game';
 import { BOSTON_LAYER_COPY } from '../../../content/cities/boston/copy';
 import { BOSTON_CITY } from '../../../content/cities/boston';
+import * as cities from '../../../content/cities';
 import { builtHood, hoodOf } from '../city-layers';
 import { dressed, isDressed } from '../../../content/copy';
 import { gameDayBanner, gameDayChipShown, gameDayChipText } from '../game-day/gameday-model';
@@ -29,6 +30,16 @@ describe('the layers read the current city', () => {
     const h = home();
     expect(hoodOf(h, 'gameDay')).toBe('suburbs');
     expect(hoodOf(h, 'stars')).toBe('uptown');
+  });
+
+  test('a city with no shop for a layer answers null, never an empty id (C154), and nothing is built for it', () => {
+    const spy = jest.spyOn(cities, 'layerHood').mockReturnValue(null);
+    try {
+      expect(hoodOf(home(), 'boats')).toBeNull();
+      expect(builtHood(home(), 'boats')).toBeNull();
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   test('a layer is drawn only once its shop is built', () => {

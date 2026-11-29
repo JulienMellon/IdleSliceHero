@@ -62,11 +62,12 @@ function useTransientNotice(): Notice | null {
   useEffect(() => {
     const g = useGame.getState().game;
     if (rush && !wasRush.current) {
-      sold0.current = g.shops[hoodOf(g, 'gameDay')].sold;
+      const rushHood = hoodOf(g, 'gameDay');
+      if (rushHood) sold0.current = g.shops[rushHood].sold;
       emitGameDay();
     }
-    if (!rush && wasRush.current && sold0.current !== null) {
-      const hood = hoodOf(g, 'gameDay');
+    const hood = hoodOf(g, 'gameDay');
+    if (!rush && wasRush.current && sold0.current !== null && hood) {
       const shop = g.shops[hood];
       const text = gameDayPopText(sold0.current, shop.sold, valuePerPizza(hood, shop, g.vehicle, featureMults(g, hood, gameNow()), cityOf(g)));
       sold0.current = null;

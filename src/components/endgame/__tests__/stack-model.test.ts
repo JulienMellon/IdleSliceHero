@@ -48,6 +48,8 @@ describe('the notices at the top of the scene area', () => {
 
   test('G95: the golden pizza waits while an order card or the challenge chip is up, never for a banner', () => {
     expect(holdsBonus(base())).toBe(false);
+    // D505: a recipe card up holds the golden pizza whatever else shows
+    expect(holdsBonus(base(), false, undefined, true)).toBe(true);
     // a week-long open attack is a banner: the pizza flies over it
     expect(holdsBonus(withAttack({}))).toBe(false);
     // ...while it is open in full (its first 10 s, or after a tap on its badge) the pizza waits, so it never covers Defend; collapsed it flies over the badge

@@ -4,6 +4,7 @@ import type { EventId } from '../../content/endgame';
 import { eventView, type EventView } from '../../engine/features/events';
 import type { GameState } from '../../engine/game';
 import { copy, speakerOf } from './copy-text';
+import { multiplierText } from '../multiplier';
 
 /** The copy keys call the events `friday` and `gameday`. */
 const COPY_EVENT: Record<EventId, 'friday' | 'gameday'> = { 'friday-rush': 'friday', 'game-day': 'gameday' };
@@ -67,7 +68,7 @@ export function eventBannerView(v: EventView | null): EventBannerView | null {
   return {
     id: v.def.id,
     title: copy(`rush.${k}.banner`),
-    mult: `×${v.def.mult}`,
+    mult: multiplierText(v.def.mult),
     left: h > 0 ? `${h}h ${m}m` : `${Math.max(1, Math.ceil(v.seconds / 60))}m`,
     start: copy(`rush.${k}.start`),
     speaker: speakerOf(`rush.${k}.start`) ?? '',

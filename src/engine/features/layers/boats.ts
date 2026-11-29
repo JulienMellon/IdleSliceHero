@@ -25,6 +25,7 @@ import {
   valuePerPizza,
   type BuyResult,
   type GameState,
+  type Shop,
 } from '../../game';
 import type { Feature } from '../types';
 import { cityOf, layerHood } from '../../../content/cities';
@@ -44,12 +45,17 @@ export interface BoatsState extends Timed {
 }
 
 const spec: TimedSpec = BOATS;
-const hoodOf = (g: GameState): NeighborhoodId => layerHood(cityOf(g), 'boats') ?? '';
+/** C154: this city's shop for the layer, or null when it has none (the layer is then off: every tick and hook returns early). */
+const hoodOf = (g: GameState): NeighborhoodId | null => layerHood(cityOf(g), 'boats');
+const shopOf = (g: GameState): Shop | undefined => {
+  const id = hoodOf(g);
+  return id === null ? undefined : g.shops[id];
+};
 const MAX_TIER = BOATS.rack.capacity.length;
 const fresh = (now: number): BoatsState => ({ ...freshTimed(now), tier: 0, rack: 0, carry: 0, openedAt: -1 });
 const read = (g: GameState): BoatsState => (g.x?.[LAYER_KEYS.boats] as BoatsState | undefined) ?? fresh(0);
 const write = (g: GameState, s: BoatsState): GameState => ({ ...g, x: { ...g.x, [LAYER_KEYS.boats]: s } });
-const built = (g: GameState): boolean => !!g.shops[hoodOf(g)]?.built;
+const built = (g: GameState): boolean => !!shopOf(g)?.built;
 
 /** The Pier 9 price multiplier right now (1 while the bid is not open). Export for game.ts's bid price and the UI. */
 export const pier9AuctionMult = (g: GameState): number => auctionMult(read(g).openedAt, g.playSeconds);
@@ -66,8 +72,8 @@ export function rackPrice(g: GameState): number | null {
   if (tier >= MAX_TIER) return null;
   // a pack with no boats hood (C154) has no shop to price from: no price, never a throw
   const id = hoodOf(g);
-  const shop = g.shops[id];
-  if (!shop) return null;
+  const shop = shopOf(g);
+  if (id === null || !shop) return null;
   return Math.max(1, Math.ceil(BOATS.rack.minutes[tier] * 60 * shopRevenue(id, shop, g.vehicle, undefined, cityOf(g))));
 }
 
@@ -142,11 +148,10 @@ export function boatsView(g: GameState, now: number): BoatsView {
  * The rack for `dt` seconds. Between boats it takes the oven's spare output (what prep and the oven could make beyond what is
  * sold). While a boat is docked it sells to the unmet part of the boat's demand, as far as the counter can serve it.
  */
-function rackStep(g: GameState, st: BoatsState, dt: number, now: number): BoatsState {
+function rackStep(g: GameState, id: NeighborhoodId, shop: Shop, st: BoatsState, dt: number, now: number): BoatsState {
   const cap = rackCapacity(st.tier);
-  const shop = g.shops[hoodOf(g)];
   if (cap <= 0 || !runsItself(shop)) return st;
-  const fx = featureMults(g, hoodOf(g), now);
+  const fx = featureMults(g, id, now);
   const fit = cityOf(g).fit;
   const sold = shopRate(shop, g.vehicle, fit, fx);
   if (!timedOn(st, g.playSeconds, now)) {
@@ -176,20 +181,21 @@ export const boatsLayer: Feature<BoatsState> = {
     };
   },
   tick(g, dt, now) {
-    if (!built(g)) return g;
+    const id = hoodOf(g);
+    const shop = shopOf(g);
+    if (id === null || !shop?.built) return g;
     const st = read(g);
     const open = boatsOpen(g);
     let next = open ? stepTimed(st, g.playSeconds, now, spec) : st;
     // the auction opens the first time a tick sees the bid on offer; the clock runs in play seconds from then
     if (next.openedAt < 0 && bidAvailable(g)) next = { ...next, openedAt: g.playSeconds };
-    if (open) next = rackStep(g, next, dt, now);
+    if (open) next = rackStep(g, id, shop, next, dt, now);
     let out = g;
     const whole = Math.floor(next.carry);
     if (whole > 0) {
       // the pies the rack sold pay like any other of the shop's pies (at the boosted price while a boost runs)
-      const shop = g.shops[hoodOf(g)];
-      const cash = whole * valuePerPizza(hoodOf(g), shop, g.vehicle, featureMults(g, hoodOf(g), now), cityOf(g)) * boostMult(g, now);
-      out = { ...g, cash: g.cash + cash, totalEarned: g.totalEarned + cash, shops: { ...g.shops, [hoodOf(g)]: { ...shop, sold: shop.sold + whole } } };
+      const cash = whole * valuePerPizza(id, shop, g.vehicle, featureMults(g, id, now), cityOf(g)) * boostMult(g, now);
+      out = { ...g, cash: g.cash + cash, totalEarned: g.totalEarned + cash, shops: { ...g.shops, [id]: { ...shop, sold: shop.sold + whole } } };
       next = { ...next, carry: next.carry - whole };
     }
     const same = (Object.keys(next) as (keyof BoatsState)[]).every((k) => next[k] === st[k]);

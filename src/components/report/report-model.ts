@@ -11,7 +11,6 @@ import { count, duration } from '../../engine/format';
 import type { GameState } from '../../engine/game';
 import { reportActive, reportView, type K3, type ReportView } from '../../engine/features/service';
 import { FIT_EM } from '../endgame/fit-model';
-import { hireOnSidewalk } from '../sidewalk-model';
 import { BONUS_VIEW, ORDER_VIEW } from '../../content/hooks';
 
 /** Fill `{name}` slots of a copy line. An unknown slot stays as written (a test catches it). */
@@ -88,7 +87,8 @@ export const isMissedZero = (v: Pick<ReportView, 'wanted' | 'missed'> & Partial<
   v.wanted >= 0.5 && missedWhole(v) === '0';
 
 /** The strip: shown from the first head or manager (the report is live), with the served/missed line and, when a manager runs the shop, their face. */
-export function stripModel(g: GameState, id: NeighborhoodId, now: number): StripModel {
+/** `idle` is the caller's word for an unmanaged shop on the sidewalk's hire stack (C201: the model does not import the sidewalk's model). */
+export function stripModel(g: GameState, id: NeighborhoodId, now: number, idle = false): StripModel {
   if (!reportActive(g, id)) return HIDDEN_STRIP;
   const managed = g.shops[id].managed;
   const v = reportView(g, id, now);
@@ -97,7 +97,7 @@ export function stripModel(g: GameState, id: NeighborhoodId, now: number): Strip
     text: reportLine(v),
     manager: managed ? (cityOf(g).managers[id]?.id ?? '') : '',
     zero: isMissedZero(v),
-    idle: hireOnSidewalk(g.shops[id], id, cityOf(g)),
+    idle,
   };
 }
 
@@ -269,7 +269,7 @@ export const MISSED_ZERO_HOLD_S = 10;
 const payoffShown = new Set<string>();
 export const missedZeroSeen = (id: NeighborhoodId): boolean => payoffShown.has(id);
 export const markMissedZeroSeen = (id: NeighborhoodId): void => void payoffShown.add(id);
-/** Forget the session (tests; a new save should call it too: game-store's `newGame`/load, not wired here). */
+/** Forget the session (tests only: the payoff plays once per shop per session by design, and a load keeps the set). */
 export const resetMissedZeroSeen = (): void => payoffShown.clear();
 
 /** D556: the strip's "Missed reached 0" payoff plays while Missed is 0 and this shop has not had it this session; the strip then also calls the store's `missedZeroShown`, which records it in the save (`saveOf(game).missedZero`). The save flag is write-only: nothing reads it, the session set above decides (once per shop per session, VERSION.md). */

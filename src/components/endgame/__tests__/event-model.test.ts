@@ -41,7 +41,7 @@ describe('the countdown chip: the hour before an event, nothing otherwise', () =
 describe('the banner: only while an event runs', () => {
   test('Friday Night Rush with its multiplier and time left', () => {
     const b = eventBannerView(eventView(FRI(18, 48)))!;
-    expect(b).toMatchObject({ id: 'friday-rush', title: 'Friday Night Rush!', mult: '×1.5', left: '2h 12m', speaker: 'Captain Marisol' });
+    expect(b).toMatchObject({ id: 'friday-rush', title: 'Friday Night Rush!', mult: '+50%', left: '2h 12m', speaker: 'Captain Marisol' });
     expect(b.start).toMatch(/Friday night, crew/);
   });
 

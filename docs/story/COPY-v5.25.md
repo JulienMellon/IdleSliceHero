@@ -41,9 +41,9 @@ Lands in: T3. Placeholders, filled by code: `{shop}` neighbourhood name, `{mult}
 ### 1.4 Reward banners
 | key | text |
 | --- | --- |
-| `reno.banner.1` | Bronze plaque up in {shop}! {mult}x income |
-| `reno.banner.2` | Silver plaque up in {shop}! {mult}x income |
-| `reno.banner.3` | Gold plaque up in {shop}! {mult}x income |
+| `reno.banner.1` | Bronze plaque in {shop}! {mult}x income |
+| `reno.banner.2` | Silver plaque in {shop}! {mult}x income |
+| `reno.banner.3` | Gold plaque in {shop}! {mult}x income |
 
 ### 1.5 Cast barks
 | key | speaker | text |

@@ -89,7 +89,8 @@ def run(ctx):
     # 178g / 178e: chapter 2's hire is the bar's task and the cash is there: "$12 / $800" first (cash set low), then hired from the drawer: tick and toast
     try:
         sv = story_save(sold=212)
-        sv["x"]["chapters"]["done"] = ["task.downtown-1.1", "task.downtown-1.2", "task.downtown-1.3"]
+        # S89: the bar follows the list's first open row, so the serve count (212 of 424) is done here and the hire is the bar's task
+        sv["x"]["chapters"]["done"] = ["task.downtown-1.1", "task.downtown-1.2", "task.downtown-1.3", "task.downtown-2.1"]
         sv.update(cash=12)
         sv["shops"]["downtown"]["heads"] = {"prep": True, "oven": False, "counter": False}
         page = seeded_page(browser, sv); settle(page, 1.0)

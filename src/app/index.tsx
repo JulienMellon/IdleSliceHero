@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { setGameFocus } from '../audio/director';
 import { CoinLayer } from '@/components/coin-layer';
 import { CoachOverlay } from '@/components/coach/overlay';
 import { useCoachTarget } from '@/components/coach/targets';
@@ -18,6 +19,7 @@ import { coachMode, coachStep, hintsAllowed, reportCoachLive, reportCoachStep } 
 import { useReportOpen } from '@/components/report/sheet-state';
 import { BuyButton, type Goal, haptic, Hud, MoonIcon, NightOvenSheet, OfflinePopup, Toast } from '@/components/game-ui';
 import { useBannerOpen } from '@/components/endgame/banner-state';
+import { useRevealUp } from '@/components/endgame/reveal-bus';
 import { holdsBonus } from '@/components/endgame/stack-model';
 import { fitFont, MIN_FONT } from '@/components/endgame/fit-model';
 import { chapterGoal, cityStory, type GoalCheer, goalCheer, GOAL_TAB, masteryGoal, tasksParamTab } from '@/components/goal-model';
@@ -187,9 +189,11 @@ export default function GameScreen() {
   useFocusEffect(
     useCallback(() => {
       setFocused(true);
+      setGameFocus(true);
       // G94: a refused-tap toast belongs to the screen it was shown on; it doesn't ride along onto the City or the Scrapbook
       return () => {
         setFocused(false);
+        setGameFocus(false);
         useGame.setState({ toast: null });
       };
     }, []),
@@ -210,7 +214,8 @@ export default function GameScreen() {
   const setBonusHold = useGame((s) => s.setBonusHold);
   // G95: the golden pizza also waits while a card is up (an order, or Victor's challenge): the sky has no room beside it
   const bannerOpen = useBannerOpen();
-  const cardUp = holdsBonus(game, bannerOpen);
+  const revealUp = useRevealUp(); // D505: a recipe card in the sky holds the golden pizza too
+  const cardUp = holdsBonus(game, bannerOpen, gameNow(), revealUp);
   const hold = drawerOpen || tasksOpen || giftOpen || ovenOpen || !focused || cardUp || momentUp;
   useEffect(() => {
     setBonusHold(hold);

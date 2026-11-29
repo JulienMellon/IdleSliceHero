@@ -5,6 +5,7 @@ import { HOME_AMBIENT, SCENE_GATES } from '../../content/cities/home/scenes/ambi
 import { HOME_SCENES } from '../../content/scenes/home';
 import * as G from '../game';
 import { withStars } from '../features/layers/__tests__/gate-helpers';
+import { resolveScene } from '../cutscene-input';
 import { ambientPlayed, dueAmbient, gateFacts, markAmbientPlayed } from '../story';
 
 const NOW = new Date(2026, 10, 9, 9, 0, 0).getTime();
@@ -47,6 +48,16 @@ describe('an interlude with a gate waits for it', () => {
     const g = stretch(['waterfront-1', 'downtown-4c']);
     expect(ids(g)).toContain('waterfront-1d');
     expect(ids(shopOf(g, 'waterfront', { managed: true }))).toContain('waterfront-1d');
+  });
+
+  it('waterfront-1d panel 3 plays the with-manager lines once waterfront-hire is seen, the old ones before (S110)', () => {
+    const d = HOME_SCENES.find((s) => s.id === 'waterfront-1d')!;
+    const p3 = (seen: string[]) => resolveScene(d, seen).panels[2].lines.map((l) => l.text);
+    expect(p3([])).toEqual(['Look at this crowd, kid. A shop this busy runs on good hands.', 'Keep them fed, and the pier is yours. I know a fellow or two.']);
+    expect(p3(['waterfront-hire'])).toEqual([
+      'Skip counted this crowd twice, kid. Got two numbers. First time ever.',
+      'Keep them fed, and the pier is yours. Don’t tell Rosa that either.',
+    ]);
   });
 
   it('a scene with no gate is unaffected', () => {

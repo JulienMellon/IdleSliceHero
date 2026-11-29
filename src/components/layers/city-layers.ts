@@ -6,8 +6,8 @@ import type { LayerKind } from '../../content/cities/types';
 import type { NeighborhoodId } from '../../content/types';
 import type { GameState } from '../../engine/game';
 
-/** The shop that plays the layer in this game's city ('' when the city has none: no shop has that id, so nothing matches it). */
-export const hoodOf = (g: { city?: string }, kind: LayerKind): NeighborhoodId => layerHood(cityOf(g), kind) ?? '';
+/** The shop that plays the layer in this game's city, or null when the city has none (C154: the engine's layer helpers answer null too; a caller returns early on it). */
+export const hoodOf = (g: { city?: string }, kind: LayerKind): NeighborhoodId | null => layerHood(cityOf(g), kind) ?? null;
 
 /** The shop that plays the layer once it is built, else null (a screen draws its layer only for that shop). */
 export function builtHood(g: { city?: string } & Pick<GameState, 'shops'>, kind: LayerKind): NeighborhoodId | null {

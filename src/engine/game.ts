@@ -20,6 +20,7 @@ import {
 } from '../content/tuning';
 import { t } from '../content/copy';
 import { CITIES, cityHolding, cityOf, findHood, hoodIds, HOME_ID, type CityDef, type CityFit } from '../content/cities';
+import type { Chapter } from '../content/cities/types';
 import {
   BOOST_MAX_AHEAD_MS,
   DAILY_CHESTS,
@@ -618,12 +619,16 @@ function migrateOrders(raw: unknown, play: number, now: number, shops: Record<Ne
   };
 }
 
+/** C217: does `migrate` replace this save with a new game? True for a save that is not an object and for one made under an older economy (v5.25: a full reset). The store's `load` asks it too, to return the standing IAP grants. */
+export function isEconomyReset(raw: unknown): boolean {
+  if (!raw || typeof raw !== 'object') return true;
+  return int((raw as Record<string, unknown>).economy, ECONOMY_BEFORE_MARKER, 0) < ECONOMY;
+}
+
 /** Load any save (v1 single-shop, v2, v3, v4, v5 or v6) over a fresh game so missing fields get defaults. */
 export function migrate(raw: unknown, now: number): GameState {
-  if (!raw || typeof raw !== 'object') return newGame(now);
+  if (isEconomyReset(raw)) return newGame(now);
   const r = raw as Record<string, unknown>;
-  // v5.25: an older economy is a full reset (ECONOMY above)
-  if (int(r.economy, ECONOMY_BEFORE_MARKER, 0) < ECONOMY) return newGame(now);
   // a save from before cities has no `city`: it is the home city's. An id this build does not know loads as home too.
   const city = cityOf({ city: typeof r.city === 'string' && Object.prototype.hasOwnProperty.call(CITIES, r.city) ? r.city : HOME_ID });
   const base = newGame(now, city.id);
@@ -936,7 +941,7 @@ export function earningsPerSecond(s: GameState): number {
 
 export type Stage = 'prep' | 'ovens' | 'counter' | 'customers';
 
-/** Each stage's rate (one table for `bottleneck` and `tiedStages`, A21). */
+/** Each stage's rate (one table for `bottleneck`, A21). */
 export function stageRates(shop: Shop, vehicle: number, fit: CityFit): [Stage, number][] {
   return [
     ['prep', prepRate(shop)],
@@ -944,13 +949,6 @@ export function stageRates(shop: Shop, vehicle: number, fit: CityFit): [Stage, n
     ['counter', counterRate(shop)],
     ['customers', demandRate(shop, vehicle, fit)],
   ];
-}
-
-/** Every stage tied for the slowest (an upgrade to one of them alone adds nothing). */
-export function tiedStages(shop: Shop, vehicle: number, fit: CityFit): Stage[] {
-  const rates = stageRates(shop, vehicle, fit);
-  const min = Math.min(...rates.map((r) => r[1]));
-  return rates.filter((r) => r[1] <= min * (1 + 1e-9)).map((r) => r[0]);
 }
 
 /** The slowest stage of a pizzeria's pipeline. */
@@ -1104,20 +1102,31 @@ export function nextToBuild(s: GameState): NeighborhoodDef | null {
   return cityOf(s).neighbourhoods.find((n) => !s.shops[n.id].built) ?? null;
 }
 
-export function buildLock(s: GameState, id: NeighborhoodId): string | null {
+/** A45: why a lot cannot be built now. `kind` says which rule holds it, so a caller switches on it and never matches the words. */
+export type BuildLockReason =
+  | { kind: 'foreign'; text: string }
+  | { kind: 'built'; text: string }
+  | { kind: 'previous'; text: string }
+  | { kind: 'founder'; text: string }
+  | { kind: 'chapter'; text: string; chapter: Chapter };
+
+/** The rule that holds a lot back (null: it can be built). The words are `buildLock`'s. */
+export function buildLockReason(s: GameState, id: NeighborhoodId): BuildLockReason | null {
   const hoods = cityOf(s).neighbourhoods;
   const idx = hoods.findIndex((n) => n.id === id);
   // an id from another city (a caller that walks the home list with a Boston save in hand) has no shop here: it is not buildable, and must not throw
-  if (idx < 0) return 'Not in this city';
-  if (s.shops[id].built) return 'Built';
-  if (idx > 0 && !s.shops[hoods[idx - 1].id].built) return `Build in ${hoods[idx - 1].name} first`;
+  if (idx < 0) return { kind: 'foreign', text: 'Not in this city' };
+  if (s.shops[id].built) return { kind: 'built', text: 'Built' };
+  if (idx > 0 && !s.shops[hoods[idx - 1].id].built) return { kind: 'previous', text: `Build in ${hoods[idx - 1].name} first` };
   // The first shop stops earning once the founder's tutorial is skipped past; keep the player there until she takes over (the second shop is the one that waits).
-  if (idx === 1 && !s.seenScenes.includes(cityOf(s).fit.takeover.sceneId)) return founderCountdownText(s);
+  if (idx === 1 && !s.seenScenes.includes(cityOf(s).fit.takeover.sceneId)) return { kind: 'founder', text: founderCountdownText(s) };
   // v5.21 (E1b): the next shop waits for the story of the one before it (the chapter whose tasks need that shop), so a chapter never stalls behind a shop built too early
   const held = buildChapter(s, id);
-  if (held) return t('chapter.buildLocked', { n: chapterNumber(s, held) }, s.city);
+  if (held) return { kind: 'chapter', text: t('chapter.buildLocked', { n: chapterNumber(s, held) }, s.city), chapter: held };
   return null;
 }
+
+export const buildLock = (s: GameState, id: NeighborhoodId): string | null => buildLockReason(s, id)?.text ?? null;
 
 /** Pizzas the first shop still has to deliver before Nonna takes over the kitchen (0 once it's due or seen). */
 export function founderPizzasLeft(s: GameState): number {
@@ -1573,17 +1582,6 @@ export function bottleneckBundle(s: GameState, id: NeighborhoodId, maxSteps = 8)
   return null;
 }
 
-const STEP_LABEL: Record<string, string> = { prep: 'prep', ovens: 'ovens', grade: 'oven grade', counter: 'counter', drivers: 'drivers', expand: 'expansion' };
-
-export interface BundleHint {
-  label: string;
-  /** The upgrades to buy, in order: the UI's "Buy both" runs them through the ordinary buy path. */
-  steps: Upgrade[];
-  cost: number;
-  gain: number;
-  affordable: boolean;
-}
-
 /** One key for what a shop's levels, fleet and decor decide, and nothing a feature adds: a price ladder keys on it (M65). */
 export function shopBuildKey(s: GameState, id: NeighborhoodId): string {
   const sh = s.shops[id];
@@ -1595,21 +1593,6 @@ export function shopLevelKey(s: GameState, id: NeighborhoodId): string {
   // the features' part (an event running, an attack on this shop, recipe cards owned) moves every "+$X/s" without a purchase (C112)
   const fx = FEATURES.map((f) => f.shopKey?.(s, id) ?? '').join(',');
   return `${shopBuildKey(s, id)}|${fx}`;
-}
-
-let hintKey = '';
-let hintVal: Omit<BundleHint, 'affordable'> | null = null;
-
-/** "Upgrade prep + ovens · $X": the tied-station bundle, ready to show in the UI. Cached on levels, decor and fleet (not cash or sales), so a render only pays for it when something was upgraded. */
-export function bundleHint(s: GameState, id: NeighborhoodId): BundleHint | null {
-  const key = shopLevelKey(s, id);
-  if (key !== hintKey) {
-    hintKey = key;
-    const b = bottleneckBundle(s, id);
-    const names = b ? [...new Set(b.steps.map((w) => STEP_LABEL[w] ?? w))] : [];
-    hintVal = b ? { label: `Upgrade ${names.join(' + ')}`, steps: b.steps, cost: b.cost, gain: b.gain } : null;
-  }
-  return hintVal ? { ...hintVal, affordable: canAfford(s, hintVal.cost) } : null;
 }
 
 // ---------- Decor ----------

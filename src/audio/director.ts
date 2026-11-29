@@ -8,7 +8,7 @@ import { AppState, Platform } from 'react-native';
 import { CITIES, HOME_ID, cityOf, hoodIds } from '../content/cities';
 import type { NeighborhoodId, PanelCue } from '../content/types';
 import * as G from '../engine/game';
-import { reportActive, reportView } from '../engine/features/service';
+import { reportActive } from '../engine/features/service';
 import { useGame } from '../store/game-store';
 import { onAudio, type AudioEvent } from './bus';
 import { DUCK, EXCLUSIVE_CUES, PurchaseChain, VoiceLimiter, audioHood, collectSize, musicFor, panelCue, SCENE_INDEX } from './logic';
@@ -18,6 +18,7 @@ import { MOMENT_SFX, MomentGate, RenoWatch, SPLASH_TAIL_MS, renoTotal, splashSte
 import { createOutput } from './output';
 import { useAudioPrefs } from './prefs';
 import { EARS, ShopEars, earVoice } from './shop-ears';
+import { earsListening, sharedReportView } from './shop-view';
 
 const SKIP_FADE_MS = 400;
 const STING_OUT_MS = 150; // a scene's first panel clears gameplay stingers (AU27)
@@ -264,7 +265,7 @@ function followSplash(s: ReturnType<typeof useGame.getState>) {
     mixer.story('splash_theme', true);
   } else if (step === 'end') {
     splashStarted = false;
-    // AU90: the card is up 1.2 to 2 s, so the cue is not cut at the crossfade: the bed comes back at once and the theme fades out under it
+    // AU90: the card is up 1.8 to 3 s, so the cue is not cut at the crossfade: the bed comes back at once and the theme fades out under it
     if (mixer.storyNow?.id === 'splash_theme') mixer.stopStory(SPLASH_TAIL_MS);
   }
 }
@@ -273,6 +274,12 @@ function followSplash(s: ReturnType<typeof useGame.getState>) {
 const ears = new ShopEars();
 let earsAt = 0;
 let earsHood = '';
+let gameFocused = true;
+
+/** U38: the game screen (not the City or the Scrapbook) has focus; the shop's ears listen only then. The screen calls this from its focus effect. */
+export function setGameFocus(focused: boolean) {
+  gameFocused = focused;
+}
 
 /**
  * About once a second: read the active shop's report and play what `ShopEars` says (oven ding, phone ring, tip bell). Silent, and forgetting
@@ -284,7 +291,16 @@ function listenToShop(s: ReturnType<typeof useGame.getState>) {
   earsAt = now;
   if (moments.covers(now)) return; // AU92: a renovation or a gift owns its 300 ms; the ear looks again a second later
   const id = s.game.active;
-  if (!s.loaded || s.playing || s.offline || !useAudioPrefs.getState().sound || !mixer.appActive || !reportActive(s.game, id)) {
+  const live = earsListening({
+    loaded: s.loaded,
+    playing: !!s.playing,
+    offline: !!s.offline,
+    sound: useAudioPrefs.getState().sound,
+    appActive: mixer.appActive,
+    focused: gameFocused,
+    live: reportActive(s.game, id),
+  });
+  if (!live) {
     ears.reset();
     return;
   }
@@ -292,7 +308,7 @@ function listenToShop(s: ReturnType<typeof useGame.getState>) {
     earsHood = id;
     ears.reset();
   }
-  const view = reportView(s.game, id, s.game.lastSavedAt);
+  const view = sharedReportView.get(s.game, id, s.tickAt); // U38: the scene reads the same second's view
   const shop = s.game.shops[id];
   const heard = ears.step(now, {
     live: true,

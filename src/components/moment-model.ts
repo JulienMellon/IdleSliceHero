@@ -36,16 +36,24 @@ export const COIN_GAP_MS = 140;
 // C214: a moment covered by a story scene or the welcome-back popup unmounts, and uncovering it mounts it again. Its one-shot effects (the haptic, each coin,
 // the cash kick) are recorded here by key, so the second mount does not replay them; the key is forgotten when the moment closes.
 const fired = new Set<string>();
+const MAX_FIRED = 64;
 /** True the first time `key`'s `part` ("haptic", "coin0") is asked for, false after: the caller does the effect only on true. */
 export function fireOnce(key: string, part: string): boolean {
   const id = `${key}:${part}`;
   if (fired.has(id)) return false;
   fired.add(id);
+  // C219: gift keys are one per claim and are only forgotten on a close; a moment that never closed does not grow the set without end
+  if (fired.size > MAX_FIRED) fired.delete(fired.values().next().value as string);
   return true;
 }
 /** A moment is over: its one-shots may fire again for the next moment with the same key. */
 export function forgetMoment(key: string): void {
   for (const id of [...fired]) if (id.startsWith(`${key}:`)) fired.delete(id);
+}
+/** C219: forget every moment whose key starts with `prefix` ("reno-"). A moment that went away without closing (the game was replaced under it) leaves its keys behind; the reno key
+ * is the same for the same shop and level, so the next such renovation would play silent. A new renovation's plan clears them, so its key is stamped per moment. */
+export function forgetMoments(prefix: string): void {
+  for (const id of [...fired]) if (id.startsWith(prefix)) fired.delete(id);
 }
 
 /** Who speaks a bark: a head of the first shop (by station), or Nonna. */
@@ -105,6 +113,8 @@ export interface RenoPlan {
 export function renoPlan(g: GameState, shop: NeighborhoodId, level: 1 | 2 | 3): RenoPlan {
   const name = hoodName(g, shop);
   const to = RENO_MULT[level];
+  // C219: a renovation starts only when no moment is up, so any reno key still recorded is a stale one from a moment that never closed
+  forgetMoments('reno-');
   return {
     kind: 'reno',
     shop,

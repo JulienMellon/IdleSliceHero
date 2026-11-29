@@ -33,12 +33,17 @@ export interface ShiftsState {
   at: number;
 }
 
-const hoodOf = (g: GameState): NeighborhoodId => layerHood(cityOf(g), 'shifts') ?? '';
+/** C154: this city's shop for the layer, or null when it has none (the layer is then off: every tick and hook returns early). */
+const hoodOf = (g: GameState): NeighborhoodId | null => layerHood(cityOf(g), 'shifts');
+const shopOf = (g: GameState): Shop | undefined => {
+  const id = hoodOf(g);
+  return id === null ? undefined : g.shops[id];
+};
 const spec: TimedSpec = { ...JAMS, rushSeconds: 0 };
 const fresh = (now: number): ShiftsState => ({ seed: freshTimed(now).seed, n: 0, nextAt: -1, jam: -1, startAt: -1, at: 0 });
 const read = (g: GameState): ShiftsState => (g.x?.[LAYER_KEYS.shifts] as ShiftsState | undefined) ?? fresh(0);
 const write = (g: GameState, s: ShiftsState): GameState => ({ ...g, x: { ...g.x, [LAYER_KEYS.shifts]: s } });
-const built = (g: GameState): boolean => !!g.shops[hoodOf(g)]?.built;
+const built = (g: GameState): boolean => !!shopOf(g)?.built;
 const SHIFT_SECONDS = SHIFTS.cycleSeconds / SHIFTS.shifts.length;
 const night = SHIFTS.shifts.find((s) => s.id === SHIFTS.offlineShift)!;
 
@@ -79,7 +84,8 @@ export function fixJam(g: GameState): BuyResult {
 /** Seconds until a jam fixes itself, or null when there is no Head Baker (or no jam). */
 export function autoFixIn(g: GameState): number | null {
   const st = read(g);
-  if (!jammed(st) || !hasBaker(g.shops[hoodOf(g)])) return null;
+  const shop = shopOf(g);
+  if (!jammed(st) || !shop || !hasBaker(shop)) return null;
   return Math.max(0, Math.ceil(st.jam + JAMS.autoFixSeconds - g.playSeconds));
 }
 
@@ -134,8 +140,9 @@ export interface JamView {
 /** What the wrench button needs, pure. */
 export function jamView(g: GameState): JamView {
   const st = read(g);
-  const on = built(g) && jammed(st);
-  const lost = on ? jamShare(g.shops[hoodOf(g)], cityOf(g)) : 0;
+  const shop = shopOf(g);
+  const on = !!shop?.built && jammed(st);
+  const lost = on && shop ? jamShare(shop, cityOf(g)) : 0;
   return {
     active: built(g),
     jammed: on,
@@ -154,7 +161,8 @@ function demandFactor(g: GameState, now: number): number {
 /** The jammed oven's rate: one oven's share less, while a jam runs in the foreground (never while away). */
 function ovenFactor(g: GameState, now: number): number {
   const st = read(g);
-  return awayNow(st, now) || !jammed(st) ? 1 : 1 - jamShare(g.shops[hoodOf(g)], cityOf(g));
+  const shop = shopOf(g);
+  return !shop || awayNow(st, now) || !jammed(st) ? 1 : 1 - jamShare(shop, cityOf(g));
 }
 
 export const shiftsLayer: Feature<ShiftsState> = {
@@ -175,7 +183,8 @@ export const shiftsLayer: Feature<ShiftsState> = {
     };
   },
   tick(g, _dt, now) {
-    if (!built(g)) return g;
+    const shop = shopOf(g);
+    if (!shop?.built) return g;
     const st = read(g);
     const play = g.playSeconds;
     let s: ShiftsState = st;
@@ -187,7 +196,7 @@ export const shiftsLayer: Feature<ShiftsState> = {
       const n = s.n + 1;
       s = { ...s, n, nextAt: start + gapOf(s, n, spec), jam: jammed(s) ? s.jam : start };
     }
-    if (jammed(s) && hasBaker(g.shops[hoodOf(g)]) && play >= s.jam + JAMS.autoFixSeconds) s = { ...s, jam: -1 };
+    if (jammed(s) && hasBaker(shop) && play >= s.jam + JAMS.autoFixSeconds) s = { ...s, jam: -1 };
     if (now < s.at || now - s.at >= EVENT_STAMP_MS) s = { ...s, at: now };
     return s === st ? g : write(g, s);
   },

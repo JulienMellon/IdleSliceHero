@@ -17,12 +17,8 @@ export const SERVICE = {
   coldMult: 0.9,
   /** While cold, the street draws this share of its line (the scene reads `reportView().queueShare`). */
   coldQueueShare: 0.5,
-  /** A station's lamp: Slammed from this load, Busy from `busyAt`, Idle below. */
-  slammedAt: 0.95,
-  busyAt: 0.6,
-  /** The floor's lamp, from wanted ÷ kitchen: a line out the door from `packedAt`, Steady from `steadyAt`, Quiet below. */
+  /** The floor's lamp, from wanted ÷ kitchen: a line out the door from this ratio. */
   packedAt: 1.05,
-  steadyAt: 0.6,
   /**
    * Symptoms (v5.22, card E3), read off the kitchen line the shop is running, never off the rates. A station is `piling` when its output backlog
    * (dough on the bench, pies on the pass) is over `pileBatches` of one batch while customers outnumber the kitchen; the state is a running

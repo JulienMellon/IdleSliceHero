@@ -60,7 +60,9 @@ describe('the 53 scenes', () => {
       expect(s.panels.length).toBeLessThanOrEqual(5);
       for (const p of s.panels) {
         expect(p.cast.length).toBeLessThanOrEqual(2);
-        expect(p.lines.length).toBeLessThanOrEqual(3);
+        // a panel's lines can swap on a hire scene (`ifSeen` / `unlessSeen`): each way it can play shows at most 3
+        expect(p.lines.filter((l) => !l.ifSeen).length).toBeLessThanOrEqual(3);
+        expect(p.lines.filter((l) => !l.unlessSeen).length).toBeLessThanOrEqual(3);
         for (const l of p.lines) expect(l.text.length).toBeLessThanOrEqual(90);
       }
     }
@@ -89,7 +91,12 @@ describe('references between scenes', () => {
         expect(byId.has(id)).toBe(true);
         expect(id).not.toBe(s.id);
       }
-    for (const s of HOME_SCENES) for (const p of s.panels) for (const l of p.lines) if (l.ifSeen) expect(byId.get(l.ifSeen)?.trigger.kind).toBe('manager');
+    for (const s of HOME_SCENES)
+      for (const p of s.panels)
+        for (const l of p.lines) {
+          if (l.ifSeen) expect(byId.get(l.ifSeen)?.trigger.kind).toBe('manager');
+          if (l.unlessSeen) expect(byId.has(l.unlessSeen)).toBe(true);
+        }
   });
   it('the graph has no cycles', () => {
     const state = new Map<string, 'open' | 'done'>();
@@ -168,6 +175,8 @@ describe('triggers', () => {
       'suburbs-4: Deb after suburbs-hire',
       'university-4: Noor after university-hire',
       'uptown-3: Anton after uptown-hire',
+      'waterfront-1d: Captain Marisol after waterfront-hire',
+      'waterfront-1d: Captain Marisol after waterfront-hire',
       'waterfront-3: Skip after waterfront-hire',
     ]);
   });

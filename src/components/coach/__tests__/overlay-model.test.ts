@@ -11,6 +11,7 @@ import {
   handPose,
   HUD_ZONE,
   leaders,
+  LOW_CARD,
   mergeCuts,
   outsideTap,
   overlayLayout,
@@ -364,5 +365,22 @@ describe('a skip needs two taps on the same step (C193, T137)', () => {
     const afterReset = outsideTap(null, 3000);
     expect(afterReset.skip).toBe(false);
     expect(outsideTap(afterReset.last, 3600).skip).toBe(true);
+  });
+});
+
+describe("the task list's Story tab keeps the card at the bottom (D601)", () => {
+  test('a HUD-zone target docks below, but the Story tab docks at the bottom, clear of the tab row and Close', () => {
+    const tab = r(96, 62, 256, 106);
+    expect(overlayLayout([tab], PHONE, PHONE_SAFE, 'look', ['walk:all'])!.card.dock).toBe('below');
+    const story = overlayLayout([tab], PHONE, PHONE_SAFE, 'look', ['tasks:story'])!;
+    expect(LOW_CARD).toContain('tasks:story');
+    expect(story.card.dock).toBe('bottom');
+    expect(cardRect(story.card, PHONE).y0).toBeGreaterThan(tab.y1);
+  });
+  test('a tall lit list (no room below it) still gets the card at the bottom, not above it over Close', () => {
+    const list = r(10, 190, 383, 765);
+    const lay = overlayLayout([list], PHONE, PHONE_SAFE, 'look', ['tasks:story'])!;
+    expect(lay.card.dock).toBe('bottom');
+    expect(cardRect(lay.card, PHONE).y0).toBeGreaterThan(PHONE.h * 0.8);
   });
 });

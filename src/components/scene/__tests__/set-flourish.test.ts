@@ -141,10 +141,10 @@ describe('the diners cheer', () => {
 });
 
 describe('a load seeds again (C207)', () => {
-  test('a game whose play time is behind the last frame is a different one; one that only ticked on is the same', () => {
-    expect(gameReplaced(-1, 5)).toBe(false);
-    expect(gameReplaced(100, 100.5)).toBe(false);
-    expect(gameReplaced(100, 100)).toBe(false);
-    expect(gameReplaced(100, 40)).toBe(true);
+  test('a different load generation is a different game, even with MORE play time; the same generation is the same game however far it ticked', () => {
+    expect(gameReplaced(-1, 0)).toBe(false);
+    expect(gameReplaced(3, 3)).toBe(false);
+    expect(gameReplaced(3, 4)).toBe(true); // a forward load (save with more playSeconds) was missed by the old playSeconds compare
+    expect(gameReplaced(4, 3)).toBe(true);
   });
 });

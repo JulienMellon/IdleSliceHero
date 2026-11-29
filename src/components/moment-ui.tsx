@@ -27,6 +27,7 @@ import {
   type RenoPlan,
 } from './moment-model';
 import { emitCoin, emitPayout } from './pulse-bus';
+import { multiplierText } from './multiplier';
 import { Portrait } from './portrait/index';
 import { giftCount, useRenoUi } from './reno-state';
 import { plaqueFrame } from './scene/renovation-art';
@@ -140,7 +141,7 @@ export function RenoMoment({ plan, onClose }: { plan: RenoPlan; onClose: () => v
         </View>
         <Text style={styles.plaqueLine}>{plan.plaque}</Text>
         <Text style={[styles.mult, { transform: [{ scale: 1 + kick * 0.3 }] }]} testID="moment-mult" accessibilityLiveRegion="polite">
-          {`${frame.mult}x`}
+          {multiplierText(frame.mult)}
         </Text>
         {frame.banner && (
           <Text style={styles.banner} testID="moment-banner">

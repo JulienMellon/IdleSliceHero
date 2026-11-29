@@ -15,6 +15,9 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   },
 }));
 jest.mock('../../services', () => ({
+  // the web fake's store answer (the real one in a test; the native build has a no-op)
+  setTestBuyAnswer: jest.requireActual('../../services/purchases.web').setTestBuyAnswer,
+  testBuyAnswerOn: jest.requireActual('../../services/purchases.web').testBuyAnswerOn,
   analytics: { track: () => {} },
   EVENTS: {},
   onGrant: () => () => {},

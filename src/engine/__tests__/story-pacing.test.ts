@@ -381,6 +381,16 @@ describe('hire scenes (v5.16)', () => {
     expect(line(resolveScene(beat4, []))).toEqual(['Dale']);
     expect(line(resolveScene(beat4, ['suburbs-hire']))).toEqual(['Dale', 'Deb']);
     expect(resolveScene(scene('downtown-1'), [])).toBe(scene('downtown-1')); // nothing to leave out: the same scene
+  });
+  it('a line with unlessSeen shows until that scene has been seen, then is left out (S110)', () => {
+    const base = scene('suburbs-4');
+    const stand = { speaker: 'Dale', text: 'stand-in', unlessSeen: 'suburbs-hire' };
+    const withLine = { ...base, panels: base.panels.map((p, i) => (i === 1 ? { ...p, lines: [...p.lines, stand] } : p)) };
+    const texts = (sc: typeof base) => sc.panels[1].lines.map((l) => l.text);
+    expect(texts(resolveScene(withLine, []))).toContain('stand-in');
+    expect(texts(resolveScene(withLine, ['suburbs-hire']))).not.toContain('stand-in');
+  });
+  it('the scene that is picked leaves out a manager’s line until the hire scene is seen', () => {
     const s = won(
       withShop(seenUpTo([...DT, 'suburbs-1', 'suburbs-2', 'suburbs-3', 'suburbs-3b'], 1e6, { 'suburbs-3': 0 }), 'suburbs', { built: true }),
       'suburbs',

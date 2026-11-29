@@ -78,7 +78,7 @@ export const gateFacts = (s: GameState): GateFacts => ({
 
 /**
  * Unseen scenes whose triggers pass, in story order (earliest first); main beats come before interludes when both are ready. An interlude with a gate
- * (waterfront-1c waits for the boats, waterfront-1d only while Waterfront has no manager, the head interludes for their head) also waits for it.
+ * (waterfront-1c waits for the boats, the head interludes for their head; waterfront-1d always plays) also waits for it.
  */
 export function pendingScenes(s: GameState, scenes: Scene[]): Scene[] {
   const seen = new Set(s.seenScenes);
@@ -146,6 +146,9 @@ const ambientBeats = (s: GameState): readonly AmbientBeat[] => cityOf(s).ambient
 
 /** The beat has played: its key is stamped in `sceneAt` (saved, and kept by a franchise, with the play second it played at). */
 export const ambientPlayed = (s: Pick<GameState, 'sceneAt'>, beat: AmbientBeat): boolean => s.sceneAt[beat.key] !== undefined;
+
+/** U42: some ambient beat follows a scene this save has seen. False means nothing can be due, whatever the clock says: the store skips `dueAmbient` then. */
+export const anyAmbientSeen = (s: GameState): boolean => ambientBeats(s).some((b) => s.seenScenes.includes(b.after));
 
 /** The ambient beats due now and not played yet, in table order: the scene they follow was seen long enough ago and their own gate holds (`ambientDue`). */
 export function dueAmbient(s: GameState): AmbientBeat[] {

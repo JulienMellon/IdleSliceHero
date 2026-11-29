@@ -72,6 +72,27 @@ describe('loadSnapshot', () => {
     expect(raw.cash).toBe(r.state.cash);
   });
 
+  it('shifts every wall stamp in every snapshot row, and nothing else (T117)', () => {
+    for (const r of file.rows) {
+      const old = r.state.lastSavedAt;
+      const delta = NOW - old;
+      const out = rebase(r.state, NOW);
+      const wrong: string[] = [];
+      let stamps = 0;
+      const walk = (a: unknown, b: unknown, path: string) => {
+        if (typeof a === 'number') {
+          const isStamp = a > 1e12 && Math.abs(a - old) < 40 * 86_400_000 && !/\.(cash|totalEarned)$/.test(path); // money amounts can be as large as a clock
+          if (isStamp) stamps++;
+          if (b !== (isStamp ? a + delta : a)) wrong.push(`${r.label}${path}: ${a} -> ${String(b)}`);
+        } else if (a && typeof a === 'object') for (const [k, x] of Object.entries(a)) walk(x, (b as Record<string, unknown>)?.[k], `${path}.${k}`);
+      };
+      walk(r.state, out, '');
+      // the day keys move by whole days, not by `delta`; compare them apart
+      expect(wrong.filter((w) => !/\.(rewards\.(day|giftShownDay|week|gift\.last))/.test(w))).toEqual([]);
+      expect(stamps).toBeGreaterThan(0);
+    }
+  });
+
   it('does not change the row', () => {
     const r = row('Suburbs — just built');
     const before = JSON.stringify(r);

@@ -4,9 +4,10 @@ import { CITIES, cityOf } from '../content/cities';
 import { chaptersOf } from '../engine/chapters';
 import { buildShop, migrate, nextToBuild, type BuyResult, type GameState } from '../engine/game';
 import { dayKey, weekKey } from '../engine/rewards';
+import { TEST_SAVE_KEY } from './test-mode';
 
 /** The test build's save (the store's own key in a test build) and the one-level backup slot beside it. */
-export const TEST_SAVE_KEY = 'slice-empire/save/test-v1';
+export { TEST_SAVE_KEY };
 export const BACKUP_KEY = 'slice-empire/save/test-v1-backup';
 /** The real player's save: no jump may ever write it. */
 export const REAL_SAVE_KEY = 'slice-empire/save/v1';

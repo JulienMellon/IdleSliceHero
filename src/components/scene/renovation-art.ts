@@ -540,7 +540,7 @@ export function surfaceNodes(d: Pick<RenoDress, 'renoSet' | 'renoLevel'>, fx: Pi
     n += 1 + boards * (1 + 3) + 5; // base, a board and three seams each, two baseboards, the inlay line, the foot and the varnish
   }
   if (sf.brass) n += 1 + brassPanels(fx.counter.x1 - fx.counter.x0) * 2 + 3; // front, two shapes a panel, the foot and the rail
-  if (sf.pools) n += fx.pools.length * 2;
+  if (sf.pools) n += 6 + fx.pools.length * 3; // the group, the defs, the gradient and its three stops (6), then a group and two ellipses a pool (renovation-surfaces.tsx `LightPools`) (C218)
   return n;
 }
 

@@ -13,7 +13,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CoachCard } from '../coach-card';
 import { useMotion } from '../scene/clock';
-import { blockers, CUT, freeDock, HAND, leaders, outsideTap, overlayLayout, type Rect } from './overlay-model';
+import { blockers, CUT, freeDock, HAND, leaders, overlayLayout, type Rect } from './overlay-model';
+import { createSkipTaps, stepKeyOf } from './skip-taps';
 import type { CoachMode } from './steps';
 import { remeasureTargets, type CoachTargetId, useTargetRects } from './targets';
 
@@ -80,16 +81,14 @@ export const CoachOverlay = memo(function CoachOverlay({ targets, mode, text, on
   }, [loops, pulse]);
 
   const skipRef = useRef(onSkip);
-  const lastOutside = useRef<number | null>(null);
+  const [skipTaps] = useState(createSkipTaps);
   const doneRef = useRef(onDone);
   useEffect(() => {
     doneRef.current = onDone;
     skipRef.current = onSkip;
   });
-  // C193: a stray tap on one step must not count towards the next step's skip: the first outside tap of a new step only nudges
-  useEffect(() => {
-    lastOutside.current = null;
-  }, [idKey, text, skippable]);
+  // C193, T140: a stray tap on one step must not count towards the next step's skip: the first outside tap of a new step only nudges (skip-taps.ts starts over when the step key changes)
+  const stepKey = stepKeyOf(idKey, text, skippable);
   useEffect(() => {
     if (mode !== 'look') return;
     const t = setTimeout(() => doneRef.current?.(), LOOK_MS);
@@ -165,8 +164,7 @@ export const CoachOverlay = memo(function CoachOverlay({ targets, mode, text, on
             testID="coach-block"
             onStartShouldSetResponder={() => true}
             onResponderRelease={() => {
-              const tap = outsideTap(lastOutside.current, Date.now());
-              lastOutside.current = tap.last;
+              const tap = skipTaps.tap(stepKey, Date.now());
               if (skippable && tap.skip) skipRef.current?.();
               else nudge();
             }}
