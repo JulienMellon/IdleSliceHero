@@ -165,7 +165,9 @@ describe('the row the goal bar picks (S89)', () => {
   });
   it('is marked in the tutorial chapter too, and only one row is', () => {
     const g = withShop({ ...G.newGame(0), seenScenes: ['downtown-1'] }, 'downtown', { sold: 4 });
-    expect(storyView(g, null).tasks.some((t) => t.next)).toBe(false);
+    const tasks = storyView(g, null).tasks;
+    expect(tasks.filter((t) => t.next)).toHaveLength(1);
+    expect(tasks.find((t) => t.next)?.key).toBe(nextTask(g)?.task.key);
   });
 });
 

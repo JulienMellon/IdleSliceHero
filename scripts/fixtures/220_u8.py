@@ -57,7 +57,7 @@ def run(ctx):
         tid(page, "goal").click(); advance(page, 700)
         expect(page, "story-tab", 3000)
         expect_text(page, "story-tab", r"6/6\s*·\s*holding", 3000)
-        expect(page, "story-next", 3000)  # S89: the bar leads with the hire, so the list marks it
+        expect(page, "story-next", 3000)  # S89: the list marks its first open row, the bar's task
         shot(page, "220b-rate-holding", 0.4)
     except Exception as e:
         report["errors"].append(f"U8 220b failed: {e}")

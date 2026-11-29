@@ -438,11 +438,12 @@ describe('a rival row the star gate holds shut (G124)', () => {
 });
 
 describe("the goal bar follows the Story list's first open row (T150, S89)", () => {
-  // the row the bar shows is the list's first open task (S89), so no row carries a mark of its own
+  // the row the list marks is the bar's (S89): the first open task, and the only one marked
   const listPick = (g: G.GameState): string | undefined => {
     const tasks = storyView(g, null).tasks;
-    expect(tasks.some((x) => x.next)).toBe(false);
-    return tasks.find((x) => !x.done)?.key;
+    const open = tasks.find((x) => !x.done);
+    expect(tasks.filter((x) => x.next).map((x) => x.key)).toEqual(open ? [open.key] : []);
+    return open?.key;
   };
   test("the list's first open row equals the engine's nextTask across every chapter, with each task open in turn and with the first k done", () => {
     const bad: string[] = [];
