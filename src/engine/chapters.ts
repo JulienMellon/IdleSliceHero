@@ -297,6 +297,16 @@ export function nextTask(g: GameState): TaskRow | null {
 }
 
 /**
+ * The task the shop report's coach follows (v5.22, E4): the first open one the player can act on, before a long `serve` count (the opening's `free`
+ * chapter goes in order). It was the goal bar's pick until S89 made the bar follow the list; the coach keeps its own start rule so it begins when it always did.
+ */
+export function coachTask(g: GameState): TaskRow | null {
+  const open = chapterTasks(g).filter((r) => !r.done);
+  if (currentChapter(g)?.free) return open[0] ?? null;
+  return open.find((r) => r.task.kind !== 'serve') ?? open[0] ?? null;
+}
+
+/**
  * The current chapter is done and its beat is waiting on the story's pacing: `secondsLeft` is what is left of the 90 s between beats (and of the
  * longer waits before a beat 4), 0 when it plays now. Null while a task is open, a scene it requires has not played, or there is no chapter.
  * `lastSceneEndPlay` is the play time the last scene ended this session (the store's), or null right after a launch.
