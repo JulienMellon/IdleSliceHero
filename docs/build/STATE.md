@@ -7,7 +7,7 @@ version: 5.26                   # v5.25 closed 2026-11-29 at r3 (critic SATISFIE
 step: waves                         # setup | waves | verify | review | fix | close
 round: r1              # r1 | r2 | r3
 last_shots: v5.25-r3                # r3 verify: True 0, layout 0 new; 67 changed vs r2
-codecritic_range_start: 5f0467e   # v5.26 start (v5.25 closed commit)
+codecritic_range_start: 09a19ac   # v5.26 start (v5.25 closed commit)
 cards:                 # todo | running | done | partial | blocked
   (none yet)
 reviews:               # latest review file per critic, with verdict and counts
