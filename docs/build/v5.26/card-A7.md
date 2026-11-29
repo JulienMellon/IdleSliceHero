@@ -10,7 +10,7 @@
 - Do not touch: `src/components/title-card.tsx` (U8), `tools/audio/**`, `assets/audio/**` (no render).
 
 ## Steps
-- [ ] **1. AU94.** `mixer.ts` `stopStory` / `director.ts` `followSplash`: track the 5 s splash fade handle, so a scene cue, Music off or backgrounding cuts it. Test each of the three.
-- [ ] **2. Splash fit.** With the title card at 1.8 / 3 s, check the fade still starts when the card goes and lands under the game; adjust only `followSplash` timing if needed. Update the `splash_theme` row in `docs/AUDIO.md`.
-- [ ] **3. U38.** `director.ts:251` `listenToShop` shares the per-second `reportView` cache and runs only while the game screen has focus. Test.
-- [ ] **4. Checks.** `npx tsc --noEmit 2>&1 | tail -3`, `npm test 2>&1 | tail -6`.
+- [x] **1. AU94.** `mixer.ts` `stopStory` / `director.ts` `followSplash`: track the 5 s splash fade handle, so a scene cue, Music off or backgrounding cuts it. Test each of the three.
+- [x] **2. Splash fit.** With the title card at 1.8 / 3 s, check the fade still starts when the card goes and lands under the game; adjust only `followSplash` timing if needed. Update the `splash_theme` row in `docs/AUDIO.md`.
+- [x] **3. U38.** `director.ts:251` `listenToShop` shares the per-second `reportView` cache and runs only while the game screen has focus. Test.
+- [x] **4. Checks.** `npx tsc --noEmit 2>&1 | tail -3`, `npm test 2>&1 | tail -6`.

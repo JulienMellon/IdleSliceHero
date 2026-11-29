@@ -8,6 +8,7 @@ import { reportView, service } from '../../engine/features/service';
 import { COMMON_SFX, createMixer, launchPlan, type Catalog } from '../mixer';
 import { createSilentOutput, type AudioOutput } from '../output-core';
 import { EARS, ShopEars, type ShopSound } from '../shop-ears';
+import { ReportViewCache, earsListening } from '../shop-view';
 
 const T0 = 1_800_000_000_000;
 const SFX_COUNT: Record<string, number> = {
@@ -119,6 +120,34 @@ describe('each moment of a real shop is heard', () => {
         const times = plays.filter((p) => p.id === id).map((p) => p.at);
         for (let i = 1; i < times.length; i++) expect(times[i] - times[i - 1]).toBeGreaterThanOrEqual(EARS.minGapMs);
       }
+    }
+  });
+});
+
+describe('U38: the shop report is read once a second, and only with the game screen in focus', () => {
+  it('shares one reportView per shop per second, and reads again in the next second, for another shop or another game', () => {
+    const g = kit({ prep: 3, ovens: 3, counter: 3 }, 1, 2);
+    const read = jest.fn(reportView);
+    const cache = new ReportViewCache(read);
+    const a = cache.get(g, 'downtown', T0);
+    expect(cache.get(g, 'downtown', T0 + 900)).toBe(a);
+    expect(read).toHaveBeenCalledTimes(1);
+    cache.get(g, 'downtown', T0 + 1000);
+    expect(read).toHaveBeenCalledTimes(2);
+    cache.get(g, 'suburbs', T0 + 1000);
+    expect(read).toHaveBeenCalledTimes(3);
+    cache.get({ ...g, playSeconds: 50 }, 'suburbs', T0 + 1000);
+    expect(read).toHaveBeenCalledTimes(3); // the same game, later
+    cache.get(g, 'suburbs', T0 + 1000); // a game with less play time is another game
+
+    expect(read).toHaveBeenCalledTimes(4);
+  });
+
+  it('listens only when every condition holds, the screen focus among them', () => {
+    const all = { loaded: true, playing: false, offline: false, sound: true, appActive: true, focused: true, live: true };
+    expect(earsListening(all)).toBe(true);
+    for (const k of Object.keys(all) as (keyof typeof all)[]) {
+      expect(earsListening({ ...all, [k]: k === 'playing' || k === 'offline' ? true : false })).toBe(false);
     }
   });
 });
