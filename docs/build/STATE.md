@@ -47,3 +47,4 @@ next: v5.26 planned; run S15-v5.26.md from wave 1
 - 2026-11-29 S15 r2 U8 done (D505 wired in index.tsx; Unverified D505). U9 resumed (D599 D601). Queued: S8 (D573).
 - 2026-11-29 S15 r2 E11 done (C222 U45 T154 T152 D602 S97). S8 resumed (D573 + S rows).
 - 2026-11-29 S15 r2 U9 done (D599 D601). Waiting S8.
+- 2026-11-29 S15 r2 S8 partial (C224; D573 needs shop-view nowMs → A7 resumed).

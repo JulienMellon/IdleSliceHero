@@ -365,8 +365,10 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
   const nowSec = Math.floor(nowMs / 1000);
   if (eventAt.current.sec !== nowSec) eventAt.current = { sec: nowSec, ev: activeEvent(nowSec * 1000, game) };
   const evLook = eventLook(eventAt.current.ev, id, running);
+  // D573: read at the tick's own stamp (`tickAt`), the clock the report strip reads at (`stripModel(g, id, s.tickAt)`), not `game.lastSavedAt`, which only moves on a save: scene and strip then agree on a walk-out
   // the shop report once a second too: the cold line's share (step 4) and the symptoms (the workers' poses, the piles, the off-screen cues)
-  if (repAt.current.sec !== nowSec) repAt.current = { sec: nowSec, view: sharedReportView.get(game, id, game.lastSavedAt), live: reportActive(game, id) };
+  if (repAt.current.sec !== nowSec)
+    repAt.current = { sec: nowSec, view: sharedReportView.get(game, id, useGame.getState().tickAt), live: reportActive(game, id) };
   const rep = repAt.current.view!;
   // from a shop's first head the scene shows its state: the backlog as piles, the workers' poses, the line and its walk-outs (v5.22)
   const live = repAt.current.live;
