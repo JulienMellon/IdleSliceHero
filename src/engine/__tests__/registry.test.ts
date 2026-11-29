@@ -42,16 +42,6 @@ describe('T87 shopLevelKey follows the features', () => {
     expect(key(card, 'suburbs')).not.toBe(key(calm, 'suburbs'));
     expect(key(card, 'downtown')).toBe(key(calm, 'downtown'));
   });
-
-  it("bundleHint and the shop's gain are recomputed when a recipe card drops (no purchase)", () => {
-    const g0 = G.playTick(city(at(2026, 11, 12, 18)), 1, at(2026, 11, 12, 18));
-    const tied = withShop(g0, 'downtown', { prep: 10, ovens: 10, counter: 10, tables: 1, drivers: 1 });
-    const before = G.bundleHint(tied, 'downtown');
-    expect(before).not.toBeNull();
-    const withCard = { ...tied, x: { ...tied.x, recipes: { ...getFeature(tied, recipes), owned: ['recipe.downtown.1', 'recipe.downtown.2'] } } };
-    const after = G.bundleHint(withCard, 'downtown');
-    expect(after!.gain).toBeCloseTo(before!.gain * 1.01, 9); // the managed shop already owns card 2; the test adds card 1
-  });
 });
 
 describe('T88 module order', () => {

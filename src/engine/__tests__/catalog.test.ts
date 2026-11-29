@@ -2,7 +2,7 @@
 import { CATALOG_TOTAL, LOOKS, PARTS, SETS, setLooks, SOLD_LOOKS, TIER_PRICE } from '../../content/catalog';
 import { cosmeticPart, partOf, VANITY_IDS, VANITY_PRICE } from '../../content/endgame';
 import * as G from '../game';
-import { buyCosmetic, dressFor, featured, FEATURED_COUNT, setCompleteEvent, setProgress, weekIndex } from '../vanity';
+import { buyCosmetic, dressFor, featured, FEATURED_COUNT, setProgress, weekIndex } from '../vanity';
 import * as R from '../rewards';
 
 const T0 = new Date(2026, 10, 23, 12).getTime(); // a Monday, local noon
@@ -192,19 +192,17 @@ describe('sets', () => {
     expect(setProgress(g, 'dockside')).toMatchObject({ owned: 2, done: false });
   });
 
-  it('the last piece pushes the set to rewards.setsDone and raises set_complete once', () => {
+  it('the last piece pushes the set to rewards.setsDone and stays done', () => {
     const ids = pieces('classic');
     const before = buyAll(rich(), ids.slice(0, 3));
     expect(before.rewards.setsDone).toEqual([]);
     const after = ok(buyCosmetic(before, ids[3], T0 + 5));
     expect(after.rewards.setsDone).toEqual([{ set: 'classic', at: T0 + 5 }]);
     expect(setProgress(after, 'classic').done).toBe(true);
-    expect(setCompleteEvent(before, after)).toEqual({ type: 'set_complete', set: 'classic', at: T0 + 5 });
-    // no second event: the next purchase (any look) leaves the list alone
+    // no second entry: the next purchase (any look) leaves the list alone
     const more = ok(buyCosmetic(after, 'tipjar-glass', T0 + 9));
     expect(more.rewards.setsDone).toHaveLength(1);
-    expect(setCompleteEvent(after, more)).toBeNull();
-    // a refused buy raises nothing
+    // a refused buy pushes nothing
     expect(buyCosmetic(more, ids[3], T0 + 9)).toEqual({ ok: false, reason: 'Already yours' });
   });
 

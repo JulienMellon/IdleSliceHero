@@ -60,6 +60,8 @@ export interface ShopService {
   hold: Record<Spot, number>;
   made: Record<K3, number>;
   seen: Record<K3, number> | null;
+  /** M75: each spot's state "on" as of the last tick (`rawOn`), so the next tick compares to it instead of working it out again. Null until a tick has measured. */
+  on: Record<Spot, string | null> | null;
 }
 
 export interface ServiceStateSlice {
@@ -78,6 +80,7 @@ const zeroShop = (): ShopService => ({
   hold: { ...k3(), drivers: 0, floor: 0 },
   made: k3(),
   seen: null,
+  on: null,
 });
 /** A zeroed slice with a row for each of `city`'s shops (none without a city: every reader takes a missing row as zero, and `tick` adds it). */
 const fresh = (city?: CityDef): ServiceStateSlice => ({
@@ -409,14 +412,34 @@ export function symptomAsks(g: GameState, id: NeighborhoodId): BarkAsk[] {
 const ease = (avg: number, value: number, dt: number, tau: number): number => avg + (1 - Math.exp(-dt / tau)) * (value - avg);
 const isZero = (c: ShopService): boolean =>
   c.seen === null &&
+  c.on === null &&
   c.below === 0 &&
   !c.cold &&
   !c.tip &&
   K3S.every((k) => c.pile[k] === 0 && c.wait[k] === 0 && c.made[k] === 0) &&
   SPOTS.every((sp) => c.hold[sp] === 0);
 
+const sameK3 = (a: Record<K3, number>, b: Record<K3, number>): boolean => K3S.every((k) => a[k] === b[k]);
+/** M75: every field of `b` equals `a`'s. */
+const unmoved = (a: ShopService, b: ShopService): boolean =>
+  a.below === b.below &&
+  a.cold === b.cold &&
+  a.tip === b.tip &&
+  sameK3(a.pile, b.pile) &&
+  sameK3(a.wait, b.wait) &&
+  sameK3(a.made, b.made) &&
+  SPOTS.every((sp) => a.hold[sp] === b.hold[sp] && a.on?.[sp] === b.on?.[sp]) &&
+  (a.seen === b.seen || (!!a.seen && !!b.seen && sameK3(a.seen, b.seen))) &&
+  (a.on === null) === (b.on === null);
+
 /** The symptoms' part of one shop's tick: the running averages, what the player made by hand, and how long each spot's state has held. */
-function senseShop(g: GameState, id: NeighborhoodId, f: Flow, cur: ShopService, dt: number): Pick<ShopService, 'pile' | 'wait' | 'made' | 'seen' | 'hold'> {
+function senseShop(
+  g: GameState,
+  id: NeighborhoodId,
+  f: Flow,
+  cur: ShopService,
+  dt: number,
+): Pick<ShopService, 'pile' | 'wait' | 'made' | 'seen' | 'hold' | 'on'> {
   const shop = g.shops[id];
   const l = shop.line;
   const b = batchOf(shop, f);
@@ -448,11 +471,11 @@ function senseShop(g: GameState, id: NeighborhoodId, f: Flow, cur: ShopService, 
   }
   const mid: ShopService = { ...cur, pile, wait, made };
   const eff = kitchenOf(capacities(shop, f, made));
-  const before = rawOn(cur, shop, f, eff);
+  const before = cur.on ?? rawOn(cur, shop, f, eff);
   const after = rawOn(mid, shop, f, eff);
   const hold = {} as Record<Spot, number>;
   for (const sp of SPOTS) hold[sp] = after[sp] && after[sp] === before[sp] ? Math.min(SERVICE.holdCap, cur.hold[sp] + dt) : 0;
-  return { pile, wait, made, seen, hold };
+  return { pile, wait, made, seen, hold, on: after };
 }
 
 export const service: Feature<ServiceStateSlice> = {
@@ -481,10 +504,13 @@ export const service: Feature<ServiceStateSlice> = {
           const below = under ? Math.min(SERVICE.coldSeconds, cur.below + dt) : 0;
           const cold = money && (cur.cold ? under : below >= SERVICE.coldSeconds);
           next = { below, cold, tip, ...senseShop(g, id, f, cur, dt) };
+          // M75: nothing moved (a settled shop): keep the row as it was, so the slice and the game are returned as they came
+          if (unmoved(cur, next)) next = cur;
           if (next.tip && !cur.tip) emitPulse({ type: 'service-up', shopId: id });
           if (next.cold && !cur.cold) emitPulse({ type: 'service-down', shopId: id });
         }
       }
+      if (next === st.shops[id]) continue;
       if (shops === st.shops) shops = { ...st.shops };
       shops[id] = next;
     }

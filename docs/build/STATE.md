@@ -9,7 +9,7 @@ round: r1              # r1 | r2 | r3
 last_shots: v5.25-r3                # r3 verify: True 0, layout 0 new; 67 changed vs r2
 codecritic_range_start: 09a19ac   # v5.26 start (v5.25 closed commit)
 cards:                 # todo | running | done | partial | blocked
-  E11 running, W7 running, S8 todo, T4 todo, U8 todo, N4 todo, U9 todo, A7 todo
+  E11 running, W7 done, S8 todo, T4 todo, U8 todo, N4 todo, U9 todo, A7 todo
 reviews:               # latest review file per critic, with verdict and counts
   critic: docs/build/v5.25/review-r3-critic.md (r3 SATISFIED; bug 0 major 0 minor 3; U3)
   code:   docs/build/v5.25/review-r3-code.md (r3 APPROVED; blocker/high 0 medium 0 low 29; E8 U8 S5 T1 N6 A1)
@@ -30,3 +30,4 @@ next: v5.26 planned; run S15-v5.26.md from wave 1
 - 2026-11-29 S14 verify v5.25-r3 pass. r3 critic + code re-checks launched.
 - 2026-11-29 S14 v5.25 closed at r3 (critic SATISFIED 3 minor; code APPROVED 29 low). Ladder: Sub 20.5 min, Wf d0.68, Univ d1.02, Ind d4.09, Up d4.77, finale d6.98; old-shop min DT 18.9% / Sub 52.1%.
 - 2026-11-29 S15 v5.26 planned (8 cards; Julien: splash title card +50%, 1.8/3 s).
+- 2026-11-29 S15 W1 W7 done (COPY-v5.26.md). Waiting E11.
