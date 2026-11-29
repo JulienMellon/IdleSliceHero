@@ -11,7 +11,7 @@ codecritic_range_start: afa3189   # v5.25 start (v5.24 closed commit)
 cards:                 # todo | running | done | partial | blocked
   E8 done | N3 done | E10 done | W6 done | E9 done | S6 done | S7 done | T3 done | U7 done | A6 done
 reviews:               # latest review file per critic, with verdict and counts
-  critic: docs/build/v5.25/review-r2-critic.md (r2 NOT SATISFIED; bug 1 major 0 minor 7; U5 S3; G124 bug survives r2)
+  critic: docs/build/v5.25/review-r3-critic.md (r3 SATISFIED; bug 0 major 0 minor 3; U3)
   code:   docs/build/v5.25/review-r2-code.md (r2 APPROVED; blocker/high 0 medium 0 low 37; E8 U18 S3 N7 A1)
   story:  docs/build/v5.25/review-r1-story.md (r1 NOT SATISFIED advisory; bug 0 major 0 minor 6; E1 U1 T4)
   audio:  docs/build/v5.25/review-r2-audio.md (r2 SATISFIED; bug 0 major 0 minor 4; A5)
