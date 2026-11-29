@@ -513,7 +513,7 @@ export interface Surfaces {
   pools: boolean;
 }
 export function surfacesOf(d: Pick<RenoDress, 'renoSet' | 'renoLevel'>): Surfaces {
-  const on = d.renoSet === 'downtown';
+  const on = d.renoSet === RENO_SHOPS[0]; // the first of the six sets is the classic trattoria's
   return { wainscot: on && d.renoLevel >= 1, floor: on && d.renoLevel >= 2, brass: on && d.renoLevel >= 3, pools: on && d.renoLevel >= 3 };
 }
 
