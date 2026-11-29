@@ -4,7 +4,7 @@ Keep this file under 40 lines. It is the only file the orchestrator edits by han
 
 ```
 version: 5.25                   # v5.24 closed 2026-11-27 at r3 (critic 0 bug 0 major 6 minor carried; code APPROVED 1 medium U40; story advisory 9 minor)
-step: fix                           # setup | waves | verify | review | fix | close
+step: verify                        # setup | waves | verify | review | fix | close
 round: r3              # r1 | r2 | r3
 last_shots: v5.25-r2                # r2 verify: True 0, layout 0 new
 codecritic_range_start: afa3189   # v5.25 start (v5.24 closed commit)
@@ -60,3 +60,4 @@ next: S13 stopped at the 5-hour limit mid-wave 4 (tree tsc pass, npm test 4 red 
 - 2026-11-29 S14 verify v5.25-r2 pass (True 0, layout 0). r2 re-checks launched.
 - 2026-11-29 S14 r2 gate: code APPROVED, critic NOT SATISFIED (G124 bug 2nd time, 7 minors). Fix round r3: U7 (G124 test-first) + S6.
 - 2026-11-29 S14 r3 U7 done (G124 test-first fixed, shots 175c 178i; D596 245b; 10 code rows). Carried: task.gate.* copy keys (T, English fallback in place).
+- 2026-11-29 S14 r3 S6 partial (D597 D577 D598 D572 M80 fixed; C207 M70 carry). Verify v5.25-r3.
