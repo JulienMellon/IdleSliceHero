@@ -20,6 +20,7 @@ import {
 } from '../content/tuning';
 import { t } from '../content/copy';
 import { CITIES, cityHolding, cityOf, findHood, hoodIds, HOME_ID, type CityDef, type CityFit } from '../content/cities';
+import type { Chapter } from '../content/cities/types';
 import {
   BOOST_MAX_AHEAD_MS,
   DAILY_CHESTS,
@@ -1101,20 +1102,31 @@ export function nextToBuild(s: GameState): NeighborhoodDef | null {
   return cityOf(s).neighbourhoods.find((n) => !s.shops[n.id].built) ?? null;
 }
 
-export function buildLock(s: GameState, id: NeighborhoodId): string | null {
+/** A45: why a lot cannot be built now. `kind` says which rule holds it, so a caller switches on it and never matches the words. */
+export type BuildLockReason =
+  | { kind: 'foreign'; text: string }
+  | { kind: 'built'; text: string }
+  | { kind: 'previous'; text: string }
+  | { kind: 'founder'; text: string }
+  | { kind: 'chapter'; text: string; chapter: Chapter };
+
+/** The rule that holds a lot back (null: it can be built). The words are `buildLock`'s. */
+export function buildLockReason(s: GameState, id: NeighborhoodId): BuildLockReason | null {
   const hoods = cityOf(s).neighbourhoods;
   const idx = hoods.findIndex((n) => n.id === id);
   // an id from another city (a caller that walks the home list with a Boston save in hand) has no shop here: it is not buildable, and must not throw
-  if (idx < 0) return 'Not in this city';
-  if (s.shops[id].built) return 'Built';
-  if (idx > 0 && !s.shops[hoods[idx - 1].id].built) return `Build in ${hoods[idx - 1].name} first`;
+  if (idx < 0) return { kind: 'foreign', text: 'Not in this city' };
+  if (s.shops[id].built) return { kind: 'built', text: 'Built' };
+  if (idx > 0 && !s.shops[hoods[idx - 1].id].built) return { kind: 'previous', text: `Build in ${hoods[idx - 1].name} first` };
   // The first shop stops earning once the founder's tutorial is skipped past; keep the player there until she takes over (the second shop is the one that waits).
-  if (idx === 1 && !s.seenScenes.includes(cityOf(s).fit.takeover.sceneId)) return founderCountdownText(s);
+  if (idx === 1 && !s.seenScenes.includes(cityOf(s).fit.takeover.sceneId)) return { kind: 'founder', text: founderCountdownText(s) };
   // v5.21 (E1b): the next shop waits for the story of the one before it (the chapter whose tasks need that shop), so a chapter never stalls behind a shop built too early
   const held = buildChapter(s, id);
-  if (held) return t('chapter.buildLocked', { n: chapterNumber(s, held) }, s.city);
+  if (held) return { kind: 'chapter', text: t('chapter.buildLocked', { n: chapterNumber(s, held) }, s.city), chapter: held };
   return null;
 }
+
+export const buildLock = (s: GameState, id: NeighborhoodId): string | null => buildLockReason(s, id)?.text ?? null;
 
 /** Pizzas the first shop still has to deliver before Nonna takes over the kitchen (0 once it's due or seen). */
 export function founderPizzasLeft(s: GameState): number {

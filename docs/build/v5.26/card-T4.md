@@ -10,8 +10,8 @@
 - Do not touch: `src/components/reno-*` beyond reading the key names (U9 owns them).
 
 ## Steps
-- [ ] **1. C221.** Add `task.gate.line` and `task.gate.short`; `rivalGateShut` reads them; drop the English fallbacks.
+- [x] **1. C221.** Add `task.gate.line` and `task.gate.short`; `rivalGateShut` reads them; drop the English fallbacks.
 - [ ] **2. S110.** waterfront-1d always plays; with the manager hired, p3 is W7's with-manager line. Test both paths.
-- [ ] **3. S111 S112.** `reno.banner.*` take `{shop}`; `reno.confirm.gains.2` uses the metal name; `reno.confirm.resets.1` per W7. If a caller in `reno-ui.tsx` must pass `{shop}`, write it in your report as `Needs:` for U9 and keep an English-safe fallback.
-- [ ] **4. S113.** Doc and code agree on the suburbs-2b delay.
+- [x] **3. S111 S112.** `reno.banner.*` take `{shop}`; `reno.confirm.gains.2` uses the metal name; `reno.confirm.resets.1` per W7. If a caller in `reno-ui.tsx` must pass `{shop}`, write it in your report as `Needs:` for U9 and keep an English-safe fallback.
+- [x] **4. S113.** Doc and code agree on the suburbs-2b delay.
 - [ ] **5. Checks.** `npx tsc --noEmit 2>&1 | tail -3`, `npm test 2>&1 | tail -6`.

@@ -60,8 +60,8 @@ export interface ShopService {
   hold: Record<Spot, number>;
   made: Record<K3, number>;
   seen: Record<K3, number> | null;
-  /** M75: each spot's state "on" as of the last tick (`rawOn`), so the next tick compares to it instead of working it out again. Null until a tick has measured. */
-  on: Record<Spot, string | null> | null;
+  /** M75: each spot's state "on" as of the last tick (`rawOn`), so the next tick compares to it instead of working it out again. Absent until a tick has measured (and in a zeroed row, so a saved row from before reads the same). */
+  on?: Record<Spot, string | null>;
 }
 
 export interface ServiceStateSlice {
@@ -80,7 +80,6 @@ const zeroShop = (): ShopService => ({
   hold: { ...k3(), drivers: 0, floor: 0 },
   made: k3(),
   seen: null,
-  on: null,
 });
 /** A zeroed slice with a row for each of `city`'s shops (none without a city: every reader takes a missing row as zero, and `tick` adds it). */
 const fresh = (city?: CityDef): ServiceStateSlice => ({
@@ -412,7 +411,7 @@ export function symptomAsks(g: GameState, id: NeighborhoodId): BarkAsk[] {
 const ease = (avg: number, value: number, dt: number, tau: number): number => avg + (1 - Math.exp(-dt / tau)) * (value - avg);
 const isZero = (c: ShopService): boolean =>
   c.seen === null &&
-  c.on === null &&
+  c.on === undefined &&
   c.below === 0 &&
   !c.cold &&
   !c.tip &&
@@ -430,7 +429,7 @@ const unmoved = (a: ShopService, b: ShopService): boolean =>
   sameK3(a.made, b.made) &&
   SPOTS.every((sp) => a.hold[sp] === b.hold[sp] && a.on?.[sp] === b.on?.[sp]) &&
   (a.seen === b.seen || (!!a.seen && !!b.seen && sameK3(a.seen, b.seen))) &&
-  (a.on === null) === (b.on === null);
+  (a.on === undefined) === (b.on === undefined);
 
 /** The symptoms' part of one shop's tick: the running averages, what the player made by hand, and how long each spot's state has held. */
 function senseShop(

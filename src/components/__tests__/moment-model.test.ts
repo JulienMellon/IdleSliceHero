@@ -29,7 +29,7 @@ describe('the renovation moment', () => {
 
   it('carries T3’s words for the level: plaque, banner, button', () => {
     expect(plan.plaque).toBe('Downtown · III · Still not for sale');
-    expect(plan.banner).toBe('Gold plaque up in Downtown! 4x income');
+    expect(plan.banner).toBe('Gold plaque in Downtown! 4x income');
     expect(plan.done).toBe('Back to work');
     expect(plan.from).toBe(1);
     expect(plan.to).toBe(4);

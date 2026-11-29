@@ -5,8 +5,7 @@
 import { t } from '../content/copy';
 import type { NeighborhoodDef } from '../content/tuning';
 import { money, pizzasLeft } from '../engine/format';
-import { cityOf } from '../content/cities';
-import { buildChapter, chapterNumber } from '../engine/chapters';
+import { chapterNumber } from '../engine/chapters';
 import * as G from '../engine/game';
 
 export interface LotView {
@@ -47,17 +46,14 @@ export function lotView(s: G.GameState, n: NeighborhoodDef): LotView {
       tappable: false,
     };
   // the next lot's locks are Nonna's takeover (the second lot) and then the story of the shop before it (E1b); the previous lot is built by definition
-  const lock = G.buildLock(s, n.id);
-  const city = cityOf(s);
-  const takeoverHeld = city.neighbourhoods[1]?.id === n.id && !s.seenScenes.includes(city.fit.takeover.sceneId);
-  const held = lock !== null && !takeoverHeld ? buildChapter(s, n.id) : null;
-  if (held) {
+  const lock = G.buildLockReason(s, n.id);
+  if (lock?.kind === 'chapter') {
     return {
       kind: 'chapter',
-      pin: t('chapter.pin', { n: chapterNumber(s, held) }), // D540: the lot says what opens it (the row's line keeps "Finish Chapter N first")
+      pin: t('chapter.pin', { n: chapterNumber(s, lock.chapter) }), // D540: the lot says what opens it (the row's line keeps "Finish Chapter N first")
       pinsLeft: null,
       founder: null,
-      rowSub: lock!,
+      rowSub: lock.text,
       rowRight: null,
       locked: true,
       dim: true,
