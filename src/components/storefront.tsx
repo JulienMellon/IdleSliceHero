@@ -190,7 +190,7 @@ const barkMemory = new Map<NeighborhoodId, BarkMem>();
 const flourished = new Set<string>();
 /** Set once the loaded save's `setsDone` is in `flourished`: a set completed before the load never celebrates; one completed since does, the first time its shop is seen. */
 let flourishSeeded = false;
-/** The last frame's `playSeconds`: a smaller one means a load replaced the game, and the seed is done again (`gameReplaced`). */
+/** The last frame's store `loadGen`: a different one means a load replaced the game, and the seed is done again (`gameReplaced`). */
 let flourishPlay = -1;
 
 /** Per-shop character seed (stable crowd per neighbourhood). */
@@ -689,8 +689,8 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
     // nothing starts while a refusal, a hello or a milestone line is up (or a cut-scene plays); the rest of the rules are `nextBark`'s
     const g = useGame.getState();
     const wall = gameNow() / 1000;
-    if (g.loaded && gameReplaced(flourishPlay, g.game.playSeconds)) flourishSeeded = false; // C207: a load put another game in the store
-    if (g.loaded) flourishPlay = g.game.playSeconds;
+    if (g.loaded && gameReplaced(flourishPlay, g.loadGen)) flourishSeeded = false; // C207: a load put another game in the store
+    if (g.loaded) flourishPlay = g.loadGen;
     if (!flourishSeeded && g.loaded) {
       flourished.clear();
       seedPlayed(flourished, g.game.rewards.setsDone);
