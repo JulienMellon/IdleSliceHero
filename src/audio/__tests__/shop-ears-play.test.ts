@@ -129,9 +129,9 @@ describe('U38: the shop report is read once a second, and only with the game scr
     const g = kit({ prep: 3, ovens: 3, counter: 3 }, 1, 2);
     const read = jest.fn(reportView);
     const cache = new ReportViewCache(read);
-    const a = cache.get(g, 'downtown', T0);
+    const a = cache.get(g, 'downtown', T0 + 400);
     expect(cache.get(g, 'downtown', T0 + 900)).toBe(a);
-    expect(read).toHaveBeenLastCalledWith(g, 'downtown', T0); // read at the tick's stamp, not the save's
+    expect(read).toHaveBeenLastCalledWith(g, 'downtown', T0 + 400); // read at the tick's stamp, not the save's
     expect(read).toHaveBeenCalledTimes(1);
     cache.get(g, 'downtown', T0 + 1000);
     expect(read).toHaveBeenCalledTimes(2);

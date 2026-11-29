@@ -16,3 +16,4 @@
 - r2 U8 S15: G126 fixed (×1 → ×342, shot 106); multiplierPair/multiplierList, U+2212 negatives; holdsBonus(g, bannerOpen, now, revealUp); new shot 227d (D586). Queued: D573 → S8 (storefront.tsx:369 share report view with strip); D599 D601 → U9 (moment-ui.tsx:143 multiplierText; coach).
 - r2 E11 S15: loadGen bumps only on cold load (resume keeps it). visibleTasks puts actionable tasks before serve counts (ch2 hire, rate, serve; ch3 hire, report, serve); coachTask removed (nextTask same pick). Unverified C222 U45 T154 D602.
 - r2 U9 S15: reno moment multiplier via multiplierText (×2; fixture 244 regex ^×2$). coach LOW_CARD (tasks:story) docks the card at the bottom (D601).
+- r2 A7 S15: shop-view ReportViewCache.get reads at nowMs; director passes s.tickAt. Shot 214 still 'Missed 0/min' (critic to judge whether 214 holds a walk-out).

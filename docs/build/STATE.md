@@ -4,7 +4,7 @@ Keep this file under 40 lines. It is the only file the orchestrator edits by han
 
 ```
 version: 5.26                   # v5.25 closed 2026-11-29 at r3 (critic SATISFIED 0 bug 0 major 3 minor U; code APPROVED 29 low; story advisory 6 minor; audio SATISFIED 4 minor)
-step: fix                         # setup | waves | verify | review | fix | close
+step: verify                         # setup | waves | verify | review | fix | close
 round: r2              # r1 | r2 | r3
 last_shots: v5.26                # r1 verify: True 0, layout 0 new; 49 changed vs v5.25-r3
 codecritic_range_start: 09a19ac   # v5.26 start (v5.25 closed commit)
@@ -48,3 +48,4 @@ next: v5.26 planned; run S15-v5.26.md from wave 1
 - 2026-11-29 S15 r2 E11 done (C222 U45 T154 T152 D602 S97). S8 resumed (D573 + S rows).
 - 2026-11-29 S15 r2 U9 done (D599 D601). Waiting S8.
 - 2026-11-29 S15 r2 S8 partial (C224; D573 needs shop-view nowMs → A7 resumed).
+- 2026-11-29 S15 r2 A7 done (D573 clock; shot 214 unchanged). Verify v5.26-r2.
