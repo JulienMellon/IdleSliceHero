@@ -349,7 +349,7 @@ export function startAudio() {
         for (const cb of [...suppressedListeners]) cb(v);
       },
     });
-    mixer.boot({ unlocked: Platform.OS !== 'web' }); // web: browsers block audio until the first gesture
+    mixer.boot({ unlocked: true }); // music starts at launch; on web a browser may refuse until the first gesture, so the pointerdown below retries
   } catch {
     started = false;
     return; // audio must never stop the game from starting
