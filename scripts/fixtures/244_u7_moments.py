@@ -56,7 +56,7 @@ def run(ctx):
     expect(page, "reno-confirm-sheet")
     tid(page, "reno-confirm").click()
     expect(page, "moment-reno")
-    expect_text(page, "moment-mult", r"^2x$")
+    expect_text(page, "moment-mult", r"^×2$")
     shot(page, "246-renovation-moment", 0.05)
 
     # the end: "Back to work" closes it and the upgrade list opens on the new decor

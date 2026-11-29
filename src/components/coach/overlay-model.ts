@@ -147,15 +147,20 @@ export function handPose(c: Rect, screen: Screen, card?: Rect, nudge?: { dx: num
   return { ...pose, x: keep(pose.x, half, screen.w - half), y: keep(pose.y, half, screen.h - half) };
 }
 
+/** D601: targets inside a panel whose own rows, tab strip and Close sit just under them (the task list's Story tab): the card stays at the bottom, never right below them. */
+export const LOW_CARD: readonly CoachTargetId[] = ['tasks:story'];
+
 /**
  * The card's dock. A target in the HUD gets it right below (room permitting). Anything else gets it at the street band, the bottom of the screen, so it covers
- * neither the shop nor its diners (D526); when the cut-out reaches too far down for that (a phone with a short screen), above the cut-out. Never over a cut-out unless nothing fits.
+ * neither the shop nor its diners (D526); `low` (a target in `LOW_CARD`) takes the bottom even in the HUD zone; when the cut-out reaches too far down for that (a phone with a short screen), above the cut-out. Never over a cut-out unless nothing fits.
  */
-export function cardDock(bounds: Rect, screen: Screen, safe: Safe, cardH: number = CARD.height): CardDock {
+export function cardDock(bounds: Rect, screen: Screen, safe: Safe, cardH: number = CARD.height, low = false): CardDock {
   const floor = screen.h - Math.max(safe.bottom, CARD.margin);
   const ceil = safe.top + CARD.margin;
   const roomBelow = floor - (bounds.y1 + CARD.gap);
   const roomAbove = bounds.y0 - CARD.gap - ceil;
+  // D601: the list is tall (its chapter card and rows lit), so it often leaves no room below; the card still goes to the bottom, over the list's last row, never above it over Close and the tab row
+  if (low) return { dock: 'bottom', bottom: Math.max(safe.bottom, CARD.margin), fits: roomBelow >= cardH };
   if (roomBelow >= cardH) {
     if (bounds.y1 <= screen.h * HUD_ZONE) return { dock: 'below', top: bounds.y1 + CARD.gap, fits: true };
     return { dock: 'bottom', bottom: Math.max(safe.bottom, CARD.margin), fits: true };
@@ -212,7 +217,13 @@ export function overlayLayout(
   const shown = at.map((i) => padded[i]);
   const cuts = mergeCuts(shown);
   const bounds = hull(cuts);
-  const card = cardDock(bounds, screen, safe);
+  const card = cardDock(
+    bounds,
+    screen,
+    safe,
+    CARD.height,
+    ids.some((id) => LOW_CARD.includes(id)),
+  );
   const pointed = mode === 'tap' ? 0 : shown.length - 1;
   const id = ids[at[pointed]];
   return { cuts, bounds, hand: handPose(shown[pointed], screen, cardRect(card, screen), id ? HAND_NUDGE[id] : undefined), card };
