@@ -209,7 +209,7 @@ describe('the drawer says capacity, never a gain or a pointer (U4)', () => {
   test("grade, expand and decor keep their own effect lines, in the shop's words and never a +$/min", () => {
     const v = drawerCards({ game: shortOvens(), id: 'downtown' });
     expect(v.cards.find((c) => c.key === 'grade')!.detail).toMatch(/×2 · Ovens \d[\d.,]*[KM]?\/min\s→\s/);
-    expect(v.cards.find((c) => c.key === 'expand')!.detail).toMatch(/^×1\.5 prep & counter · Lv cap \d+ → \d+$/);
+    expect(v.cards.find((c) => c.key === 'expand')!.detail).toMatch(/^\+50% prep & counter · Lv cap \d+ → \d+$/);
     expect(v.decor[0].detail).toMatch(/^→ .+ · \+\d+% pizza price$/);
   });
   test('the header line is the report for a shop that runs itself, null before that', () => {

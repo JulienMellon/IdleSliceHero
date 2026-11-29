@@ -68,6 +68,7 @@ def run(ctx):
         expect_text(page, "vanity-done-set:classic", r"Nonna Rosa: Looks like Rosa.s now, cara", 3000)
         expect_text(page, "vanity-progress-set:diner", r"2/4 pieces", 3000)
         scroll_to(page, "vanity-section-set:diner", top=True)
+        expect_text(page, "set-chip-suburbs", r"2/4", 3000)  # D586: the half set also shows as a "2/4" chip on its hood's tab
         shot(page, "227b-set-half", 0.3)
     except Exception as e:
         report["errors"].append(f"U6 227b failed: {e}")

@@ -89,7 +89,7 @@ const STATIONS = [
   ['tables', 'Tables'],
 ] as const;
 
-/** U44: the shop's station levels as one string ("12,9,7,5,3"), whole numbers: all the confirm screen's view reads from the shop's record, and it holds still between ticks. */
+/** U44: the shop's station levels as one string ("12,9,7,5,3"), whole numbers: what the confirm screen reads from the shop's record but the rate line (that is `rateKey`), and it holds still between ticks. */
 export const stationLevels = (sh: Pick<GameState['shops'][NeighborhoodId], (typeof STATIONS)[number][0]> | undefined): string =>
   sh ? STATIONS.map(([k]) => Math.floor(sh[k])).join(',') : '';
 
@@ -102,6 +102,10 @@ function rateDrop(g: GameState, shop: NeighborhoodId, cost: number): string | nu
   const [a, b] = [rate(now), rate(after)];
   return after < now && a !== b ? t('reno.confirm.resets.rate', { from: a, to: b }) : null;
 }
+
+/** C220: what the confirm screen's rate line reads from the game, as the text it shows ("$12/s"): shopEarnings moves with the grade, a manager and a boost as well as the station levels,
+ * so the view's memo is keyed on this too. */
+export const rateKey = (g: GameState, shop: NeighborhoodId): string => rate(shopEarnings(g, shop));
 
 /** The confirm screen for the shop's next renovation, or null when it has none (fully renovated, or not in the city). */
 export function renoConfirm(g: GameState, shop: NeighborhoodId): ConfirmView | null {

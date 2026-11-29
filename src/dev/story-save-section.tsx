@@ -5,13 +5,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { NO_PREFS } from '../components/store/store-model';
-import { gameNow, resetGameClockOffset, setGameSpeed } from '../engine/clock';
+import { resetGameClockOffset, setGameSpeed } from '../engine/clock';
 import { setFreeBuys } from '../engine/game';
-import { setTestBuyAnswer } from '../services/purchases.web';
+import { setTestBuyAnswer } from '../services';
 import { useGame } from '../store/game-store';
 import { TAP } from '../components/tap-targets';
 import { C, F } from '../theme';
-import type { JumpHost } from './jumps';
+import { host } from './host';
 import {
   COPIED_MS,
   TEST_SAVE_KEY,
@@ -25,16 +25,6 @@ import {
   skipTutorialReason,
   type ResetHost,
 } from './story-save';
-
-/** The host over the real store: the game in memory, the test save slot, the test clock. */
-const host: JumpHost = {
-  storage: AsyncStorage,
-  saveKey: TEST_SAVE_KEY,
-  now: gameNow,
-  current: () => useGame.getState().game,
-  flush: () => useGame.getState().save(),
-  set: (game) => useGame.getState().testSetGame(game),
-};
 
 const resetHost: ResetHost = {
   storage: AsyncStorage,
@@ -68,8 +58,10 @@ function Btn({ label, onPress, disabled, testID, tone }: { label: string; onPres
 }
 
 export function StorySaveBody() {
-  // primitives only: the reasons are strings, so a tick that changes nothing the rows say does not redraw them
-  const beatReason = useGame((s) => nextBeatReason(s.game));
+  // U27: the next-beat reason walks the story every time it is asked, so it is not a selector (that would run on every store set, every tick): it is read when the block opens and
+  // again after each action that can change it. Primitives only: the reasons are strings.
+  const [beatReason, setBeatReason] = useState(() => nextBeatReason(useGame.getState().game));
+  const refreshBeat = () => setBeatReason(nextBeatReason(useGame.getState().game));
   const tutorialReason = useGame((s) => skipTutorialReason(s.game));
   const [message, setMessage] = useState('');
   const [copied, setCopied] = useState(false);
@@ -85,10 +77,12 @@ export function StorySaveBody() {
     const r = nextBeatNow(useGame.getState().game);
     if (!r.ok) return setMessage(r.reason);
     useGame.getState().testSetGame(r.state);
+    refreshBeat();
     setMessage(r.kind === 'scene' ? `Next beat due: ${r.label}. Close the panel to watch it.` : `${r.label}: the rival challenge is on offer now`);
   };
   const skip = () => {
     useGame.getState().testSetGame(skipTutorial(useGame.getState().game));
+    refreshBeat();
     setMessage('Tutorial skipped');
   };
   const copy = async () => {
@@ -116,6 +110,7 @@ export function StorySaveBody() {
       if (!r.ok) return setImportError(r.error);
       setImportError('');
       setPaste('');
+      refreshBeat();
       setMessage('Imported. The old save is in the backup slot (Undo last jump).');
     } catch (e) {
       setImportError(`Failed: ${(e as Error).message}`);
@@ -128,6 +123,7 @@ export function StorySaveBody() {
     try {
       await resetTestSave(resetHost);
       setConfirmReset(false);
+      refreshBeat();
       setMessage('Reset: a new game, free buys ON, 1×, clock offset 0');
     } catch (e) {
       setMessage(`Failed: ${(e as Error).message}`);

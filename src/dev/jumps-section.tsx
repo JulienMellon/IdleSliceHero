@@ -4,22 +4,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { gameNow } from '../engine/clock';
 import { useGame } from '../store/game-store';
 import { TAP } from '../components/tap-targets';
 import { C, F } from '../theme';
-import { BACKUP_KEY, TEST_SAVE_KEY, buildNextNow, groupByCity, hasBackup, jumpTo, snapshotFile, undoJump, type JumpHost, type SnapshotRow } from './jumps';
-
-/** The jump host over the real store: the game in memory, the test save slot, the test clock. */
-const host: JumpHost = {
-  storage: AsyncStorage,
-  saveKey: TEST_SAVE_KEY,
-  now: gameNow,
-  current: () => useGame.getState().game,
-  flush: () => useGame.getState().save(),
-  // the popups and the scene of the game that was left do not follow the player to the new one
-  set: (game) => useGame.setState({ game, offline: null, playing: null, lastSceneEndPlay: null, claimed: null }),
-};
+import { host } from './host';
+import { BACKUP_KEY, buildNextNow, groupByCity, hasBackup, jumpTo, snapshotFile, undoJump, type SnapshotRow } from './jumps';
 
 const rowId = (r: SnapshotRow) => `test-jump-${r.city}-${r.state.cityComplete ? 'complete' : r.hood}`;
 

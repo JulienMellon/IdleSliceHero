@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { gameClockOffset, gameSpeed } from '../engine/clock';
 import { freeBuysOn } from '../engine/game';
-import { testBuyAnswerOn } from '../services/purchases.web';
+import { testBuyAnswerOn } from '../services';
 import { TAP } from '../components/tap-targets';
 import { C, F } from '../theme';
 import { addDiamonds, addIncome, cashToZero, DIAMONDS_GIVEN, INCOME_ROWS, toggleFreeBuys, toggleStoreSucceeds } from './money';

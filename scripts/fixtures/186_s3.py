@@ -33,6 +33,7 @@ def run(ctx):
     settle(page, 2.0)
     advance(page, 40000)
     expect(page, "pile-bags", 20000)
+    expect_text(page, "shop-report-line", r"Missed [1-9]", 3000)  # D573: a shop that loses customers never reads "Missed 0/min"
     shot(page, "187-state-short-drivers", 0.5)
 
     # 188: a counter at level 1: the baked pies wait to be boxed, the bakers hurry and sweat

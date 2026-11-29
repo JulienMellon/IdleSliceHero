@@ -8,6 +8,7 @@ import {
   countEnd,
   fireOnce,
   forgetMoment,
+  forgetMoments,
   frameAt,
   giftBark,
   giftPlan,
@@ -168,5 +169,29 @@ describe('a covered moment does not replay its one-shots (C214, T149)', () => {
     forgetMoment(key);
     expect(mount(key, MOMENT_COINS)).toHaveLength(1 + MOMENT_COINS);
     forgetMoment(key);
+  });
+});
+
+describe('a moment that never closed does not mute the next one (C219)', () => {
+  test('a new renovation plan forgets the reno keys a replaced game left behind', () => {
+    const key = 'reno-downtown-1';
+    expect(fireOnce(key, 'haptic')).toBe(true);
+    expect(fireOnce(key, 'haptic')).toBe(false); // the moment is up, covered, uncovered: once
+    // the game was replaced under it: the moment never closed, so forgetMoment was never called
+    renoPlan(G.newGame(1_700_000_000_000), 'downtown', 1);
+    expect(fireOnce(key, 'haptic')).toBe(true); // the next renovation of that shop and level plays whole
+    forgetMoment(key);
+  });
+  test('a gift key is not forgotten by a renovation, and forgetMoments takes only its prefix', () => {
+    expect(fireOnce('gift-77', 'haptic')).toBe(true);
+    forgetMoments('reno-');
+    expect(fireOnce('gift-77', 'haptic')).toBe(false);
+    forgetMoment('gift-77');
+  });
+  test('the record is bounded', () => {
+    for (let i = 0; i < 200; i++) fireOnce(`gift-b${i}`, 'haptic');
+    expect(fireOnce('gift-b0', 'haptic')).toBe(true); // the oldest were let go
+    expect(fireOnce('gift-b199', 'haptic')).toBe(false);
+    forgetMoments('gift-');
   });
 });

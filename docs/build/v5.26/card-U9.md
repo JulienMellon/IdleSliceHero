@@ -10,10 +10,10 @@
 - Do not touch: `src/dev/*.ts` other than the new `host.ts` (N4), `src/store/**`.
 
 ## Steps
-- [ ] **1. C219.** `moment-model.ts:38` clears fired keys when the reno or gift state goes null; the reno key is stamped per moment. Test.
-- [ ] **2. C220.** The reno rate line: add grade, managed and boost to its key, or correct the comment (`reno-ui.tsx:240`, `reno-model.ts:92`). Pass `{shop}` to the banner if T4 asked (WAVE-NOTES).
-- [ ] **3. T140.** Test the coach overlay's real reset: change `idKey`, then the first outside tap must not skip.
-- [ ] **4. A41.** One `src/dev/host.ts`, used by `jumps-section.tsx:14` and `story-save-section.tsx:30`; set via `testSetGame`.
-- [ ] **5. U27.** `story-save-section.tsx:72`: compute `nextBeatReason` on open and after actions, not from the per-set selector.
-- [ ] **6. C151.** `slots.tsx:144` night-oven a11y label from `nightOvenLines.name`, not a hard-coded "Nonna's".
-- [ ] **7. Checks.** `npx tsc --noEmit 2>&1 | tail -3`, `npm test 2>&1 | tail -6`.
+- [x] **1. C219.** `moment-model.ts:38` clears fired keys when the reno or gift state goes null; the reno key is stamped per moment. Test.
+- [x] **2. C220.** The reno rate line: add grade, managed and boost to its key, or correct the comment (`reno-ui.tsx:240`, `reno-model.ts:92`). Pass `{shop}` to the banner if T4 asked (WAVE-NOTES).
+- [x] **3. T140.** Test the coach overlay's real reset: change `idKey`, then the first outside tap must not skip.
+- [x] **4. A41.** One `src/dev/host.ts`, used by `jumps-section.tsx:14` and `story-save-section.tsx:30`; set via `testSetGame`.
+- [x] **5. U27.** `story-save-section.tsx:72`: compute `nextBeatReason` on open and after actions, not from the per-set selector.
+- [x] **6. C151.** `slots.tsx:144` night-oven a11y label from `nightOvenLines.name`, not a hard-coded "Nonna's".
+- [x] **7. Checks.** `npx tsc --noEmit 2>&1 | tail -3`, `npm test 2>&1 | tail -6`.
