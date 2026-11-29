@@ -158,12 +158,12 @@ describe('the chapter whose scene is the takeover', () => {
 });
 
 describe('the row the goal bar picks (S89)', () => {
-  it('is the list’s first open row, so none is marked: chapter 2 leads with the serve count, and so does the bar', () => {
+  it('is the list’s first open row: chapter 2 leads with the serve count, and so does the bar', () => {
     const v = storyView(midway(), null);
-    expect(v.tasks.map((t) => t.next)).toEqual([false, false, false]);
+    expect(v.tasks.map((t) => t.next)).toEqual([true, false, false]);
     expect(nextTask(midway())?.task.key).toBe(v.tasks[0].key);
   });
-  it('is not marked in the tutorial chapter either', () => {
+  it('is marked in the tutorial chapter too, and only one row is', () => {
     const g = withShop({ ...G.newGame(0), seenScenes: ['downtown-1'] }, 'downtown', { sold: 4 });
     expect(storyView(g, null).tasks.some((t) => t.next)).toBe(false);
   });

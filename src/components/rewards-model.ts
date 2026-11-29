@@ -422,7 +422,7 @@ export interface StoryTask {
   shop: NeighborhoodId;
   /** G124: a task the player cannot start yet because a layer's gate is shut ("Earn 2 stars in Suburbs first"); '' when open. Its Go opens that shop's stars. */
   gate: string;
-  /** S89: always false now: the goal bar follows the list's first open row (`nextTask`), so no row needs a mark of its own. Kept for the row's `next` prop. */
+  /** S89: the goal bar's row: the first open task of the list (`nextTask` picks the same one); the row says so. */
   next: boolean;
 }
 
@@ -514,6 +514,12 @@ export function storyTask(g: GameState, task: ChapterTask): StoryTask {
   };
 }
 
+/** S89: the goal bar follows the list's first open row (`nextTask`), so that row says so ("On the goal bar"). The rows are the ones already built (C200). */
+export function markNext(tasks: StoryTask[]): StoryTask[] {
+  const i = tasks.findIndex((row) => !row.done);
+  return i < 0 ? tasks : tasks.map((row, j) => (j === i ? { ...row, next: true } : row));
+}
+
 /** The reward row of a chapter: the scene, plus what the scene opens (the takeover opens Daily and Weekly) and the diamonds. A free chapter (the tutorial's) has no scene to come: its beat has played. */
 function storyReward(g: GameState, c: Chapter, number: number): StoryReward {
   // a free chapter pays nothing (`chapterDiamonds`, which `payChapter` pays by): its row only points on, with no diamonds
@@ -540,7 +546,7 @@ export function storyView(g: GameState, lastSceneEnd: number | null): StoryView 
     // D545: the tutorial's chapter too has Nonna's line and her portrait (its scene opened the game, but the card reads like the other chapters')
     teaser: t(`${c.key}.teaser`, {}, g.city),
     who: scenesById(cityOf(g).scenes).get(c.sceneId)?.character ?? null,
-    tasks: visibleTasks(c).map((task) => storyTask(g, task)),
+    tasks: markNext(visibleTasks(c).map((task) => storyTask(g, task))),
     reward: storyReward(g, c, number),
     coming: after && !c.free ? `Coming up \u00B7 Chapter ${number + 1} \u00B7 ${t(`${after.key}.title`, {}, g.city)}` : '',
     wait: ready ? t('chapter.ready', { time: clockText(ready.secondsLeft) }, g.city) : null,
