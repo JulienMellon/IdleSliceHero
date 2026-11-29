@@ -60,7 +60,9 @@ describe('the 53 scenes', () => {
       expect(s.panels.length).toBeLessThanOrEqual(5);
       for (const p of s.panels) {
         expect(p.cast.length).toBeLessThanOrEqual(2);
-        expect(p.lines.length).toBeLessThanOrEqual(3);
+        // a panel's lines can swap on a hire scene (`ifSeen` / `unlessSeen`): each way it can play shows at most 3
+        expect(p.lines.filter((l) => !l.ifSeen).length).toBeLessThanOrEqual(3);
+        expect(p.lines.filter((l) => !l.unlessSeen).length).toBeLessThanOrEqual(3);
         for (const l of p.lines) expect(l.text.length).toBeLessThanOrEqual(90);
       }
     }
@@ -173,6 +175,8 @@ describe('triggers', () => {
       'suburbs-4: Deb after suburbs-hire',
       'university-4: Noor after university-hire',
       'uptown-3: Anton after uptown-hire',
+      'waterfront-1d: Captain Marisol after waterfront-hire',
+      'waterfront-1d: Captain Marisol after waterfront-hire',
       'waterfront-3: Skip after waterfront-hire',
     ]);
   });

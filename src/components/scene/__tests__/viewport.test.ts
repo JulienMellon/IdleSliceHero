@@ -6,6 +6,7 @@ import { isMirrored } from '../../../content/shop-layout';
 import { NEIGHBORHOODS } from '../../../content/cities/home/data';
 import { RIVAL_SHOP, rivalRect } from '../../layers/rival/rival-model';
 import { layout } from '../layout';
+import { bubbleWidth, bubbleX } from '../moments';
 import { popPlace, popWidth } from '../stations';
 import { toDrawSpace } from '../layout-space';
 import { SCENE_H, drawFrame, drawShift, sceneFrame, sceneToScreen, sceneView } from '../projection';
@@ -159,5 +160,41 @@ describe('a cash pop stays on the screen of a scrolled wide shop (D597)', () => 
       if (sceneToScreen(old.x1 + shift, x, view.fit) > W) cutOffBefore++;
     }
     expect(cutOffBefore).toBeGreaterThan(0);
+  });
+});
+
+describe('every scene bubble stays inside the 393 pt viewport (D512)', () => {
+  // the storefront hands each bubble `visibleSpan` (draw space, 12 pt in from the screen's edges) as its `x0` and `sceneW`, and the room's walls; `bubbleX` is the one rule
+  const texts = ['Hi!', 'Oven jammed! Tap the wrench.', 'x'.repeat(40)];
+  for (const fp of [3, 4]) {
+    test(`footprint ${fp}: at the left edge, the right edge and between, the pill is on screen whatever it is anchored to`, () => {
+      const sf = sceneFrame(fp);
+      const v = sceneView(W, 852, sf);
+      const sh = drawShift(sf);
+      const df = drawFrame(sf);
+      const b = { x0: df.x0, x1: df.x0 + df.width };
+      expect(v.scrolls).toBe(true);
+      const walls = { x0: b.x0 + 20, x1: b.x1 - 20 }; // the drawing's own walls, wider than the screen
+      const scrolls = [0, v.maxScroll / 3, v.maxScroll / 2, v.maxScroll];
+      for (const at of scrolls) {
+        const span = visibleSpan(true, at, W, v.fit, sh, b);
+        for (const text of texts)
+          for (let anchor = b.x0 - 50; anchor <= b.x1 + 50; anchor += 25) {
+            const w = bubbleWidth(text);
+            const cx = bubbleX(anchor, w, walls, span.x1, span.x0);
+            const left = sceneToScreen(cx - w / 2 + sh, at, v.fit);
+            const right = sceneToScreen(cx + w / 2 + sh, at, v.fit);
+            expect(left).toBeGreaterThanOrEqual(0);
+            expect(right).toBeLessThanOrEqual(W);
+          }
+      }
+    });
+  }
+  test('a pill anchored beyond either edge is held 4 units inside the span, and one anchored inside it does not move', () => {
+    const span = { x0: 100, x1: 300 };
+    const walls = { x0: 0, x1: 640 };
+    expect(bubbleX(-500, 80, walls, span.x1, span.x0)).toBe(span.x0 + 4 + 40);
+    expect(bubbleX(900, 80, walls, span.x1, span.x0)).toBe(span.x1 - 4 - 40);
+    expect(bubbleX(200, 80, walls, span.x1, span.x0)).toBe(200);
   });
 });

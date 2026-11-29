@@ -38,7 +38,8 @@ export interface SheetModel {
   action: { label: string; enabled: boolean } | null;
 }
 
-const price = (g: GameState, id: NeighborhoodId, what: 'tables' | 'ovens' | 'counter' | 'drivers' | 'prep'): string => {
+const price = (g: GameState, id: NeighborhoodId | null, what: 'tables' | 'ovens' | 'counter' | 'drivers' | 'prep'): string => {
+  if (!id) return 'maxed'; // the city has no shop for this layer: nothing to buy (C154)
   const c = upgradeCostOf(g, id, what);
   return c === null ? 'maxed' : money(c);
 };

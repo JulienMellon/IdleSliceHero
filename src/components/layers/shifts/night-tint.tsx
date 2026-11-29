@@ -1,6 +1,6 @@
 // Industrial's scene tint (SCENE_OVERLAYS slot): the night shift washes the sky and the skyline deep blue (the pizzeria stays in its own colours, warm
 // as if lit, D484), hangs a moon and a gold "×2" by the sign (it pays double); the swing shift is a faint amber. Decoration only: it takes no touches. Selects the shift id, so it repaints once a shift.
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 
@@ -31,12 +31,19 @@ export const NightTint = memo(function NightTint({ shopId, width, height }: Scen
     const lay = shopLayout(shopId, s.game.shops[shopId], cityOf(s.game)).room;
     return `${v.shift}|${v.valueMult}|${lay.L}|${lay.R}`;
   });
-  if (!key || !(width > 0)) return null;
   const [shift, value, L, R] = key.split('|');
+  const nL = Number(L);
+  const nR = Number(R);
+  // M70: the shape and its feathered layers change only when the room or the frame does, not on every render of a tint that repaints once a shift
+  const { shape, layers } = useMemo(() => {
+    if (!(nR > nL)) return { shape: null, layers: [] as string[] }; // no key (not this hood's tint): L and R are NaN
+    const sh = nightShape({ L: nL, R: nR }, frame.width, P(0, 0)[1], ROOF_Y);
+    return { shape: sh, layers: nightFeather(sh) };
+  }, [nL, nR, frame.width]);
+  if (!key || !shape || !(width > 0)) return null;
   const tint = shiftTint(shift);
   if (!tint) return null;
   const f = sceneFit(width, height, frame);
-  const shape = nightShape({ L: Number(L), R: Number(R) }, frame.width, P(0, 0)[1], ROOF_Y);
   const night = shift === 'night';
   const tag = payTag(Number(value));
   const at = toWindow(f, BADGE.x + drawShift(frame), BADGE.y);
@@ -45,7 +52,7 @@ export const NightTint = memo(function NightTint({ shopId, width, height }: Scen
       <Svg accessibilityElementsHidden importantForAccessibility="no-hide-descendants" width={width} height={height} style={StyleSheet.absoluteFill}>
         <G transform={`translate(${f.ox} ${f.oy}) scale(${f.s})`}>
           {/* the sky and the skyline: the tint, with the pizzeria's box cut out; the cut-out's top and sides fade in over 12 units (D518) */}
-          {nightFeather(shape).map((d, i) => (
+          {layers.map((d, i) => (
             <Path key={i} d={d} fillRule="evenodd" fill={tint.color} opacity={featherOpacity(tint.opacity)} />
           ))}
           {night && (

@@ -38,8 +38,10 @@ export function zoneCells(v: ZonesView, city?: string): ZoneCell[] {
 }
 
 /** Drivers out on campus right now: the university line's departures that are drivers (walk-ins stay in the shop). */
-export const campusOut = (g: { city?: string } & Pick<GameState, 'shops'>): number =>
-  g.shops[hoodOf(g, 'menu')]?.line.departures.filter((d) => d.kind === 'driver').length ?? 0;
+export const campusOut = (g: { city?: string } & Pick<GameState, 'shops'>): number => {
+  const hood = hoodOf(g, 'menu');
+  return hood ? (g.shops[hood]?.line.departures.filter((d) => d.kind === 'driver').length ?? 0) : 0;
+};
 
 /** The chip's text: "3 out on campus", or "3 drones up" once drones are the fleet; one drone is "1 drone up" (G107). */
 export const campusChipText = (out: number, drones: boolean): string => {
