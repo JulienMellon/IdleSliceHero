@@ -13,24 +13,24 @@
 - Do not touch: `src/components/scene/**` (S6, S7), `src/engine/**`, `src/content/**`. If the store card still shows N3's placeholder, swap it to T3's key: that one line in `src/components/store/` is allowed.
 
 ## Steps
-- [ ] **1. Offer:** when `canRenovate` holds, the shop's panel shows a Renovate button with the level and the cost. When the shop is below ★★★, a locked hint says what is needed.
-- [ ] **2. Confirm screen:** two columns, "Resets" (station levels) and "Keeps and gains" (cash, staff, hoods, x2 / x3 / x4 income, the plaque, the fixture, 3 new decor to buy), with T3's copy. The cost sits on the button. Cancel is always visible.
-- [ ] **3. Renovation reward moment:**
+- [x] **1. Offer:** when `canRenovate` holds, the shop's panel shows a Renovate button with the level and the cost. When the shop is below ★★★, a locked hint says what is needed.
+- [x] **2. Confirm screen:** two columns, "Resets" (station levels) and "Keeps and gains" (cash, staff, hoods, x2 / x3 / x4 income, the plaque, the fixture, 3 new decor to buy), with T3's copy. The cost sits on the button. Cancel is always visible.
+- [x] **3. Renovation reward moment:**
   - centre stage;
   - the plaque comes in, then the multiplier counts up (x1 → xN);
   - coins fly to the cash display;
   - the cast reacts with T3's barks;
   - nothing else stacks on the moment;
   - it ends on the renovated shop with the 3 new decor items shown in the shop list.
-- [ ] **4. Gift reward moment:**
+- [x] **4. Gift reward moment:**
   - on `free_gift_claimed`, the box opens centre stage;
   - the cash counts up, plus the diamonds when there are any;
   - coins fly to the cash display;
   - a cast bark plays;
   - nothing else stacks on it.
-- [ ] **5. Whole numbers:** run `grep -rn "toFixed\|\.toLocaleString" src/app src/components --include=*.tsx | grep -v __tests__` and route every cash or rate shown through E8's formatter. A test renders the cash HUD at $0.6/s and finds no decimal point.
-- [ ] **6. Carried notes:** fix U40 (medium) and the other rows with owner U in the `extra:` line.
-- [ ] **7. Fixture:** shots of the Renovate offer, the confirm screen, the renovation moment mid count-up, the gift moment mid count-up, and the cash HUD at an early-game rate. Use `expect()` before each.
+- [x] **5. Whole numbers:** run `grep -rn "toFixed\|\.toLocaleString" src/app src/components --include=*.tsx | grep -v __tests__` and route every cash or rate shown through E8's formatter. A test renders the cash HUD at $0.6/s and finds no decimal point.
+- [x] **6. Carried notes:** fix U40 (medium) and the other rows with owner U in the `extra:` line.
+- [x] **7. Fixture:** shots of the Renovate offer, the confirm screen, the renovation moment mid count-up, the gift moment mid count-up, and the cash HUD at an early-game rate. Use `expect()` before each.
 
 ## Checks
 - `npx tsc --noEmit`

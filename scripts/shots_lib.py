@@ -57,7 +57,7 @@ def shop(built=True, managed=True, **kw):
 IDS = ["downtown", "suburbs", "waterfront", "university", "industrial", "uptown"]
 MID_SAVE = {
     # v7+ with the tutorial done (18): an older version would map to Nonna's Store intro (step 16) and put a coach block over every shot
-    "saveVersion": 7, "tutorial": 18, "cash": 3120, "totalEarned": 15000, "vehicle": 1, "active": "suburbs",
+    "saveVersion": 7, "economy": 4, "tutorial": 18, "cash": 3120, "totalEarned": 15000, "vehicle": 1, "active": "suburbs",
     "shops": {
         "downtown": shop(prep=22, ovens=20, grade=1, counter=18, drivers=14, tables=8, footprint=1, sold=4000),
         "suburbs": shop(prep=12, ovens=10, grade=1, counter=9, drivers=6, tables=7, footprint=1, sold=700,
@@ -71,6 +71,15 @@ MID_SAVE = {
 }
 # What a save from before v6 got on load: the hire scene of each manager already hired counts as seen. A v7+ fixture save lists them itself.
 HIRES = lambda hoods: [f"{h}-hire" for h in hoods if h != "downtown"]
+
+def scenes_of(hoods):
+    """Every cut-scene id the home pack tells in `hoods` (the chapters, the hire scenes and the interludes), read from the pack's source,
+    so a save that has 'told the story' stays told when a scene is added."""
+    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "content", "cities", "home", "scenes")
+    out = []
+    for h in hoods:
+        out += re.findall(r"^    id: '(" + h + r"-[\w]+)'", open(os.path.join(d, h + ".ts"), encoding="utf8").read(), re.M)
+    return out
 report = {"version": VERSION, "errors": [], "shots": [], "loaded": False}
 if VIEWPORT:
     report["viewport"] = f"{VIEWPORT[0]}x{VIEWPORT[1]}"

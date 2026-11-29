@@ -5,7 +5,6 @@ import { router } from 'expo-router';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { rewardIncome } from '../../engine/rewards';
 import { analytics, EVENTS, purchases, type ProductId } from '../../services';
 import { queryFlag } from '../../services/query';
 import { useGame } from '../../store/game-store';
@@ -181,7 +180,6 @@ export function StoreTab({ onClose = router.back }: { onClose?: () => void }) {
   const { prices, amounts } = useCatalog();
   const { busy, line, owned, firstUsed, buy } = usePurchase();
   // the pace is read once as the tab opens: "about" what the Starter's boost earns, not a live counter
-  const [income] = useState(() => rewardIncome(useGame.getState().game));
   // looks for sale the player does not own, read once too (G121: "Enough for N looks" never promises more than the Style tab sells)
   const [lookPrices] = useState(() => looksUnowned(useGame.getState().game.rewards.cosmetics));
   const adGrants = useGame((s) => s.prefs.adGrants);
@@ -190,10 +188,7 @@ export function StoreTab({ onClose = router.back }: { onClose?: () => void }) {
     analytics.track(EVENTS.iapViewed, { surface: 'store_tab' });
   }, []);
   // the count of cards seen restarts once per Shop opening, from shop.tsx (resetPacksSeen, C192); a tab switch is not an opening
-  const rows = useMemo(
-    () => productRows(prices, owned, { amounts, firstUsed, adCount, income, lookPrices }),
-    [prices, owned, amounts, firstUsed, adCount, income, lookPrices],
-  );
+  const rows = useMemo(() => productRows(prices, owned, { amounts, firstUsed, adCount, lookPrices }), [prices, owned, amounts, firstUsed, adCount, lookPrices]);
   return (
     <View style={styles.list} testID="store-tab">
       <Text style={styles.note} testID="store-note">

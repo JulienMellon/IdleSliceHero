@@ -4,13 +4,18 @@
 
 /** Every line, by its key in the copy file. */
 export const COPY = {
-  'store.starter.title': "Nonna's Starter Pack",
+  // v5.25 (card T3), COPY-v5.25.md section 3: {cash} is money(), {n} a whole count of diamonds, {mult} the boost's multiplier, {span} its length (boostSpan()).
+  'store.starter.title': 'Nonna’s Starter Pack',
+  'store.starter.subtitle': 'Everything a new owner needs, packed by Nonna',
+  'store.starter.item.cash': '{cash} in cash',
+  'store.starter.item.diamonds': '{n} diamonds',
+  'store.starter.item.boost': '{mult}x income for {span}',
+  'store.starter.blurb': '{cash} in cash + {n} 💎 + {mult}x income for {span}',
   'store.starter.nonna': 'I pack it myself. Like a lunch, cara.',
-  'store.starter.blurb': '{n} diamonds, {mult}× income for {hours} hours and the Founder awning',
   'store.starter.ribbon': 'ONE PER OWNER',
   'store.chip.diamonds': 'Enough for {n} shop looks',
   'store.chip.awning': 'Only in this pack',
-  'store.chip.boost': "≈ {cash} at your shop's pace",
+  'store.chip.cash.sub': 'Paid when you buy',
   'store.starter.rate': 'Most diamonds per dollar in the store',
   'store.pack.diamonds_80.title': 'Pinch of Diamonds',
   'store.pack.diamonds_500.title': 'Box of Diamonds',

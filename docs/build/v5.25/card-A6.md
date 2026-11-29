@@ -14,10 +14,10 @@ No new audio is composed.
 - Do not touch: `tools/audio/**` and `assets/audio/**` (nothing is re-rendered).
 
 ## Steps
-- [ ] **1. splash_theme:** the director plays it while the splash shows and crossfades it into `city_theme` when play starts. Muted settings are respected.
-- [ ] **2. Shop ears:** find why the three sounds are never heard: their gate, a volume of 0, a trigger that never fires, or a duck that always wins. Make each one play at its moment (oven done, phone order, tip). Keep the rate limits so none repeats more than once per 8 s. A test fires each moment and expects one play.
-- [ ] **3. New moments:** `renovated` plays the bank's biggest celebratory SFX (`sparkle`, `gavel` or a layered pair, your pick, named in AUDIO.md), and `free_gift_claimed` plays a lighter one. Neither stacks with a third sound in the same 300 ms.
-- [ ] **4. AUDIO.md:** update the cue sheet rows for the splash, the three shop ears, renovation and the gift.
+- [x] **1. splash_theme:** the director plays it while the splash shows and crossfades it into `city_theme` when play starts. Muted settings are respected.
+- [x] **2. Shop ears:** find why the three sounds are never heard: their gate, a volume of 0, a trigger that never fires, or a duck that always wins. Make each one play at its moment (oven done, phone order, tip). Keep the rate limits so none repeats more than once per 8 s. A test fires each moment and expects one play.
+- [x] **3. New moments:** `renovated` plays the bank's biggest celebratory SFX (`sparkle`, `gavel` or a layered pair, your pick, named in AUDIO.md), and `free_gift_claimed` plays a lighter one. Neither stacks with a third sound in the same 300 ms.
+- [x] **4. AUDIO.md:** update the cue sheet rows for the splash, the three shop ears, renovation and the gift.
 
 ## Checks
 - `npx tsc --noEmit`

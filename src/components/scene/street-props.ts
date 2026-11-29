@@ -36,3 +36,19 @@ export const CARS: { lane: number; speed: number; offset: number; color: string;
   { lane: 1, speed: 62, offset: 120, color: '#FFC531', kind: 'taxi' as const },
   { lane: 1, speed: 62, offset: 420, color: '#E8432E', kind: 'car' as const },
 ];
+
+/** The rival van's half width on screen (a van is 74 long, drawn at 0.86). */
+export const VAN_HALF_W = 32;
+/** How far (scene units) the van fades in or out beside the rival's shop. */
+export const VAN_FADE = 24;
+
+/**
+ * D572: the MegaSlice van reads "MEGASLICE" and drives the lane the rival's own sign stands in, so the sign and the van were one word twice, the van behind the sign.
+ * `rect` is the rival's shop with its slab (scene units, `rivalRect`), null while it is not open. Returns the van's opacity at its centre `x`: 0 while any of it is over
+ * the shop, ramping back over `VAN_FADE` units as it leaves, 1 everywhere else.
+ */
+export function vanOpacity(x: number, rect: { x0: number; x1: number } | null): number {
+  if (!rect) return 1;
+  const gap = Math.max(rect.x0 - (x + VAN_HALF_W), x - VAN_HALF_W - rect.x1);
+  return Math.max(0, Math.min(1, gap / VAN_FADE));
+}

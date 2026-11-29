@@ -45,8 +45,23 @@ export const SFX_SECONDS: Readonly<Record<string, number>> = {
   phone_ring: 2,
   tip_bell: 0.45,
 };
-/** Effects created in this order once the first frame is up; sparkle, milestone and fleet join them (they used to wait for first use). */
-export const COMMON_SFX: readonly string[] = ['tap', 'cash', 'buy', 'rush', 'bubble', 'full', 'refused', 'click', 'sparkle', 'milestone', 'fleet'];
+/** Effects created in this order once the first frame is up; sparkle, milestone and fleet join them (they used to wait for first use), and so do the shop's three ears (card A6: they were decoded on first play, which came late or not at all). */
+export const COMMON_SFX: readonly string[] = [
+  'tap',
+  'cash',
+  'buy',
+  'rush',
+  'bubble',
+  'full',
+  'refused',
+  'click',
+  'sparkle',
+  'milestone',
+  'fleet',
+  'oven_ding',
+  'phone_ring',
+  'tip_bell',
+];
 /** The title screen's sounds, then the Downtown set the first minutes of play use (AU39). */
 export const TITLE_SET: readonly string[] = ['click/0', 'tap/0', 'bubble/0'];
 export const DOWNTOWN_SET: readonly string[] = ['tap/1', 'cash/0', 'cash/1', 'buy/0', 'rush/0'];
@@ -276,12 +291,13 @@ export function createMixer(deps: MixerDeps) {
   }
 
   // ------------------------------------------------------------------------------------------ effects
-  function sfx(id: string, opts: { variant?: number; gain?: number; jitter?: number } = {}) {
+  /** `semis`: a fixed pitch shift in semitones on top of the random `jitter` (AU91: a moment's chord sits above the plain one). */
+  function sfx(id: string, opts: { variant?: number; gain?: number; jitter?: number; semis?: number } = {}) {
     if (!prefs().sound || !unlocked || !appActive) return;
     const n = catalog.sfxCount(id);
     const v = Math.min(n - 1, opts.variant ?? nextVariant(lastVariant.get(id) ?? -1, n, random()));
     lastVariant.set(id, v);
-    const semis = (random() * 2 - 1) * (opts.jitter ?? 1);
+    const semis = (opts.semis ?? 0) + (random() * 2 - 1) * (opts.jitter ?? 1);
     const under = gate.busy(now()) ? SFX_UNDER_STING : 1;
     const key = `${id}/${v}`;
     const oid = sfxId(id, v);

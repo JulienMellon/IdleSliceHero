@@ -6,7 +6,7 @@ import { emitAudio } from '../audio/bus';
 import { cityOf } from '../content/cities';
 import type { NeighborhoodDef } from '../content/cities/types';
 import type { NeighborhoodId } from '../content/types';
-import { money } from '../engine/format';
+import { money, rate } from '../engine/format';
 import * as Game from '../engine/game';
 import { C, F } from '../theme';
 import { LockIcon } from './icons';
@@ -19,17 +19,22 @@ import { showLockedTabs } from '../engine/tutorial';
 import { shopStars } from '../engine/features/mastery';
 import { pipBits, showPips, starPips } from './endgame/mastery-model';
 import { StarPips } from './endgame/star-pips';
+import { rateSpoken } from './a11y-labels';
+import { setChip } from './set-chip-model';
 
 export function ShopTabs({
   game,
   boostMult = 1,
   onSelect,
   onBuild,
+  onHeld,
 }: {
   game: Game.GameState;
   /** The running income boost: the chips show what the shop earns now. */ boostMult?: number;
   onSelect: (id: NeighborhoodId) => void;
   onBuild: (id: NeighborhoodId) => boolean;
+  /** C176: a tap on a tab a chapter holds shut opens the Story tab, as the City's row does; without it the tab stays unpressable. */
+  onHeld?: () => void;
 }) {
   // v5.18: the tabs are the current city's neighbourhoods
   const NEIGHBORHOODS = cityOf(game).neighbourhoods;
@@ -86,6 +91,34 @@ export function ShopTabs({
             // G87: held back by Nonna's takeover, the tab is a dashed, unpressable lot with the City screen's countdown ("Nonna in 110"), not a green "Build"
             const lot = lotView(game, n);
             if (lot.locked) {
+              const sub = lot.pinsLeft !== null ? piesToGo(lot.pinsLeft, game.city) : lot.pin;
+              const body = (
+                <>
+                  <Text style={[styles.tabName, { color: C.inkSoft }]}>+ {n.name}</Text>
+                  <Text style={[styles.tabSub, { color: C.inkSoft }]} numberOfLines={1}>
+                    {/* D503: "N pies to go" formatted from the lot's own count (city-model lotView.pinsLeft), not a slice of the pin */}
+                    {sub}
+                  </Text>
+                </>
+              );
+              // C176: held by a chapter, the tab is a button to the Story tab, where that chapter's tasks are
+              if (lot.kind === 'chapter' && onHeld)
+                return (
+                  <Pressable
+                    key={n.id}
+                    onLayout={onTab(i)}
+                    testID={`build-${n.id}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${n.name}, ${sub}. Opens the Story tab`}
+                    onPress={() => {
+                      haptic('light');
+                      onHeld();
+                    }}
+                    style={[styles.tab, styles.tabBuild, styles.tabHeld]}
+                  >
+                    {body}
+                  </Pressable>
+                );
               return (
                 <View
                   key={n.id}
@@ -94,11 +127,7 @@ export function ShopTabs({
                   accessibilityState={{ disabled: true }}
                   style={[styles.tab, styles.tabBuild, styles.tabHeld]}
                 >
-                  <Text style={[styles.tabName, { color: C.inkSoft }]}>+ {n.name}</Text>
-                  <Text style={[styles.tabSub, { color: C.inkSoft }]} numberOfLines={1}>
-                    {/* D503: "N pies to go" formatted from the lot's own count (city-model lotView.pinsLeft), not a slice of the pin */}
-                    {lot.pinsLeft !== null ? piesToGo(lot.pinsLeft, game.city) : lot.pin}
-                  </Text>
+                  {body}
                 </View>
               );
             }
@@ -128,13 +157,16 @@ export function ShopTabs({
             );
           }
           const eps = Game.shopEarnings(game, n.id) * boostMult;
+          const chip = setChip(game, n.id);
           return (
             <Pressable
               key={n.id}
               onLayout={onTab(i)}
               testID={`tab-${n.id}`}
               accessibilityRole="tab"
-              accessibilityLabel={`${n.name}, ${Game.runsItself(shop) ? `${money(eps)} a second` : 'you run it'}${showPips(shop) ? `, ${shopStars(shop, cityOf(game))} of 3 stars` : ''}`}
+              accessibilityLabel={`${n.name}, ${
+                Game.runsItself(shop) ? rateSpoken(rate(eps)) : 'you run it'
+              }${showPips(shop) ? `, ${shopStars(shop, cityOf(game))} of 3 stars` : ''}${chip ? `, ${chip.label} pieces` : ''}`}
               accessibilityState={{ selected: active }}
               onPress={() => {
                 if (!active) emitAudio({ type: 'click' });
@@ -143,11 +175,20 @@ export function ShopTabs({
               style={[styles.tab, { borderColor: n.color }, active && styles.tabActive]}
             >
               <Text style={styles.tabName}>{n.name}</Text>
-              <Text style={[styles.tabSub, (active || !Game.runsItself(shop)) && { color: C.ink }]}>
-                {Game.runsItself(shop) ? `${money(eps)}/s` : 'you run it'}
-              </Text>
+              <Text style={[styles.tabSub, (active || !Game.runsItself(shop)) && { color: C.ink }]}>{Game.runsItself(shop) ? rate(eps) : 'you run it'}</Text>
               {/* v5.15: the shop's three mastery stars (heads, Flagship, golden ovens) */}
-              {showPips(shop) && <StarPips testID={`stars-${n.id}`} bits={pipBits(starPips(shop, cityOf(game)))} size={10} />}
+              {/* D589: on a cream chip, so gold stars never vanish on the gold selected tab */}
+              {showPips(shop) && (
+                <View style={styles.pipChip}>
+                  <StarPips testID={`stars-${n.id}`} bits={pipBits(starPips(shop, cityOf(game)))} size={10} />
+                </View>
+              )}
+              {/* D586: a half set shows only in its own shop, so its tab says how far along it is */}
+              {chip && (
+                <Text testID={`set-chip-${n.id}`} style={styles.setChip} numberOfLines={1} accessibilityElementsHidden importantForAccessibility="no">
+                  {chip.text}
+                </Text>
+              )}
             </Pressable>
           );
         })}
@@ -188,6 +229,8 @@ export const StationCard = memo(StationCardView);
 function StationCardView(props: {
   icon: ReactNode;
   title: string;
+  /** Lines the title may take (default 2); the renovation offer's "Renovate Downtown for 2x income" needs 3 in a half-width card. */
+  titleLines?: number;
   level?: string;
   detail: string;
   cost: number | null;
@@ -227,7 +270,7 @@ function StationCardView(props: {
       <View style={styles.cardHead}>
         <View style={styles.icon}>{typeof props.icon === 'string' ? <Text style={styles.iconText}>{props.icon}</Text> : props.icon}</View>
         <View style={{ flex: 1 }}>
-          <Text style={styles.title} numberOfLines={2}>
+          <Text style={styles.title} numberOfLines={props.titleLines ?? 2}>
             {props.title}
             {props.level ? <Text style={styles.level}> {props.level}</Text> : null}
           </Text>
@@ -265,6 +308,8 @@ const styles = StyleSheet.create({
   tabActive: { backgroundColor: C.cheese, borderColor: '#FFFFFF', borderWidth: 3, transform: [{ translateY: -1 }] },
   tabName: { fontFamily: F.bold, fontSize: 13, color: C.ink },
   tabSub: { fontFamily: F.semi, fontSize: 11, color: C.basilDark },
+  pipChip: { backgroundColor: '#FFF6E3', borderRadius: 6, paddingHorizontal: 4, borderWidth: 1, borderColor: 'rgba(59,31,20,0.25)' },
+  setChip: { fontFamily: F.bold, fontSize: 10, lineHeight: 12, color: C.tomatoDark },
   tabLocked: { minWidth: 40, backgroundColor: 'rgba(255,255,255,0.25)', borderColor: 'transparent', justifyContent: 'center' },
   tabLockedText: { fontSize: 14 },
   tabBuild: { borderStyle: 'dashed', borderColor: C.cheese, backgroundColor: '#FFF4E0' },

@@ -78,6 +78,12 @@ export const WEEKLY_TASK_COUNT = 7;
 /** Cash is minutes of income (earnings per second × 60 × minutes, at claim time). */
 // v5.16: cash rewards cut by 90% or more (daily task 15 → 1, weekly 120 → 5, chests 30/60 → 2/3, gift 30 → 5): one daily task had paid 15 minutes of income, and in a 40-minute first session
 // rewards at the first card's cut (3 / 20 / 5 / 10) were half of all the cash earned. The sim (scripts/review/sim2.ts) now plays them, so the fit sees them.
+/**
+ * v5.25 (card E10): the takeover window. From Nonna's takeover (when the rewards unlock) until the second shop is built, no "minutes of income" reward pays more than
+ * this share of that shop's price: Downtown's income at 20 minutes is large against Suburbs' 20K, and a 5-minute gift would pay the whole build (measured $540K at
+ * the takeover before the cap, against a $20K price).
+ */
+export const TAKEOVER_REWARD_CAP = 0.25;
 export const DAILY_TASK_REWARD = { minutes: 1, points: 20 } as const;
 export const WEEKLY_TASK_REWARD = { minutes: 5 } as const;
 
@@ -191,6 +197,12 @@ export const GIFT_DAYS: readonly GiftDef[] = (() => {
   return Array.from({ length: GIFT_LENGTH }, (_, i) => GIFT_MILESTONES[i + 1] ?? GIFT_SMALL[small++ % GIFT_SMALL.length]);
 })();
 
+/**
+ * v5.25 (card E9, D493): the cameo, the day-30 visitor standing in the shop while the visit's boost runs, shows only once this hood (a position in
+ * the city's build order: 1 = Suburbs) has this many mastery stars. The calendar and the visit's boost are as they were; engine `cameoOpen` reads this.
+ */
+export const CAMEO_GATE = { hood: 1, stars: 1 } as const;
+
 /** Who visits on day 30, by cycle (then repeats). */
 export const VISITORS: readonly string[] = ['nonna', 'big-sal', 'genevieve'];
 
@@ -202,12 +214,12 @@ export const STREAK_SAVE_DIAMONDS = 20;
 export const COSMETIC_NAMES: Readonly<Record<string, string>> = {
   'oven-woodfired': 'Wood-fired oven',
   'scooter-mint': 'Mint scooter',
-  'neon-counter': 'Neon counter sign',
-  'awning-gold': 'Gold awning',
+  'neon-counter': 'Neon counter',
+  'awning-gold': 'Golden awning',
   'awning-founder': 'Founder awning',
-  'oven-gold': 'Gold oven',
-  'plaque-master': 'Master’s Plaque',
-  'storefront-skin': 'Fresh Storefront',
+  'oven-gold': 'Golden oven',
+  'plaque-master': 'Master’s plaque',
+  'storefront-skin': 'Fresh storefront',
 };
 
 /** Display name of a cosmetic id (storefront skins are numbered by cycle; the 35 v5.24 looks are named in copy/home/looks.ts, W5's copy). */

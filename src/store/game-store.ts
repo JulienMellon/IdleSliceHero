@@ -11,7 +11,6 @@ import {
   claimDelta,
   claimOffer,
   grantDailyBooster,
-  offlineBoost,
   offlineExtra,
   offlineFactor,
   repairByAd,
@@ -21,6 +20,7 @@ import { activePrefsKey, NO_PREFS, parsePrefs, withAdGrant, type StorePrefs } fr
 import { collectSize, purchaseSting, type Purchase } from '../audio/logic';
 import { pickScene, resolveScene, resumeSceneEnd, scenePacesGap } from '../engine/cutscene-input';
 import { cityOf } from '../content/cities';
+import { HEAD_BARKS } from '../content/heads';
 import { t } from '../content/copy';
 import { TUNING, type DecorKind } from '../content/tuning';
 import type { NeighborhoodId, Scene } from '../content/types';
@@ -28,6 +28,7 @@ import { money } from '../engine/format';
 import * as B from '../engine/bonus';
 import { buyMany, buyPlan, type BuyAmount } from '../engine/buy-many';
 import { markMissedZeroShown, markReportOpened } from '../engine/chapters';
+import { dueAmbient, markAmbientPlayed } from '../engine/story';
 import * as G from '../engine/game';
 import * as N from '../engine/night-oven';
 import * as O from '../engine/orders';
@@ -38,6 +39,8 @@ import { startRivalChallenge } from '../engine/features/layers/rival';
 import { buyRack as buyRackTier, rackPrice } from '../engine/features/layers/boats';
 import { ackMastery } from '../engine/features/mastery';
 import { ackRecipes } from '../engine/features/recipes';
+import { buyRenoDecor as buyDecorReno, nextRenoCost, renoDecorPrice, renovate as renovateShopEngine } from '../engine/features/renovation';
+import { claimFreeGift, type FreeGiftClaimedEvent } from '../engine/features/free-gift';
 import { fixJam as fixOvenJam } from '../engine/features/layers/shifts';
 import { setMenu as setUniversityMenu } from '../engine/features/layers/menu';
 import { ackCritic as ackUptownCritic, buyIngredients as buyUptownIngredients, ingredientsPrice } from '../engine/features/layers/stars';
@@ -150,6 +153,18 @@ interface Store {
   /** Short-lived message, e.g. "Not enough cash". */
   /** `need`: a need-cash toast clears itself once the player can afford it. */
   toast: { text: string; at: number; need?: number } | null;
+  /** v5.25 (card T3): an ambient bark: `speaker` says `text` over `shop`'s kitchen for HEAD_BARKS.seconds (the scene draws it; not saved). Its banner twin uses `toast`. */
+  ambientBark: { key: string; text: string; speaker: string; shop: NeighborhoodId; at: number } | null;
+  /** v5.25 (card S7): the shop's free gift box was tapped and claimed: E9's `free_gift_claimed` event, for U7's reward moment (not saved). `ackGift` clears it. */
+  giftClaimed: (FreeGiftClaimedEvent & { at: number }) | null;
+  /** v5.25 (card S7): tap the gift box in the shop: claim the waiting gift (engine `claimFreeGift`). False when none waits. */
+  claimShopGift: () => boolean;
+  /** v5.25 (E10): pay for the shop's next renovation (engine `renovate`): stations start over, the level goes up. False, with the reason in the toast, when it cannot. */
+  renovate: (shop: NeighborhoodId) => boolean;
+  /** v5.25 (E10): buy one of a renovation's decor items with cash (engine `buyRenoDecor`). False, with the reason in the toast, when it cannot. */
+  buyRenoDecor: (shop: NeighborhoodId, item: string) => boolean;
+  /** v5.25: the reward moment has shown the claimed gift; clears `giftClaimed`. */
+  ackGift: () => void;
 
   load: () => Promise<void>;
   save: () => Promise<void>;
@@ -260,6 +275,9 @@ const benefit = (fn: () => boolean): boolean => {
   return true;
 };
 
+/** Wall ms the last ambient beat played (not saved): the next waits a head's bubble gap. */
+let lastAmbientAt = Number.NEGATIVE_INFINITY;
+
 export const useGame = create<Store>((set, get) => {
   /** After any state change, queue the next story scene if one has triggered. */
   const queueScene = () => {
@@ -268,6 +286,37 @@ export const useGame = create<Store>((set, get) => {
     if (!get().titleDone || tutorialHoldsStory(game)) return;
     const next = pickScene(game, cityOf(game).scenes, gameNow(), lastKitchenTap, !!playing, lastSceneEndPlay);
     if (next) set({ playing: { scene: next, replay: false } });
+    else if (!playing) playAmbient();
+  };
+
+  /**
+   * v5.25 (card T3): the Waterfront stretch's ambient beats (content HOME_AMBIENT, engine `dueAmbient`). One due beat plays at a time, no sooner than a
+   * head's bubble gap after the last, while no scene plays: a bark is set for the scene to draw over its head, a banner is a toast. Each is stamped in
+   * the save (`sceneAt[key]`) as it plays, so it is never played twice.
+   */
+  const playAmbient = () => {
+    const { game, ambientBark, toast } = get();
+    const at = gameNow();
+    if (!get().titleDone || tutorialHoldsStory(game) || get().offline || bonusBlocked(get())) return;
+    if (ambientBark || (toast && at - toast.at < 3000) || at - lastAmbientAt < HEAD_BARKS.gap * 1000) return;
+    // C209: a bark is drawn over its own shop's head, so it waits until that shop is on screen; it is not stamped as played while unseen
+    const beat = dueAmbient(game).find((b) => b.kind !== 'bark' || b.shop === game.active);
+    if (!beat) return;
+    lastAmbientAt = at;
+    const text = t(beat.key, {}, cityOf(game).id);
+    const next = markAmbientPlayed(game, beat);
+    if (beat.kind === 'bark') {
+      set({ game: next, ambientBark: { key: beat.key, text, speaker: beat.speaker ?? '', shop: beat.shop, at } });
+      setTimeout(() => {
+        if (get().ambientBark?.at === at) set({ ambientBark: null });
+      }, HEAD_BARKS.seconds * 1000);
+    } else {
+      set({ game: next, toast: { text, at } });
+      setTimeout(() => {
+        if (get().toast?.at === at) set({ toast: null });
+      }, 3000);
+    }
+    void get().save();
   };
 
   /** `sound` describes a successful purchase for the audio director (docs/AUDIO.md); a refusal always bonks. */
@@ -359,7 +408,12 @@ export const useGame = create<Store>((set, get) => {
       await pendingSave;
       const raw = await AsyncStorage.getItem(SAVE_KEY);
       if (raw) {
-        const saved = G.migrate(JSON.parse(raw), now);
+        const parsed: unknown = JSON.parse(raw);
+        let saved = G.migrate(parsed, now);
+        // C210: an economy reset (migrate returns a new game) keeps what the player paid for, as resetGame does (the Founder awning)
+        const savedEconomy = (parsed as { economy?: unknown } | null)?.economy;
+        if (typeof savedEconomy !== 'number' || savedEconomy < G.ECONOMY)
+          saved = standingGrants(purchases.owned()).reduce((g, grant) => applyGrant(g, grant, now), saved);
         const r = G.applyOffline(saved, now);
         // an order that ran out while away is over (silently); the pies sold meanwhile don't count toward one that didn't
         game = R.refreshRewards(B.bonusAway(O.returnFromAway(saved, r.state, r.awaySeconds), r.awaySeconds), now);
@@ -379,7 +433,7 @@ export const useGame = create<Store>((set, get) => {
               pies: b.pies,
             })),
             idle: r.idle.map((id) => G.def(id, cityOf(saved)).name),
-            boost: offlineBoost(saved.rewards.boosts, saved.lastSavedAt, r.seconds),
+            boost: r.boost,
           };
           game = { ...game, cash: game.cash - r.earned, totalEarned: game.totalEarned - r.earned };
         }
@@ -419,6 +473,8 @@ export const useGame = create<Store>((set, get) => {
     lastSceneEndPlay: null,
     playing: null,
     toast: null,
+    ambientBark: null,
+    giftClaimed: null,
     bonusHold: false,
     layerHold: false,
     background: false,
@@ -611,6 +667,25 @@ export const useGame = create<Store>((set, get) => {
 
     setMenu: (pepperoni, knots) => commit(setUniversityMenu(get().game, pepperoni, knots), undefined, () => ({ type: 'click' })),
 
+    claimShopGift: () => {
+      const at = gameNow();
+      const r = claimFreeGift(get().game, at);
+      if (!r.ok) return commit(r);
+      const before = get().game.cash;
+      commit(r, undefined, () => ({ type: 'collect', size: collectSize(r.event.cash, before) }));
+      set({ giftClaimed: { ...r.event, at } });
+      return true;
+    },
+
+    renovate: (shop) =>
+      commit(renovateShopEngine(get().game, shop), { name: 'Renovation', cost: nextRenoCost(get().game, shop) }, () => ({ type: 'collect', size: 2 })),
+
+    buyRenoDecor: (shop, item) => commit(buyDecorReno(get().game, shop, item), { name: 'Decor', cost: renoDecorPrice(get().game, shop, item) }, plain('decor')),
+
+    ackGift: () => {
+      if (get().giftClaimed) set({ giftClaimed: null });
+    },
+
     fixJam: () => commit(fixOvenJam(get().game), undefined, () => ({ type: 'click' })),
 
     buyIngredients: () => commit(buyUptownIngredients(get().game), { name: 'Ingredients', cost: ingredientsPrice(get().game) }, plain('decor')),
@@ -664,7 +739,7 @@ export const useGame = create<Store>((set, get) => {
         if (!canFranchise(g)) return false;
         emitAudio({ type: 'click' });
         // the new city's story starts at once (no wait left over from the last scene, no old city's taps or toast), and the offline summary of the old one is moot
-        set({ game: franchiseCity(g, gameNow()), lastSceneEndPlay: null, offline: null, rushTaps: [], lastKitchenTap: 0, toast: null });
+        set({ game: franchiseCity(g, gameNow()), lastSceneEndPlay: null, offline: null, rushTaps: [], lastKitchenTap: 0, toast: null, ambientBark: null });
         queueScene();
         void get().save();
         return true;

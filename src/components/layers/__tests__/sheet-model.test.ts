@@ -4,6 +4,7 @@ import '../../../engine/features';
 import * as G from '../../../engine/game';
 import { auctionSheet, boatSheet, gameDaySheet, rivalSheet, sheetModel } from '../sheet-model';
 
+import { withStars } from '../../../engine/features/layers/__tests__/gate-helpers';
 import { PIER9_BID } from '../../../content/cities/home/data';
 const NOW = new Date(2026, 10, 11, 12, 0, 0).getTime();
 const base = (): G.GameState => {
@@ -19,13 +20,22 @@ const base = (): G.GameState => {
     tables: 10,
     grade: 1,
   });
-  return {
-    ...g,
-    cash: 1e9,
-    playSeconds: 400,
-    seenScenes: [...g.seenScenes, 'suburbs-3', 'waterfront-3b'],
-    shops: { ...g.shops, suburbs: shop('suburbs'), waterfront: { ...shop('waterfront'), sold: PIER9_BID.unlockPizzas + 5 } },
-  };
+  // v5.25 (D493): the rival and the boats open with stars (Suburbs two, Downtown two), so the save has them
+  return withStars(
+    withStars(
+      {
+        ...g,
+        cash: 1e9,
+        playSeconds: 400,
+        seenScenes: [...g.seenScenes, 'suburbs-3', 'waterfront-3b'],
+        shops: { ...g.shops, suburbs: shop('suburbs'), waterfront: { ...shop('waterfront'), sold: PIER9_BID.unlockPizzas + 5 } },
+      },
+      1,
+      2,
+    ),
+    0,
+    2,
+  );
 };
 
 describe('the info sheets say what it is, the numbers and what to buy', () => {
@@ -57,8 +67,8 @@ describe('the info sheets say what it is, the numbers and what to buy', () => {
     const m = auctionSheet(live);
     expect(m.title).toBe('The Pier 9 Auction');
     expect(m.rows.map((r) => r.key)).toEqual(['now', 'base', 'cap', 'raises', 'next']);
-    expect(m.rows[0].value).toBe('$132M');
-    expect(m.rows[2].value).toBe('$180M');
+    expect(m.rows[0].value).toBe('$1.65B');
+    expect(m.rows[2].value).toBe('$2.25B');
     expect(m.rows[3].value).toBe('2');
     expect(m.buys[0].line).toBe('They topped us, kid. Sell faster. Pier 9 won’t save itself.');
   });

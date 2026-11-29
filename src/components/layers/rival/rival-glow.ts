@@ -39,3 +39,9 @@ export function rivalGlowLevel(left: number, total: number = RIVAL_GLOW_MS): num
   const breath = 0.65 + 0.35 * Math.sin((elapsed / RIVAL_GLOW_PULSE_MS) * 2 * Math.PI);
   return breath * Math.min(1, left / 500);
 }
+
+/**
+ * C195, T141: whether the rival scene's 15 fps clock runs: while its result is up (`closedAt` set) or its glow is lit (`glowEnd` set). With neither the scene is still and the
+ * clock is paused, so it costs nothing; a glow on a paused clock would never repaint its pulse.
+ */
+export const rivalClockRuns = (closedAt: number | null, glowEnd: number | null): boolean => closedAt !== null || glowEnd !== null;

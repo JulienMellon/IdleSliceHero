@@ -117,7 +117,7 @@ const job = (n: number, rate: number): StageJob => {
 
 export type TapResult = { ok: true; line: Line } | { ok: false; reason: string };
 
-const secs = (x: number) => `${Math.max(0.1, x).toFixed(1)} s`;
+const secs = (x: number) => `${Math.max(1, Math.ceil(x))} s`; // G125: whole seconds, rounded up
 
 /** A tap on a station (only stations nobody automates take taps). */
 export function tapStation(line: Line, st: Station, r: LineRates, auto: Automation = MANUAL): TapResult {

@@ -48,6 +48,40 @@ export const SUBURBS_SCENES: Scene[] = [
     ],
   },
   {
+    id: 'suburbs-1a',
+    city: 'home',
+    character: 'dale',
+    neighborhood: 'suburbs',
+    beat: 'interlude',
+    title: 'Parked With Heart',
+    trigger: { kind: 'after', neighborhood: 'suburbs', scene: 'suburbs-1', seconds: 115 },
+    panels: [
+      {
+        backdrop: 'suburbs',
+        cast: [{ id: 'dale', mood: 'happy' }],
+        caption: 'Your first Suburbs morning. A minivan is parked across three spaces.',
+        lines: [{ speaker: 'Dale', text: 'That’s mine, pal! I park like I coach. With heart, not lines.' }],
+      },
+      {
+        backdrop: 'shop',
+        cast: [{ id: 'dale', mood: 'surprised' }],
+        lines: [
+          { speaker: 'Dale', text: 'Whoa. Real ovens. Our snack bar has a toaster and a prayer.' },
+          { speaker: 'You', text: 'Want to try a slice?' },
+          { speaker: 'Dale', text: 'Pal, I’m on the clock. …It’s a whistle, but still. Yes.' },
+        ],
+      },
+      {
+        backdrop: 'suburbs',
+        cast: [{ id: 'dale', mood: 'neutral' }],
+        lines: [
+          { speaker: 'Dale', text: 'A busy shop needs a captain, pal. You can’t flip every pie yourself.' },
+          { speaker: 'Dale', text: 'Hire a manager. Then come watch the Mudhens lose. Er… play.' },
+        ],
+      },
+    ],
+  },
+  {
     id: 'suburbs-2',
     city: 'home',
     character: 'dale',
@@ -75,6 +109,44 @@ export const SUBURBS_SCENES: Scene[] = [
           { speaker: 'Dale', text: 'We lost 6-1 but that is the BEST loss in Mudhens history!' },
           { speaker: 'Dale', text: "Pizza every game from now on. That's not a request, pal. It's a strategy." },
           { speaker: 'Patty', text: 'I already made Tater a new label. It says “RIGHT NET.” Laminated.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'suburbs-2b',
+    city: 'home',
+    character: 'dale',
+    neighborhood: 'suburbs',
+    beat: 'interlude',
+    title: 'Pizza Practice',
+    trigger: { kind: 'after', neighborhood: 'suburbs', scene: 'suburbs-2', seconds: 135 },
+    panels: [
+      {
+        backdrop: 'suburbs',
+        cast: [{ id: 'dale', mood: 'happy' }],
+        caption: 'Mudhens practice. New drill: run a lap, earn a slice.',
+        lines: [
+          { speaker: 'Dale', text: 'Look at ’em hustle, pal! Orange slices never made a kid run like that.' },
+          { speaker: 'Dale', text: 'Tater ran toward the right net all practice. I’m keeping a chart.' },
+        ],
+      },
+      {
+        backdrop: 'suburbs',
+        cast: [{ id: 'dale', mood: 'surprised' }],
+        lines: [
+          { speaker: 'Kayla', text: 'Coach. A kid asked if pizza counts as a vegetable.' },
+          { speaker: 'Dale', text: 'Sauce is tomatoes, tomatoes grow in dirt, dirt is nature. Next question!' },
+          { speaker: 'Kayla', text: 'Cool. I’m telling his mom you said that.' },
+        ],
+      },
+      {
+        backdrop: 'suburbs',
+        cast: [{ id: 'dale', mood: 'happy' }],
+        caption: 'Saturday. The Mudhens score. Then nobody else does.',
+        lines: [
+          { speaker: 'Dale', text: 'We WON? We WON! Somebody hold my clipboard. I need to lie on the grass.' },
+          { speaker: 'Dale', text: 'First W in Mudhens history, pal. Word’s gonna get around.' },
         ],
       },
     ],
@@ -188,6 +260,40 @@ export const SUBURBS_SCENES: Scene[] = [
           { speaker: 'Deb', text: 'Coach. Out of my kitchen.' },
           { speaker: 'Dale', text: 'Yes, ma’am.' },
           { speaker: 'Deb', text: 'Counter’s mine now. Ask me about the bake sale sometime. Dale knows which one.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'suburbs-1b',
+    city: 'home',
+    character: 'dale',
+    neighborhood: 'suburbs',
+    beat: 'interlude',
+    title: 'Car Wash',
+    trigger: { kind: 'after', neighborhood: 'suburbs', scene: 'waterfront-1c', seconds: 540 },
+    panels: [
+      {
+        backdrop: 'suburbs',
+        cast: [{ id: 'dale', mood: 'happy' }],
+        caption: 'Mudhens car wash. Nobody’s car is getting any cleaner.',
+        lines: [{ speaker: 'Dale', text: 'Fundraiser, pal! Every dollar goes to new shin guards. And hoses.' }],
+      },
+      {
+        backdrop: 'suburbs',
+        cast: [{ id: 'dale', mood: 'surprised' }],
+        lines: [
+          { speaker: 'Hank', text: 'A good wash is a patient wash, sport.' },
+          { speaker: 'Dale', text: 'Hank, you’ve been on the same minivan since breakfast.' },
+          { speaker: 'Hank', text: 'And she’s never looked better.' },
+        ],
+      },
+      {
+        backdrop: 'suburbs',
+        cast: [{ id: 'dale', mood: 'happy' }],
+        lines: [
+          { speaker: 'Dale', text: 'Pizza for every washer! It’s in the budget. I am the budget.' },
+          { speaker: 'Dale', text: 'And Saturday, pal, I’ve got a secret play. I drew it on a napkin. Then I ate off it.' },
         ],
       },
     ],

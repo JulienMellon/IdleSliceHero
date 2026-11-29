@@ -11,13 +11,13 @@
 - Do not touch: `src/engine/**`, `src/content/**`, the reward moment overlay (U7).
 
 ## Steps
-- [ ] **1. Renovation art:** plaques, the 9 fixtures and the 27 decor items for these three shops. Same size floors and variety rule as S6.
-- [ ] **2. Gift prop:**
+- [x] **1. Renovation art:** plaques, the 9 fixtures and the 27 decor items for these three shops. Same size floors and variety rule as S6.
+- [x] **2. Gift prop:**
   - a gift box at a fixed free spot in the shop (not on the WELCOME mat, a station or a head), ≥ 10 pt at 1x;
   - while ready, a gentle bob and a glint every few seconds, with no text;
   - a tap calls `claimFreeGift` and emits `free_gift_claimed` for U7's moment;
   - hidden while not ready.
-- [ ] **3. Fixture:** shots of University, Industrial and Uptown at III with all their decor; the gift box ready in Downtown; a shot right after the tap (the U7 moment appears once U7 lands). Use `expect()` before each.
+- [x] **3. Fixture:** shots of University, Industrial and Uptown at III with all their decor; the gift box ready in Downtown; a shot right after the tap (the U7 moment appears once U7 lands). Use `expect()` before each.
 
 ## Checks
 - `npx tsc --noEmit`

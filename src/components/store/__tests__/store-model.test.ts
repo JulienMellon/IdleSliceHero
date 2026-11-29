@@ -97,16 +97,18 @@ describe('the products tab', () => {
     expect(buyLine('cancelled')).toBe('');
     expect(restoreLine(['nonnas_plus'])).toBe("Restored: Nonna's Plus.");
     expect(restoreLine([])).toMatch(/No earlier purchases/);
-    expect(restoreResult(['starter_pack', 'nonnas_plus'])).toBe("Restored: Nonna's Starter Pack, Nonna's Plus.");
+    expect(restoreResult(['starter_pack', 'nonnas_plus'])).toBe("Restored: Nonna’s Starter Pack, Nonna's Plus.");
   });
 });
 
 describe('a paid-out grant', () => {
   const g0 = (): G.GameState => G.newGame(NOW);
-  test('the Starter Pack: 400 diamonds, a 24 h 2x boost and the founder awning, worn', () => {
+  test('the Starter Pack: 400 diamonds, a 2x boost for 30 min (running right after the buy) and the founder awning, worn', () => {
     const g = applyGrant({ ...g0(), rewards: { ...g0().rewards, diamonds: 10, worn: ['awning-gold'] } }, GRANTS.starter_pack, NOW);
     expect(g.rewards.diamonds).toBe(410);
-    expect(g.rewards.boosts).toEqual([{ mult: 2, until: NOW + 24 * 3_600_000, source: 'purchase' }]);
+    expect(g.rewards.boosts).toEqual([{ mult: 2, until: NOW + 1_800_000, source: 'purchase' }]);
+    expect(G.boostMult(g, NOW)).toBe(2);
+    expect(G.boostMult(g, NOW + 1_800_001)).toBe(1);
     expect(g.rewards.cosmetics).toContain('awning-founder');
     // it replaces the gold awning (same part)
     expect(g.rewards.worn).toEqual(['awning-founder']);
@@ -157,9 +159,10 @@ describe('Settings words', () => {
 describe('the pack art (D496)', () => {
   test('the Starter Pack shows three chips taken from its grant; the others show none', () => {
     const chips = productChips('starter_pack');
-    expect(chips.map((c) => c.kind)).toEqual(['diamonds', 'boost', 'awning']);
-    expect(chips[0].title).toBe(String(GRANTS.starter_pack.diamonds));
-    expect(chips[1].title).toBe(`${GRANTS.starter_pack.boost!.mult}× · ${GRANTS.starter_pack.boost!.hours} h`);
+    expect(chips.map((c) => c.kind)).toEqual(['cash', 'diamonds', 'boost', 'awning']);
+    expect(chips[0].title).toBe('$7K in cash');
+    expect(chips[1].title).toBe(String(GRANTS.starter_pack.diamonds));
+    expect(chips[2].title).toBe('2× · 30 min');
     expect(productChips('nonnas_plus')).toEqual([]);
     expect(productChips('diamonds_500')).toEqual([]);
   });
@@ -185,7 +188,7 @@ describe('the store cards (card N1)', () => {
     { id: 'diamonds_1200', amount: 9.99 },
     { id: 'diamonds_2600', amount: 19.99 },
   ]);
-  const ctx: RowContext = { amounts, firstUsed: [], adCount: 0, income: 1000, lookPrices: ALL_LOOK_PRICES };
+  const ctx: RowContext = { amounts, firstUsed: [], adCount: 0, lookPrices: ALL_LOOK_PRICES };
   const ALL: ProductId[] = ['diamonds_80', 'diamonds_500', 'diamonds_1200', 'diamonds_2600'];
   const row = (id: string, c = ctx) => productRows(prices, [], c).find((r) => r.id === id)!;
 
@@ -259,14 +262,15 @@ describe('the store cards (card N1)', () => {
     ]);
     expect(row('diamonds_1200', { ...ctx, lookPrices: [150, 150, 150] }).blurb).toBe('Enough for 3 looks');
     expect(row('diamonds_1200', { ...ctx, lookPrices: [] }).blurb).toBe('');
-    expect(row('starter_pack', { ...ctx, lookPrices: [] }).chips[0].sub).toBe('diamonds');
+    expect(row('starter_pack', { ...ctx, lookPrices: [] }).chips[1].sub).toBe('diamonds');
     expect(looksUnowned([])).toHaveLength(41);
     expect(looksUnowned([])).toEqual([...looksUnowned([])].sort((x, y) => x - y));
     expect(looksUnowned(['oven-gold', 'storefront-skin-3', 'awning-founder'])).toHaveLength(39);
     expect(looksUnowned(['oven-gold', 'storefront-skin-101', 'oven-woodfired', 'scooter-mint', 'neon-counter', 'awning-gold'])).toHaveLength(35);
   });
-  test('the boost chip with no pace still says what it is', () => {
-    expect(productChips('starter_pack', 0)[1].sub).toBe('Double income for a full day');
+  test('the boost chip says what it is in plain words and never claims a dollar value (D570)', () => {
+    expect(productChips('starter_pack')[2].sub).toBe('Double income for 30 minutes');
+    expect(JSON.stringify(productChips('starter_pack'))).not.toMatch(/≈/);
   });
   test('pack_card_seen is counted once until the count is reset', () => {
     const seen = createSeenOnce();
@@ -278,8 +282,8 @@ describe('the store cards (card N1)', () => {
     const r = row('starter_pack');
     expect(r.nonna).toBe('I pack it myself. Like a lunch, cara.');
     expect(r.tags).toEqual(['ONE PER OWNER']);
-    expect(r.blurb).toBe('400 diamonds, 2× income for 24 hours and the Founder awning');
-    expect(r.chips.map((c) => c.sub)).toEqual(['Enough for 6 shop looks', "≈ $86.4M at your shop's pace", 'Only in this pack']);
+    expect(r.blurb).toBe('$7K in cash + 400 💎 + 2x income for 30 min');
+    expect(r.chips.map((c) => c.sub)).toEqual(['Paid when you buy', 'Enough for 6 shop looks', 'Double income for 30 minutes', 'Only in this pack']);
     expect(JSON.stringify(r)).not.toMatch(/ONE-TIME|worth|value|save \d|limited|left/i);
   });
   test('diamond packs: base, "+N bonus", looks, and "First buy: 2×" until it is used', () => {

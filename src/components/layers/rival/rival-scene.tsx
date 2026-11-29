@@ -17,7 +17,7 @@ import { SceneViewContext } from '../../scene/view-context';
 import { rivalPlace } from '../../scene/viewport';
 import type { SceneSlotProps } from '../../slots';
 import { FAR_KERB, RIVAL_SHOP, SHUTTERS_TOTAL, shutterShare } from './rival-model';
-import { onRivalGlow, rivalGlowLeft, rivalGlowLevel } from './rival-glow';
+import { onRivalGlow, rivalClockRuns, rivalGlowLeft, rivalGlowLevel } from './rival-glow';
 
 const PURPLE = '#7B2CBF';
 const YELLOW = '#FFC531';
@@ -112,7 +112,7 @@ export const RivalScene = memo(function RivalScene({ shopId, width, height }: Sc
     const t = setTimeout(() => setGlowEnd(null), Math.max(0, glowEnd - Date.now()));
     return () => clearTimeout(t);
   }, [glowEnd]);
-  const clock = useClock(15, closedAt === null && glowEnd === null);
+  const clock = useClock(15, !rivalClockRuns(closedAt, glowEnd));
   void clock;
   const fit = sceneFit(width, height, frame);
   const at = rivalPlace(fit, SCENE_H, view, RIVAL_SHOP);

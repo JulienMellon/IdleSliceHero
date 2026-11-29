@@ -3,6 +3,8 @@
 
 /** Every line, by its key in the copy file. */
 export const COPY = {
+  // R2 C177: the map pin of a lot held by a chapter; {n} is the chapter's number.
+  'chapter.pin': 'Opens after Ch {n}',
   'chapter.downtown-1.title': 'The Keys',
   'chapter.downtown-2.title': 'First Regulars',
   'chapter.downtown-3.title': 'Corporate Crust',

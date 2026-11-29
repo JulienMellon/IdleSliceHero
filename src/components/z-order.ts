@@ -6,6 +6,8 @@
 //   gift       the daily calendar
 //   nightOven  the night-oven sheet
 //   sheets     the SHEETS slot (report, layers, claim, starter...)
+//   hudLift    the HUD, while a reward moment is up (D592): over the moment's dim, so the coins land on a lit cash pill
+//   reportCoach the report coach's layer: over the sheets it points into, under the welcome-back popup (C178)
 //   offline    the "Welcome back" popup: over the coach's scrim so Collect always takes a tap
 //   coins      payout coins fly over everything, the offline popup's burst included (D454)
 export const Z = {
@@ -14,8 +16,10 @@ export const Z = {
   gift: 4,
   nightOven: 5,
   sheets: 6,
-  offline: 7,
-  coins: 8,
+  hudLift: 7,
+  reportCoach: 8,
+  offline: 9,
+  coins: 10,
 } as const;
 
 export type ZLayer = keyof typeof Z;

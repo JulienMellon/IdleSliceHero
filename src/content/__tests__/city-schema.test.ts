@@ -45,7 +45,8 @@ export function problemsOf(city: CityDef): string[] {
   const speakers = speakersOf(city);
   const characters = castOf(city);
   const props = new Set<string>(PROP_IDS);
-  const backdrops = new Set<string>([...hoods, ...FIXED_BACKDROPS]);
+  // A city may also stage the home city's neighbourhood backdrops (S67: boston-0 opens on Downtown, the shop the player came from).
+  const backdrops = new Set<string>([...hoods, ...CITIES.home.neighbourhoods.map((n) => n.id), ...FIXED_BACKDROPS]);
 
   // the city
   if (!city.id) at(null, 'id', 'is empty');
@@ -129,7 +130,7 @@ export function problemsOf(city: CityDef): string[] {
     }
     s.panels.forEach((p, pi) => {
       if (!backdrops.has(p.backdrop))
-        at(s.id, `panels[${pi}].backdrop`, `"${p.backdrop}" is not a neighbourhood of this city or one of ${FIXED_BACKDROPS.join(', ')}`);
+        at(s.id, `panels[${pi}].backdrop`, `"${p.backdrop}" is not a neighbourhood of this city or the home city, or one of ${FIXED_BACKDROPS.join(', ')}`);
       if (p.prop && !props.has(p.prop)) at(s.id, `panels[${pi}].prop`, `"${p.prop}" is not a prop id`);
       if (p.cast.length > 2) at(s.id, `panels[${pi}].cast`, `${p.cast.length} on stage (max 2)`);
       p.cast.forEach((c, ci) => {
@@ -188,7 +189,7 @@ describe('the checker itself', () => {
   it('catches a cycle, a layer kind that is not one, and a fit with a key missing', () => {
     const cyc = withScene((s) => ({ ...s, requires: ['waterfront-2'] }), 'waterfront-1');
     expect(problemsOf({ ...cyc, scenes: cyc.scenes.map((s) => (s.id === 'waterfront-2' ? { ...s, requires: ['waterfront-1'] } : s)) }).join('\n')).toMatch(
-      /a cycle: waterfront-1 → waterfront-2 → waterfront-1|a cycle: waterfront-2 → waterfront-1 → waterfront-2/,
+      /a cycle: .*waterfront-1 → waterfront-2 → waterfront-1|a cycle: .*waterfront-2 → waterfront-1 → waterfront-2/,
     );
     expect(problemsOf({ ...home, layers: { ...home.layers, uptown: 'tennis' as never } }).join('\n')).toMatch(
       /city "home" · layers\.uptown: "tennis" is not a layer kind/,

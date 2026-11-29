@@ -1,7 +1,4 @@
-import { readFileSync } from 'fs';
-import { join } from 'path';
-
-import { emitRivalGlow, onRivalGlow, resetRivalGlow, rivalGlowLeft, rivalGlowLevel, RIVAL_GLOW_MS } from '../rival-glow';
+import { emitRivalGlow, onRivalGlow, resetRivalGlow, rivalClockRuns, rivalGlowLeft, rivalGlowLevel, RIVAL_GLOW_MS } from '../rival-glow';
 
 beforeEach(resetRivalGlow);
 
@@ -59,8 +56,10 @@ describe('the glow over 2 s of game time (T138, C195)', () => {
     expect(levels[levels.length - 2]).toBeLessThan(0.2);
     expect(levels[levels.length - 1]).toBe(0);
   });
-  it('the scene keeps its clock running while it glows, or the pulse would never repaint (C195)', () => {
-    const src = readFileSync(join(__dirname, '..', 'rival-scene.tsx'), 'utf8');
-    expect(src).toMatch(/useClock\(15, closedAt === null && glowEnd === null\)/);
+  it('the scene keeps its clock running while it glows or shows a result, and pauses it when it is dark (C195, T141)', () => {
+    expect(rivalClockRuns(null, 1_000)).toBe(true);
+    expect(rivalClockRuns(5, null)).toBe(true);
+    expect(rivalClockRuns(5, 1_000)).toBe(true);
+    expect(rivalClockRuns(null, null)).toBe(false);
   });
 });

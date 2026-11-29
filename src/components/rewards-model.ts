@@ -21,14 +21,13 @@ import {
 } from '../content/rewards';
 import { cityOf } from '../content/cities';
 import { paidBoostLeft } from '../engine/paid-boost';
-import { count, money, pizzas } from '../engine/format';
+import { count, money, pizzas, rate } from '../engine/format';
 import {
   CHAPTER_DIAMONDS,
   chapterDiamonds,
   chapterReady,
   chaptersOf,
   currentChapter,
-  nextTask,
   RATE_HOLD_SECONDS,
   saveOf,
   taskProgress,
@@ -36,12 +35,14 @@ import {
 } from '../engine/chapters';
 import { def, founderName, type Booster, type GameState, type Task } from '../engine/game';
 import { scenesById } from '../engine/story';
-import { t } from '../content/copy';
+import { lineOf, t } from '../content/copy';
 import type { Chapter, ChapterTask } from '../content/cities/types';
 import type { CharacterId, NeighborhoodId } from '../content/types';
 import type { CoachTargetId } from '../engine/coach-types';
 import * as R from '../engine/rewards';
 import { isStarredTask } from '../engine/features/heads';
+import { gateHood, rivalGateMet } from '../engine/features/layers/gates';
+import { LAYER_GATES } from '../content/layers';
 
 // ---------- Time text ----------
 
@@ -88,7 +89,7 @@ export function boostRingPct(seconds: number): number {
 
 /** Income per second with the running boost applied (lineTick earns x boostMult, so the HUD and the chips must too): "$358/s". */
 export const boostedRate = (eps: number, mult: number): number => eps * (mult > 0 ? mult : 1);
-export const hudRateText = (eps: number, mult: number): string => `${money(boostedRate(eps, mult))}/s`;
+export const hudRateText = (eps: number, mult: number): string => rate(boostedRate(eps, mult));
 
 /** The HUD subtitle on a managed shop (D409): short enough for the cash pill without an ellipsis ("$1.27M/s citywide"). */
 export const citywideText = (eps: number, mult: number): string => `${hudRateText(eps, mult)} citywide`;
@@ -327,7 +328,7 @@ export function giftTiles(s: GameState, now: number): GiftTile[] {
       icon: giftIcon(g),
       big: day in GIFT_MILESTONES,
       state,
-      name: last ? (g.name ?? 'Golden Oven') : '',
+      name: last ? (g.name ?? 'Golden oven') : '',
       what: last ? giftText(g, st.cycle) : '',
     };
   });
@@ -419,11 +420,13 @@ export interface StoryTask {
   /** D536: a task that is done by going somewhere (hire, build, win, bid) gets a "Go" button while it is open; '' for the rest. */
   go: StoryGo | '';
   shop: NeighborhoodId;
+  /** G124: a task the player cannot start yet because a layer's gate is shut ("Earn 2 stars in Suburbs first"); '' when open. Its Go opens that shop's stars. */
+  gate: string;
   /** S89: the goal bar's pick when it is not the first open task of the list (the bar leads with a hire or a rate before a long serve count): the row says so. */
   next: boolean;
 }
 
-export type StoryGo = 'hire' | 'build' | 'win' | 'bid';
+export type StoryGo = 'hire' | 'build' | 'win' | 'bid' | 'stars';
 const GO_KINDS: readonly string[] = ['hire', 'build', 'win', 'bid'];
 
 /** The reward row: the scene (or, for chapter 1 whose scene has played, a pointer to the next chapter) and the diamonds. */
@@ -458,6 +461,22 @@ export interface StoryView {
 /** The reward row as one line of text (what it is read as): "🎬 New scene · 💎 5". */
 export const storyRewardText = (r: StoryReward): string => `${r.scene ? '\u{1F3AC} ' : ''}${r.label}${r.diamonds > 0 ? ` \u00B7 \u{1F48E} ${r.diamonds}` : ''}`;
 
+/** G124: the rival's gate is shut (Suburbs needs its stars): the shop to earn them in and the line that says so; null when the gate is open or the city has none. */
+export function rivalGateShut(g: GameState): { shop: NeighborhoodId; line: string; short: string } | null {
+  if (rivalGateMet(g)) return null;
+  const shop = gateHood(g, LAYER_GATES.rival);
+  if (!shop) return null;
+  const name = def(shop, cityOf(g)).name;
+  // C215: the copy tables' lines (task.gate.line, task.gate.short; {n} stars, {stars} the star marks, {shop}), the English kept until they land
+  const vars = { n: LAYER_GATES.rival.stars, stars: '\u2605'.repeat(LAYER_GATES.rival.stars), shop: name };
+  const own = (key: string, fallback: string) => (lineOf(key, g.city) !== undefined ? t(key, vars, g.city) : fallback);
+  return {
+    shop,
+    line: own('task.gate.line', `Earn ${vars.n} stars in ${name} first`),
+    short: own('task.gate.short', `${vars.stars} ${name}`),
+  };
+}
+
 /** One task as the Story tab and the goal bar read it (the bar formats only the next one). */
 export function storyTask(g: GameState, task: ChapterTask): StoryTask {
   const p = taskProgress(g, task);
@@ -483,6 +502,8 @@ export function storyTask(g: GameState, task: ChapterTask): StoryTask {
       spoken = `${label}, ${pizzas(w.lo)} of ${count(p.target)}`;
     }
   }
+  const shut = !p.done && task.kind === 'win' ? rivalGateShut(g) : null;
+  if (shut) spoken = `${spoken}, ${shut.line}`;
   return {
     key: task.key,
     label,
@@ -491,18 +512,22 @@ export function storyTask(g: GameState, task: ChapterTask): StoryTask {
     pct,
     progress,
     spoken,
-    go: !p.done && GO_KINDS.includes(task.kind) ? (task.kind as StoryGo) : '',
-    shop: task.shop,
+    go: shut ? 'stars' : !p.done && GO_KINDS.includes(task.kind) ? (task.kind as StoryGo) : '',
+    shop: shut ? shut.shop : task.shop,
+    gate: shut ? shut.line : '',
     next: false,
   };
 }
 
-/** S89: flag the row the goal bar shows when the bar skips ahead of the list's first open task, so the two never look like they disagree. */
-export function markNext(g: GameState, tasks: StoryTask[]): StoryTask[] {
-  const pick = nextTask(g)?.task.key;
-  const firstOpen = tasks.find((t) => !t.done)?.key;
-  if (!pick || pick === firstOpen) return tasks;
-  return tasks.map((t) => (t.key === pick && !t.done ? { ...t, next: true } : t));
+/**
+ * S89: flag the row the goal bar shows when the bar skips ahead of the list's first open task, so the two never look like they disagree. The pick is read off the rows
+ * already built (C200), by the engine's own rule (`nextTask`: the tutorial's chapter in order, else the first open task that is not a serve count, else the first open one).
+ */
+export function markNext(c: Pick<Chapter, 'free'>, kinds: readonly ChapterTask['kind'][], tasks: StoryTask[]): StoryTask[] {
+  const open = tasks.map((row, i) => ({ row, kind: kinds[i] })).filter((x) => !x.row.done);
+  const pick = (c.free ? open[0] : (open.find((x) => x.kind !== 'serve') ?? open[0]))?.row.key;
+  if (!pick || pick === open[0]?.row.key) return tasks;
+  return tasks.map((row) => (row.key === pick && !row.done ? { ...row, next: true } : row));
 }
 
 /** The reward row of a chapter: the scene, plus what the scene opens (the takeover opens Daily and Weekly) and the diamonds. A free chapter (the tutorial's) has no scene to come: its beat has played. */
@@ -532,7 +557,8 @@ export function storyView(g: GameState, lastSceneEnd: number | null): StoryView 
     teaser: t(`${c.key}.teaser`, {}, g.city),
     who: scenesById(cityOf(g).scenes).get(c.sceneId)?.character ?? null,
     tasks: markNext(
-      g,
+      c,
+      visibleTasks(c).map((task) => task.kind),
       visibleTasks(c).map((task) => storyTask(g, task)),
     ),
     reward: storyReward(g, c, number),

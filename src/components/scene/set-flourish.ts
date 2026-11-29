@@ -41,6 +41,12 @@ export function seedPlayed(played: Set<string>, setsDone: readonly SetDone[]): v
   for (const d of setsDone) played.add(flourishKey(d));
 }
 
+/**
+ * Whether the game now in the store is a different one from the last frame's (C207): a load (a replay set, a new game) puts back a game whose `playSeconds` is behind the old one's, and its
+ * completions must be seeded afresh. `prev` is the last frame's `playSeconds` (-1 before any frame); a game that has only ticked forward is the same one.
+ */
+export const gameReplaced = (prev: number, now: number): boolean => prev >= 0 && now < prev;
+
 /** Seconds into the flourish at scene clock `clock` (negative before it, no flourish: -1). */
 export const flourishAge = (f: Flourish | null, clock: number): number => (f ? clock - f.at : -1);
 

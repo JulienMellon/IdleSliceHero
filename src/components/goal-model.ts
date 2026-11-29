@@ -12,7 +12,7 @@ import { goalAmount } from '../engine/format';
 import { C } from '../theme';
 import { copy } from './endgame/copy-text';
 import { nextStarLine, starName } from './endgame/mastery-model';
-import { clockText, storyTask, type TasksTab } from './rewards-model';
+import { clockText, rivalGateShut, storyTask, type TasksTab } from './rewards-model';
 
 export const GOAL_BAR = {
   /** The bar's own border (pt); the fill and the clipped copy live inside it. */
@@ -178,13 +178,19 @@ export function goalFitsWhole(label: string, amount: string, barW: number): bool
 /**
  * G98: which line the bar shows for the width it has, for a goal with a short form: the full line with its amount if both fit whole;
  * else the short one ("\u260510/18 \u00B7 Flagship: Waterfront") with the amount ("3/4 sizes"); else the short one alone, which gets all
- * the room. A goal with no short line is shown as it is (the ordinary rule, `goalLabelFit`, applies to it).
+ * the room. A goal with no short line is shown as it is (the ordinary rule, `goalLabelFit`, applies to it). A goal with `keep` (G124's star gate)
+ * never loses that word: after the short line with its amount, the tiny line, then the word alone.
  */
-export function goalLine(goal: { label: string; short?: string; tiny?: string; text?: string }, barW: number): { label: string; text: string | undefined } {
+export function goalLine(
+  goal: { label: string; short?: string; tiny?: string; text?: string; keep?: string },
+  barW: number,
+): { label: string; text: string | undefined } {
   if (!goal.short || !(barW > 0)) return { label: goal.label, text: goal.text };
   const text = goal.text ?? '';
   if (goalFitsWhole(goal.label, text, barW)) return { label: goal.label, text: goal.text };
   if (goalFitsWhole(goal.short, text, barW)) return { label: goal.short, text: goal.text };
+  // G124: a goal that must keep a word on the bar (the star gate "\u2605\u2605 Suburbs") never drops it: the tiny line that holds it, else the word alone
+  if (goal.keep) return goal.tiny && goalFitsWhole(goal.tiny, '', barW) ? { label: goal.tiny, text: '' } : { label: goal.keep, text: '' };
   // the narrowest bars (three chips beside it): the short line alone may still not fit whole, so the tiny one, if it has one
   if (goal.tiny && !goalFitsWhole(goal.short, '', barW)) return { label: goal.tiny, text: '' };
   return { label: goal.short, text: '' };
@@ -216,6 +222,8 @@ export interface ChapterGoal {
   target: number;
   /** What the goal is: the task's key (the chapter's while it waits), so the bar flashes once when it changes. */
   key: string;
+  /** G124: a word the bar must always show, whatever its width ("\u2605\u2605 Suburbs", the star gate a rival row waits on). */
+  keep?: string;
   /** The chapter's wait is over and its scene plays now: a full basil bar that says "Ready". */
   ready: boolean;
 }
@@ -274,6 +282,21 @@ export function chapterGoal(g: GameState, lastSceneEndPlay: number | null = null
     const short = own !== undefined ? t(`task.kind.${row.task.kind}.short`, { target: row.task.target, shop }, g.city) : shortTask(shown.label, shop);
     // a hire or a build is paid for in cash: the bar shows the cash against that task's own price ("$12 / $400"); it still never offers the purchase
     const price = taskPrice(g, row.task);
+    // G124: a rival row the star gate holds shut shows the gate in the amount's place ("★★ Suburbs"); the bar's tap opens the Story tab, whose row has the Go that leads there
+    const gate = row.task.kind === 'win' ? rivalGateShut(g) : null;
+    if (gate) {
+      return {
+        label: `${ch} \u00B7 ${shown.label}`,
+        short: `${ch} \u00B7 ${short}`,
+        tiny: `${ch} \u00B7 ${gate.short}`,
+        text: gate.short,
+        keep: gate.short,
+        current: 0,
+        target: 1,
+        key: row.task.key,
+        ready: false,
+      };
+    }
     return {
       label: `${ch} \u00B7 ${shown.label}`,
       short: `${ch} \u00B7 ${short}`,

@@ -33,6 +33,9 @@ import { HeadFace } from '@/components/scene/head-face';
 import Svg from 'react-native-svg';
 import { CURB_Y, SCENE_H, sceneFrame, sceneView, Storefront } from '@/components/storefront';
 import { usePerfMarks } from '@/components/scene/clock';
+import { useMomentUp } from '@/components/moment-ui';
+import { RenoBlock } from '@/components/reno-ui';
+import { useRenoUi } from '@/components/reno-state';
 import { ShopTabs, StationCard } from '@/components/shop-ui';
 import { Z } from '@/components/z-order';
 import { cityOf } from '@/content/cities';
@@ -127,6 +130,8 @@ export default function GameScreen() {
   const offline = useGame((s) => (s.titleDone ? s.offline : null));
   const toast = useGame((s) => s.toast);
   const covered = useGame((s) => !!s.playing || !!s.offline);
+  // v5.25 (U7): a reward moment (a renovation, a free gift) is the only thing on screen: no toast, banner, golden pizza or tutorial step stacks on it
+  const momentUp = useMomentUp();
   const {
     tapShop,
     buy,
@@ -206,7 +211,7 @@ export default function GameScreen() {
   // G95: the golden pizza also waits while a card is up (an order, or Victor's challenge): the sky has no room beside it
   const bannerOpen = useBannerOpen();
   const cardUp = holdsBonus(game, bannerOpen);
-  const hold = drawerOpen || tasksOpen || giftOpen || ovenOpen || !focused || cardUp;
+  const hold = drawerOpen || tasksOpen || giftOpen || ovenOpen || !focused || cardUp || momentUp;
   useEffect(() => {
     setBonusHold(hold);
   }, [hold, setBonusHold]);
@@ -221,7 +226,7 @@ export default function GameScreen() {
   const hud = rewardsHud(game, now);
   const tutorialOn = coachMode(game) !== null;
   // the calendar opens by itself on the first open of a day: after the title card, the offline popup, any story scene and the tutorial
-  const autoGift = titleDone && !covered && !tutorialOn && hud.autoGift;
+  const autoGift = titleDone && !covered && !tutorialOn && !momentUp && hud.autoGift;
   // U1: the tasks drawer and the calendar see a snapshot that moves once a second, or at once when rewards change
   // (a claim), not on every 200 ms tick, and is only taken while one of them is open
   const sec = Math.max(Math.floor(now / 1000) * 1000, game.rewards.lastSeen);
@@ -254,12 +259,21 @@ export default function GameScreen() {
         return;
       }
       setActive(shop);
-      if (kind === 'hire' || kind === 'bid') setDrawerOpen(true);
+      // G124: a rival row the gate holds shut: the shop whose stars it needs, its upgrade list open on the star card
+      if (kind === 'hire' || kind === 'bid' || kind === 'stars') setDrawerOpen(true);
       // D547: a "Beat MegaSlice" row lands on the shop with the rival's band glowing for 2 s
       if (kind === 'win') emitRivalGlow(shop);
     },
     [setActive],
   );
+  // v5.25 (U7): the renovation moment ended: the shop's upgrade list opens on the new decor
+  const openList = useRenoUi((s) => s.openList);
+  useEffect(() => {
+    if (!openList) return;
+    setActive(openList);
+    setDrawerOpen(true);
+    useRenoUi.getState().clearOpenList();
+  }, [openList, setActive]);
   const onGift = useCallback(() => {
     haptic();
     setTasksOpen(false);
@@ -427,9 +441,10 @@ export default function GameScreen() {
         chips={<Slots items={HUD_CHIPS} />}
         topChips={<Slots items={HUD_TOP_CHIPS} />}
         scrapRing={ring}
+        lift={momentUp}
         coachLit={!!coachFlow.view && coachFlow.view.mode !== 'free' && !coachFlow.view.targets.includes('hud:goal')}
       />
-      <ShopTabs game={game} boostMult={hud.mult} onSelect={setActive} onBuild={build} />
+      <ShopTabs game={game} boostMult={hud.mult} onSelect={setActive} onBuild={build} onHeld={onGoal} />
       <View style={styles.sceneArea} onLayout={(e) => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
         {area.w > 0 && (
           <Storefront
@@ -438,7 +453,7 @@ export default function GameScreen() {
             id={id}
             width={area.w}
             height={area.h}
-            paused={covered || drawerOpen || tasksOpen || giftOpen}
+            paused={covered || drawerOpen || tasksOpen || giftOpen || !focused || momentUp}
             onTap={onShopTap}
             onStation={onStationTap}
           />
@@ -453,7 +468,7 @@ export default function GameScreen() {
         {/* v5.13: the special-order chip under the goal bar, and the golden pizza in the sky (both sit under the drawers) */}
         <OrderChip top={ORDER_VIEW.top} onShop={setActive} />
         {/* the BANNERS slot: notices over the scene, under the drawers */}
-        <Slots items={BANNERS} />
+        {!momentUp && <Slots items={BANNERS} />}
         {/* G95: drawn after the banners, so the pizza flies over a banner (a week-long attack) and stays tappable */}
         {area.w > 0 && <FloatingBonus width={area.w} height={area.h} top={bonusTop} />}
         {drawer && (
@@ -501,6 +516,7 @@ export default function GameScreen() {
                     <Text style={styles.bannerText}>{drawer.perkBanner}</Text>
                   </View>
                 )}
+                <RenoBlock game={game} id={id} teaching={!!coach} />
                 {drawer.cards.map(drawerCard)}
                 {ovenView && (
                   <StationCard
@@ -518,6 +534,7 @@ export default function GameScreen() {
                 )}
                 {/* the DRAWER_CARDS slot: city-wide cards */}
                 <Slots items={DRAWER_CARDS} />
+                <RenoBlock game={game} id={id} teaching={!!coach} part="foot" />
                 <Text style={styles.section}>{drawer.decorTitle}</Text>
                 {drawer.decor.map(drawerCard)}
                 <Text style={styles.footer}>
@@ -541,11 +558,11 @@ export default function GameScreen() {
           />
         )}
         {/* Toast floats in the open sky at the top of the scene, clear of the shop, the row and the cards. */}
-        {toast && hintsAllowed(game).toast && <Toast compact text={toast.text} top={10} />}
+        {toast && !momentUp && hintsAllowed(game).toast && <Toast compact text={toast.text} top={10} />}
       </View>
       {/* v5.20 (C1): the one tutorial highlight: a scrim with a cut-out over the HUD, the shop, the row and the drawer; under the calendar, the sheets and the cut-scenes */}
       {/* r4: the screen's layers take their zIndex from z-order.ts (HUD < coach < gift < night oven < SHEETS < offline popup < coins), so no overlay sits under the HUD or under the coach's scrim */}
-      {coachView && (
+      {coachView && !momentUp && (
         <View pointerEvents="box-none" style={styles.coachLayer}>
           <CoachOverlay {...coachView} onDone={coachDone} />
         </View>
@@ -587,7 +604,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.tomato },
   sceneArea: { flex: 1, overflow: 'hidden', backgroundColor: '#BFE0F7' },
   coachLayer: { ...StyleSheet.absoluteFill, zIndex: Z.coach },
-  reportCoachLayer: { ...StyleSheet.absoluteFill, zIndex: Z.offline },
+  reportCoachLayer: { ...StyleSheet.absoluteFill, zIndex: Z.reportCoach },
   giftLayer: { ...StyleSheet.absoluteFill, zIndex: Z.gift },
   ovenLayer: { ...StyleSheet.absoluteFill, zIndex: Z.nightOven },
   sheetsLayer: { ...StyleSheet.absoluteFill, zIndex: Z.sheets },

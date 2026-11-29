@@ -39,7 +39,7 @@ describe('the zones strip', () => {
   });
 
   it('writes trips short', () => {
-    expect([tripText(0), tripText(2.4), tripText(2.449), tripText(9.96), tripText(14.6)]).toEqual(['0s', '2.4s', '2.4s', '10s', '15s']);
+    expect([tripText(0), tripText(2.4), tripText(2.6), tripText(0.2), tripText(14.6)]).toEqual(['0s', '2s', '3s', '1s', '15s']);
   });
 });
 

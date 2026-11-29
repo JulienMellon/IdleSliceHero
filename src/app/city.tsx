@@ -11,7 +11,8 @@ import { cityOf } from '@/content/cities';
 import { CityPicker } from '@/components/franchise/city-picker';
 import { managersText } from '@/components/franchise/franchise-model';
 import { mapArtFor } from '@/components/franchise/map-art';
-import { money } from '@/engine/format';
+import { rate } from '@/engine/format';
+import { rateSpoken } from '@/components/a11y-labels';
 import * as G from '@/engine/game';
 import { useGame } from '@/store/game-store';
 import { TAP } from '@/components/tap-targets';
@@ -56,16 +57,11 @@ export default function City() {
           width={width}
           height={mapH}
           onFranchised={() => router.back()}
-          onPress={(id) => {
+          onPress={(id, lot) => {
             if (game.shops[id].built) {
               setActive(id);
               router.back();
-            } else if (
-              lotView(
-                game,
-                NEIGHBORHOODS.find((n) => n.id === id)!,
-              ).kind === 'chapter'
-            ) {
+            } else if (lot.kind === 'chapter') {
               // E1b: a lot held by a chapter opens the task list on its Story tab, where the chapter's tasks are
               router.dismissTo(LOCKED_LOT_TAP);
             } else if (build(id)) router.back();
@@ -75,7 +71,7 @@ export default function City() {
       {/* build refusals ("Nonna takes over in 110 more pizzas") show here, just under the map, so they never cover its tiles (D305) */}
       <View style={styles.listWrap}>
         <ScrollView contentContainerStyle={styles.summary}>
-          <Text style={styles.big}>{money(G.earningsPerSecond(game))}/sec</Text>
+          <Text style={styles.big}>{rate(G.earningsPerSecond(game))}</Text>
           <Text style={styles.small}>
             {built}/{NEIGHBORHOODS.length} pizzerias built · {managersText(NEIGHBORHOODS.filter((n) => game.shops[n.id].managed).length)} · tap one to visit
           </Text>
@@ -110,7 +106,7 @@ export default function City() {
               <Pressable
                 key={n.id}
                 accessibilityRole="button"
-                accessibilityLabel={`${n.name}: ${sh.managed ? `${money(G.shopEarnings(game, n.id))} a second` : 'no manager'}. Visit`}
+                accessibilityLabel={`${n.name}: ${sh.managed ? rateSpoken(rate(G.shopEarnings(game, n.id))) : 'no manager'}. Visit`}
                 testID={`city-row-${n.id}`}
                 onPress={() => {
                   setActive(n.id);
@@ -125,7 +121,7 @@ export default function City() {
                     {fit.footprints[sh.footprint].name} · {fit.ovenGrades[sh.grade].name} ovens · {sh.drivers} driver{sh.drivers === 1 ? '' : 's'}
                   </Text>
                 </View>
-                <Text style={[styles.rowEps, !sh.managed && { color: C.ink }]}>{sh.managed ? `${money(G.shopEarnings(game, n.id))}/s` : 'no manager'}</Text>
+                <Text style={[styles.rowEps, !sh.managed && { color: C.ink }]}>{sh.managed ? rate(G.shopEarnings(game, n.id)) : 'no manager'}</Text>
               </Pressable>
             );
           })}

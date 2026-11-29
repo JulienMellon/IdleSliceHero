@@ -26,9 +26,8 @@ describe('later-cycle visitors', () => {
 });
 
 describe('the story count', () => {
-  test('the completed-city goal counts against all 40 scenes', () => {
+  test('the completed-city goal counts against every scene', () => {
     expect(STORY_TOTAL).toBe(HOME_SCENES.length);
-    expect(STORY_TOTAL).toBe(40);
-    expect(storyGoal(12)).toEqual({ label: 'Story 12/40', current: 12, target: 40 });
+    expect(storyGoal(12)).toEqual({ label: `Story 12/${HOME_SCENES.length}`, current: 12, target: HOME_SCENES.length });
   });
 });

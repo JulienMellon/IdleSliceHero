@@ -6,10 +6,10 @@ export type { FootprintTier, NeighborhoodDef, OvenGrade, PerkDef, VehicleDef } f
 
 export const TUNING = {
   costGrowth: 1.15,
-  /** Levels at which a station's output doubles. */
-  milestones: [25, 50, 100] as const,
-  /** Each footprint tier above the first speeds up prep and the counter by this factor (more room to work, bigger counter). */
-  footprintBoost: 1.5,
+  /** Levels at which a station's output doubles. v5.25 (card E10, Julien 2026-11-28): one doubling, at 25 (it was 25 / 50 / 100: a kitchen's best was 2300 pies a second, now about 166). */
+  milestones: [25] as const,
+  /** Each footprint tier above the first speeds up prep and the counter by this factor (more room to work, bigger counter). v5.25 (card E10): 1.1, it was 1.5. */
+  footprintBoost: 1.1,
   /** Each footprint tier lets prep, ovens and counter level up this much further. */
   levelsPerFootprint: 25,
   offlineCapSeconds: 4 * 60 * 60,
@@ -20,8 +20,8 @@ export const TUNING = {
   speedPerLevel: 0.5,
   /** Walk-ins pay this share of the order value (seated first, at full price). */
   walkInShare: 1.0,
-  /** Pizzas added per tap when a pizzeria has no manager, and how many can be queued. */
-  tapBatch: 4,
+  /** Pizzas added per tap when a pizzeria has no manager (v5.25: one; BATCH_GROWTH adds more with prep levels), and how many can be queued. */
+  tapBatch: 1,
   tapQueueMax: 12,
   /** Round-trip blocks for a local delivery. */
   deliveryRoundTrip: 4,
@@ -35,11 +35,11 @@ export const TUNING = {
  * is no longer always the best buy (the price of level n is cost × costMult × growth^(n-1)).
  */
 export const STATIONS = {
-  prep: { name: 'Prep Cooks', speed: 0.9, cost: 5.76, growth: 1.125 },
-  ovens: { name: 'Ovens', speed: 0.7, cost: 11.7, growth: 1.171 },
-  counter: { name: 'Counter', speed: 1.1, cost: 12.4, growth: 1.152 },
-  drivers: { name: 'Drivers', cost: 6.27, growth: 1.168 },
-  tables: { name: 'Seating', speed: 0.3, cost: 6.79, growth: 1.155 },
+  prep: { name: 'Prep Cooks', speed: 0.9, cost: 12, growth: 1.084 },
+  ovens: { name: 'Ovens', speed: 0.7, cost: 22, growth: 1.08 },
+  counter: { name: 'Counter', speed: 1.1, cost: 26, growth: 1.08 },
+  drivers: { name: 'Drivers', cost: 13, growth: 1.083 },
+  tables: { name: 'Seating', speed: 0.3, cost: 14, growth: 1.082 },
 } as const;
 
 export const SHOP_POS = { x: 50, y: 36 };
@@ -51,7 +51,7 @@ export type DecorKind = 'plants' | 'flooring' | 'tables' | 'walls' | 'signage';
 export const DECOR_KINDS: DecorKind[] = ['plants', 'flooring', 'tables', 'walls', 'signage'];
 export const DECOR_BOOST = 0.04;
 /** Base cost of tiers 1–3, × the pizzeria's cost multiplier. */
-export const DECOR_TIER_COST = [150, 8_000, 400_000];
+export const DECOR_TIER_COST = [150, 3_000, 60_000];
 
 export interface DecorDef {
   name: string;
@@ -72,10 +72,11 @@ export const DECOR: Record<DecorKind, DecorDef> = {
  * Story pacing (v3.7). A launch or return plays at most one waiting story beat straight away; after that a beat
  * waits for `gapSeconds` of play since the last one ended. A finale (beat 4) also waits this long after its beat 3.
  * Scenes the player causes (a new pizzeria, the Pier 9 bid) are never held back.
+ * v5.25 (card E8): the finale wait after beat 3 is 180 s (it was 300), so the Suburbs finale follows its interlude within three minutes.
  */
 export const STORY_PACING = {
   gapSeconds: 90,
-  beat4GapSeconds: 300,
+  beat4GapSeconds: 180,
   firstHoodBeat4GapSeconds: 120,
   /** Away at least this long counts as a return. iOS also fires "active" after Control Center, a banner or the app switcher. */
   returnSeconds: 60,
@@ -94,8 +95,8 @@ export const GM_BOOST = 2;
  * within 0.3 to 0.6.
  */
 export const HEADS_OFFLINE_SHARE = 0.5;
-/** The tap batch grows by `step` pies every `every` prep levels (4 → 6 at Lv 20 …). */
-export const BATCH_GROWTH = { base: 4, every: 20, step: 2 } as const;
+/** v5.25: one pizza per tap, +`step` pies every `every` prep levels (1 → 2 at Lv 10, 3 at Lv 20 …). */
+export const BATCH_GROWTH = { base: 1, every: 10, step: 1 } as const;
 
 export const HEAD_TITLE: Record<HeadKind, string> = { prep: 'Head Prep Cook', oven: 'Head Baker', counter: 'Head Cashier' };
 /** One word for what a head runs (goal bar, sidewalk). */

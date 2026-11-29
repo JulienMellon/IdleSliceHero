@@ -8,6 +8,7 @@ Saves are stamped from T0; the layers' schedules are seeded in `x` in play secon
 from shots_lib import *  # seeded_page, settle, shot, tid, expect, expect_text, hood_save, now_ms, day_str, report, ...
 
 PLAY = 1000
+TOP_FOOTPRINT = 4  # the Flagship: the second mastery star
 # a busy managed shop: the footprint and tables give a full room for the families
 BUSY = dict(prep=30, ovens=30, counter=30, drivers=14, tables=30, grade=1, footprint=3, sold=20000,
             decor={"plants": 1, "flooring": 1, "tables": 1, "walls": 1, "signage": 1})
@@ -17,6 +18,9 @@ FIRST = ["downtown-1", "downtown-2", "downtown-3", "downtown-4", "suburbs-1", "s
 def save(hood, x=None, seen=None, cash=5e5, **kw):
     """A save in `hood` mid-game with the layers' state `x` (keyed by feature) and the scenes seen."""
     sv = hood_save(hood, cash=cash, **dict(BUSY, **kw))
+    # D493's gates: the rival waits for Suburbs at two stars and the boats for Downtown at two stars (the heads of a managed shop, plus the top footprint)
+    for gate in ("downtown", "suburbs"):
+        sv["shops"][gate] = dict(sv["shops"][gate], footprint=TOP_FOOTPRINT)
     sv.update(lastSavedAt=now_ms, playSeconds=PLAY, rewards={"giftShownDay": day_str()}, x=x or {}, scrapbookViewed=12)
     sv["seenScenes"] = list(seen if seen is not None else FIRST)
     return sv

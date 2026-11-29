@@ -266,6 +266,7 @@ const StoryRow = memo(function StoryRow({
   spoken,
   go,
   shop,
+  gate,
   next,
   onGo,
 }: Omit<StoryTask, 'key'> & { onGo?: (kind: StoryGo, shop: NeighborhoodId) => void }) {
@@ -284,6 +285,11 @@ const StoryRow = memo(function StoryRow({
         <Text style={[styles.storyTaskLabel, done && styles.storyTaskDone]} numberOfLines={2}>
           {label}
         </Text>
+        {gate !== '' && (
+          <Text style={styles.gateLine} testID="story-gate">
+            {gate}
+          </Text>
+        )}
         {bar && (
           <View style={styles.barTrack}>
             <View style={[styles.barFill, { width: `${Math.round(pct * 100)}%` }, done && { backgroundColor: C.basil }]} />
@@ -544,6 +550,7 @@ export const TasksDrawer = memo(function TasksDrawer({
                       spoken={task.spoken}
                       go={task.go}
                       shop={task.shop}
+                      gate={task.gate}
                       next={task.next}
                       onGo={onGo}
                     />
@@ -984,6 +991,7 @@ const styles = StyleSheet.create({
   },
   storyTaskBody: { flex: 1, gap: 4 },
   nextTag: { fontFamily: F.bold, fontSize: 10, letterSpacing: 0.4, color: C.basil, textTransform: 'uppercase' },
+  gateLine: { fontFamily: F.semi, fontSize: 12, color: C.tomato },
   storyTaskLabel: { fontFamily: F.bold, fontSize: 15, color: C.ink },
   storyTaskDone: { color: C.inkSoft },
   tickBox: {

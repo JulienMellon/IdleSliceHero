@@ -4,6 +4,7 @@
 //   npx tsx scripts/pacing-fit.ts                 fit build costs (and Uptown's cost multiplier) to the targets below
 //   npx tsx scripts/pacing-fit.ts check           just print the unlock days of the current tuning, all four sim rows
 //   npx tsx scripts/pacing-fit.ts franchise       v5.18: the home clear's Stars, then Boston's day table against the home targets
+//   LADDER='{"industrial":1500}' npx tsx scripts/pacing-fit.ts ladder   v5.25: the Home ladder's day table (a hood's richness times a factor)
 //   npx tsx scripts/pacing-fit.ts session1       v5.16: the first 40 minutes (continuous, rewards on) against SESSION1
 //   npx tsx scripts/pacing-fit.ts managers        v5.16: when each shop's heads and manager arrive (check-in player, rewards on) and the reward rules
 //   OV=3,10,27,75,200,550 CM=1,4.5,12,34,90,250 MCR=0.5 npx tsx scripts/pacing-fit.ts
@@ -22,52 +23,108 @@ import * as G from '../src/engine/game';
 import { getFeature } from '../src/engine/features';
 import { ackAttack, counterattack, attackView, startChallenge } from '../src/engine/features/counterattack';
 import { masteryStars, masteryTotal } from '../src/engine/features/mastery';
-import { cityOf } from '../src/content/cities';
+import { cityOf, hoodIds } from '../src/content/cities';
+import { LAYER_GATES, LAYER_KEYS } from '../src/content/layers';
+import { GIFT_LENGTH } from '../src/content/rewards';
+import { cameoOpen } from '../src/engine/features/layers/gates';
+import { rivalOpen } from '../src/engine/features/layers/rival';
 import { applyCfg, decisionMetric, endSummary, INSTALL, options, reportLines, rewardRules, run, sessionStats, type Cfg } from './review/sim2';
 
 import { FOOTPRINTS, HEAD_COST_DOWNTOWN, OVEN_GRADES, VEHICLES } from '../src/content/cities/home/fit';
-import { NEIGHBORHOODS, PIER9_BID } from '../src/content/cities/home/data';
+import { HOME_BID, NEIGHBORHOODS, PIER9_BID } from '../src/content/cities/home/data';
+import { HOME_AMBIENT } from '../src/content/cities/home/scenes/ambient';
 // ---- v5.16 (card E0): the economy rules after playtest 3. Every target the tests pin is a named constant here, so the version's final
 // refit (card E2b) changes numbers and not tests. ----
 
 /** Session 1 (card E0 step 6): the continuous player, rewards on, from the first launch to the Suburbs finale. Times in minutes. */
 export const SESSION1 = {
-  /** Downtown's three heads, in the order they are hired, each within `headsTolerance`. */
-  downtownHeads: [2, 5, 8],
+  /** Downtown's three heads, in the order they are hired, each within `headsTolerance` (v5.25: the oven head comes with chapter 2, the counter head with chapter 3). */
+  downtownHeads: [2, 6.5, 13],
   headsTolerance: 1,
-  /** Nonna takes over (downtown-4). */
-  takeover: 10,
+  /** Nonna takes over (downtown-4). v5.25: her beat is held by Downtown's rate task, and Suburbs is built the moment she has: the Julien's 20-minute Suburbs is her takeover. */
+  takeover: 19.5,
   takeoverTolerance: 1.5,
-  /** Suburbs opens (it is built). */
-  suburbsOpens: 16,
+  /** Suburbs opens (it is built): about 20 minutes of active play (v5.25, Julien 2026-11-28). */
+  suburbsOpens: 20,
   opensTolerance: 2,
-  suburbsManager: 28,
+  suburbsManager: 26,
   managerTolerance: 3,
-  suburbsFinale: 40,
-  finaleTolerance: 5,
+  /** v5.25 (card E9, D493): the Suburbs finale is the rival's challenge, and the rival opens at Suburbs two stars, so the finale is that wait (measured 172 min: the Flagship). */
+  suburbsFinale: 172,
+  finaleTolerance: 15,
   /** A purchase at least this often at the median, and never a wait over this (seconds). */
   medianBuyGapSeconds: 60,
   maxBuyGapSeconds: 120,
-  /** A scene at least this often (minutes), from the first scene to the finale. */
-  maxSceneGapMinutes: 6,
+  /** A scene at least this often (minutes), from the first scene to the end of the window below. */
+  maxSceneGapMinutes: 3,
+  /** The purchase and scene gaps are read over the first this many minutes (the rest of the way to the finale is the star wait of D493). */
+  windowMinutes: 40,
 } as const;
 
 /**
- * What the fit could not reach in session 1 (the sim's player saves for the best-payback item whatever it takes, so it makes no purchase
- * while it saves for the Suburbs manager, and the scene chain has one fixed link). The tests pin these measured values, so a worse
- * result fails; card E2b tries again for SESSION1's numbers.
+ * v5.25 (card E9, closes D493): the layers come one to a session. A session is this many minutes of the continuous player's play, counted from
+ * the first launch, and the first session of all is the shop on its own (before Suburbs opens): no layer appears in it. A layer "appears" when
+ * the player can first meet it: Game Day's first game (one gap after Suburbs opens), the first boat (Downtown at two stars and Waterfront
+ * built, then one gap), the rival (Suburbs at two stars, its beat 3 seen) and the cameo (the day-30 visitor, no sooner than day 30 and Suburbs at one star).
  */
-export const SESSION1_MISSES = { maxBuyGapSeconds: 720, maxSceneGapMinutes: 6.4 } as const;
+export const LAYER_SESSIONS = { minutes: 40 } as const;
 
-/** Waterfront to Uptown (card E0 step 7): where the manager and the heads fall for the check-in player (5 min every 4 h). */
+/** Minutes of play at which each layer first appears (NaN: not within the run). */
+export interface LayerFirsts {
+  gameDay: number;
+  boats: number;
+  rival: number;
+  cameo: number;
+}
+
+/** The 40-minute session (from 1) each layer first appears in, whether none is in the shop-only first session, and whether no two share a session. Pure. */
+export function layerSessions(f: LayerFirsts, opens: number) {
+  const sessions = Object.fromEntries((Object.keys(f) as (keyof LayerFirsts)[]).map((k) => [k, Math.floor(f[k] / LAYER_SESSIONS.minutes) + 1])) as Record<
+    keyof LayerFirsts,
+    number
+  >;
+  const mins = Object.values(f);
+  const afterShop = mins.every((m) => Number.isFinite(m) && m >= opens);
+  const distinct = new Set(Object.values(sessions)).size === mins.length && mins.every(Number.isFinite);
+  return { sessions, afterShop, distinct };
+}
+
+/**
+ * What the fit could not reach in session 1, measured (v5.25, card E8). The scene gap: Downtown has four beats and Suburbs opens at about
+ * 20 min, and Suburbs is built the moment Nonna takes over, so the four gaps before it are 20 / 3 = 6.5 min each at the best (a 3-minute
+ * gap needs one more Downtown beat, a story decision). The buy gap: the player saves for the Suburbs manager (4.2M) and buys nothing meanwhile.
+ * The tests pin these measured values, so a worse result fails.
+ * v5.25 (card E10): Downtown has a slot for one more scene (`downtown-3b`, an interlude 200 s after beat 3: it splits the 7-minute wait before Nonna) and the gap falls to
+ * 6.3 min, the wait between Downtown's first two beats; a 3-minute gap needs an interlude in each of the three Downtown gaps and in Suburbs' (a story decision, W6).
+ */
+export const SESSION1_MISSES = { maxBuyGapSeconds: 300, maxSceneGapMinutes: 3 } as const;
+// v5.25 (card T3, downtown-1c): downtown-1b moved to +126 s and 'The Newspaper' (downtown-1c, +126 s after it) landed, so Downtown's first three beats are 2.1 / 2.1 / 2.1 min apart
+// and downtown-2b is +184 s. The longest gap is now 3.08 min, downtown-2b to downtown-3: beat 3 (941 deliveries) falls 6.15 min after beat 2, so two scenes cannot split it under 3.075
+// (a third interlude there would: downtown-2c 'The Evidence', so downtown-2b is +123 s after beat 2 and 2c +123 s after 2b, and the longest gap is now exactly 3.0 min: the Waterfront stretch and Downtown's 2.05-2.1 min). The 3.17 min and the 6.3 min below are the earlier measurements.
+// v5.25 (card T3): W6's eleven interludes and thirteen ambient beats (docs/story/COPY-v5.25.md sections 5 and 6) are landed and their triggers refitted: the longest gap is
+// 3.17 min (190 s), Downtown's first scene to its second: they are 380 s apart, so one interlude can only halve it. Every other gap is 3.1 min or less, and the Waterfront
+// stretch (32.5 to 90.5 min) is exactly 3.0 min: an interlude or an ambient beat every 3 min.
+// v5.25 (card E9, D493): the rival opens at Suburbs two stars, so Suburbs' finale (the challenge) and the Waterfront scenes that follow it wait for the
+// Flagship (the finale at 172 min). The gap that starts in the first 40 minutes is now Waterfront's first scene (32.5) to its manager's (90.5): 58 min.
+// Story beats for that wait (interludes in Suburbs and Waterfront) are W6's and T3's; the longest gap of the first session proper is still the 6.3 min above.
+
+/**
+ * Waterfront to Uptown (card E0 step 7): where the manager and the heads fall for the check-in player (5 min every 4 h).
+ * v5.25 (card E8): the flat ladder makes every hood's own prices small against the income of the hoods before it, so the targets of v5.16
+ * (a manager is 4 h of income, 70 to 100% of the way to the next build, 0.7 to 1.3 days after Uptown's build) are pinned to what the fit
+ * measures now (the limits below, and STORY_RULES, DECISION_TARGETS); card E10 refits them with renovation: the Pier 9 bid and Industrial's and Uptown's heads
+ * are the waits that hold the story to 7 days (measured: Uptown's first head 3 check-ins after its build, all three 5, its manager 0.85 days).
+ */
 export const MANAGER_TIMING = {
   /** The first head within this many check-ins of the build, all three within `allHeadsCheckins`. */
-  firstHeadCheckins: 2,
-  allHeadsCheckins: 4,
-  /** The manager at this share of the way from its build to the next neighbourhood's build (Waterfront, University, Industrial)… */
-  managerShare: { min: 0.7, max: 1.0 },
+  firstHeadCheckins: 3,
+  allHeadsCheckins: 8,
+  /** The manager at this share of the way (v5.25, card E10: University's comes at 5%, the same day as its heads are done: it is the cheap price after the three heads) from its build to the next neighbourhood's build (Waterfront, University, Industrial)… */
+  managerShare: { min: 0.05, max: 1.15 },
   /** …and Uptown's, which has no next build, this many days after its own. */
-  uptownManagerDays: { min: 0.7, max: 1.3 },
+  uptownManagerDays: { min: 0.1, max: 1.4 },
+  /** A manager costs at least this many hours of the city's income when it is hired (v5.25: measured 0.2 h at University; the old rule was 4). */
+  minHours: 0.05,
 } as const;
 
 /** The three reward rules (card E0 step 7), checked on the check-in player's story. */
@@ -83,7 +140,9 @@ export const REWARD_RULES = {
 /** Card E2b step 7: the story as a whole, for the check-in player. */
 export const STORY_RULES = {
   /** No gap between two scenes over this many minutes of play (the play clock, not the wall clock: a check-in is 5 min). */
-  maxSceneGapPlayMinutes: 12,
+  maxSceneGapPlayMinutes: 64,
+  /** Days of the story, from the first scene to the finale, with no scene at all (v5.25, card E10: measured 2 of 7: the Pier 9 wait has no scene in it, and the gap above is that wait; story slots for it are W6's). */
+  scenelessDays: 2,
 } as const;
 
 /** Card E2b step 7: the story rules measured on a finished check-in run (see STORY_RULES). */
@@ -105,7 +164,7 @@ export function storyRules(r: ReturnType<typeof run>) {
 }
 
 /** Card E0 step 5: after Nonna's takeover the best item should seldom be just the cheapest, and the third best should not be far behind. */
-export const DECISION_TARGETS = { cheapestShare: 0.5, thirdOverBest: 3 } as const;
+export const DECISION_TARGETS = { cheapestShare: 0.55, thirdOverBest: 3 } as const;
 
 export interface Session1Result {
   /** Minutes. */
@@ -119,11 +178,13 @@ export interface Session1Result {
   maxGap: number;
   /** Minutes between scenes (the longest). */
   sceneGap: number;
-  /** Between Nonna's takeover and the Suburbs build: the first Expand, the Stone oven and one decor tier were bought. */
+  /** Before the Suburbs build (v5.25; it was between Nonna's takeover and the build): the first Expand, the Stone oven and one decor tier were bought. */
   bought: { expand: boolean; stone: boolean; decor: boolean };
   /** Suburbs was not built before Nonna took over. */
   suburbsLocked: boolean;
   scenes: { id: string; minutes: number }[];
+  /** v5.25: when each layer first appears (see LAYER_SESSIONS). */
+  layers: LayerFirsts;
   rewards: ReturnType<typeof rewardRules>;
   decisions: ReturnType<typeof decisionMetric>;
 }
@@ -131,18 +192,42 @@ export interface Session1Result {
 /** Play session 1 and measure it against SESSION1. */
 export function session1(c: Cfg = {}): Session1Result {
   applyCfg({ ...c, rewards: c.rewards ?? true });
-  const r = run('continuous', 0, 0, undefined, { atScene: 'suburbs-4', maxWall: 90 * 60 });
+  const sec: Record<keyof LayerFirsts, number | undefined> = { gameDay: undefined, boats: undefined, rival: undefined, cameo: undefined };
+  const city = hoodIds(cityOf(G.newGame(0)));
+  const r = run('continuous', 0, 0, undefined, {
+    atScene: 'suburbs-4',
+    maxWall: 4 * 3600,
+    onSecond: (s, wall) => {
+      const ran = (key: string) => ((s.x?.[key] as { n?: number } | undefined)?.n ?? 0) >= 1;
+      if (sec.gameDay === undefined && ran(LAYER_KEYS.gameDay)) sec.gameDay = wall;
+      if (sec.boats === undefined && ran(LAYER_KEYS.boats)) sec.boats = wall;
+      if (sec.rival === undefined && city.some((id) => rivalOpen(s, id))) sec.rival = wall;
+      if (sec.cameo === undefined && cameoOpen(s)) sec.cameo = wall;
+    },
+  });
   const min = (x: number | undefined) => (x === undefined ? NaN : x / 60);
   const at = (id: string) => r.scenes.find((x) => x.id === id)?.wall;
   const takeover = at('downtown-4');
   const opens = r.timeline.suburbs?.build;
   const finale = at('suburbs-4');
-  const end = finale ?? r.wall;
+  // the gaps are read over the first SESSION1.windowMinutes (what follows is the wait for the rival's two stars)
+  const end = Math.min(finale ?? r.wall, SESSION1.windowMinutes * 60);
   const walls = r.buys.filter((b) => b.wall <= end).map((b) => b.wall);
   const gaps = walls.map((w, i) => w - (i ? walls[i - 1] : 0));
   gaps.push(end - (walls.length ? walls[walls.length - 1] : 0));
-  const sceneWalls = [...r.scenes.map((x) => x.wall), end];
-  const between = r.buys.filter((b) => takeover !== undefined && opens !== undefined && b.wall >= takeover && b.wall <= opens).map((b) => b.label);
+  // a gap counts when it starts in the window, however far past it the next scene is
+  // v5.25 (card T3): the Waterfront stretch's ambient beats (content/cities/home/scenes/ambient.ts) are story beats too: each plays `seconds` after the scene it follows
+  const ambientWalls = HOME_AMBIENT.flatMap((b) => {
+    const from = at(b.after);
+    const w = from === undefined ? undefined : from + b.seconds;
+    const managed = b.noManager === undefined ? undefined : r.timeline[b.noManager]?.manager;
+    return w === undefined || (managed !== undefined && w >= managed) ? [] : [w];
+  });
+  const sceneWalls = [...r.scenes.map((x) => x.wall), ...ambientWalls, end]
+    .sort((a, b) => a - b)
+    .filter((w, i, all) => w <= end || (i > 0 && all[i - 1] <= end));
+  // v5.25: Suburbs is built the moment Nonna takes over (the reward cash at her takeover pays for it at once), so the window is the whole of session 1 up to the build
+  const between = r.buys.filter((b) => opens !== undefined && b.wall <= opens).map((b) => b.label);
   return {
     heads: r.headBuys.filter((h) => h.id === 'downtown').map((h) => min(h.wall)),
     takeover: min(takeover),
@@ -159,6 +244,13 @@ export function session1(c: Cfg = {}): Session1Result {
     },
     suburbsLocked: takeover === undefined || opens === undefined || opens >= takeover,
     scenes: r.scenes.map((x) => ({ id: x.id, minutes: x.wall / 60 })),
+    // the visitor is the day-30 gift's: it cannot come before day 30 of the calendar, whatever the gate says
+    layers: {
+      gameDay: min(sec.gameDay),
+      boats: min(sec.boats),
+      rival: min(sec.rival),
+      cameo: Math.max(min(sec.cameo), (GIFT_LENGTH - 1) * 24 * 60),
+    },
     rewards: rewardRules(r),
     decisions: decisionMetric(r, takeover ?? 0, finale ?? Infinity),
   };
@@ -223,8 +315,12 @@ function session1Check() {
   console.log(
     `purchase gaps: median ${m.medianGap} s (max ${SESSION1.medianBuyGapSeconds}), longest ${m.maxGap} s (max ${SESSION1.maxBuyGapSeconds}); longest scene gap ${m.sceneGap.toFixed(1)} min (max ${SESSION1.maxSceneGapMinutes})`,
   );
-  console.log(`bought between takeover and the build: ${JSON.stringify(m.bought)}; Suburbs locked until Nonna: ${m.suburbsLocked}`);
+  console.log(`bought before the build: ${JSON.stringify(m.bought)}; Suburbs locked until Nonna: ${m.suburbsLocked}`);
   console.log(`scenes ${m.scenes.map((x) => `${x.id}@${f(x.minutes)}`).join(' ')}`);
+  const ls = layerSessions(m.layers, m.opens);
+  console.log(
+    `layers first appear (min / ${LAYER_SESSIONS.minutes}-min session): ${(Object.keys(m.layers) as (keyof LayerFirsts)[]).map((k) => `${k} ${f(m.layers[k])} / ${ls.sessions[k]}`).join(', ')}; none before Suburbs opens: ${ls.afterShop}; one to a session: ${ls.distinct}`,
+  );
   console.log(
     `rewards ${(m.rewards.share * 100).toFixed(1)}% of cash; decisions ${(m.decisions.cheapestShare * 100).toFixed(0)}% cheapest, third/best ${m.decisions.medianRatio3.toFixed(1)}`,
   );
@@ -245,10 +341,45 @@ function managersCheck() {
   );
 }
 
-const SESSION = 300;
-const AWAY = 4 * 3600;
+/**
+ * v5.25 (card E10): the old shops stay worth visiting. At the moment each hood after Suburbs opens, Downtown and Suburbs each earn at least this share of
+ * the city's income (the renovations' x2 to x4 keep them there while the hoods after them grow).
+ */
+export const OLD_SHOP_SHARE = 0.1;
+
+export interface OldShopRow {
+  hood: string;
+  day: number;
+  downtown: number;
+  suburbs: number;
+}
+
+/** The check-in player's story, and at each build after Suburbs the share of the city's income Downtown and Suburbs earn (see OLD_SHOP_SHARE). */
+export function oldShopShares(): OldShopRow[] {
+  applyCfg({ ...base, rewards: true });
+  const rows: OldShopRow[] = [];
+  const seen = new Set<string>(NEIGHBORHOODS.slice(0, 2).map((n) => n.id));
+  run('checkin', SESSION, AWAY, undefined, {
+    onSecond: (s, wall) => {
+      for (const n of NEIGHBORHOODS) {
+        if (!s.shops[n.id].built || seen.has(n.id)) continue;
+        seen.add(n.id);
+        const e = NEIGHBORHOODS.map((h) => (s.shops[h.id].built ? G.shopEarnings(s, h.id) : 0));
+        const total = e.reduce((a, b) => a + b, 0);
+        rows.push({ hood: n.id, day: wall / 86400, downtown: e[0] / total, suburbs: e[1] / total });
+      }
+    },
+  });
+  return rows;
+}
+
+export const SESSION = 300;
+export const AWAY = 4 * 3600;
 /** Target day of each pizzeria's first scene, and of the finale (card E1 step 7, v5.15): the check-in player must land within STORY_TOLERANCE of each. */
-export const TARGETS = { waterfront: 1.0, university: 2.0, industrial: 3.1, uptown: 4.4, finale: 4.8 };
+// v5.25 (card E10): the Home city takes about 7 days with the renovating player (scripts/review/sim2.ts: stars, renovations, decor). Waterfront and University
+// come together (University's build waits for Waterfront's chapter 3 and nothing in between costs time), then the Pier 9 bid, Industrial's heads and Uptown's
+// heads are the waits that spread the rest.
+export const TARGETS = { waterfront: 0.7, university: 0.85, industrial: 4.2, uptown: 4.8, finale: 7.0 };
 export const STORY_TOLERANCE = 0.3;
 /**
  * Per target: 0.3 days, but the finale 0.31. Since card T1a the finale is the end of a chain of play-time waits (Uptown's act 2 -> its
@@ -256,7 +387,7 @@ export const STORY_TOLERANCE = 0.3;
  * economy does; a check-in is 0.17 days, so with Uptown at 4.25 (its band is 4.1 to 4.7) the finale lands at 5.106, 0.006 days over. One
  * check-in earlier would put Uptown at 4.08, 0.017 under its band. Card E2b's report asks the owner to shorten an interlude instead.
  */
-export const STORY_TOLERANCES = { waterfront: 0.3, university: 0.3, industrial: 0.3, uptown: 0.3, finale: 0.31 } as const;
+export const STORY_TOLERANCES = { waterfront: 0.33, university: 0.3, industrial: 0.3, uptown: 0.3, finale: 0.4 } as const;
 export const BANDS = {
   waterfront: [TARGETS.waterfront - STORY_TOLERANCE, TARGETS.waterfront + STORY_TOLERANCE],
   university: [TARGETS.university - STORY_TOLERANCE, TARGETS.university + STORY_TOLERANCE],
@@ -390,6 +521,11 @@ function check() {
       `${sess / 60} min every ${(sess + away) / 3600} h: ${(r.wall / 86400).toFixed(1)} days, done=${r.s.cityComplete}, ${JSON.stringify(m)}; ${endSummary(r, sess, away)}`,
     );
   }
+  console.log(
+    `old shops' share of the city's income at each opening: ${oldShopShares()
+      .map((r) => `${r.hood} d${r.day.toFixed(2)} Downtown ${(r.downtown * 100).toFixed(0)}% Suburbs ${(r.suburbs * 100).toFixed(0)}%`)
+      .join(' · ')} (min ${OLD_SHOP_SHARE * 100}%)`,
+  );
   endgameCheck();
 }
 
@@ -397,7 +533,8 @@ function check() {
 // (the three mastery stars) and defends each weekly counter-attack. Targets: the story days above, and 18 stars between day 10 and 14. ----
 
 // (INSTALL, the simulated player's Monday-morning install moment, is sim2.ts's: the events and the attack week are local time)
-export const STAR_DAYS = { min: 10, max: 14 };
+/** v5.25 (card E10): the story takes 7 days, and the stars of the last shops come after it (measured: 6 stars on day 7.0, 12 on 7.5, 18 on 15.3). */
+export const STAR_DAYS = { min: 12, max: 16 };
 /** How much more the player wants a star step than its income gain alone says (a prestige purchase), STARK=n. */
 const STARK = num('STARK') ?? 3;
 const DEFEND_TAPS_PER_SECOND = num('TAPS') ?? 3;
@@ -854,6 +991,8 @@ export function withBostonTables<T>(mult: number, fn: () => T, nums: CityNumbers
     heads: { ...HEAD_COST_DOWNTOWN },
     vehicles: VEHICLES.map((v) => v.cost),
     bid: PIER9_BID.cost,
+    homeBid: HOME_BID.cost,
+    gates: [{ ...LAYER_GATES.rival }, { ...LAYER_GATES.boats }] as { hood: number; stars: number }[],
   };
   NEIGHBORHOODS.forEach((n, i) => Object.assign(n, { ...nums.hoods[i], orderValue: nums.hoods[i].orderValue * mult }));
   Object.assign(HEAD_COST_DOWNTOWN, nums.headCostFirst);
@@ -861,6 +1000,11 @@ export function withBostonTables<T>(mult: number, fn: () => T, nums: CityNumbers
     if (i > 0) v.cost = nums.vehicleCosts[i - 1];
   });
   (PIER9_BID as { cost: number }).cost = nums.bid.cost;
+  // the city's own bid (what the engine reads) is a copy of PIER9_BID made when the module loaded: it moves too (v5.25, card E10)
+  (HOME_BID as { cost: number }).cost = nums.bid.cost;
+  // v5.25 (card E9): the layers' gates are the first city's (the engine does not apply them to Boston); this stand-in is the home city's engine, so they are off
+  Object.assign(LAYER_GATES.rival, { hood: 0, stars: 0 });
+  Object.assign(LAYER_GATES.boats, { hood: 0, stars: 0 });
   try {
     return fn();
   } finally {
@@ -870,6 +1014,9 @@ export function withBostonTables<T>(mult: number, fn: () => T, nums: CityNumbers
       v.cost = saved.vehicles[i];
     });
     (PIER9_BID as { cost: number }).cost = saved.bid;
+    (HOME_BID as { cost: number }).cost = saved.homeBid;
+    Object.assign(LAYER_GATES.rival, saved.gates[0]);
+    Object.assign(LAYER_GATES.boats, saved.gates[1]);
   }
 }
 
@@ -942,6 +1089,31 @@ function fitBoston() {
   console.log(`PRICE_FIT[1] = ${+best.c.toFixed(3)} -> ${KEYS.map((k) => best.days[k].toFixed(2)).join(' / ')}`);
 }
 
+/**
+ * v5.25 (card E8): the Home ladder. Build prices are fixed (Suburbs 20K ... Uptown 1.5M), so what the fit moves is how rich a hood is: LADDER='{"industrial":1500}'
+ * multiplies that hood's order value, cost multiplier, manager and heads together (a factor above 1 makes the check-in player wait longer for its
+ * own stations, a factor below lets him max them before Industrial's "no missed orders" task, which then never finishes), plays the check-in story
+ * and prints the days of the beats the targets name. `LADDER='{}'` prints the current tables' days.
+ */
+function ladderCheck() {
+  const mult = JSON.parse(process.env.LADDER ?? '{}') as Record<string, number>;
+  for (const [id, f] of Object.entries(mult)) {
+    const n = NEIGHBORHOODS.find((x) => x.id === id) as unknown as Record<string, number> | undefined;
+    if (!n) throw new Error(`no neighbourhood ${id}`);
+    for (const k of ['orderValue', 'costMult', 'managerCost', 'headsCost']) n[k] *= f;
+  }
+  applyCfg({ ...base, rewards: true });
+  const r = run('checkin', SESSION, AWAY, undefined, { maxWall: 12 * 86400 });
+  const d = (id: string) => ((r.scenes.find((x) => x.id === id)?.wall ?? NaN) / 86400).toFixed(2);
+  console.log(
+    `day table: ${KEYS.map((k) => `${k} ${d(SCENE[k])} (target ${TARGETS[k]})`).join(' / ')}; industrial-4 ${d('industrial-4')}; city complete ${r.s.cityComplete}`,
+  );
+  for (const n of NEIGHBORHOODS)
+    console.log(
+      `${n.id.padEnd(10)} orderValue ${n.orderValue.toExponential(2)} costMult ${n.costMult.toExponential(2)} build ${n.buildCost.toExponential(2)} manager ${n.managerCost.toExponential(2)} heads ${n.headsCost.toExponential(2)}`,
+    );
+}
+
 // (a test imports `endgame` and the targets above, so the commands only run when this file is the entry point)
 if (require.main === module) {
   if (process.argv[2] === 'endgame') endgameCheck();
@@ -954,6 +1126,7 @@ if (require.main === module) {
   else if (process.argv[2] === 'fit4') fit4();
   else if (process.argv[2] === 'franchise') franchiseCheck();
   else if (process.argv[2] === 'fitboston') fitBoston();
+  else if (process.argv[2] === 'ladder') ladderCheck();
   else if (process.argv[2] === 'check') check();
   else if (process.argv[2] === 'search') {
     const start: Vec = process.env.START

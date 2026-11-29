@@ -6,6 +6,7 @@ import { isMirrored } from '../../../content/shop-layout';
 import { NEIGHBORHOODS } from '../../../content/cities/home/data';
 import { RIVAL_SHOP, rivalRect } from '../../layers/rival/rival-model';
 import { layout } from '../layout';
+import { popPlace, popWidth } from '../stations';
 import { toDrawSpace } from '../layout-space';
 import { SCENE_H, drawFrame, drawShift, sceneFrame, sceneToScreen, sceneView } from '../projection';
 import { FOOT_SAFE, WIDE_MIN_SCALE, fasciaSignBox, overlaySpan, rivalPlace, roomSpan, slideInto, visibleSpan, wideFit, VIEW_MARGIN } from '../viewport';
@@ -139,5 +140,24 @@ describe('wide shops fit the screen or scroll (D519)', () => {
     expect(slight.scrolls).toBe(false);
     expect(wideFit({ x0: 0, x1: 453 }, 393)).toEqual({ scale: WIDE_MIN_SCALE, scrolls: true });
     expect(wideFit({ x0: 0, x1: 570 }, 393).scale).toBe(WIDE_MIN_SCALE);
+  });
+});
+
+describe('a cash pop stays on the screen of a scrolled wide shop (D597)', () => {
+  test('clamped to the visible span, a pop at the right edge is whole at every scroll position; clamped to the drawing it was cut off', () => {
+    const w = popWidth('×104 · +$84K');
+    let cutOffBefore = 0;
+    for (let x = 0; x <= view.maxScroll; x += 20) {
+      const span = visibleSpan(true, x, W, view.fit, shift, bounds);
+      // a head just past the right edge of the screen (its pop rides left of it, but only 10 pt)
+      const head = span.x1 + 30;
+      const opts = { walkin: false, rideAlong: true, k: 0 };
+      const r = popPlace([head, 120], w, { ...opts, sceneW: span.x1, x0: span.x0 }).rect;
+      expect(sceneToScreen(r.x1 + shift, x, view.fit)).toBeLessThanOrEqual(W - VIEW_MARGIN + 1);
+      expect(sceneToScreen(r.x0 + shift, x, view.fit)).toBeGreaterThanOrEqual(VIEW_MARGIN - 1);
+      const old = popPlace([head, 120], w, { ...opts, sceneW: bounds.x1, x0: bounds.x0 }).rect;
+      if (sceneToScreen(old.x1 + shift, x, view.fit) > W) cutOffBefore++;
+    }
+    expect(cutOffBefore).toBeGreaterThan(0);
   });
 });

@@ -133,12 +133,23 @@
 - franchiseGain(g: GameState): FranchiseGain — src/engine/features/franchise.ts:77 — What the player would get, for the confirm sheet: `franchise` gives exactly this (the test pins it).
 - KEPT_FIELDS — src/engine/features/franchise.ts:94 — GameState fields a franchise keeps as they are: what the player earned or paid for, and the lifetim…
 - RESET_FIELDS — src/engine/features/franchise.ts:108 — GameState fields a franchise starts over (the new city's own values).
-- SET_FIELDS — src/engine/features/franchise.ts:120 — GameState fields a franchise sets itself: the version, the new city, the save time, and the feature…
-- KEPT_FEATURES — src/engine/features/franchise.ts:123 — Feature slices (GameState.x keys) a franchise keeps: mastery stars already paid, recipe cards owned…
-- RESET_FEATURES — src/engine/features/franchise.ts:126 — Feature slices a franchise starts over: the weekly counter-attack, the shops' service, the heads' p…
-- franchise(g: GameState, now: number): GameState — src/engine/features/franchise.ts:144 — Sell the current city and start the next, for the Stars its earnings pay.
-- franchiseFeature: Feature<FranchiseState> — src/engine/features/franchise.ts:177
+- SET_FIELDS — src/engine/features/franchise.ts:121 — GameState fields a franchise sets itself: the version, the new city, the save time, and the feature…
+- KEPT_FEATURES — src/engine/features/franchise.ts:124 — Feature slices (GameState.x keys) a franchise keeps: mastery stars already paid, recipe cards owned…
+- RESET_FEATURES — src/engine/features/franchise.ts:127 — Feature slices a franchise starts over: the weekly counter-attack, the shops' service, the heads' p…
+- franchise(g: GameState, now: number): GameState — src/engine/features/franchise.ts:146 — Sell the current city and start the next, for the Stars its earnings pay.
+- franchiseFeature: Feature<FranchiseState> — src/engine/features/franchise.ts:179
 - types: FranchiseState, FranchiseGain
+
+## src/engine/features/free-gift.ts
+- KEY — src/engine/features/free-gift.ts:11
+- freeGiftReady(g: GameState, now: number): boolean — src/engine/features/free-gift.ts:38 — A free gift is waiting in the shop at `now`.
+- freeGiftIn(g: GameState, now: number): number — src/engine/features/free-gift.ts:44 — Seconds until the next gift is ready, 0 when one is waiting (the first one counts play seconds, the…
+- freeGiftCash(g: GameState): number — src/engine/features/free-gift.ts:51 — The cash the gift would pay now: 5 minutes of the shop's income, whole dollars, at least $1.
+- freeGiftCount(g: GameState): number — src/engine/features/free-gift.ts:54 — Gifts claimed so far (the one just claimed included once it is paid).
+- freeGiftDiamonds(g: GameState): number — src/engine/features/free-gift.ts:57 — Diamonds the next claim holds: 10 on every third claim, else 0.
+- claimFreeGift(g: GameState, now: number): ClaimFreeGiftResult — src/engine/features/free-gift.ts:60 — Claim the waiting gift at `now`.
+- freeGiftFeature: Feature<FreeGiftState> — src/engine/features/free-gift.ts:84
+- types: FreeGiftState, FreeGiftClaimedEvent, ClaimFreeGiftResult
 
 ## src/engine/features/heads.ts
 - KEY — src/engine/features/heads.ts:16
@@ -161,37 +172,47 @@
 - types: HeadPick, HeadsState, BarkAsk, BarkMem, Bark
 
 ## src/engine/features/index.ts
-- Feature (re-export) — src/engine/features/index.ts:19
-- FEATURES (re-export) — src/engine/features/index.ts:20
-- getFeature<S>(g: GameState, f: Feature<S>): S — src/engine/features/index.ts:27 — A feature's state.
-- setFeature<S>(g: GameState, f: Feature<S>, s: S): GameState — src/engine/features/index.ts:32 — A copy of `g` with the feature's state replaced.
-- withFeatures<T>(list: Feature<any>[], fn: () => T): T — src/engine/features/index.ts:37 — Test helper: run `fn` with `list` as the registry, then put the real one back (even if `fn` throws).
+- Feature (re-export) — src/engine/features/index.ts:21
+- FEATURES (re-export) — src/engine/features/index.ts:22
+- getFeature<S>(g: GameState, f: Feature<S>): S — src/engine/features/index.ts:45 — A feature's state.
+- setFeature<S>(g: GameState, f: Feature<S>, s: S): GameState — src/engine/features/index.ts:50 — A copy of `g` with the feature's state replaced.
+- withFeatures<T>(list: Feature<any>[], fn: () => T): T — src/engine/features/index.ts:55 — Test helper: run `fn` with `list` as the registry, then put the real one back (even if `fn` throws).
 
 ## src/engine/features/layers/boats.ts
-- pier9AuctionMult(g: GameState): number — src/engine/features/layers/boats.ts:52 — The Pier 9 price multiplier right now (1 while the bid is not open).
-- rackTier(g: GameState): number — src/engine/features/layers/boats.ts:55 — The warming rack tier owned, 0 (none) to 4.
-- rackCapacity(tier: number): number — src/engine/features/layers/boats.ts:58 — Pies the rack holds at a tier (0 with none).
-- rackPrice(g: GameState): number | null — src/engine/features/layers/boats.ts:61 — What the next rack tier costs now: its minutes of the Waterfront shop's income (no boost, no event)…
-- rackLock(g: GameState): string | null — src/engine/features/layers/boats.ts:72 — Why the next tier can't be bought yet (other than cash), or null.
-- buyRack(g: GameState): BuyResult — src/engine/features/layers/boats.ts:78 — Buy the next warming-rack tier: spends its price and raises the rack's size.
-- boatsView(g: GameState, now: number): BoatsView — src/engine/features/layers/boats.ts:109 — Everything the harbour readout and the rack's card need, pure.
-- boatsLayer: Feature<BoatsState> — src/engine/features/layers/boats.ts:159
+- pier9AuctionMult(g: GameState): number — src/engine/features/layers/boats.ts:55 — The Pier 9 price multiplier right now (1 while the bid is not open).
+- rackTier(g: GameState): number — src/engine/features/layers/boats.ts:58 — The warming rack tier owned, 0 (none) to 4.
+- rackCapacity(tier: number): number — src/engine/features/layers/boats.ts:61 — Pies the rack holds at a tier (0 with none).
+- rackPrice(g: GameState): number | null — src/engine/features/layers/boats.ts:64 — What the next rack tier costs now: its minutes of the Waterfront shop's income (no boost, no event)…
+- rackLock(g: GameState): string | null — src/engine/features/layers/boats.ts:75 — Why the next tier can't be bought yet (other than cash), or null.
+- buyRack(g: GameState): BuyResult — src/engine/features/layers/boats.ts:82 — Buy the next warming-rack tier: spends its price and raises the rack's size.
+- boatsView(g: GameState, now: number): BoatsView — src/engine/features/layers/boats.ts:113 — Everything the harbour readout and the rack's card need, pure.
+- boatsLayer: Feature<BoatsState> — src/engine/features/layers/boats.ts:163
 - types: BoatsState, BoatsView
 
 ## src/engine/features/layers/game-day.ts
-- seedOf(now: number): number — src/engine/features/layers/game-day.ts:38
-- freshTimed(now: number): Timed — src/engine/features/layers/game-day.ts:39
-- gapOf(t: Pick<Timed, 'seed'>, n: number, spec: TimedSpec): number — src/engine/features/layers/game-day.ts:42 — Play seconds from the start of rush number `n - 1` to the start of rush `n`: every ± jitter, seeded.
-- migrateTimed(raw: unknown, now: number): Timed — src/engine/features/layers/game-day.ts:46 — Load a saved schedule; anything missing or broken gives an unscheduled one.
-- stepTimed<T extends Timed>(t: T, play: number, now: number, spec: TimedSpec): T — src/engine/features/layers/game-day.ts:64 — Advance a schedule to play second `play`: schedule the first start, start a rush when it is due (fr…
-- timedOn(t: Timed, play: number, now: number): boolean — src/engine/features/layers/game-day.ts:80 — The rush is on: it has not ended and the app has been open (a fresh stamp).
-- seatsOf(shop: Shop, fit: CityFit): number — src/engine/features/layers/game-day.ts:88 — Seats in the shop: the tables drawn (and the sidewalk's) times the seats at each.
-- seatsFree(shop: Shop, vehicle: number, fit: CityFit): number — src/engine/features/layers/game-day.ts:94 — Seats the rush can fill: the ones the regulars don't hold.
-- walkInFactor(shop: Shop, vehicle: number, fit: CityFit): number — src/engine/features/layers/game-day.ts:103 — What the rush multiplies the walk-in demand by: 1 with no free seat, up to GAME_DAY.walkInMult with…
-- rushDemandMult(shop: Shop, vehicle: number, fit: CityFit): number — src/engine/features/layers/game-day.ts:109 — The whole-demand multiplier that adds the rush's extra walk-ins and leaves the drivers alone.
-- gameDayView(g: GameState, now: number): GameDayView — src/engine/features/layers/game-day.ts:130 — Everything the Game Day banner needs, pure.
-- gameDayLayer: Feature<Timed> — src/engine/features/layers/game-day.ts:145
+- seedOf(now: number): number — src/engine/features/layers/game-day.ts:39
+- freshTimed(now: number): Timed — src/engine/features/layers/game-day.ts:40
+- gapOf(t: Pick<Timed, 'seed'>, n: number, spec: TimedSpec): number — src/engine/features/layers/game-day.ts:43 — Play seconds from the start of rush number `n - 1` to the start of rush `n`: every ± jitter, seeded.
+- migrateTimed(raw: unknown, now: number): Timed — src/engine/features/layers/game-day.ts:47 — Load a saved schedule; anything missing or broken gives an unscheduled one.
+- stepTimed<T extends Timed>(t: T, play: number, now: number, spec: TimedSpec): T — src/engine/features/layers/game-day.ts:65 — Advance a schedule to play second `play`: schedule the first start, start a rush when it is due (fr…
+- timedOn(t: Timed, play: number, now: number): boolean — src/engine/features/layers/game-day.ts:81 — The rush is on: it has not ended and the app has been open (a fresh stamp).
+- seatsOf(shop: Shop, fit: CityFit): number — src/engine/features/layers/game-day.ts:89 — Seats in the shop: the tables drawn (and the sidewalk's) times the seats at each.
+- seatsFree(shop: Shop, vehicle: number, fit: CityFit): number — src/engine/features/layers/game-day.ts:95 — Seats the rush can fill: the ones the regulars don't hold.
+- walkInFactor(shop: Shop, vehicle: number, fit: CityFit): number — src/engine/features/layers/game-day.ts:104 — What the rush multiplies the walk-in demand by: 1 with no free seat, up to GAME_DAY.walkInMult with…
+- rushDemandMult(shop: Shop, vehicle: number, fit: CityFit): number — src/engine/features/layers/game-day.ts:110 — The whole-demand multiplier that adds the rush's extra walk-ins and leaves the drivers alone.
+- gameDayView(g: GameState, now: number): GameDayView — src/engine/features/layers/game-day.ts:131 — Everything the Game Day banner needs, pure.
+- gameDayLayer: Feature<Timed> — src/engine/features/layers/game-day.ts:146
 - types: Timed, TimedSpec, GameDayView
+
+## src/engine/features/layers/gates.ts
+- gateHood(g: Pick<GameState, 'city'>, gate: Gate): NeighborhoodId | null — src/engine/features/layers/gates.ts:18 — The neighbourhood a gate names in this game's city, or null when the city has no such position.
+- gated(g: Pick<GameState, 'city'>): boolean — src/engine/features/layers/gates.ts:24 — The gates are the first city's: they space the layers over a new player's first sessions.
+- gateMet(g: GameState, gate: Gate): boolean — src/engine/features/layers/gates.ts:27 — The gate's shop is built and has its stars (a city past the first has no gate: always met).
+- rivalGateMet(g: GameState): boolean — src/engine/features/layers/gates.ts:35 — The rival may open (Suburbs at two stars).
+- boatsOpen(g: GameState): boolean — src/engine/features/layers/gates.ts:38 — Boats run: Downtown at two stars and the boats' shop built.
+- cameoOpen(g: GameState): boolean — src/engine/features/layers/gates.ts:44 — The day-30 visitor may stand in the shop (Suburbs at one star).
+- boatsLock(g: GameState): string | null — src/engine/features/layers/gates.ts:47 — Why the boats are not running yet, or null when they are: the sentence the rack's card shows.
+- types: Gate
 
 ## src/engine/features/layers/menu.ts
 - shares(m: MenuState): { cheese: number; pepperoni: number; knots: number } — src/engine/features/layers/menu.ts:39 — The three shares of a mix as fractions of the pies.
@@ -211,12 +232,12 @@
 - types: MenuState, MenuFactors, MenuView, ZoneRow, ZonesView
 
 ## src/engine/features/layers/rival.ts
-- challengeWon(g: GameState, id: NeighborhoodId): boolean — src/engine/features/layers/rival.ts:37 — The neighbourhood's challenge is won (or its finale was already seen, in a save from before the riv…
-- rivalOpen(g: GameState, id: NeighborhoodId): boolean — src/engine/features/layers/rival.ts:40 — The MegaSlice shop across the street is open: beat 3 seen, the shop built and the challenge not yet…
-- rivalTarget(g: GameState, id: NeighborhoodId, now: number): number — src/engine/features/layers/rival.ts:43 — Pies the challenge asks for in `id` right now: ceil(5 min x the shop's current pizza rate x 1.2), a…
-- rivalView(g: GameState, id: NeighborhoodId, now: number): RivalView — src/engine/features/layers/rival.ts:70 — Everything the rival's banner and challenge card need for one shop, pure.
-- startRivalChallenge(g: GameState, id: NeighborhoodId, now: number): BuyResult — src/engine/features/layers/rival.ts:86 — Start the challenge in `id`: the rival is open, none is running and any retry wait is over.
-- rival: Feature<RivalState> — src/engine/features/layers/rival.ts:108
+- challengeWon(g: GameState, id: NeighborhoodId): boolean — src/engine/features/layers/rival.ts:38 — The neighbourhood's challenge is won (or its finale was already seen, in a save from before the riv…
+- rivalOpen(g: GameState, id: NeighborhoodId): boolean — src/engine/features/layers/rival.ts:41 — The MegaSlice shop across the street is open: beat 3 seen, the shop built, the challenge not yet wo…
+- rivalTarget(g: GameState, id: NeighborhoodId, now: number): number — src/engine/features/layers/rival.ts:45 — Pies the challenge asks for in `id` right now: ceil(5 min x the shop's current pizza rate x 1.2), a…
+- rivalView(g: GameState, id: NeighborhoodId, now: number): RivalView — src/engine/features/layers/rival.ts:72 — Everything the rival's banner and challenge card need for one shop, pure.
+- startRivalChallenge(g: GameState, id: NeighborhoodId, now: number): BuyResult — src/engine/features/layers/rival.ts:88 — Start the challenge in `id`: the rival is open, none is running and any retry wait is over.
+- rival: Feature<RivalState> — src/engine/features/layers/rival.ts:110
 - types: RivalChallenge, RivalState, RivalPhase, RivalView
 
 ## src/engine/features/layers/shifts.ts
@@ -231,20 +252,20 @@
 - types: ShiftsState, ShiftDef, ShiftView, JamView
 
 ## src/engine/features/layers/stars.ts
-- pointsOf(shop: Pick<Shop, 'grade' | 'decor'>, tier: number): Points — src/engine/features/layers/stars.ts:63 — The points a shop and an Ingredients tier give.
-- starsOf(points: number): number — src/engine/features/layers/stars.ts:72 — Stars from points: 1 + floor(points x 4 / 7), 1 to 5.
-- payMult(stars: number): number — src/engine/features/layers/stars.ts:75 — What Uptown's pizzas are worth at a star rating: 50% under 3 stars, 100% at 3 and 4, 200% at 5.
-- starsNow(g: GameState): number — src/engine/features/layers/stars.ts:78 — Uptown's stars right now (1 for a game that has no Uptown yet).
-- ingredientsTier(g: GameState): number — src/engine/features/layers/stars.ts:83 — The Ingredients tier owned, 0 (Store-brand) to 3 (Truffle).
-- ingredientsPrice(g: GameState): number | null — src/engine/features/layers/stars.ts:86 — What the next Ingredients tier costs now: its minutes of Uptown's income (shopRevenue: no boost, no…
-- ingredientsLock(g: GameState): string | null — src/engine/features/layers/stars.ts:93 — Why the next tier can't be bought yet (other than cash), or null.
-- buyIngredients(g: GameState): BuyResult — src/engine/features/layers/stars.ts:99 — Buy the next Ingredients tier: spends its price and earns a point.
-- criticTarget(seed: number, n: number): number — src/engine/features/layers/stars.ts:113 — The rating visit number `n` (1, 2, ...) asks for: 2 to 4 by the seed, and 5 on every fifth visit.
-- ackCritic(g: GameState): GameState — src/engine/features/layers/stars.ts:119 — The UI has shown how the last visit went.
-- starsView(g: GameState): StarsView — src/engine/features/layers/stars.ts:141 — What the rating card needs, pure.
-- criticReward(g: GameState): number — src/engine/features/layers/stars.ts:173 — The cash a passed visit pays right now (the rewards' income, so it costs a full earnings pass: ask …
-- criticView(g: GameState): CriticView — src/engine/features/layers/stars.ts:176 — What the critic's banner needs, pure and cheap (no income pass; `criticReward` is the cash).
-- starsLayer: Feature<StarsState> — src/engine/features/layers/stars.ts:199
+- pointsOf(shop: Pick<Shop, 'grade' | 'decor'>, tier: number, renoDecor = 0): Points — src/engine/features/layers/stars.ts:64 — The points a shop and an Ingredients tier give; `renoDecor` is the renovation decor items the shop …
+- starsOf(points: number): number — src/engine/features/layers/stars.ts:73 — Stars from points: 1 + floor(points x 4 / 7), 1 to 5.
+- payMult(stars: number): number — src/engine/features/layers/stars.ts:76 — What Uptown's pizzas are worth at a star rating: 50% under 3 stars, 100% at 3 and 4, 200% at 5.
+- starsNow(g: GameState): number — src/engine/features/layers/stars.ts:79 — Uptown's stars right now (1 for a game that has no Uptown yet).
+- ingredientsTier(g: GameState): number — src/engine/features/layers/stars.ts:84 — The Ingredients tier owned, 0 (Store-brand) to 3 (Truffle).
+- ingredientsPrice(g: GameState): number | null — src/engine/features/layers/stars.ts:87 — What the next Ingredients tier costs now: its minutes of Uptown's income (shopRevenue: no boost, no…
+- ingredientsLock(g: GameState): string | null — src/engine/features/layers/stars.ts:94 — Why the next tier can't be bought yet (other than cash), or null.
+- buyIngredients(g: GameState): BuyResult — src/engine/features/layers/stars.ts:100 — Buy the next Ingredients tier: spends its price and earns a point.
+- criticTarget(seed: number, n: number): number — src/engine/features/layers/stars.ts:114 — The rating visit number `n` (1, 2, ...) asks for: 2 to 4 by the seed, and 5 on every fifth visit.
+- ackCritic(g: GameState): GameState — src/engine/features/layers/stars.ts:120 — The UI has shown how the last visit went.
+- starsView(g: GameState): StarsView — src/engine/features/layers/stars.ts:142 — What the rating card needs, pure.
+- criticReward(g: GameState): number — src/engine/features/layers/stars.ts:174 — The cash a passed visit pays right now (the rewards' income, so it costs a full earnings pass: ask …
+- criticView(g: GameState): CriticView — src/engine/features/layers/stars.ts:177 — What the critic's banner needs, pure and cheap (no income pass; `criticReward` is the cash).
+- starsLayer: Feature<StarsState> — src/engine/features/layers/stars.ts:200
 - types: CriticResult, StarsState, Points, StarsView, CriticView
 
 ## src/engine/features/mastery.ts
@@ -272,6 +293,25 @@
 ## src/engine/features/registry.ts
 - FEATURES: Feature<any>[] — src/engine/features/registry.ts:8 — Every feature, in the order their hooks run.
 
+## src/engine/features/renovation.ts
+- KEY — src/engine/features/renovation.ts:15
+- RENO_STARS_NEEDED — src/engine/features/renovation.ts:18 — The mastery stars a shop needs to be renovated.
+- renoOf(g: Pick<GameState, 'renovation'>, shop: NeighborhoodId): Renovated — src/engine/features/renovation.ts:29 — A shop's renovation (level 0 and no decor when it has had none).
+- renoLevel(g: Pick<GameState, 'renovation'>, shop: NeighborhoodId): RenoLevel — src/engine/features/renovation.ts:30
+- renoMult(g: Pick<GameState, 'renovation'>, shop: NeighborhoodId): number — src/engine/features/renovation.ts:32 — The income multiplier of a shop's renovation level.
+- renoDecorCount(g: Pick<GameState, 'renovation'>, shop: NeighborhoodId): number — src/engine/features/renovation.ts:34 — Decor items a shop has bought.
+- nextRenoCost(g: GameState, shop: NeighborhoodId): number | null — src/engine/features/renovation.ts:37 — The next level's price for this shop, or null when it is at the last level (or is not in the city).
+- renovateLock(g: GameState, shop: NeighborhoodId): string | null — src/engine/features/renovation.ts:43 — Why a shop cannot be renovated now (null: it can).
+- canRenovate(g: GameState, shop: NeighborhoodId): boolean — src/engine/features/renovation.ts:54 — The offer: the shop is at three stars, below level 3, and the player can pay.
+- renovate(g: GameState, shop: NeighborhoodId): RenovateResult — src/engine/features/renovation.ts:57 — Renovate a shop: pay, stations to level 1, level up.
+- renoDecorOffer(g: GameState, shop: NeighborhoodId): string[] — src/engine/features/renovation.ts:75 — The decor items a shop can buy now: those of the levels it has reached, in order.
+- renoDecorLevel(g: GameState, shop: NeighborhoodId, item: string): number — src/engine/features/renovation.ts:82 — The level (1 to 3) a decor item belongs to in this shop, or 0 for an id it has not.
+- renoDecorPrice(g: GameState, shop: NeighborhoodId, item: string): number | null — src/engine/features/renovation.ts:88 — What a decor item costs, or null when the shop has not reached its level, already has it, or it is …
+- buyRenoDecor(g: GameState, shop: NeighborhoodId, item: string): BuyResult — src/engine/features/renovation.ts:94
+- renoValueMult(g: GameState, shop: NeighborhoodId): number — src/engine/features/renovation.ts:107 — The multiplier a shop's renovation puts on its pizzas: the level's x2 / x3 / x4 and +DECOR_BOOST (t…
+- renovationFeature: Feature<Record<string, never>> — src/engine/features/renovation.ts:115
+- types: RenovatedEvent, RenovateResult
+
 ## src/engine/features/service.ts
 - KEY — src/engine/features/service.ts:36
 - quantise(x: number): number — src/engine/features/service.ts:92 — Round down to a 5% step (an epsilon so 0.9 stays 0.9), as a plain two-decimal number.
@@ -292,131 +332,132 @@
 - types: Feature, Seen
 
 ## src/engine/format.ts
-- money(n: number, fixed = false): string — src/engine/format.ts:15 — 1234 → "$1.23K", 9.5e6 → "$9.5M".
-- shownValue(n: number): number — src/engine/format.ts:40 — The value `money(n)` displays, so totals can be summed from the same rounded lines.
-- count(n: number): string — src/engine/format.ts:49
-- rate(n: number): string — src/engine/format.ts:54 — A per-second rate: one decimal under 10, then K/M suffixes (never "20000.0").
-- goalAmount(current: number, target: number): string — src/engine/format.ts:60 — "$1.50K / $1.50K": both sides of the goal bar use the same precision so they never disagree.
-- duration(seconds: number): string — src/engine/format.ts:66
-- pizzas(n: number): string — src/engine/format.ts:75 — A count of pizzas done: always a whole number ("70", "1.2K"); never "70.0002".
-- pizzasLeft(n: number): string — src/engine/format.ts:82 — A count of pizzas still to go: rounded up, so "1 more" never shows as "0 more".
-- cashText(n: number): string — src/engine/format.ts:89 — The HUD cash: whole dollars under $1K (cash arrives a pie at a time, so "$3.0" read as a rounding l…
+- money(n: number): string — src/engine/format.ts:16 — v5.25: every amount is a whole number, rounded down: 0.6 → "$0", 12.5 → "$12", 999.9 → "$999".
+- shownValue(n: number): number — src/engine/format.ts:41 — The value `money(n)` displays, so totals can be summed from the same rounded lines.
+- count(n: number): string — src/engine/format.ts:50
+- rate(perSecond: number): string — src/engine/format.ts:58 — A rate of money per second as the player reads it (v5.25): "$12/s" from $1/s up (suffix forms as in…
+- goalAmount(current: number, target: number): string — src/engine/format.ts:66 — "$1.5K / $1.5K": both sides of the goal bar use the same formatter and sub-1000 amounts are whole d…
+- duration(seconds: number): string — src/engine/format.ts:72
+- pizzas(n: number): string — src/engine/format.ts:81 — A count of pizzas done: always a whole number ("70", "1.2K"); never "70.0002".
+- pizzasLeft(n: number): string — src/engine/format.ts:88 — A count of pizzas still to go: rounded up, so "1 more" never shows as "0 more".
+- cashText(n: number): string — src/engine/format.ts:95 — The HUD cash: whole dollars under $1K (cash arrives a pie at a time, so "$3.0" read as a rounding l…
 
 ## src/engine/game.ts
-- SAVE_VERSION — src/engine/game.ts:60 — v10 (v5.24): `rewards.setsDone`, the looks sets the player has completed; an older save gets none (…
-- ECONOMY — src/engine/game.ts:69 — C106: the economy marker.
-- STAT_KEYS: readonly (keyof Stats)[] — src/engine/game.ts:268
-- newStats(): Stats — src/engine/game.ts:286
-- newBonus(now: number): BonusState — src/engine/game.ts:306
-- newOrders(now: number): OrderState — src/engine/game.ts:307
-- newRewards(): Rewards — src/engine/game.ts:315
-- boostMult(s: GameState, now: number): number — src/engine/game.ts:341 — 1 + Σ(mult − 1) over the boosts running at `now` (boosts add, they don't multiply), plus the paid s…
-- TUTORIAL_DONE — src/engine/game.ts:349 — The tutorial's step after its last (tutorial.ts reads it from here to avoid an import cycle).
-- STORE_INTRO_START — src/engine/game.ts:352 — The Store intro's first step (Nonna lights the Store chip).
-- starterOwned(s: Pick<GameState, 'rewards'>): boolean — src/engine/game.ts:355 — The Founder awning is what the Starter Pack gives; owning it is how the game knows the pack is owne…
-- legacyTutorial(t: number): number — src/engine/game.ts:358 — A tutorial step of a save from before v7 (nine steps, done = 10) as the step of the same moment in …
-- newDecor(): Record<DecorKind, number> — src/engine/game.ts:360
-- noHeads(): Record<HeadKind, boolean> — src/engine/game.ts:362
-- allHeads(): Record<HeadKind, boolean> — src/engine/game.ts:363
-- newShop(built = false): Shop — src/engine/game.ts:365
-- firstHood(city: CityDef): NeighborhoodId — src/engine/game.ts:385 — The first neighbourhood of a city: built from the start, its founder takes over in the tutorial.
-- newGame(now: number, cityId: string = HOME_ID): GameState — src/engine/game.ts:387
-- migrate(raw: unknown, now: number): GameState — src/engine/game.ts:617 — Load any save (v1 single-shop, v2, v3, v4, v5 or v6) over a fresh game so missing fields get defaul…
-- sceneId(id: NeighborhoodId, beat: 1 | 2 | 3 | 4) — src/engine/game.ts:724 — Scene ids are `<neighbourhood>-<beat>` (pinned by a test); a neighbourhood's finale is beat 4.
-- finaleId(id: NeighborhoodId) — src/engine/game.ts:725
-- upgradeCost(baseCost: number, timesBought: number, growth: number = TUNING.costGrowth): number — src/engine/game.ts:729
-- stationCost(id: NeighborhoodId, key: keyof typeof STATIONS, timesBought: number, city: CityDef = cityOfHood(i… — src/engine/game.ts:734 — A station's price for its next level: its base cost × the shop's cost multiplier, growing by the st…
-- milestoneMultiplier(level: number): number — src/engine/game.ts:737
-- nextMilestone(level: number): number | null — src/engine/game.ts:742 — Next milestone level above `level`, or null when all are passed.
-- cityOfHood(id: NeighborhoodId): CityDef — src/engine/game.ts:747 — The city whose neighbourhood `id` is (A35): a Boston id never reads the home city's tables.
-- def(id: NeighborhoodId, city: CityDef = cityOfHood(id)): NeighborhoodDef — src/engine/game.ts:754 — A neighbourhood's tables: in `city` when one is passed (`def(id, cityOf(g))`), else in the city tha…
-- levelCap(shop: Shop) — src/engine/game.ts:761 — Prep, ovens and counter can't level past this until the footprint grows.
-- featureMults(s: GameState, id: NeighborhoodId, now: number): FeatureMults — src/engine/game.ts:786 — The product of every feature's multipliers for one shop (1 and 1 with no features).
-- stationMults(s: GameState, id: NeighborhoodId, now: number): StationMults | undefined — src/engine/game.ts:799 — The product of every feature's `stationMult` for one shop, or undefined when none of them changes a…
-- footprintMult(shop: Shop) — src/engine/game.ts:813 — Room to work: each expansion speeds up prep and the counter.
-- prepRate(shop: Shop, fx: FeatureMults = NO_FX) — src/engine/game.ts:814
-- ovenRate(shop: Shop, fit: CityFit, fx: FeatureMults = NO_FX) — src/engine/game.ts:815
-- counterRate(shop: Shop, fx: FeatureMults = NO_FX) — src/engine/game.ts:817
-- tripSeconds(vehicle: number, fit: CityFit) — src/engine/game.ts:820
-- tripCapacity(shop: Shop, vehicle: number, fit: CityFit) — src/engine/game.ts:821
-- deliveryRate(shop: Shop, vehicle: number, fit: CityFit) — src/engine/game.ts:822
-- walkInRate(shop: Shop) — src/engine/game.ts:823
-- tablesShown(shop: Shop, fit: CityFit) — src/engine/game.ts:825 — Tables drawn in the cutaway: grows with seating level, limited by the footprint.
-- demandRate(shop: Shop, vehicle: number, fit: CityFit, fx: FeatureMults = NO_FX) — src/engine/game.ts:826
-- shopRate(shop: Shop, vehicle: number, fit: CityFit, fx: FeatureMults = NO_FX): number — src/engine/game.ts:830 — Pizzas per second this pizzeria sells when running.
-- queueSizes(shop: Shop, vehicle: number, fit: CityFit): { diners: number; drivers: number } — src/engine/game.ts:851 — Who is left waiting at the steady state, for the street scene (v5.11).
-- patioTables(shop: Shop, fit: CityFit) — src/engine/game.ts:864 — Seating levels past the footprint's indoor cap put tables out on the sidewalk, up to two (v5.11).
-- shopRevenue(id: NeighborhoodId, shop: Shop, vehicle: number, fx: FeatureMults = NO_FX, city: CityDef = cityOf… — src/engine/game.ts:871 — Cash per second a running pizzeria makes.
-- gmMult(shop: Shop) — src/engine/game.ts:885 — The General Manager's neighbourhood boost.
-- perkOf(id: NeighborhoodId, shop: Shop, city: CityDef = cityOfHood(id)) — src/engine/game.ts:888 — This pizzeria's finale perk, once earned.
-- decorMult(shop: Shop, id: NeighborhoodId, city: CityDef = cityOfHood(id)) — src/engine/game.ts:891 — Nicer places charge more: +DECOR_BOOST per decor tier owned (Genevieve's perk raises it in Uptown).
-- valuePerPizza(id: NeighborhoodId, shop: Shop, vehicle: number, fx: FeatureMults = NO_FX, city: CityDef = city… — src/engine/game.ts:895 — Average cash per pizza sold right now.
-- shopEarnings(s: GameState, id: NeighborhoodId, now: number = readoutNow(s)): number — src/engine/game.ts:916 — Cash per second this pizzeria makes while running (managed, or while you keep tapping).
-- runsItself(shop: Shop) — src/engine/game.ts:923 — Every station runs on its own (a GM, or all three heads): the shop earns in the foreground without …
-- earningsPerSecond(s: GameState): number — src/engine/game.ts:926 — Cash per second the city earns on its own in the foreground (pizzerias with a GM or all three heads…
-- stageRates(shop: Shop, vehicle: number, fit: CityFit): [Stage, number][] — src/engine/game.ts:933 — Each stage's rate (one table for `bottleneck` and `tiedStages`, A21).
-- tiedStages(shop: Shop, vehicle: number, fit: CityFit): Stage[] — src/engine/game.ts:943 — Every stage tied for the slowest (an upgrade to one of them alone adds nothing).
-- bottleneck(shop: Shop, vehicle: number, fit: CityFit): Stage — src/engine/game.ts:950 — The slowest stage of a pizzeria's pipeline.
-- HEAD_UPGRADE: Record<HeadKind, HeadUpgrade> — src/engine/game.ts:958
-- isHeadUpgrade(u: Upgrade): u is HeadUpgrade — src/engine/game.ts:960
-- headOf(u: HeadUpgrade): HeadKind — src/engine/game.ts:961
-- headCost(id: NeighborhoodId, k: HeadKind, city: CityDef = cityOfHood(id)) — src/engine/game.ts:964 — What hiring a station head costs in this pizzeria.
-- allHeadsHired(shop: Shop) — src/engine/game.ts:966
-- upgradeCostOf(s: GameState, id: NeighborhoodId, what: Upgrade): number | null — src/engine/game.ts:970 — Cost of an upgrade in a pizzeria, or null when it's maxed/not available.
-- upgradeLock(s: GameState, id: NeighborhoodId, what: Upgrade): string | null — src/engine/game.ts:1000 — Why an upgrade can't be bought right now (ignoring cash), or null if it can.
-- setFreeBuys(on: boolean): void — src/engine/game.ts:1035
-- freeBuysOn(): boolean — src/engine/game.ts:1039 — Whether free buys are on (the test panel's toggle reads it; always false in the normal build).
-- canAfford(s: Pick<GameState, 'cash'>, cost: number | null | undefined): boolean — src/engine/game.ts:1042 — A36: the one affordability rule, for every model and view.
-- pay(s: GameState, cost: number): BuyResult — src/engine/game.ts:1045 — A36: the one way cash is spent: the state with the price taken out, or the refusal.
-- canAffordDiamonds(s: Pick<GameState, 'rewards'>, n: number | null | undefined): boolean — src/engine/game.ts:1052 — X2: the diamonds' affordability rule, beside the cash one (diamonds live at `rewards.diamonds`); fr…
-- payDiamonds(s: GameState, n: number): BuyResult — src/engine/game.ts:1055 — X2: spend `n` diamonds: the state with them taken out, or the refusal.
-- buyUpgrade(s: GameState, id: NeighborhoodId, what: Upgrade): BuyResult — src/engine/game.ts:1074
-- nextToBuild(s: GameState): NeighborhoodDef | null — src/engine/game.ts:1096
-- buildLock(s: GameState, id: NeighborhoodId): string | null — src/engine/game.ts:1100
-- founderPizzasLeft(s: GameState): number — src/engine/game.ts:1116 — Pizzas the first shop still has to deliver before Nonna takes over the kitchen (0 once it's due or …
-- founderName(s: GameState): string — src/engine/game.ts:1124 — The first shop's founder by the name the countdown uses: the city's `founder` (Nonna at home), else…
-- founderCountdownText(s: GameState): string — src/engine/game.ts:1129
-- buildShop(s: GameState, id: NeighborhoodId): BuyResult — src/engine/game.ts:1136
-- bidAvailable(s: GameState): boolean — src/engine/game.ts:1147 — The bid is on offer once "Man Overboard" (waterfront-3b, which plays at the same pizza count) has p…
-- bidPrice(s: GameState): number — src/engine/game.ts:1155 — What the bid costs now: the base bid times the live auction's multiplier (features/layers/waterfron…
-- placeBid(s: GameState): BuyResult — src/engine/game.ts:1159 — Place the bid (Pier 9: win the dock for Marisol): spends it and earns the bid shop's perk, which pl…
-- nextVehicleLock(s: GameState): VehicleLock | null — src/engine/game.ts:1172
-- vehicleLockLabel(lock: VehicleLock) — src/engine/game.ts:1181 — Player-facing text for a vehicle lock.
-- buyVehicle(s: GameState): BuyResult — src/engine/game.ts:1185
-- tapBatch(shop: Shop) — src/engine/game.ts:1195 — Pies per tapped prep batch: +BATCH_GROWTH.step every BATCH_GROWTH.every prep levels (4 → 6 at Lv 20…
-- nextBatchLevel(shop: Shop) — src/engine/game.ts:1197 — Prep level at which the batch next grows.
-- nextHire(shop: Shop): Upgrade | null — src/engine/game.ts:1200 — The next hire for a pizzeria without a GM: the first head not hired, then the GM; null with a GM.
-- lineBusy(l: Line) — src/engine/game.ts:1207 — The line has something happening: a job running or a carrier walking out.
-- automationOf(shop: Shop): Automation — src/engine/game.ts:1212 — One frozen object for GM shops, so the scene doesn't allocate it every frame (M44).
-- walkInFraction(shop: Shop, vehicle: number, fit: CityFit, fx: FeatureMults = NO_FX): number — src/engine/game.ts:1215 — Share of pies that go to walk-ins at the steady state (walk-ins are seated first, up to walkInRate).
-- FIRST_BATCH_SPEED — src/engine/game.ts:1221 — The first Downtown batch runs this much faster (tutorial pacing).
-- lineRates(id: NeighborhoodId, shop: Shop, vehicle: number, mult = 1, fx: FeatureMults = NO_FX, city: CityDef … — src/engine/game.ts:1228 — Everything the kitchen line needs from one pizzeria.
-- tapStation(s: GameState, id: NeighborhoodId, st: Station): TapOutcome — src/engine/game.ts:1246 — Tap one station of a pizzeria (prep → oven → counter).
-- nextStation(shop: Shop): Station | null — src/engine/game.ts:1256 — The station a tap on the shop should run next (null when nothing can start).
-- tapShop(s: GameState, id: NeighborhoodId): GameState — src/engine/game.ts:1262 — A tap on the whole pizzeria.
-- playTick(s: GameState, dt: number, now?: number): GameState — src/engine/game.ts:1273 — Foreground play: run every kitchen line and count the seconds toward story pacing.
-- lineTick(s: GameState, dt: number, now?: number): GameState — src/engine/game.ts:1286 — Advance every pizzeria's kitchen line by dt seconds (foreground).
-- offlineCapOf(s: Pick<GameState, 'nightOven'>): number — src/engine/game.ts:1327 — How many seconds away the player is paid for: the night oven's owned cap.
-- offlineTick(s: GameState, seconds: number, boost = 1, now?: number): { state: GameState; byShop: { id: Neighb… — src/engine/game.ts:1352 — Closed-form catch-up for time away.
-- CAPPED_SLACK_SECONDS — src/engine/game.ts:1407 — Away longer than the offline cap by less than this is not "capped": the popup would say "Capped at …
-- applyOffline(s: GameState, now: number): OfflineResult — src/engine/game.ts:1410 — Catch up after the app was closed: GM shops run, three-head shops run at half speed, the others fin…
-- challengeOffered (re-export) — src/engine/game.ts:1449
-- pendingScenes (re-export) — src/engine/game.ts:1449
-- prerequisites (re-export) — src/engine/game.ts:1449
-- sceneTriggered (re-export) — src/engine/game.ts:1449
-- applyReward(s: GameState, reward: SceneReward | undefined): GameState — src/engine/game.ts:1451
-- markSceneSeen(s: GameState, scene: Scene): GameState — src/engine/game.ts:1465
-- upgradeGain(s: GameState, id: NeighborhoodId, what: Upgrade): number | null — src/engine/game.ts:1476 — Cash/sec this pizzeria gains from an upgrade (counting it as running), or null if unavailable.
-- vehicleGain(s: GameState): number | null — src/engine/game.ts:1486 — Cash/sec the whole city gains from the next fleet tier.
-- buildGain(s: GameState, id: NeighborhoodId): number — src/engine/game.ts:1493 — A starting pizzeria's earnings once it runs itself (heads + a GM, so with the GM boost).
-- buildAllIn(id: NeighborhoodId, city: CityDef = cityOfHood(id)) — src/engine/game.ts:1499 — Everything it takes to get a new pizzeria running itself: the build, three heads and a GM.
-- bottleneckBundle(s: GameState, id: NeighborhoodId, maxSteps = 8): Bundle | null — src/engine/game.ts:1513 — The cheapest set of upgrades that actually raises a pizzeria's output.
-- shopBuildKey(s: GameState, id: NeighborhoodId): string — src/engine/game.ts:1569 — One key for what a shop's levels, fleet and decor decide, and nothing a feature adds: a price ladde…
-- shopLevelKey(s: GameState, id: NeighborhoodId): string — src/engine/game.ts:1575 — One key for everything a shop's upgrade levels decide (not cash, sales or the line): shared caches …
-- bundleHint(s: GameState, id: NeighborhoodId): BundleHint | null — src/engine/game.ts:1585 — "Upgrade prep + ovens · $X": the tied-station bundle, ready to show in the UI.
-- decorCost(s: GameState, id: NeighborhoodId, kind: DecorKind): number | null — src/engine/game.ts:1598
-- buyDecor(s: GameState, id: NeighborhoodId, kind: DecorKind): BuyResult — src/engine/game.ts:1603
-- decorGain(s: GameState, id: NeighborhoodId, kind: DecorKind): number | null — src/engine/game.ts:1614 — Cash/sec this pizzeria gains from the next decor tier (counting it as running).
+- SAVE_VERSION — src/engine/game.ts:61 — v10 (v5.24): `rewards.setsDone`, the looks sets the player has completed; an older save gets none (…
+- ECONOMY — src/engine/game.ts:71 — C106: the economy marker.
+- STAT_KEYS: readonly (keyof Stats)[] — src/engine/game.ts:272
+- newStats(): Stats — src/engine/game.ts:290
+- newBonus(now: number): BonusState — src/engine/game.ts:310
+- newOrders(now: number): OrderState — src/engine/game.ts:311
+- newRewards(): Rewards — src/engine/game.ts:319
+- boostMult(s: GameState, now: number): number — src/engine/game.ts:345 — 1 + Σ(mult − 1) over the boosts running at `now` (boosts add, they don't multiply), plus the paid s…
+- TUTORIAL_DONE — src/engine/game.ts:353 — The tutorial's step after its last (tutorial.ts reads it from here to avoid an import cycle).
+- STORE_INTRO_START — src/engine/game.ts:356 — The Store intro's first step (Nonna lights the Store chip).
+- starterOwned(s: Pick<GameState, 'rewards'>): boolean — src/engine/game.ts:359 — The Founder awning is what the Starter Pack gives; owning it is how the game knows the pack is owne…
+- legacyTutorial(t: number): number — src/engine/game.ts:362 — A tutorial step of a save from before v7 (nine steps, done = 10) as the step of the same moment in …
+- newDecor(): Record<DecorKind, number> — src/engine/game.ts:364
+- noHeads(): Record<HeadKind, boolean> — src/engine/game.ts:366
+- allHeads(): Record<HeadKind, boolean> — src/engine/game.ts:367
+- newShop(built = false): Shop — src/engine/game.ts:369
+- firstHood(city: CityDef): NeighborhoodId — src/engine/game.ts:389 — The first neighbourhood of a city: built from the start, its founder takes over in the tutorial.
+- newGame(now: number, cityId: string = HOME_ID): GameState — src/engine/game.ts:391
+- migrate(raw: unknown, now: number): GameState — src/engine/game.ts:622 — Load any save (v1 single-shop, v2, v3, v4, v5 or v6) over a fresh game so missing fields get defaul…
+- sceneId(id: NeighborhoodId, beat: 1 | 2 | 3 | 4) — src/engine/game.ts:731 — Scene ids are `<neighbourhood>-<beat>` (pinned by a test); a neighbourhood's finale is beat 4.
+- finaleId(id: NeighborhoodId) — src/engine/game.ts:732
+- upgradeCost(baseCost: number, timesBought: number, growth: number = TUNING.costGrowth): number — src/engine/game.ts:736
+- stationCost(id: NeighborhoodId, key: keyof typeof STATIONS, timesBought: number, city: CityDef = cityOfHood(i… — src/engine/game.ts:741 — A station's price for its next level: its base cost × the shop's cost multiplier, growing by the st…
+- milestoneMultiplier(level: number): number — src/engine/game.ts:744
+- nextMilestone(level: number): number | null — src/engine/game.ts:749 — Next milestone level above `level`, or null when all are passed.
+- cityOfHood(id: NeighborhoodId): CityDef — src/engine/game.ts:754 — The city whose neighbourhood `id` is (A35): a Boston id never reads the home city's tables.
+- def(id: NeighborhoodId, city: CityDef = cityOfHood(id)): NeighborhoodDef — src/engine/game.ts:761 — A neighbourhood's tables: in `city` when one is passed (`def(id, cityOf(g))`), else in the city tha…
+- levelCap(shop: Shop) — src/engine/game.ts:768 — Prep, ovens and counter can't level past this until the footprint grows.
+- featureMults(s: GameState, id: NeighborhoodId, now: number): FeatureMults — src/engine/game.ts:793 — The product of every feature's multipliers for one shop (1 and 1 with no features).
+- stationMults(s: GameState, id: NeighborhoodId, now: number): StationMults | undefined — src/engine/game.ts:806 — The product of every feature's `stationMult` for one shop, or undefined when none of them changes a…
+- footprintMult(shop: Shop) — src/engine/game.ts:820 — Room to work: each expansion speeds up prep and the counter.
+- prepRate(shop: Shop, fx: FeatureMults = NO_FX) — src/engine/game.ts:821
+- ovenRate(shop: Shop, fit: CityFit, fx: FeatureMults = NO_FX) — src/engine/game.ts:822
+- counterRate(shop: Shop, fx: FeatureMults = NO_FX) — src/engine/game.ts:824
+- tripSeconds(vehicle: number, fit: CityFit) — src/engine/game.ts:827
+- tripCapacity(shop: Shop, vehicle: number, fit: CityFit) — src/engine/game.ts:828
+- deliveryRate(shop: Shop, vehicle: number, fit: CityFit) — src/engine/game.ts:829
+- walkInRate(shop: Shop) — src/engine/game.ts:830
+- tablesShown(shop: Shop, fit: CityFit) — src/engine/game.ts:832 — Tables drawn in the cutaway: grows with seating level, limited by the footprint.
+- demandRate(shop: Shop, vehicle: number, fit: CityFit, fx: FeatureMults = NO_FX) — src/engine/game.ts:833
+- shopRate(shop: Shop, vehicle: number, fit: CityFit, fx: FeatureMults = NO_FX): number — src/engine/game.ts:837 — Pizzas per second this pizzeria sells when running.
+- queueSizes(shop: Shop, vehicle: number, fit: CityFit): { diners: number; drivers: number } — src/engine/game.ts:858 — Who is left waiting at the steady state, for the street scene (v5.11).
+- patioTables(shop: Shop, fit: CityFit) — src/engine/game.ts:871 — Seating levels past the footprint's indoor cap put tables out on the sidewalk, up to two (v5.11).
+- shopRevenue(id: NeighborhoodId, shop: Shop, vehicle: number, fx: FeatureMults = NO_FX, city: CityDef = cityOf… — src/engine/game.ts:878 — Cash per second a running pizzeria makes.
+- gmMult(shop: Shop) — src/engine/game.ts:892 — The General Manager's neighbourhood boost.
+- perkOf(id: NeighborhoodId, shop: Shop, city: CityDef = cityOfHood(id)) — src/engine/game.ts:895 — This pizzeria's finale perk, once earned.
+- decorMult(shop: Shop, id: NeighborhoodId, city: CityDef = cityOfHood(id)) — src/engine/game.ts:898 — Nicer places charge more: +DECOR_BOOST per decor tier owned (Genevieve's perk raises it in Uptown).
+- valuePerPizza(id: NeighborhoodId, shop: Shop, vehicle: number, fx: FeatureMults = NO_FX, city: CityDef = city… — src/engine/game.ts:902 — Average cash per pizza sold right now.
+- shopEarnings(s: GameState, id: NeighborhoodId, now: number = readoutNow(s)): number — src/engine/game.ts:923 — Cash per second this pizzeria makes while running (managed, or while you keep tapping).
+- runsItself(shop: Shop) — src/engine/game.ts:930 — Every station runs on its own (a GM, or all three heads): the shop earns in the foreground without …
+- earningsPerSecond(s: GameState): number — src/engine/game.ts:933 — Cash per second the city earns on its own in the foreground (pizzerias with a GM or all three heads…
+- stageRates(shop: Shop, vehicle: number, fit: CityFit): [Stage, number][] — src/engine/game.ts:940 — Each stage's rate (one table for `bottleneck` and `tiedStages`, A21).
+- tiedStages(shop: Shop, vehicle: number, fit: CityFit): Stage[] — src/engine/game.ts:950 — Every stage tied for the slowest (an upgrade to one of them alone adds nothing).
+- bottleneck(shop: Shop, vehicle: number, fit: CityFit): Stage — src/engine/game.ts:957 — The slowest stage of a pizzeria's pipeline.
+- HEAD_UPGRADE: Record<HeadKind, HeadUpgrade> — src/engine/game.ts:965
+- isHeadUpgrade(u: Upgrade): u is HeadUpgrade — src/engine/game.ts:967
+- headOf(u: HeadUpgrade): HeadKind — src/engine/game.ts:968
+- headCost(id: NeighborhoodId, k: HeadKind, city: CityDef = cityOfHood(id)) — src/engine/game.ts:971 — What hiring a station head costs in this pizzeria.
+- allHeadsHired(shop: Shop) — src/engine/game.ts:973
+- upgradeCostOf(s: GameState, id: NeighborhoodId, what: Upgrade): number | null — src/engine/game.ts:977 — Cost of an upgrade in a pizzeria, or null when it's maxed/not available.
+- upgradeLock(s: GameState, id: NeighborhoodId, what: Upgrade): string | null — src/engine/game.ts:1007 — Why an upgrade can't be bought right now (ignoring cash), or null if it can.
+- setFreeBuys(on: boolean): void — src/engine/game.ts:1042
+- freeBuysOn(): boolean — src/engine/game.ts:1046 — Whether free buys are on (the test panel's toggle reads it; always false in the normal build).
+- canAfford(s: Pick<GameState, 'cash'>, cost: number | null | undefined): boolean — src/engine/game.ts:1049 — A36: the one affordability rule, for every model and view.
+- pay(s: GameState, cost: number): BuyResult — src/engine/game.ts:1052 — A36: the one way cash is spent: the state with the price taken out, or the refusal.
+- canAffordDiamonds(s: Pick<GameState, 'rewards'>, n: number | null | undefined): boolean — src/engine/game.ts:1059 — X2: the diamonds' affordability rule, beside the cash one (diamonds live at `rewards.diamonds`); fr…
+- payDiamonds(s: GameState, n: number): BuyResult — src/engine/game.ts:1062 — X2: spend `n` diamonds: the state with them taken out, or the refusal.
+- buyUpgrade(s: GameState, id: NeighborhoodId, what: Upgrade): BuyResult — src/engine/game.ts:1081
+- nextToBuild(s: GameState): NeighborhoodDef | null — src/engine/game.ts:1103
+- buildLock(s: GameState, id: NeighborhoodId): string | null — src/engine/game.ts:1107
+- founderPizzasLeft(s: GameState): number — src/engine/game.ts:1123 — Pizzas the first shop still has to deliver before Nonna takes over the kitchen (0 once it's due or …
+- founderName(s: GameState): string — src/engine/game.ts:1131 — The first shop's founder by the name the countdown uses: the city's `founder` (Nonna at home), else…
+- founderCountdownText(s: GameState): string — src/engine/game.ts:1136
+- buildShop(s: GameState, id: NeighborhoodId): BuyResult — src/engine/game.ts:1143
+- bidAvailable(s: GameState): boolean — src/engine/game.ts:1154 — The bid is on offer once "Man Overboard" (waterfront-3b, which plays at the same pizza count) has p…
+- bidPrice(s: GameState): number — src/engine/game.ts:1162 — What the bid costs now: the base bid times the live auction's multiplier (features/layers/waterfron…
+- placeBid(s: GameState): BuyResult — src/engine/game.ts:1166 — Place the bid (Pier 9: win the dock for Marisol): spends it and earns the bid shop's perk, which pl…
+- nextVehicleLock(s: GameState): VehicleLock | null — src/engine/game.ts:1179
+- vehicleLockLabel(lock: VehicleLock) — src/engine/game.ts:1188 — Player-facing text for a vehicle lock.
+- buyVehicle(s: GameState): BuyResult — src/engine/game.ts:1192
+- tapBatch(shop: Shop) — src/engine/game.ts:1202 — Pies per tapped prep batch: one, +BATCH_GROWTH.step every BATCH_GROWTH.every prep levels (v5.25: 1 …
+- nextBatchLevel(shop: Shop) — src/engine/game.ts:1204 — Prep level at which the batch next grows.
+- nextHire(shop: Shop): Upgrade | null — src/engine/game.ts:1207 — The next hire for a pizzeria without a GM: the first head not hired, then the GM; null with a GM.
+- lineBusy(l: Line) — src/engine/game.ts:1214 — The line has something happening: a job running or a carrier walking out.
+- automationOf(shop: Shop): Automation — src/engine/game.ts:1219 — One frozen object for GM shops, so the scene doesn't allocate it every frame (M44).
+- walkInFraction(shop: Shop, vehicle: number, fit: CityFit, fx: FeatureMults = NO_FX): number — src/engine/game.ts:1222 — Share of pies that go to walk-ins at the steady state (walk-ins are seated first, up to walkInRate).
+- FIRST_BATCH_SPEED — src/engine/game.ts:1228 — The first Downtown batch runs this much faster (tutorial pacing).
+- lineRates(id: NeighborhoodId, shop: Shop, vehicle: number, mult = 1, fx: FeatureMults = NO_FX, city: CityDef … — src/engine/game.ts:1235 — Everything the kitchen line needs from one pizzeria.
+- tapStation(s: GameState, id: NeighborhoodId, st: Station): TapOutcome — src/engine/game.ts:1253 — Tap one station of a pizzeria (prep → oven → counter).
+- nextStation(shop: Shop): Station | null — src/engine/game.ts:1263 — The station a tap on the shop should run next (null when nothing can start).
+- tapShop(s: GameState, id: NeighborhoodId): GameState — src/engine/game.ts:1269 — A tap on the whole pizzeria.
+- playTick(s: GameState, dt: number, now?: number): GameState — src/engine/game.ts:1280 — Foreground play: run every kitchen line and count the seconds toward story pacing.
+- lineTick(s: GameState, dt: number, now?: number): GameState — src/engine/game.ts:1293 — Advance every pizzeria's kitchen line by dt seconds (foreground).
+- offlineCapOf(s: Pick<GameState, 'nightOven'>): number — src/engine/game.ts:1334 — How many seconds away the player is paid for: the night oven's owned cap.
+- offlineTick(s: GameState, seconds: number, boost = 1, now?: number): { state: GameState; byShop: { id: Neighb… — src/engine/game.ts:1361 — Closed-form catch-up for time away.
+- offlineBoostOf(r: Pick<Rewards, 'boosts' | 'paidUntil'>, from: number, seconds: number): number — src/engine/game.ts:1420 — v5.25 (card E9): the multiplier every paid boost gave a window of `seconds` that began at wall ms `…
+- CAPPED_SLACK_SECONDS — src/engine/game.ts:1429 — Away longer than the offline cap by less than this is not "capped": the popup would say "Capped at …
+- applyOffline(s: GameState, now: number): OfflineResult — src/engine/game.ts:1432 — Catch up after the app was closed: GM shops run, three-head shops run at half speed, the others fin…
+- challengeOffered (re-export) — src/engine/game.ts:1468
+- pendingScenes (re-export) — src/engine/game.ts:1468
+- prerequisites (re-export) — src/engine/game.ts:1468
+- sceneTriggered (re-export) — src/engine/game.ts:1468
+- applyReward(s: GameState, reward: SceneReward | undefined): GameState — src/engine/game.ts:1470
+- markSceneSeen(s: GameState, scene: Scene): GameState — src/engine/game.ts:1484
+- upgradeGain(s: GameState, id: NeighborhoodId, what: Upgrade): number | null — src/engine/game.ts:1495 — Cash/sec this pizzeria gains from an upgrade (counting it as running), or null if unavailable.
+- vehicleGain(s: GameState): number | null — src/engine/game.ts:1505 — Cash/sec the whole city gains from the next fleet tier.
+- buildGain(s: GameState, id: NeighborhoodId): number — src/engine/game.ts:1512 — A starting pizzeria's earnings once it runs itself (heads + a GM, so with the GM boost).
+- buildAllIn(id: NeighborhoodId, city: CityDef = cityOfHood(id)) — src/engine/game.ts:1518 — Everything it takes to get a new pizzeria running itself: the build, three heads and a GM.
+- bottleneckBundle(s: GameState, id: NeighborhoodId, maxSteps = 8): Bundle | null — src/engine/game.ts:1532 — The cheapest set of upgrades that actually raises a pizzeria's output.
+- shopBuildKey(s: GameState, id: NeighborhoodId): string — src/engine/game.ts:1588 — One key for what a shop's levels, fleet and decor decide, and nothing a feature adds: a price ladde…
+- shopLevelKey(s: GameState, id: NeighborhoodId): string — src/engine/game.ts:1594 — One key for everything a shop's upgrade levels decide (not cash, sales or the line): shared caches …
+- bundleHint(s: GameState, id: NeighborhoodId): BundleHint | null — src/engine/game.ts:1604 — "Upgrade prep + ovens · $X": the tied-station bundle, ready to show in the UI.
+- decorCost(s: GameState, id: NeighborhoodId, kind: DecorKind): number | null — src/engine/game.ts:1617
+- buyDecor(s: GameState, id: NeighborhoodId, kind: DecorKind): BuyResult — src/engine/game.ts:1622
+- decorGain(s: GameState, id: NeighborhoodId, kind: DecorKind): number | null — src/engine/game.ts:1633 — Cash/sec this pizzeria gains from the next decor tier (counting it as running).
 - types: Shop, GameState, BonusState, OrderOffer, ActiveOrder, OrderResult, OrderState, Task, Booster, Boost, SetDone, Rewards, Stats, FeatureMults, StationMults, Stage, HeadUpgrade, Upgrade, BuyResult, VehicleLock, TapOutcome, OfflineResult, Bundle, BundleHint
 
 ## src/engine/night-oven.ts
@@ -443,11 +484,11 @@
 - DAILY_BOOSTER — src/engine/offers.ts:104 — The booster the shelf's ad gives.
 - boosterAdOffer(g: GameState, now: number, takenDay: string): boolean — src/engine/offers.ts:107 — The shelf's ad is on offer: rewards are unlocked, and none was taken today (`day` is the local date…
 - grantDailyBooster(g: GameState, now: number): BuyResult — src/engine/offers.ts:110
-- offlineBoost(boosts: readonly { mult: number; until: number }[], lastSavedAt: number, seconds: number): number — src/engine/offers.ts:122 — The multiplier a timed boost gave an away window: each running boost adds (mult - 1) over the part …
-- offlineFactor(boost: number): number — src/engine/offers.ts:132 — What the offline ad does to the total: it makes the whole thing 2x.
-- offlineOffer(boost: number | undefined, doubled: boolean | undefined): boolean — src/engine/offers.ts:135 — The ad is on offer: the factor is more than 1, and it hasn't been taken.
-- offlineExtra(earned: number, boost: number | undefined): number — src/engine/offers.ts:138 — The extra cash the ad adds to `earned`.
-- applyGrant(g: GameState, grant: Grant, now: number): GameState — src/engine/offers.ts:143 — What a grant does to the game: diamonds, a running boost (added like the engine adds one), a cosmet…
+- offlineBoost(boosts: readonly { mult: number; until: number }[], lastSavedAt: number, seconds: number, paidUn… — src/engine/offers.ts:122 — The multiplier the paid boosts gave an away window: each running boost adds (mult - 1) over the par…
+- offlineFactor(boost: number): number — src/engine/offers.ts:130 — What the offline ad does to the total: it makes the whole thing 2x.
+- offlineOffer(boost: number | undefined, doubled: boolean | undefined): boolean — src/engine/offers.ts:133 — The ad is on offer: the factor is more than 1, and it hasn't been taken.
+- offlineExtra(earned: number, boost: number | undefined): number — src/engine/offers.ts:136 — The extra cash the ad adds to `earned`.
+- applyGrant(g: GameState, grant: Grant, now: number): GameState — src/engine/offers.ts:141 — What a grant does to the game: diamonds, a running boost (added like the engine adds one), a cosmet…
 - types: ClaimDelta
 
 ## src/engine/orders.ts
@@ -466,11 +507,11 @@
 - returnFromAway(before: GameState, after: GameState, awaySeconds: number): GameState — src/engine/orders.ts:144 — Coming back after time away (`before` is the loaded save, `after` the same game once the offline ea…
 
 ## src/engine/paid-boost.ts
-- paidBooster(id: string): PaidBooster | undefined — src/engine/paid-boost.ts:9
-- paidBoostLeft(s: GameState, now: number): number — src/engine/paid-boost.ts:12 — Seconds the paid slot has left at `now` (0 when it is empty or ended).
-- boosterPace(s: GameState, id: string): number — src/engine/paid-boost.ts:15 — Cash a booster earns at the player's pace, "about": the rewards' income (no boost, event or tip) × …
-- boosterFits(s: GameState, id: string, now: number): boolean — src/engine/paid-boost.ts:21 — Whether `id` still fits in the slot at `now`: what is left plus its time stays within PAID_SLOT_CAP.
-- buyBooster(s: GameState, id: string, now: number): BuyResult — src/engine/paid-boost.ts:27 — Buy booster `id` with diamonds at `now`.
+- paidBooster(id: string): PaidBooster | undefined — src/engine/paid-boost.ts:10
+- paidBoostLeft(s: GameState, now: number): number — src/engine/paid-boost.ts:13 — Seconds the paid slot has left at `now` (0 when it is empty or ended).
+- boosterPace(s: GameState, id: string): number — src/engine/paid-boost.ts:16 — Cash a booster earns at the player's pace, "about": the rewards' income (no boost, event or tip) × …
+- boosterFits(s: GameState, id: string, now: number): boolean — src/engine/paid-boost.ts:22 — Whether `id` still fits in the slot at `now`: what is left plus its time stays within PAID_SLOT_CAP.
+- buyBooster(s: GameState, id: string, now: number): BuyResult — src/engine/paid-boost.ts:28 — Buy booster `id` with diamonds at `now`.
 
 ## src/engine/pipeline.ts
 - STATIONS_IN_ORDER: readonly Station[] — src/engine/pipeline.ts:17
@@ -489,52 +530,57 @@
 - types: StageJob, Station, Departure, Line, LineRates, Automation, TapResult, Advance
 
 ## src/engine/rewards.ts
-- boostMult (re-export) — src/engine/rewards.ts:59
-- CLOCK_REASON — src/engine/rewards.ts:61
-- dayKey(ms: number): string — src/engine/rewards.ts:70 — The device's local date, `YYYY-MM-DD`.
-- weekKey(ms: number): string — src/engine/rewards.ts:73 — The Monday (local) of the week `ms` falls in, `YYYY-MM-DD`.
-- isoWeek(key: string): number — src/engine/rewards.ts:85 — ISO week number of a `YYYY-MM-DD` date.
-- resetCountdown(now: number, kind: 'day' | 'week'): number — src/engine/rewards.ts:94 — Seconds until the next local midnight ('day') or the next Monday midnight ('week').
-- rewardsUnlocked(s: GameState): boolean — src/engine/rewards.ts:104 — Rewards unlock once the founder's takeover scene has been seen (the tutorial is done): the city's `…
-- clockBehind(s: GameState, now: number): boolean — src/engine/rewards.ts:110 — The device clock is behind the highest time seen: claims and resets wait.
-- cityRates(s: GameState): { city: number; walkin: number; driver: number } — src/engine/rewards.ts:148 — Pies per second the city sells on its own: all, by walk-ins, by drivers.
-- upgradesAreQuick(s: GameState): boolean — src/engine/rewards.ts:163 — C107: the cheapest next kitchen level in a built shop costs at most `UPGRADE_TASK_MAX_SECONDS` of i…
-- taskCounter(s: GameState, kind: TaskKind): number — src/engine/rewards.ts:194 — The counter a kind's progress is measured on.
-- refreshRewards(s: GameState, now: number): GameState — src/engine/rewards.ts:251 — Keep rewards current: raise `lastSeen`, drop ended boosts, roll a new daily set when the local day …
-- taskTitle(task: Task): string — src/engine/rewards.ts:296 — "Serve 40 walk-ins": the pool's title with `{n}` filled in.
-- taskProgress(s: GameState, task: Task): number — src/engine/rewards.ts:302 — Progress toward a task, clamped to 0..target.
-- taskDone(s: GameState, task: Task): boolean — src/engine/rewards.ts:306
-- rewardIncome(s: GameState): number — src/engine/rewards.ts:309 — Reward income: cash per second with no boosts, no event (C111) and no service tip (v5.16), so none …
-- minutesToCash(s: GameState, minutes: number): number — src/engine/rewards.ts:312 — Cash a "N minutes of income" reward pays right now.
-- claimDaily(s: GameState, i: number, now: number): BuyResult — src/engine/rewards.ts:318
-- chestReady(s: GameState, i: number): boolean — src/engine/rewards.ts:331
-- claimChest(s: GameState, i: number, now: number): BuyResult — src/engine/rewards.ts:338
-- claimWeekly(s: GameState, i: number, now: number): BuyResult — src/engine/rewards.ts:361
-- grantCosmetic(r: Rewards, id: string): Pick<Rewards, 'cosmetics' | 'worn'> — src/engine/rewards.ts:384 — The rewards patch for earning a cosmetic: it is owned and, being new, worn at once (replacing what …
-- wear(g: GameState, id: string): GameState — src/engine/rewards.ts:390 — Put an owned cosmetic on; the one worn for the same part comes off.
-- unwear(g: GameState, id: string): GameState — src/engine/rewards.ts:397 — Take a cosmetic off.
-- weeklyChestPrize(s: GameState): WeeklyChestPrize — src/engine/rewards.ts:411 — What the weekly chest gives: the first cosmetic the player doesn't own, in rotation order from this…
-- weeklyCosmetic(s: GameState): string — src/engine/rewards.ts:421 — This week's rotation cosmetic, or the next unowned one (see weeklyChestPrize).
-- weeklyChestReady(s: GameState): boolean — src/engine/rewards.ts:426
-- claimWeeklyChest(s: GameState, now: number): BuyResult — src/engine/rewards.ts:428
-- runningBoosts(s: GameState, now: number): Boost[] — src/engine/rewards.ts:445 — Boosts running at `now`, soonest to end first.
-- startBooster(s: GameState, i: number, now: number): BuyResult — src/engine/rewards.ts:448 — Start a booster from the inventory; it adds to any boost already running.
-- giftStatus(s: GameState, now: number): GiftStatus — src/engine/rewards.ts:478
-- claimGift(s: GameState, now: number, opts: { repair?: boolean } = {}): BuyResult — src/engine/rewards.ts:498 — Claim today's gift.
-- shouldAutoOpenGift(s: GameState, now: number): boolean — src/engine/rewards.ts:533 — The gift calendar should pop open by itself: unlocked, something to claim, and not shown yet today.
-- markGiftShown(s: GameState, now: number): GameState — src/engine/rewards.ts:540 — Remember the calendar has opened today.
-- claimableCount(s: GameState, now: number): number — src/engine/rewards.ts:548 — Things to claim in the tasks drawer (finished tasks, ready chests): the clipboard's badge.
+- boostMult (re-export) — src/engine/rewards.ts:60
+- CLOCK_REASON — src/engine/rewards.ts:62
+- dayKey(ms: number): string — src/engine/rewards.ts:71 — The device's local date, `YYYY-MM-DD`.
+- weekKey(ms: number): string — src/engine/rewards.ts:74 — The Monday (local) of the week `ms` falls in, `YYYY-MM-DD`.
+- isoWeek(key: string): number — src/engine/rewards.ts:86 — ISO week number of a `YYYY-MM-DD` date.
+- resetCountdown(now: number, kind: 'day' | 'week'): number — src/engine/rewards.ts:95 — Seconds until the next local midnight ('day') or the next Monday midnight ('week').
+- rewardsUnlocked(s: GameState): boolean — src/engine/rewards.ts:105 — Rewards unlock once the founder's takeover scene has been seen (the tutorial is done): the city's `…
+- clockBehind(s: GameState, now: number): boolean — src/engine/rewards.ts:111 — The device clock is behind the highest time seen: claims and resets wait.
+- cityRates(s: GameState): { city: number; walkin: number; driver: number } — src/engine/rewards.ts:149 — Pies per second the city sells on its own: all, by walk-ins, by drivers.
+- upgradesAreQuick(s: GameState): boolean — src/engine/rewards.ts:164 — C107: the cheapest next kitchen level in a built shop costs at most `UPGRADE_TASK_MAX_SECONDS` of i…
+- taskCounter(s: GameState, kind: TaskKind): number — src/engine/rewards.ts:195 — The counter a kind's progress is measured on.
+- refreshRewards(s: GameState, now: number): GameState — src/engine/rewards.ts:252 — Keep rewards current: raise `lastSeen`, drop ended boosts, roll a new daily set when the local day …
+- taskTitle(task: Task): string — src/engine/rewards.ts:297 — "Serve 40 walk-ins": the pool's title with `{n}` filled in.
+- taskProgress(s: GameState, task: Task): number — src/engine/rewards.ts:303 — Progress toward a task, clamped to 0..target.
+- taskDone(s: GameState, task: Task): boolean — src/engine/rewards.ts:307
+- rewardIncome(s: GameState): number — src/engine/rewards.ts:310 — Reward income: cash per second with no boosts, no event (C111) and no service tip (v5.16), so none …
+- minutesToCash(s: GameState, minutes: number): number — src/engine/rewards.ts:313 — Cash a "N minutes of income" reward pays right now.
+- takeoverCap(s: GameState): number — src/engine/rewards.ts:316 — The most one reward pays while the city's second shop is not built yet (TAKEOVER_REWARD_CAP of its …
+- claimDaily(s: GameState, i: number, now: number): BuyResult — src/engine/rewards.ts:325
+- chestReady(s: GameState, i: number): boolean — src/engine/rewards.ts:338
+- claimChest(s: GameState, i: number, now: number): BuyResult — src/engine/rewards.ts:345
+- claimWeekly(s: GameState, i: number, now: number): BuyResult — src/engine/rewards.ts:368
+- grantCosmetic(r: Rewards, id: string): Pick<Rewards, 'cosmetics' | 'worn'> — src/engine/rewards.ts:391 — The rewards patch for earning a cosmetic: it is owned and, being new, worn at once (replacing what …
+- wear(g: GameState, id: string): GameState — src/engine/rewards.ts:397 — Put an owned cosmetic on; the one worn for the same part comes off.
+- unwear(g: GameState, id: string): GameState — src/engine/rewards.ts:404 — Take a cosmetic off.
+- weeklyChestPrize(s: GameState): WeeklyChestPrize — src/engine/rewards.ts:418 — What the weekly chest gives: the first cosmetic the player doesn't own, in rotation order from this…
+- weeklyCosmetic(s: GameState): string — src/engine/rewards.ts:428 — This week's rotation cosmetic, or the next unowned one (see weeklyChestPrize).
+- weeklyChestReady(s: GameState): boolean — src/engine/rewards.ts:433
+- claimWeeklyChest(s: GameState, now: number): BuyResult — src/engine/rewards.ts:435
+- runningBoosts(s: GameState, now: number): Boost[] — src/engine/rewards.ts:452 — Boosts running at `now`, soonest to end first.
+- startBooster(s: GameState, i: number, now: number): BuyResult — src/engine/rewards.ts:455 — Start a booster from the inventory; it adds to any boost already running.
+- giftStatus(s: GameState, now: number): GiftStatus — src/engine/rewards.ts:485
+- claimGift(s: GameState, now: number, opts: { repair?: boolean } = {}): BuyResult — src/engine/rewards.ts:505 — Claim today's gift.
+- shouldAutoOpenGift(s: GameState, now: number): boolean — src/engine/rewards.ts:540 — The gift calendar should pop open by itself: unlocked, something to claim, and not shown yet today.
+- markGiftShown(s: GameState, now: number): GameState — src/engine/rewards.ts:547 — Remember the calendar has opened today.
+- claimableCount(s: GameState, now: number): number — src/engine/rewards.ts:555 — Things to claim in the tasks drawer (finished tasks, ready chests): the clipboard's badge.
 - types: WeeklyChestPrize, GiftStatus
 
 ## src/engine/story.ts
-- prerequisites(scene: Scene): string[] — src/engine/story.ts:12 — Every scene a scene waits for: its `requires`, and the scene an `after` trigger counts from.
-- triggerPasses(s: GameState, scene: Scene): boolean — src/engine/story.ts:18 — The scene's own trigger, ignoring `requires`.
-- sceneTriggered(s: GameState, scene: Scene): boolean — src/engine/story.ts:46 — The scene may play: every scene it requires has been seen and its trigger has passed (the day's pac…
-- sceneWaitSeconds(s: GameState, scene: Scene, lastSceneEndPlay: number | null): number — src/engine/story.ts:59 — Play seconds a scene whose trigger has passed still waits on the story's pacing: 0 when it may play…
-- pendingScenes(s: GameState, scenes: Scene[]): Scene[] — src/engine/story.ts:72 — Unseen scenes whose triggers pass, in story order (earliest first); main beats come before interlud…
-- scenesById(scenes: readonly Scene[]): ReadonlyMap<string, Scene> — src/engine/story.ts:82
-- challengeOffered(s: GameState, id: NeighborhoodId): boolean — src/engine/story.ts:92 — The rival challenge in `id` may be taken now: the MegaSlice shop is open there and the finale wait …
-- migrateStory(game: GameState, fromVersion: number): GameState — src/engine/story.ts:105 — The story part of `migrate` (idempotent, so it runs on every load).
+- prerequisites(scene: Scene): string[] — src/engine/story.ts:13 — Every scene a scene waits for: its `requires`, and the scene an `after` trigger counts from.
+- triggerPasses(s: GameState, scene: Scene): boolean — src/engine/story.ts:19 — The scene's own trigger, ignoring `requires`.
+- sceneTriggered(s: GameState, scene: Scene): boolean — src/engine/story.ts:47 — The scene may play: every scene it requires has been seen and its trigger has passed (the day's pac…
+- sceneWaitSeconds(s: GameState, scene: Scene, lastSceneEndPlay: number | null): number — src/engine/story.ts:60 — Play seconds a scene whose trigger has passed still waits on the story's pacing: 0 when it may play…
+- gateFacts(s: GameState): GateFacts — src/engine/story.ts:73 — What a scene's extra gate (content `SCENE_GATES`) asks of this game: the boats open, a shop's manag…
+- pendingScenes(s: GameState, scenes: Scene[]): Scene[] — src/engine/story.ts:83 — Unseen scenes whose triggers pass, in story order (earliest first); main beats come before interlud…
+- scenesById(scenes: readonly Scene[]): ReadonlyMap<string, Scene> — src/engine/story.ts:96
+- challengeOffered(s: GameState, id: NeighborhoodId): boolean — src/engine/story.ts:106 — The rival challenge in `id` may be taken now: the MegaSlice shop is open there (beat 3 seen, and fr…
+- migrateStory(game: GameState, fromVersion: number): GameState — src/engine/story.ts:119 — The story part of `migrate` (idempotent, so it runs on every load).
+- ambientPlayed(s: Pick<GameState, 'sceneAt'>, beat: AmbientBeat): boolean — src/engine/story.ts:148 — The beat has played: its key is stamped in `sceneAt` (saved, and kept by a franchise, with the play…
+- dueAmbient(s: GameState): AmbientBeat[] — src/engine/story.ts:151 — The ambient beats due now and not played yet, in table order: the scene they follow was seen long e…
+- markAmbientPlayed(s: GameState, beat: AmbientBeat): GameState — src/engine/story.ts:157 — Record a beat as played (once, ever), stamped with the play second.
 
 ## src/engine/teaser.ts
 - TEASER_COMPLETE — src/engine/teaser.ts:24
@@ -583,9 +629,12 @@
 - types: SetProgress, SetCompleteEvent
 
 ## src/content/cities/index.ts
+- AmbientBeat (re-export) — src/content/cities/index.ts:8
+- CityAmbient (re-export) — src/content/cities/index.ts:8
 - CityDef (re-export) — src/content/cities/index.ts:8
 - CityFit (re-export) — src/content/cities/index.ts:8
 - CityTeaser (re-export) — src/content/cities/index.ts:8
+- GateFacts (re-export) — src/content/cities/index.ts:8
 - LayerKind (re-export) — src/content/cities/index.ts:8
 - HOME_ID — src/content/cities/index.ts:11 — The id of the city a new game starts in, and the one an old save (from before cities) belongs to.
 - CITIES: Record<string, CityDef> — src/content/cities/index.ts:13
@@ -599,9 +648,11 @@
 - sceneHood(city: CityDef, id: NeighborhoodId): NeighborhoodId — src/content/cities/index.ts:86 — The home neighbourhood whose shop art (sky, front, room, street prop) draws a shop in `city`: the h…
 
 ## src/content/cities/types.ts
-- LAYER_KINDS — src/content/cities/types.ts:78 — The layers a neighbourhood can play (card K1: the layer modules key off this, not a neighbourhood i…
-- FIT_KEYS: readonly (keyof CityFit)[] — src/content/cities/types.ts:220 — Every key a `CityFit` must have (the schema test checks a pack against this).
-- types: NeighborhoodDef, PerkDef, OvenGrade, FootprintTier, VehicleDef, LayerKind, CityFit, CityBid, ChapterTaskKind, ChapterTask, Chapter, Lieutenant, BarkTable, OrderCast, NightOvenLines, CityTeaser, CityDef
+- AmbientBeat (re-export) — src/content/cities/types.ts:9
+- GateFacts (re-export) — src/content/cities/types.ts:9
+- LAYER_KINDS — src/content/cities/types.ts:90 — The layers a neighbourhood can play (card K1: the layer modules key off this, not a neighbourhood i…
+- FIT_KEYS: readonly (keyof CityFit)[] — src/content/cities/types.ts:234 — Every key a `CityFit` must have (the schema test checks a pack against this).
+- types: CityAmbient, NeighborhoodDef, PerkDef, OvenGrade, FootprintTier, VehicleDef, LayerKind, CityFit, CityBid, ChapterTaskKind, ChapterTask, Chapter, Lieutenant, BarkTable, OrderCast, NightOvenLines, CityTeaser, CityDef
 
 ## src/content/types.ts
 - CHARACTER_IDS (re-export) — src/content/types.ts:5
@@ -637,19 +688,19 @@ FootprintTier, NeighborhoodDef, OvenGrade, PerkDef, VehicleDef, TUNING, STATIONS
 - types: CoinLaunch
 
 ## src/components/slots.tsx
-- onOvenAsk(fn: () => void) — src/components/slots.tsx:76 — The screen listens here; returns the unsubscribe.
-- askOven() — src/components/slots.tsx:83 — Ask the screen to open Nonna's night-oven sheet (it also closes the drawer, tasks and calendar).
-- askScroll (re-export) — src/components/slots.tsx:88
-- onScrollAsk (re-export) — src/components/slots.tsx:88
-- inOrder<P>(items: readonly SlotEntry<P>[]): readonly SlotEntry<P>[] — src/components/slots.tsx:91 — The entries in `order` (ascending, stable).
-- Slots({ items }: { items: readonly SlotEntry[] }) — src/components/slots.tsx:96 — Renders every entry of a prop-less slot.
-- SceneSlots({ items, shopId, width, height }: { items: readonly SlotEntry<SceneSlotProps>[]; shopId: string; w… — src/components/slots.tsx:108 — Renders every scene overlay with the shop and the scene size.
-- ReportSlots({ items, bottom }: { items: readonly SlotEntry<ShopReportSlotProps>[]; bottom: number }) — src/components/slots.tsx:120 — Renders every shop-report entry with the strip's `bottom`.
-- HUD_CHIPS: SlotEntry[] — src/components/slots.tsx:154
-- HUD_TOP_CHIPS: SlotEntry[] — src/components/slots.tsx:168
-- BANNERS: SlotEntry[] — src/components/slots.tsx:170
-- SHEETS: SlotEntry[] — src/components/slots.tsx:182
-- SHOP_REPORT: SlotEntry<ShopReportSlotProps>[] — src/components/slots.tsx:196
-- DRAWER_CARDS: SlotEntry[] — src/components/slots.tsx:198
-- SCENE_OVERLAYS: SlotEntry<SceneSlotProps>[] — src/components/slots.tsx:206
+- onOvenAsk(fn: () => void) — src/components/slots.tsx:79 — The screen listens here; returns the unsubscribe.
+- askOven() — src/components/slots.tsx:86 — Ask the screen to open Nonna's night-oven sheet (it also closes the drawer, tasks and calendar).
+- askScroll (re-export) — src/components/slots.tsx:91
+- onScrollAsk (re-export) — src/components/slots.tsx:91
+- inOrder<P>(items: readonly SlotEntry<P>[]): readonly SlotEntry<P>[] — src/components/slots.tsx:94 — The entries in `order` (ascending, stable).
+- Slots({ items }: { items: readonly SlotEntry[] }) — src/components/slots.tsx:99 — Renders every entry of a prop-less slot.
+- SceneSlots({ items, shopId, width, height }: { items: readonly SlotEntry<SceneSlotProps>[]; shopId: string; w… — src/components/slots.tsx:111 — Renders every scene overlay with the shop and the scene size.
+- ReportSlots({ items, bottom }: { items: readonly SlotEntry<ShopReportSlotProps>[]; bottom: number }) — src/components/slots.tsx:123 — Renders every shop-report entry with the strip's `bottom`.
+- HUD_CHIPS: SlotEntry[] — src/components/slots.tsx:153
+- HUD_TOP_CHIPS: SlotEntry[] — src/components/slots.tsx:167
+- BANNERS: SlotEntry[] — src/components/slots.tsx:169
+- SHEETS: SlotEntry[] — src/components/slots.tsx:181
+- SHOP_REPORT: SlotEntry<ShopReportSlotProps>[] — src/components/slots.tsx:198
+- DRAWER_CARDS: SlotEntry[] — src/components/slots.tsx:200
+- SCENE_OVERLAYS: SlotEntry<SceneSlotProps>[] — src/components/slots.tsx:208
 - types: SlotProps, SceneSlotProps, ShopReportSlotProps, SlotEntry

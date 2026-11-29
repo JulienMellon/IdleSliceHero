@@ -57,9 +57,13 @@ const STRIP_WORDS: Record<StripKind, { suffix: string; word: string }> = {
   cold: { suffix: 'report.strip.cold.word', word: 'report.state.cold' },
 };
 
+/** D573: the missed count as the strip and the sheet write it. A walk-out is a missed customer, so it never reads "Missed 0/min" (a fraction of one rounds up to 1). */
+const missedWhole = (v: Pick<ReportView, 'missed'> & Partial<Pick<ReportView, 'symptoms'>>): string =>
+  whole(v.symptoms?.floor === 'walkout' && v.missed > 0 ? Math.max(1, Math.round(v.missed)) : v.missed);
+
 /** The strip's one line, for a view: "Served 41/min · Missed 7/min". */
-export const reportLine = (v: Pick<ReportView, 'served' | 'missed'> & Partial<Pick<ReportView, 'state'>>): string => {
-  const line = t('report.strip', { served: whole(v.served), missed: whole(v.missed) });
+export const reportLine = (v: Pick<ReportView, 'served' | 'missed'> & Partial<Pick<ReportView, 'state' | 'symptoms'>>): string => {
+  const line = t('report.strip', { served: whole(v.served), missed: missedWhole(v) });
   // D554: the tip and the cold line change the shop's money, so the strip says so in a neutral word ("· Tips up", "· Word's spreading")
   const kind = v.state === undefined ? null : stripKind({ state: v.state });
   return kind ? `${line} ${t(STRIP_WORDS[kind].suffix)}` : line;
@@ -80,7 +84,8 @@ export interface StripModel {
 export const HIDDEN_STRIP: StripModel = Object.freeze({ show: false, text: '', manager: '', zero: false, idle: false }) as StripModel;
 
 /** Missed rounds to 0 while customers want pizzas (D556). */
-export const isMissedZero = (v: Pick<ReportView, 'wanted' | 'missed'>): boolean => v.wanted >= 0.5 && Math.round(v.missed) === 0;
+export const isMissedZero = (v: Pick<ReportView, 'wanted' | 'missed'> & Partial<Pick<ReportView, 'symptoms'>>): boolean =>
+  v.wanted >= 0.5 && missedWhole(v) === '0';
 
 /** The strip: shown from the first head or manager (the report is live), with the served/missed line and, when a manager runs the shop, their face. */
 export function stripModel(g: GameState, id: NeighborhoodId, now: number): StripModel {
@@ -290,7 +295,7 @@ export function sheetModel(g: GameState, id: NeighborhoodId, now: number): Sheet
     customers,
     demand: { label: `${t('report.demand')} ${perMin(v.wanted)}`, frac: demandFrac },
     served: t('report.served', { n: whole(v.served) }),
-    missed: t('report.missed', { n: whole(v.missed) }),
+    missed: t('report.missed', { n: missedWhole(v) }),
     service: t('report.service', { n: Math.round(v.service * 100) }),
     stateWord: kind ? t(STRIP_WORDS[kind].word) : '',
     tip: copy('report.sheet.tip'),

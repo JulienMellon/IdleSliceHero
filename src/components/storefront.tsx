@@ -8,7 +8,7 @@
 // Everything is drawn in a 393×680 "scene" box that is scaled to cover the available area,
 // anchored to the bottom so the sidewalk and street are always visible (taller screens show more sky).
 import { useNavigation } from 'expo-router';
-import { memo, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactElement } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactElement } from 'react';
 import { Platform, Pressable, ScrollView, View } from 'react-native';
 import Svg, { Circle, G, Path, Rect, Text as SvgText } from 'react-native-svg';
 import { F } from '../theme';
@@ -21,12 +21,12 @@ import { useGame } from '../store/game-store';
 import { emitAudio } from '../audio/bus';
 import { CHEER_SECONDS, emitPayout, onCheer } from './pulse-bus';
 import { Backdrop } from './scene/background';
-import { useClock, usePerfMarks } from './scene/clock';
+import { useClock, usePerfMarks, useReducedMotion } from './scene/clock';
 import { SceneDefs } from './scene/defs';
 import { FRONT_ROW_Y, LEDGE_Y, PROP_Y, SIGN_Y, STOOL_Y, TREE_Y, moreTagRect, waitTagRect, type Layout } from './scene/layout';
 import { seatPalette } from './scene/palette';
 import { GUEST_SHIRTS, HAIR_COLORS, hash32, Person } from './scene/people';
-import { CURB_Y, D, INK, P, drawShift, openScroll, sceneToScreen, sceneView, screenToScene } from './scene/projection';
+import { CURB_Y, D, INK, P, SCENE_H, drawShift, openScroll, sceneToScreen, sceneView, screenToScene } from './scene/projection';
 import { plainOf } from './scene/layout-space';
 import { Flip } from './scene/primitives';
 import { ScrollCues } from './scroll-cues';
@@ -44,10 +44,18 @@ import { ColdFrost, DuskTint, StringLights } from './scene/event-props';
 import { eventLook } from './scene/event-look';
 import { activeEvent } from '../engine/features/events';
 import { DoorChime, NeonCounterSign } from './scene/cosmetic-props';
-import { VISITOR_LOOK, cameoGeom, sayLines, visitLine, visitOf, visitTagLabel } from './scene/cameo';
+import { ambientBarkOn } from './scene/ambient-bark';
+import { VISITOR_LOOK, cameoGeom, sayLines, visitLine, visitShown, visitTagLabel } from './scene/cameo';
 import { CHIP_RISE, CHIP_SECONDS, bounceStep, bounceTransforms, clearPillX, confettiStep, ladderProps, menuRect, wallRects, type Placed } from './scene/ladder';
 import { ChalkSign, DoorLeaf, Doormat, FrontWall, Planter, RoomShell, SceneOverlays, StreetProp } from './scene/room';
 import { FasciaSign } from './scene/facade';
+import { GIFT_SCALE, SILL_SORT, fixtureSpots, giftSpot, hasFixture, renoDressOf, renoSpots, surfacesOf } from './scene/renovation-art';
+import { GiftBox } from './scene/gift-box';
+import { giftPose, giftTapRect } from './scene/gift';
+import { freeGiftReady } from '../engine/features/free-gift';
+import { showGiftHintOnce } from './gift-hint';
+import { ChromeCounter, OvenArch, PlankDeck, RopeRail, RenoDecor } from './scene/renovation-props';
+import { BrassCounter, HardwoodFloor, LightPools, Wainscot } from './scene/renovation-surfaces';
 import { fasciaSignBox, overlaySpan, slideInto, visibleSpan } from './scene/viewport';
 import {
   CREST_R,
@@ -61,6 +69,7 @@ import {
   flourishKey,
   flourishLine,
   flourishOn,
+  gameReplaced,
   seedPlayed,
   type Flourish,
 } from './scene/set-flourish';
@@ -70,7 +79,9 @@ import { SceneViewContext } from './scene/view-context';
 import { gameNow } from '../engine/clock';
 import { publishProtected } from './scene/protected';
 import { floorYFor, liftLayout, stripTop } from './scene/strip-clear';
-import { trafficFor } from './scene/street-props';
+import { trafficFor, vanOpacity } from './scene/street-props';
+import { RIVAL_SHOP, rivalRect } from './layers/rival/rival-model';
+import { rivalPlace } from './scene/viewport';
 import { rivalOpen } from '../engine/features/layers/rival';
 import { Car, CARS, Cloud, ParkedVehicle, Sidewalk, sidewalkItems, Street } from './scene/street';
 import { buildCast, sidewalkOf } from './scene/cast';
@@ -179,6 +190,8 @@ const barkMemory = new Map<NeighborhoodId, BarkMem>();
 const flourished = new Set<string>();
 /** Set once the loaded save's `setsDone` is in `flourished`: a set completed before the load never celebrates; one completed since does, the first time its shop is seen. */
 let flourishSeeded = false;
+/** The last frame's `playSeconds`: a smaller one means a load replaced the game, and the seed is done again (`gameReplaced`). */
+let flourishPlay = -1;
 
 /** Per-shop character seed (stable crowd per neighbourhood). */
 const seedFor = (id: string) => Array.from(id).reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 997, 7) * 97;
@@ -289,6 +302,8 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
   const worldT = shift ? `translate(${shift} 0)` : undefined;
   const view = sceneView(width, height, sceneFrame);
   const fit = view.fit;
+  // what is on screen of a wide shop's drawing (scene/viewport.ts): the shop's bubbles and its name plate stay inside it, 12 pt from the edge (D511, D512; D597: so are the cash pops, in a scrolled shop the screen's edge, not the drawing's)
+  const span = visibleSpan(view.scrolls, scrollX.current, width, fit, shift, { x0: frame.x0, x1: frame.x0 + frame.width });
   // the drawing's own width on the screen: the screen's, unless the frame is wider (then it sits in a scroll view this wide)
   const cw = view.contentW;
   const driftSpan = sceneFrame.width + 200;
@@ -313,7 +328,7 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
   // ---- people (pure cast builder) + furniture, painter-sorted by depth
   type Item = { y: number; el: ReactElement };
   // the day-30 visitor (cameo.ts): in the shop on screen while the visit's boost runs, with a tag of the time left and a line every few minutes
-  const visit = visitOf(game.rewards.boosts, nowMs);
+  const visit = visitShown(game, nowMs);
   const visitTagText = visit ? visitTagLabel(visit) : '';
   const visitLineNow = visit ? visitLine(visit.visitor, nowMs / 1000) : null;
   // M68: the figure's spot searches the counter for the roomiest x, so it is found when the layout or the tag's text changes, not 15 times a second
@@ -369,6 +384,8 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
   // what this shop wears (engine/vanity.ts `dressFor`: the worn looks less other shops' set pieces, a set piece beating the generic look of its part): recomputed when the wardrobe changes, not per frame
   const worn = useMemo(() => dressFor(game, id), [game.rewards.worn, id]); // eslint-disable-line react-hooks/exhaustive-deps -- `dressFor` reads only `rewards.worn`
   const apron = useMemo(() => dressOf(worn).apron, [worn]);
+  // the shop's renovation (v5.25: its plaque, fixtures and bought decor), by E10's selectors: recomputed when the renovation record changes, not per frame
+  const reno = useMemo(() => renoDressOf(game, id, city), [game.renovation, id, city]); // eslint-disable-line react-hooks/exhaustive-deps -- `renoDressOf` reads only `renovation`
   const { cast } = buildCast({
     lay,
     shop,
@@ -397,9 +414,9 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
     (d) => Math.max(0, d.left - tickSince),
     (d) => carriers.get(d.id) ?? null,
     P(lay.staff[0] + 12, 70, 78, frame),
-    frame.x0 + frame.width,
+    span.x1,
     [],
-    frame.x0,
+    span.x0,
   ).map((q) => q.rect);
   // U4: while Nonna's coach is up the scene says nothing else (tutorial.ts `hintsAllowed`)
   const hints = hintsAllowed(game);
@@ -426,6 +443,7 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
     worn,
     first: id === hoodIds(city)[0],
     piles: live,
+    reno,
   });
   // Furniture only changes with upgrades and the dough/box counts, so it is built once per change (M12), not 15 times a second.
   // The visual ladder (v5.11): the props this shop's levels have earned, placed from the layout; built once per upgrade like the furniture
@@ -434,6 +452,30 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
   const placed = useMemo(() => ladderProps(lay, ladderInput(fin)), [lay, ...finDeps]);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- deps are lay + every value of `fin`, the builder's only inputs
   const furniture = useMemo(() => buildFurniture(lay, fin, placed), [lay, placed, ...finDeps]);
+  // the free gift's box (v5.25, card S7): at its one fixed free place while a gift waits; it bobs and glints (gift.ts), or stands still with Reduce Motion
+  const stillGift = useReducedMotion();
+  const giftAt = useMemo(() => giftSpot(lay, id, fin.vehicle, fin.idleShop), [lay, id, fin.vehicle, fin.idleShop]);
+  const gift = giftAt && freeGiftReady(game, nowMs) ? giftAt : null;
+  const giftNow = gift ? giftPose(clock, stillGift) : null;
+  // M79: the tap button's style and handler are made when the gift, the scene's scale or its place change, not every frame
+  const giftRect = gift?.rect;
+  const giftStyle = useMemo(() => {
+    if (!giftRect) return null;
+    const r = giftTapRect(giftRect, fit.s);
+    return {
+      position: 'absolute' as const,
+      left: fit.ox + (r.x0 + shift) * fit.s,
+      top: fit.oy + r.y0 * fit.s,
+      width: (r.x1 - r.x0) * fit.s,
+      height: (r.y1 - r.y0) * fit.s,
+    };
+  }, [giftRect, fit.s, fit.ox, fit.oy, shift]);
+  const claimGift = useCallback(() => useGame.getState().claimShopGift(), []);
+  // D588: the first gift box of a launch says what it is, once
+  const giftUp = !!gift;
+  useEffect(() => {
+    if (giftUp) showGiftHintOnce();
+  }, [giftUp]);
   // the backlog as piles (piles.ts): rolled dough on the pass, boxed pies on the counter, bags on the pickup shelf, 0-5 of each from the pies waiting against one batch.
   // The places are found once per layout and ladder (clear of heads, badges, the mat and the ladder's props); the drawing is rebuilt only when a count moves
   const spots = useMemo(
@@ -495,10 +537,10 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
   }, [lay]);
   const bounceNow = mem.current.bounce ? bounceStep(clock - mem.current.bounce.at) : -1;
   const bouncing = bounceNow >= 0 ? mem.current.bounce!.st : null;
-  // what is on screen of a wide shop's drawing (scene/viewport.ts): the shop's bubbles and its name plate stay inside it, 12 pt from the edge (D511, D512)
-  const span = visibleSpan(view.scrolls, scrollX.current, width, fit, shift, { x0: frame.x0, x1: frame.x0 + frame.width });
   // the overlays' own span (viewport.ts `overlaySpan`): a context object that changes only when the shop moves a whole point, read by the jam's label alone (U25)
   const ovSpan = overlaySpan(view.scrolls, scrollX.current, width, cw);
+  const rivalIsOpen = rivalOpen(game, id);
+  const rivalBox = rivalIsOpen ? rivalRect(rivalPlace(fit, SCENE_H, ovSpan, RIVAL_SHOP)) : null;
   const overlayView = useMemo(() => (ovSpan ? { x0: ovSpan.x0, x1: ovSpan.x1 } : null), [ovSpan?.x0, ovSpan?.x1]); // eslint-disable-line react-hooks/exhaustive-deps -- the primitives are the deps
   const signBox = fasciaSignBox(plainOf(lay), nd.name);
   const signC = lay.mirrored ? 2 * frame.vanishX - signBox.fcx : signBox.fcx;
@@ -535,11 +577,30 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
             signage={fin.signageTier}
             dx={lay.mirrored ? -signDraw : signDraw}
             shape={signShapeOf(fin.facadeSet, fin.signSet)}
+            gold={hasFixture(fin, 'gold-sign')}
           />
         </Flip>
       ),
     },
     ...piles,
+    ...(gift && giftNow
+      ? [
+          {
+            y: gift.sortY,
+            el: (
+              <G key="gift-box" transform={`translate(${gift.ax} ${gift.ay}) scale(${gift.k * GIFT_SCALE})`}>
+                <GiftBox bob={giftNow.bob} glint={giftNow.glint} />
+                {/* D588: a red "!" badge on the lid, so the box reads as something to tap and not as a prop */}
+                <G transform={`translate(8 ${-22 - giftNow.bob})`}>
+                  <Circle r={4.2} fill="#D9443A" stroke="#3B1F14" strokeWidth={0.9} />
+                  <Rect x={-0.55} y={-2.4} width={1.1} height={2.9} rx={0.4} fill="#fff" />
+                  <Circle cy={1.8} r={0.65} fill="#fff" />
+                </G>
+              </G>
+            ),
+          },
+        ]
+      : []),
     ...sidewalkItems(lay, side.patio, waitText, moreText),
     ...cast.map((c) => ({ y: c.sortY, el: <Person key={c.key} {...c.props} /> })),
     ...(visit && cameo
@@ -628,7 +689,10 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
     // nothing starts while a refusal, a hello or a milestone line is up (or a cut-scene plays); the rest of the rules are `nextBark`'s
     const g = useGame.getState();
     const wall = gameNow() / 1000;
+    if (g.loaded && gameReplaced(flourishPlay, g.game.playSeconds)) flourishSeeded = false; // C207: a load put another game in the store
+    if (g.loaded) flourishPlay = g.game.playSeconds;
     if (!flourishSeeded && g.loaded) {
+      flourished.clear();
       seedPlayed(flourished, g.game.rewards.setsDone);
       flourishSeeded = true;
     }
@@ -657,7 +721,7 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
       if (sp) asks.push({ trigger: 'rush', station: sp });
     }
     m.combo = combo;
-    const cv = visitOf(g.game.rewards.boosts, gameNow());
+    const cv = visitShown(g.game, gameNow());
     const cameoSpeaking = !!cv && visitLine(cv.visitor, wall) !== null;
     const otherBubble =
       cameoSpeaking ||
@@ -683,7 +747,12 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
     }
   });
   const m = mem.current;
-  const barkOn = m.bark && nowMs / 1000 - m.bark.at < HEAD_BARKS.seconds ? m.bark : null;
+  // a head's own bark, or else an ambient one from the store (`ambientBark`, T3's beats): both are the one bubble under the speaking head's badge, so the rules that keep the
+  // rush pill, the hello and the milestone line out of its way, and the clamp inside the walls (D440), hold for it
+  const barkOn =
+    m.bark && nowMs / 1000 - m.bark.at < HEAD_BARKS.seconds
+      ? m.bark
+      : ambientBarkOn(useGame.getState().ambientBark, id, city.heads[id] as Record<Station, string>, nowMs);
   const weekSt = weekStation(game, id);
   // job timers move between the engine's 200 ms ticks: interpolate from the tick's wall time, never past 0
   const since = paused ? 0 : Math.max(0, (nowMs - useGame.getState().tickAt) / 1000);
@@ -706,7 +775,8 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
     [key, rushTaps, rushBucket, visitAt],
   );
   // back-wall rects the rush pill keeps clear of: the menu board and the ladder's wall props (D406)
-  const pillAvoid = useMemo(() => [...(menuRect(lay) ? [menuRect(lay)!] : []), ...wallRects(placed)], [lay, placed]);
+  const menu = useMemo(() => menuRect(lay), [lay]);
+  const pillAvoid = useMemo(() => [...(menu ? [menu] : []), ...wallRects(placed)], [menu, placed]);
   const badges = badgeModels({ line, auto, managed: shop.managed, next, tapBatch: Game.tapBatch(shop), since });
   // the "tap me" pulse and the miss nudge step on the 7.5 Hz pose clock, 6 levels, so the badge memo holds (M43)
   const poseT = Math.floor(clock * 7.5) / 7.5;
@@ -932,12 +1002,15 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
               })()}
             {rep.state === 'cold' && <ColdFrost x={frame.x0 - 20} w={frame.width + 40} frontY={frontY} />}
           </G>
-          {trafficFor(CARS, rivalOpen(game, id)).map((c, i) => {
+          {trafficFor(CARS, rivalIsOpen).map((c, i) => {
             const dir = c.lane === 0 ? -1 : 1;
             const raw = (c.offset + clock * c.speed) % driftSpan;
             const x = dir === 1 ? raw - 100 : sceneFrame.width + 100 - raw;
+            // D572: the rival's van keeps out of the rival shop's segment (its own sign reads the same word)
+            const alpha = c.megaslice ? vanOpacity(x, rivalBox) : 1;
+            if (alpha <= 0) return null;
             return (
-              <G key={i} transform={`translate(${x} ${c.lane === 0 ? CURB_Y + 30 : CURB_Y + 70}) scale(0.86)`}>
+              <G key={i} opacity={alpha} transform={`translate(${x} ${c.lane === 0 ? CURB_Y + 30 : CURB_Y + 70}) scale(0.86)`}>
                 <Car x={0} y={0} color={c.color} kind={c.kind} dir={dir as 1 | -1} />
               </G>
             );
@@ -1032,7 +1105,7 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
                 sceneW={span.x1}
                 x0={span.x0}
                 x={bxs.counter}
-                y={flourishBubbleRect(fText, bxs.counter, by, walls, menuRect(lay)).y}
+                y={flourishBubbleRect(fText, bxs.counter, by, walls, menu).y}
                 text={fText}
                 wall0={walls.x0}
                 wall1={walls.x1}
@@ -1163,8 +1236,8 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
               </G>
             )}
             <DeparturePops
-              sceneW={frame.x0 + frame.width}
-              x0={frame.x0}
+              sceneW={span.x1}
+              x0={span.x0}
               deps={line.departures}
               left={(d) => leftNow(d.left)}
               anchor={(d) => carriers.get(d.id) ?? null}
@@ -1173,6 +1246,8 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
           </G>
         </Svg>
       </Pressable>
+      {/* the free gift's box is tapped here (44 pt at least, over the drawing): a tap claims it and E9's `free_gift_claimed` goes to U7's moment */}
+      {giftStyle && <Pressable testID="gift-box" accessibilityRole="button" accessibilityLabel="Gift box" onPress={claimGift} style={giftStyle} />}
       {/* the SCENE_OVERLAYS slot: above the floor and furniture, below the HUD; nothing while the slot is empty */}
       <SceneViewContext.Provider value={overlayView}>
         <SceneOverlays shopId={id} width={cw} height={height} />
@@ -1240,6 +1315,41 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
 });
 
 /**
+ * A renovated shop's pieces of its own (v5.25, card S6; renovation-art.ts has the places, renovation-props.tsx the drawings): the fixtures that are not part of the front wall (the oven arch,
+ * the counter's apron, the plank deck, the rope rail) and the bought decor, each at its own depth. The plaque, the awning, the name sign, the neon, the pylon and the beacon are the front wall's.
+ */
+function renovationPieces(lay: Layout, fin: FurnitureInputs): { y: number; el: ReactElement }[] {
+  const out: { y: number; el: ReactElement }[] = [];
+  if (fin.renoSet === '' || fin.renoLevel === 0) return out;
+  const fx = fixtureSpots(lay);
+  const sy = fx.sortY;
+  const sf = surfacesOf(fin);
+  if (hasFixture(fin, 'oven-arch'))
+    fx.arches.forEach((a, i) => out.push({ y: sy.arch, el: <OvenArch key={`arch${i}`} cx={a.cx} top={a.top} bottom={a.bottom} w={a.w} /> }));
+  if (hasFixture(fin, 'chrome-counter')) out.push({ y: sy.counter, el: <ChromeCounter key="apron" {...fx.counter} /> });
+  if (hasFixture(fin, 'plank-deck')) out.push({ y: sy.deck, el: <PlankDeck key="deck" {...fx.deck} /> });
+  if (hasFixture(fin, 'rope-rail') && !fin.idleShop) out.push({ y: SILL_SORT, el: <RopeRail key="rail" {...fx.rail} /> });
+  // Downtown's big surfaces (D587): wainscot (I), hardwood floor (II), brass counter and lamp pools (III)
+  if (sf.wainscot) out.push({ y: sy.wainscot, el: <Wainscot key="wainscot" {...fx.room} /> });
+  if (sf.floor) out.push({ y: sy.deck, el: <HardwoodFloor key="floor" {...fx.room} /> });
+  if (sf.pools)
+    out.push({ y: sy.pools, el: <LightPools key="pools" spots={fx.pools.map((p) => `${p.cx.toFixed(1)},${p.cy.toFixed(1)},${p.rx.toFixed(1)}`).join(';')} /> });
+  if (sf.brass) out.push({ y: sy.counter, el: <BrassCounter key="brass" {...fx.counter} /> });
+  const bought = new Set(fin.renoDecor.split(',').filter(Boolean));
+  for (const p of renoSpots(lay, fin.renoSet, fin.id, fin.vehicle, fin.idleShop))
+    if (bought.has(p.thing))
+      out.push({
+        y: p.sortY,
+        el: (
+          <G key={`reno-${p.thing}`} transform={`translate(${p.ax} ${p.ay}) scale(${p.k})`}>
+            <RenoDecor thing={p.thing} w={p.thing === 'pennants' ? p.rect.x1 - p.rect.x0 : 0} />
+          </G>
+        ),
+      });
+  return out;
+}
+
+/**
  * The static furniture layer, painter-sorted later with the cast. Reads only `lay`, `fin` and the ladder props placed from
  * them, so memoising on those is complete. `st` tags the pieces that bounce when their station is bought.
  */
@@ -1287,10 +1397,13 @@ function buildFurniture(lay: Layout, fin: FurnitureInputs, ladder: readonly Plac
           plaque={fin.plaque}
           facadeSet={fin.facadeSet}
           awningSet={fin.awningSet}
+          renoSet={fin.renoSet}
+          renoLevel={fin.renoLevel}
         />
       </Flip>
     ),
   });
+  f.push(...renovationPieces(lay, fin));
   f.push({ y: -1, el: <Doormat key="mat" lay={lay} /> });
   // the door chime hangs on the wall right of the doorway, over the wall and under the sidewalk's people (look-art.ts `chimeSpot`)
   if (fin.chime) {

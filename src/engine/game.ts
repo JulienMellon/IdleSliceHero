@@ -35,6 +35,7 @@ import {
 import { BONUS, NIGHT_OVEN, ORDER } from '../content/hooks';
 import { auctionMult, LAYER_KEYS } from '../content/layers';
 import { SETS } from '../content/catalog';
+import { migrateRenovation, type Renovated } from '../content/renovation';
 import { cosmeticPart } from '../content/endgame';
 import type { NeighborhoodId, Scene, SceneReward } from '../content/types';
 import { pizzasLeft } from './format';
@@ -61,13 +62,14 @@ export const SAVE_VERSION = 10;
 /**
  * C106: the economy marker. 2 = the v5.13 retune (costMult = orderValue, 4 h offline cap, Pier 9 $120M); 3 = the v5.16 rules
  * (managers and heads priced apart, three heads sell half speed while you are away, station prices grow at their own rates,
- * cash rewards cut). A save without the marker is from before the marker existed and loads as 2; one that has it keeps its own.
- * Old saves keep their cash and hires untouched (nothing is refunded or repriced: they simply buy at the new prices from now on).
+ * cash rewards cut); 4 = the v5.25 curve (one pizza per tap, the Home ladder Suburbs $20K .. Uptown $1.5M, whole numbers on screen).
+ * v5.25 (Julien, 2026-11-28, pre-launch): a save whose marker is below 4, or that has none, is replaced by `newGame()` in `migrate`.
+ * It is a full reset: nothing carries over, standing IAP grants included.
  * Any later retune that changes prices or income must bump this number and decide in the same change what a save with the old
- * number gets (a refund, a bonus, nothing); it must never silently reprice a save.
+ * number gets (a refund, a bonus, a reset, nothing); it must never silently reprice a save.
  */
-export const ECONOMY = 3;
-/** The economy of a save that carries no marker. */
+export const ECONOMY = 4;
+/** The economy of a save that carries no marker (it is older than the marker, so it resets). */
 const ECONOMY_BEFORE_MARKER = 2;
 
 export interface Shop {
@@ -130,6 +132,8 @@ export interface GameState {
   order: OrderState;
   /** Nonna's night oven: the tier owned (index into NIGHT_OVEN.capSeconds, 0 = the base cap). Rules in night-oven.ts. */
   nightOven: number;
+  /** v5.25: each shop's renovation level (0 to 3) and the decor items it bought (content/renovation.ts; rules in features/renovation.ts). A franchise starts it over. */
+  renovation: Record<NeighborhoodId, Renovated>;
   /** Feature slices (features/): each registered feature keeps its state at `x[feature.key]`. */
   x: Record<string, unknown>;
 }
@@ -410,6 +414,7 @@ export function newGame(now: number, cityId: string = HOME_ID): GameState {
     bonus: newBonus(now),
     order: newOrders(now),
     nightOven: 0,
+    renovation: migrateRenovation(undefined, city),
     x: Object.fromEntries(FEATURES.map((f) => [f.key, f.init(now, city)])),
   };
 }
@@ -617,6 +622,8 @@ function migrateOrders(raw: unknown, play: number, now: number, shops: Record<Ne
 export function migrate(raw: unknown, now: number): GameState {
   if (!raw || typeof raw !== 'object') return newGame(now);
   const r = raw as Record<string, unknown>;
+  // v5.25: an older economy is a full reset (ECONOMY above)
+  if (int(r.economy, ECONOMY_BEFORE_MARKER, 0) < ECONOMY) return newGame(now);
   // a save from before cities has no `city`: it is the home city's. An id this build does not know loads as home too.
   const city = cityOf({ city: typeof r.city === 'string' && Object.prototype.hasOwnProperty.call(CITIES, r.city) ? r.city : HOME_ID });
   const base = newGame(now, city.id);
@@ -625,8 +632,7 @@ export function migrate(raw: unknown, now: number): GameState {
   const seen = Array.isArray(r.seenScenes) ? (r.seenScenes as unknown[]).filter((x): x is string => typeof x === 'string') : [];
   const game: GameState = {
     ...base,
-    // C106: a save without the marker is from before it existed (economy 2); one that has it keeps its own
-    economy: int(r.economy, ECONOMY_BEFORE_MARKER, 0),
+    economy: int(r.economy, ECONOMY, 0),
     cash: Math.max(0, num(r.cash, 0)),
     totalEarned: Math.max(0, num(r.totalEarned, 0)),
     vehicle: int(r.vehicle, 0, 0, city.fit.vehicles.length - 1),
@@ -646,6 +652,7 @@ export function migrate(raw: unknown, now: number): GameState {
         : {},
     rewards: migrateRewards(r.rewards, now),
     stats: migrateStats(r.stats),
+    renovation: migrateRenovation(r.renovation, city),
   };
   if (r.shops && typeof r.shops === 'object') {
     for (const id of ids) {
@@ -1191,7 +1198,7 @@ export function buyVehicle(s: GameState): BuyResult {
 
 // ---------- Simulation ----------
 
-/** Pies per tapped prep batch: +BATCH_GROWTH.step every BATCH_GROWTH.every prep levels (4 → 6 at Lv 20 …). */
+/** Pies per tapped prep batch: one, +BATCH_GROWTH.step every BATCH_GROWTH.every prep levels (v5.25: 1 → 2 at Lv 10 …). */
 export const tapBatch = (shop: Shop) => BATCH_GROWTH.base + BATCH_GROWTH.step * Math.floor(shop.prep / BATCH_GROWTH.every);
 /** Prep level at which the batch next grows. */
 export const nextBatchLevel = (shop: Shop) => (Math.floor(shop.prep / BATCH_GROWTH.every) + 1) * BATCH_GROWTH.every;
@@ -1336,6 +1343,8 @@ export interface OfflineResult {
   capped: boolean;
   /** Real time away, before the cap. */
   awaySeconds: number;
+  /** v5.25 (card E9): the multiplier the paid boosts gave the paid time (1 with none): the number the offline ad's factor starts from. */
+  boost: number;
   earned: number;
   /** Cash each pizzeria made while away (only those that made any), and the pies it sold. `headsOnly`: no GM, all three heads: it sold at HEADS_OFFLINE_SHARE of its rate (S33). */
   byShop: { id: NeighborhoodId; earned: number; managed: boolean; headsOnly: boolean; pies: number }[];
@@ -1403,6 +1412,19 @@ export function offlineTick(
   return { state: bump({ ...s, cash, totalEarned: s.totalEarned + earned, shops }, add), byShop: rows };
 }
 
+/**
+ * v5.25 (card E9): the multiplier every paid boost gave a window of `seconds` that began at wall ms `from`: each timed boost (`rewards.boosts`: a
+ * booster, a gift, the Starter Pack's, a visit) and the diamond boosters' slot (`rewards.paidUntil`) adds (mult - 1) over the part of the window it
+ * still covered, and the sum starts at 1. (The General Manager's boost is not timed: it is in every managed pizza's value.) 1 with no window.
+ */
+export function offlineBoostOf(r: Pick<Rewards, 'boosts' | 'paidUntil'>, from: number, seconds: number): number {
+  if (!(seconds > 0)) return 1;
+  const span = seconds * 1000;
+  const covered = (until: number) => Math.max(0, Math.min(until, from + span) - from) / span;
+  const paid = (PAID_BOOST_MULT - 1) * covered(r.paidUntil);
+  return r.boosts.reduce((m, b) => m + (b.mult - 1) * covered(b.until), 1 + paid);
+}
+
 /** Away longer than the offline cap by less than this is not "capped": the popup would say "Capped at 4h (away 4h)" (G92). */
 export const CAPPED_SLACK_SECONDS = 60;
 
@@ -1411,12 +1433,8 @@ export function applyOffline(s: GameState, now: number): OfflineResult {
   const elapsed = Math.max(0, (now - s.lastSavedAt) / 1000);
   const cap = offlineCapOf(s);
   const seconds = Math.min(elapsed, cap);
-  // each running boost adds (mult − 1) over the part of the offline window it covers
-  const from = s.lastSavedAt;
-  const boost =
-    seconds > 0
-      ? s.rewards.boosts.reduce((m, b) => m + ((b.mult - 1) * Math.max(0, Math.min(b.until, from + seconds * 1000) - from)) / (seconds * 1000), 1)
-      : 1;
+  // each running boost adds (mult − 1) over the part of the offline window it covers (the paid slot's too, v5.25)
+  const boost = offlineBoostOf(s.rewards, s.lastSavedAt, seconds);
   const { state: ticked, byShop } = offlineTick(s, seconds, boost, now);
   let state = ticked;
   // feature slices settle after the ordinary catch-up, in registry order
@@ -1438,6 +1456,7 @@ export function applyOffline(s: GameState, now: number): OfflineResult {
     cap,
     capped: elapsed - cap >= CAPPED_SLACK_SECONDS,
     awaySeconds: elapsed,
+    boost,
     earned: state.cash - s.cash,
     byShop: rows,
     idle,

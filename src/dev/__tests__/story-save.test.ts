@@ -21,6 +21,7 @@ jest.mock('../../services', () => ({
   startServices: async () => {},
 }));
 
+import { withRivalGate } from '../../engine/features/layers/__tests__/gate-helpers';
 import { CITIES, cityOf } from '../../content/cities';
 import { STORY_PACING } from '../../content/tuning';
 import { TEST_PREFS_KEY } from '../../components/store/store-model';
@@ -94,9 +95,16 @@ function waitingOn(cityId: string, sceneIdWaiting: string): GameState {
   const target = city.scenes.find((s) => s.id === sceneIdWaiting)!;
   if (target.trigger.kind !== 'after') throw new Error('not an after scene');
   const shops = Object.fromEntries(Object.entries(base.shops).map(([id, s]) => [id, { ...s, built: true }])) as GameState['shops'];
+  // v5.25: the gated interludes need their gate met to be pending (Waterfront's heads hired, Downtown at two stars: the boats open), so the save has them
+  const gated = {
+    ...shops,
+    ...Object.fromEntries(Object.entries(shops).map(([id, sh]) => [id, { ...sh, heads: { prep: true, oven: true, counter: true } }])),
+  } as GameState['shops'];
+  const top = base.city === 'home' ? { footprint: cityOf(base).fit.footprints.length - 1 } : {};
+  const first = Object.keys(gated)[0] as keyof GameState['shops'];
   return {
     ...base,
-    shops,
+    shops: { ...gated, [first]: { ...gated[first], ...top } },
     tutorial: TUTORIAL_DONE,
     playSeconds: 5000,
     seenScenes: city.scenes.filter((s) => s.id !== target.id).map((s) => s.id),
@@ -149,12 +157,13 @@ describe('Play next story beat now (step 1)', () => {
     const hood = firstHood(city);
     const at = 1000;
     // beat 3 seen just now, the shop built: the rival is open and the 120 s gap is running
-    const g: GameState = {
+    // (v5.25, D493: the rival opens at Suburbs two stars, so the save has them)
+    const g: GameState = withRivalGate({
       ...base,
       playSeconds: at + 10,
-      seenScenes: [sceneId(hood, 1), sceneId(hood, 2), sceneId(hood, 3)],
+      seenScenes: [sceneId(hood, 1), sceneId(hood, 2), sceneId(hood, 3), 'downtown-3b'],
       sceneAt: { [sceneId(hood, 3)]: at },
-    };
+    });
     expect(challengeOffered(g, hood)).toBe(false);
     const r = nextBeatNow(g);
     expect(r.ok && r.kind).toBe('challenge');

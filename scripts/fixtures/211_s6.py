@@ -18,6 +18,8 @@ def rival_save(hood, footprint, seen=SEEN, **kw):
     base = dict(prep=30, ovens=30, counter=30, drivers=14, tables=30, grade=1, footprint=footprint, sold=20000, decor=DECOR)
     base.update(kw)
     sv = hood_save(hood, cash=5e5, **base)
+    # D493: the rival waits for Suburbs at two stars (a managed shop's heads plus the Flagship footprint)
+    sv["shops"]["suburbs"] = dict(sv["shops"]["suburbs"], footprint=4)
     sv.update(lastSavedAt=T0_MS, playSeconds=PLAY, rewards={"giftShownDay": day_str()}, scrapbookViewed=12, x={})
     sv["seenScenes"] = list(seen)
     return sv

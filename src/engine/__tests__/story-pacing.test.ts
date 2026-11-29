@@ -4,6 +4,7 @@ import { STORY_PACING } from '../../content/tuning';
 import type { NeighborhoodId } from '../../content/types';
 import { pickScene, resolveScene, resumeSceneEnd, sceneHeading, sceneReady, scenePacesGap } from '../cutscene-input';
 import * as G from '../game';
+import { withRivalGate } from '../features/layers/__tests__/gate-helpers';
 import { withTasksDone } from './chapter-helpers';
 
 import { HOME_FIT } from '../../content/cities/home/fit';
@@ -29,7 +30,7 @@ const won = (s: G.GameState, id: NeighborhoodId): G.GameState => ({ ...s, x: { .
 const after = (id: string) => (scene(id).trigger as { seconds: number }).seconds;
 const ids = (list: { id: string }[]) => list.map((x) => x.id);
 /** Everything in Downtown played, so no Downtown scene is waiting in front of the scene a test is about. */
-const DT = ['downtown-1', 'downtown-2', 'downtown-3', 'downtown-4'];
+const DT = ['downtown-1', 'downtown-1b', 'downtown-1c', 'downtown-2', 'downtown-2b', 'downtown-2c', 'downtown-3', 'downtown-3b', 'downtown-4'];
 
 describe('story pacing (v3.7)', () => {
   it('the first scene after a launch or return plays straight away', () => {
@@ -46,7 +47,13 @@ describe('story pacing (v3.7)', () => {
     expect(pickScene(s, HOME_SCENES, LATE, 0, false, 99)?.id).toBe('suburbs-1');
   });
   it('Downtown’s beat 4 (a pizza count) waits 120 s of play after beat 3 (S45)', () => {
-    const dt = withShop(seenUpTo(['downtown-1', 'downtown-2', 'downtown-3'], 500, { 'downtown-3': 400 }), 'downtown', { sold: countOf('downtown-4') });
+    const dt = withShop(
+      seenUpTo(['downtown-1', 'downtown-1b', 'downtown-1c', 'downtown-2', 'downtown-2b', 'downtown-2c', 'downtown-3'], 500, { 'downtown-3': 400 }),
+      'downtown',
+      {
+        sold: countOf('downtown-4'),
+      },
+    );
     expect(pickScene({ ...dt, playSeconds: 400 + STORY_PACING.firstHoodBeat4GapSeconds - 10 }, HOME_SCENES, LATE, 0, false, null)).toBeNull();
     expect(pickScene({ ...dt, playSeconds: 400 + STORY_PACING.firstHoodBeat4GapSeconds + 10 }, HOME_SCENES, LATE, 0, false, null)?.id).toBe('downtown-4');
   });
@@ -130,7 +137,7 @@ describe('Pier 9 bid (v3.7)', () => {
       managed: true,
       sold: PIER9_BID.unlockPizzas,
     });
-  it('costs $120M (about 4–5 minutes of income when it opens, v5.13)', () => expect(PIER9_BID.cost).toBe(120_000_000));
+  it('costs $1.5B (v5.25, card E10: the wait of about two days that holds the story to 7 days)', () => expect(PIER9_BID.cost).toBe(1_500_000_000));
   it('opens after "Man Overboard" and 50,000 Waterfront pizzas', () => {
     expect(G.bidAvailable(ready())).toBe(true);
     expect(G.bidAvailable(withShop(ready(), 'waterfront', { sold: PIER9_BID.unlockPizzas - 1 }))).toBe(false);
@@ -237,7 +244,9 @@ describe('perk scope (T31)', () => {
 
 describe('interludes (v5.16)', () => {
   const sub3 = (playSeconds: number) =>
-    withShop(seenUpTo([...DT, 'suburbs-1', 'suburbs-2', 'suburbs-3'], playSeconds, { 'suburbs-3': 800 }), 'suburbs', { built: true });
+    withShop(seenUpTo([...DT, 'suburbs-1', 'suburbs-1a', 'suburbs-2', 'suburbs-2b', 'suburbs-3'], playSeconds, { 'suburbs-3': 800 }), 'suburbs', {
+      built: true,
+    });
   it('an `after` interlude plays at its delay and not before', () => {
     const delay = after('suburbs-3b');
     expect(delay).toBeGreaterThan(0);
@@ -247,7 +256,7 @@ describe('interludes (v5.16)', () => {
     expect(G.sceneTriggered(withShop(seenUpTo(['suburbs-3'], 1e6, { 'suburbs-3': 0 }), 'suburbs', { built: false }), scene('suburbs-3b'))).toBe(false);
   });
   it('a scene seen with no time on record (an old save, or one the migration marked) counts from the start of play', () => {
-    const s = withShop(seenUpTo([...DT, 'suburbs-1', 'suburbs-2', 'suburbs-3'], 0), 'suburbs', { built: true });
+    const s = withShop(seenUpTo([...DT, 'suburbs-1', 'suburbs-1a', 'suburbs-2', 'suburbs-2b', 'suburbs-3'], 0), 'suburbs', { built: true });
     expect(G.sceneTriggered({ ...s, playSeconds: after('suburbs-3b') - 1 }, scene('suburbs-3b'))).toBe(false);
     expect(G.sceneTriggered({ ...s, playSeconds: after('suburbs-3b') }, scene('suburbs-3b'))).toBe(true);
   });
@@ -266,12 +275,11 @@ describe('interludes (v5.16)', () => {
   });
   it('main beats win ties: a main beat and an interlude both ready, the main beat first, though the interlude comes first in the story', () => {
     const seen = [
-      'downtown-1',
-      'downtown-2',
-      'downtown-3',
-      'downtown-4',
+      ...DT,
       'suburbs-1',
+      'suburbs-1a',
       'suburbs-2',
+      'suburbs-2b',
       'suburbs-3',
       'suburbs-3b',
       'waterfront-1',
@@ -295,11 +303,14 @@ describe('interludes (v5.16)', () => {
 });
 
 describe('beat 4 is won (v5.16)', () => {
+  // the rival waits for Suburbs at two stars (D493): the helper gives it
   const beat3 = (playSeconds: number, hood: NeighborhoodId = 'suburbs') =>
-    withShop(
-      seenUpTo([...DT, `${hood}-1`, `${hood}-2`, `${hood}-3`, ...(hood === 'suburbs' ? ['suburbs-3b'] : [])], playSeconds, { [`${hood}-3`]: 800 }),
-      hood,
-      { built: true },
+    withRivalGate(
+      withShop(
+        seenUpTo([...DT, `${hood}-1`, `${hood}-2`, `${hood}-3`, ...(hood === 'suburbs' ? ['suburbs-3b'] : [])], playSeconds, { [`${hood}-3`]: 800 }),
+        hood,
+        { built: true },
+      ),
     );
   it('beat 4 waits for the challenge: sold pizzas alone never play it', () => {
     const s = withShop(beat3(5000), 'suburbs', { sold: 1e9 });
@@ -311,12 +322,18 @@ describe('beat 4 is won (v5.16)', () => {
     expect(pickScene(s, HOME_SCENES, LATE, 0, false, 1995)?.id).toBe('suburbs-4');
     expect(sceneReady(s, scene('suburbs-4'), 1999)).toBe(true);
   });
-  it('the challenge is offered 300 s of play after beat 3 (Downtown: 60 s), not before', () => {
+  it('the challenge is offered 180 s of play (v5.25; it was 300) after beat 3 (Downtown: 60 s), not before', () => {
     expect(G.challengeOffered(beat3(800 + STORY_PACING.beat4GapSeconds - 1), 'suburbs')).toBe(false);
     expect(G.challengeOffered(beat3(800 + STORY_PACING.beat4GapSeconds), 'suburbs')).toBe(true);
-    const dt = withShop(seenUpTo(['downtown-1', 'downtown-2', 'downtown-3'], 0, { 'downtown-3': 400 }), 'downtown', {});
+    const dt = withRivalGate(withShop(seenUpTo(['downtown-1', 'downtown-2', 'downtown-3'], 0, { 'downtown-3': 400 }), 'downtown', {}));
     expect(G.challengeOffered({ ...dt, playSeconds: 400 + STORY_PACING.firstHoodBeat4GapSeconds - 1 }, 'downtown')).toBe(false);
     expect(G.challengeOffered({ ...dt, playSeconds: 400 + STORY_PACING.firstHoodBeat4GapSeconds }, 'downtown')).toBe(true);
+  });
+  it('the challenge is not offered before Suburbs has two stars (D493), whatever beat 3 and the wait say', () => {
+    const open = beat3(1e6);
+    expect(G.challengeOffered(open, 'suburbs')).toBe(true);
+    const one = { ...open, shops: { ...open.shops, suburbs: { ...open.shops.suburbs, footprint: 0 } } };
+    expect(G.challengeOffered(one, 'suburbs')).toBe(false);
   });
   it('the challenge is not offered with no rival: beat 3 unseen, the shop unbuilt, or the challenge already won', () => {
     expect(G.challengeOffered(withShop(seenUpTo(['suburbs-1', 'suburbs-2'], 1e6), 'suburbs', { built: true }), 'suburbs')).toBe(false);
