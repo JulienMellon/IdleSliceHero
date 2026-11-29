@@ -17,10 +17,10 @@ Quoted v5.17 row: D505 minor U, shot 81 / banner vs recipe card: Dale banner cov
 - [x] **2. D586.** A `n/4` chip on the hood tab while a set is part-done.
 - [x] **3. D596.** Shot 50 in `47_hooks.py` shows the order-success frame, not the interlude (`expect()` on it first).
 - [ ] **4. S89.** The goal bar follows the task list's first row (Defaults). Test.
-- [ ] **5. D505.** Queue the Dale banner until the recipe card closes. Test the queue.
+- [x] **5. D505.** Queue the Dale banner until the recipe card closes. Test the queue.
 - [x] **6. Splash.** `title-card.tsx:47`: 1200 / 2000 ms → 1800 / 3000 ms. Tap still skips. Write the new times in your report (A7 needs them).
 - [x] **7. Multipliers.** One shared formatter: whole values show as `×2` (no `.0`), fractional values as `+50%` (Defaults). `franchise-model.ts` `times`, `drawer-model.ts:271` (×1.5 prep & counter), `event-model.ts` `mult`, `shift-model.ts`, `menu-model.ts` use it. Tests for 1, 1.5, 2, 2.25, 10.
-- [ ] **8. Checks.** `npx tsc --noEmit 2>&1 | tail -3`, `npm test 2>&1 | tail -6`.
+- [x] **8. Checks.** `npx tsc --noEmit 2>&1 | tail -3`, `npm test 2>&1 | tail -6`.
 
 ## Fixtures
 `47_hooks`, `227_u6`, `186_s3` (one `--only` run each).

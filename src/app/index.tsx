@@ -187,9 +187,11 @@ export default function GameScreen() {
   useFocusEffect(
     useCallback(() => {
       setFocused(true);
+      setGameFocus(true);
       // G94: a refused-tap toast belongs to the screen it was shown on; it doesn't ride along onto the City or the Scrapbook
       return () => {
         setFocused(false);
+        setGameFocus(false);
         useGame.setState({ toast: null });
       };
     }, []),
