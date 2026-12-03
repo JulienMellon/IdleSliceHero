@@ -131,9 +131,7 @@ describe('the Boston pack', () => {
 // 60 s played) as the v5.18 build wrote it, and `v5.18-loaded.json` is what that build's `migrate` made of it at 2026-11-11 12:01:30 local time.
 describe('a v5.18 Boston save', () => {
   it('loads to the identical state', () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const save = require('./fixtures/v5.18-save.json');
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const loaded = require('./fixtures/v5.18-loaded.json');
     const now = new Date(2026, 10, 11, 12, 0, 0).getTime() + 90_000;
     expect(JSON.parse(JSON.stringify(migrate(save, now)))).toEqual(loaded);

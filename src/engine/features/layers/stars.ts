@@ -92,9 +92,6 @@ export const starsNow = (g: GameState): number => starsOf(rating(g, read(g).tier
 
 // ---------- Ingredients ----------
 
-/** The Ingredients tier owned, 0 (Store-brand) to 3 (Truffle). */
-export const ingredientsTier = (g: GameState): number => read(g).tier;
-
 /** What the next Ingredients tier costs now: its minutes of Uptown's income (shopRevenue: no boost, no event), or null at the top. */
 export function ingredientsPrice(g: GameState): number | null {
   const tier = read(g).tier;

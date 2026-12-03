@@ -26,7 +26,8 @@ jest.mock('../../services', () => ({
 
 import { VANITY_PRICE } from '../../content/endgame';
 import { STREAK_SAVE_DIAMONDS } from '../../content/rewards';
-import { vanityViews } from '../../components/endgame/shop-model';
+import { lookView } from '../../components/endgame/shop-model';
+import { LOOKS } from '../../content/catalog';
 import { stationViews } from '../../components/sidewalk-model';
 import * as G from '../../engine/game';
 import { nightOvenView } from '../../engine/night-oven';
@@ -60,6 +61,8 @@ const shopState = (cash = 0, patch: Partial<G.Shop> = {}): G.GameState => {
   };
 };
 const withDiamonds = (s: G.GameState, n: number): G.GameState => ({ ...s, rewards: { ...s.rewards, diamonds: n } });
+
+const vanityViews = (g: G.GameState) => LOOKS.map((l) => lookView(g, l));
 
 describe('free buys (step 1)', () => {
   it('on: every cost is affordable, a null cost is not', () => {

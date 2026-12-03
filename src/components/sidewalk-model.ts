@@ -173,11 +173,6 @@ export function stationCap(s: G.GameState, id: NeighborhoodId, k: StationKey): {
   return { now, after: now > 0 && m.now > 0 ? (now * m.after) / m.now : m.after };
 }
 
-/** What a station can handle now, a minute (E3's `capacity` while the report is live, else the flow's own rate: a shop run by hand has no readout yet). */
-export function capacityNow(s: G.GameState, id: NeighborhoodId, k: StationKey): number {
-  return stationCap(s, id, k).now;
-}
-
 /** A station card's capacity line in the drawer: "18/min → 22". */
 export function stationCapacity(s: G.GameState, id: NeighborhoodId, k: StationKey): string {
   const c = stationCap(s, id, k);
@@ -377,15 +372,6 @@ export const hireSidewalkLabel = (hire: G.Upgrade, name: string): string =>
  * except the city's first, whose GM is its founder via the story. It stays until the GM is hired: three heads do not end the offer (B1).
  */
 export const hireOnSidewalk = (shop: Pick<G.Shop, 'managed'>, id: NeighborhoodId, city: CityDef) => !shop.managed && id !== G.firstHood(city);
-
-/**
- * The goal bar skips this shop's own hire only while the sidewalk already offers a head (D341). The GM hire is offered in both
- * places until it is bought (B1).
- */
-export const goalHidesOwnHire = (shop: G.Shop, id: NeighborhoodId, city: CityDef) => {
-  const hire = G.nextHire(shop);
-  return hireOnSidewalk(shop, id, city) && hire !== null && G.isHeadUpgrade(hire);
-};
 
 // ---------- the Pier 9 warning on the build chip ----------
 

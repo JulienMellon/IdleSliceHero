@@ -7,8 +7,7 @@ import * as G from '../../../game';
 import { autoFixIn, awayNow, fixJam, shiftsLayer, jamShare, jamView, shiftAt, shiftView, type ShiftsState } from '../shifts';
 import { freshTimed, gapOf } from '../game-day';
 
-import { HOME_FIT } from '../../../../content/cities/home/fit';
-import { FOOTPRINTS } from '../../../../content/cities/home/fit';
+import { HOME_FIT, FOOTPRINTS } from '../../../../content/cities/home/fit';
 import { PERKS } from '../../../../content/cities/home/data';
 const NOW = new Date(2026, 10, 9, 9, 0, 0).getTime();
 const HOOD = layerHood(HOME_CITY, 'shifts')!;

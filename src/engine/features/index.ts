@@ -53,7 +53,6 @@ export function setFeature<S>(g: GameState, f: Feature<S>, s: S): GameState {
 
 /** Test helper: run `fn` with `list` as the registry, then put the real one back (even if `fn` throws). */
 export function withFeatures<T>(list: Feature<any>[], fn: () => T): T {
-  // eslint-disable-line @typescript-eslint/no-explicit-any
   const saved = FEATURES.slice();
   FEATURES.splice(0, FEATURES.length, ...list);
   try {

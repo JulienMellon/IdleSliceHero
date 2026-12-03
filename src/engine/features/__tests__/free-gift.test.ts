@@ -5,7 +5,7 @@ import { FREE_GIFT } from '../../../content/free-gift';
 import * as G from '../../game';
 import * as R from '../../rewards';
 import { FEATURES, getFeature } from '../index';
-import { claimFreeGift, freeGiftCash, freeGiftDiamonds, freeGiftFeature, freeGiftIn, freeGiftReady, type FreeGiftState } from '../free-gift';
+import { claimFreeGift, freeGiftCash, freeGiftDiamonds, freeGiftFeature, freeGiftReady, type FreeGiftState } from '../free-gift';
 
 const T = new Date(2026, 10, 30, 12).getTime();
 const HOUR = 3_600_000;
@@ -41,11 +41,9 @@ describe('timing', () => {
     expect(g.playSeconds).toBe(119);
     expect(freeGiftReady(g, T)).toBe(false);
     expect(state(g).ready).toBe(false);
-    expect(freeGiftIn(g, T)).toBe(1);
     g = play(g, 1, T);
     expect(state(g).ready).toBe(true);
     expect(freeGiftReady(g, T)).toBe(true);
-    expect(freeGiftIn(g, T)).toBe(0);
   });
 
   it('the wall clock does not matter for the first gift, and an hour of the clock alone does not make one', () => {
@@ -63,7 +61,6 @@ describe('timing', () => {
     // the tick sets it ready the moment the time comes
     expect(state(G.playTick(g, 1, T + 4 * HOUR - 1)).ready).toBe(false);
     expect(state(G.playTick(g, 1, T + 4 * HOUR)).ready).toBe(true);
-    expect(freeGiftIn(g, T + HOUR)).toBe(3 * 3600);
   });
 
   it('it counts while the app is closed, and never more than one waits', () => {

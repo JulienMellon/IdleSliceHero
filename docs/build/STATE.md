@@ -9,7 +9,7 @@ round: r1              # r1 | r2 | r3
 last_shots: v5.27-base             # wave 0 baseline: True 0, layout 0 new
 codecritic_range_start: ac817b5   # v5.27 start (v5.26 closed, S17)
 cards:                 # todo | running | done | partial | blocked
-  R8a running  R8b running  R8c todo  R9a todo  R9b todo  R9c todo  R9d todo
+  R8a done  R8b running  R8c todo  R9a todo  R9b todo  R9c todo  R9d todo
   R10 todo  R11 todo  R2 todo  R3 todo  R4 todo  R2b todo  R12 todo
 reviews:               # latest review file per critic, with verdict and counts
   critic: docs/build/v5.26/review-r2-critic.md (r2 SATISFIED; bug 0 major 0 minor 2; U2)
@@ -33,3 +33,4 @@ next: v5.27 wave 1 R8a ‖ R8b running; then wave 2 R8c ‖ R9b + shot check v5.
 - 2026-11-29 S15 v5.26 closed at r2 (critic SATISFIED 2 minor; code APPROVED 1 medium 8 low).
 - 2026-11-30 S16 plan: v5.27 = cleanup refactor (dead code, dead args, duplication, layout constants, useless tests, R2 R3 R4 R2b; R12 visible fixes last). Cards in docs/build/v5.27/.
 - 2026-12-03 S17 wave 0 baseline: shots v5.27-base True 0 layout 0; 4311 tests; lint 278 warnings. Wave 1 R8a ‖ R8b launched.
+- 2026-12-03 S17 w1 R8a done (13 exports, 2 args; lint→243 w/ R8b in flight).

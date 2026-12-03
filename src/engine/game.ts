@@ -738,7 +738,7 @@ export const finaleId = (id: NeighborhoodId) => sceneId(id, 4);
 
 // ---------- Formulas ----------
 
-export function upgradeCost(baseCost: number, timesBought: number, growth: number = TUNING.costGrowth): number {
+export function upgradeCost(baseCost: number, timesBought: number, growth: number): number {
   return Math.ceil(baseCost * Math.pow(growth, timesBought));
 }
 
@@ -748,11 +748,6 @@ export const stationCost = (id: NeighborhoodId, key: keyof typeof STATIONS, time
 
 export function milestoneMultiplier(level: number): number {
   return TUNING.milestones.reduce((m, at) => (level >= at ? m * 2 : m), 1);
-}
-
-/** Next milestone level above `level`, or null when all are passed. */
-export function nextMilestone(level: number): number | null {
-  return TUNING.milestones.find((at) => at > level) ?? null;
 }
 
 /** The city whose neighbourhood `id` is (A35): a Boston id never reads the home city's tables. Throws for an id no pack has (`findHood` is the lookup that returns undefined). */
@@ -1522,9 +1517,6 @@ export function buildGain(s: GameState, id: NeighborhoodId): number {
   const r = buildShop({ ...s, cash: WHAT_IF_CASH }, id);
   return r.ok ? shopEarnings(withShop(r.state, id, { managed: true, heads: allHeads() }), id) : 0;
 }
-
-/** Everything it takes to get a new pizzeria running itself: the build, three heads and a GM. */
-export const buildAllIn = (id: NeighborhoodId, city: CityDef = cityOfHood(id)) => def(id, city).buildCost + def(id, city).headsCost + def(id, city).managerCost;
 
 export interface Bundle {
   /** Upgrades to buy, in order (may repeat, may include an expansion). */

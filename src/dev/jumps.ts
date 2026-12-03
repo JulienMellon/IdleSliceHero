@@ -27,7 +27,6 @@ export interface SnapshotFile {
 
 /** The committed snapshots (src/dev/snapshots.json). */
 export function snapshotFile(): SnapshotFile {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
   return require('./snapshots.json') as SnapshotFile;
 }
 

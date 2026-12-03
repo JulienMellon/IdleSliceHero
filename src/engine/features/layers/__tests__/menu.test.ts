@@ -7,8 +7,7 @@ import { getFeature, withFeatures } from '../../index';
 import * as G from '../../../game';
 import { averageDistance, bestMix, demandFactor, menuFactors, menuView, mixOf, setMenu, menuLayer, zoneDeliveryRate, zonesView } from '../menu';
 
-import { HOME_FIT } from '../../../../content/cities/home/fit';
-import { VEHICLES } from '../../../../content/cities/home/fit';
+import { HOME_FIT, VEHICLES } from '../../../../content/cities/home/fit';
 const NOW = new Date(2026, 10, 9, 9, 0, 0).getTime();
 const HOOD = layerHood(HOME_CITY, 'menu')!;
 const DRONE = VEHICLES.findIndex((v) => v.id === 'drone');
@@ -167,8 +166,8 @@ describe('the zones', () => {
       expect(rate(CAR, 2) / rate(CAR, 1)).toBeLessThan(1);
       const g = campus(CAR, 2);
       expect(zoneDeliveryRate(g.shops[HOOD], CAR, HOME_FIT)).toBeCloseTo(G.deliveryRate(g.shops[HOOD], CAR, HOME_FIT) / 1.7, 9);
-      expect(demandFactor(g.shops[HOOD], CAR, mixOf(g), HOME_FIT)).toBeLessThan(1);
-      expect(demandFactor(campus(DRONE, 2).shops[HOOD], DRONE, mixOf(g), HOME_FIT)).toBe(1);
+      expect(demandFactor(g.shops[HOOD], CAR, HOME_FIT)).toBeLessThan(1);
+      expect(demandFactor(campus(DRONE, 2).shops[HOOD], DRONE, HOME_FIT)).toBe(1);
     });
   });
 

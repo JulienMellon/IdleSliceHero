@@ -2,7 +2,7 @@
 // v5.16 (T1b): the Scrapbook lists every neighbourhood's scenes in story order, labels the interludes "Interlude", titles the five hire scenes
 // from the copy (docs/story/COPY-v5.16.md section 6) and counts against all 40 scenes.
 import { HOME_SCENES } from '../../content/scenes/home';
-import { INTERLUDE_LABEL, chapterScenes, storiesCount, tileLabel } from '../cutscene/scrapbook-model';
+import { INTERLUDE_LABEL, chapterScenes, tileLabel } from '../cutscene/scrapbook-model';
 
 import { NEIGHBORHOODS } from '../../content/cities/home/data';
 const HIRE_TITLES: Record<string, string> = {
@@ -14,12 +14,6 @@ const HIRE_TITLES: Record<string, string> = {
 };
 
 describe('scrapbook model', () => {
-  test('the header counts against every home scene, whatever the total is', () => {
-    expect(HOME_SCENES.length).toBeGreaterThan(0);
-    expect(storiesCount(7)).toBe(`Stories 7/${HOME_SCENES.length}`);
-    expect(storiesCount(0, HOME_SCENES.slice(0, 3))).toBe('Stories 0/3');
-  });
-
   test('the chapters together hold every scene once', () => {
     const all = NEIGHBORHOODS.flatMap((n) => chapterScenes(n.id).map((s) => s.id));
     expect([...all].sort()).toEqual(HOME_SCENES.map((s) => s.id).sort());

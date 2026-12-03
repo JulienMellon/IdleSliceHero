@@ -175,9 +175,6 @@ export function nextBark(
   return { mem: { at: now, seen, sym: isSymptom(best.trigger) ? now : sym }, bark: { ...best, text: text(best)! } };
 }
 
-/** The bubble is up for HEAD_BARKS.seconds after it starts. */
-export const barkShowing = (mem: BarkMem, now: number): boolean => now - mem.at >= 0 && now - mem.at < HEAD_BARKS.seconds;
-
 /** Which hired head speaks for something that belongs to the whole shop (a rush, an attack): rotated by `salt`, null when nobody is hired. */
 export function speakerFor(shop: Pick<Shop, 'heads'>, salt: number): BarkStation | null {
   const hired = STATIONS.filter((st) => shop.heads[st]);

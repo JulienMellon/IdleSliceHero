@@ -4,5 +4,4 @@
 import type { Feature } from './types';
 
 /** Every feature, in the order their hooks run. Empty until `features/index.ts` has been imported (the store does it). */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const FEATURES: Feature<any>[] = [];

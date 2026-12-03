@@ -28,8 +28,6 @@ export type RenovateResult = { ok: true; state: GameState; event: RenovatedEvent
 /** A shop's renovation (level 0 and no decor when it has had none). */
 export const renoOf = (g: Pick<GameState, 'renovation'>, shop: NeighborhoodId): Renovated => g.renovation?.[shop] ?? noRenovation();
 export const renoLevel = (g: Pick<GameState, 'renovation'>, shop: NeighborhoodId): RenoLevel => renoOf(g, shop).level;
-/** The income multiplier of a shop's renovation level. */
-export const renoMult = (g: Pick<GameState, 'renovation'>, shop: NeighborhoodId): number => RENO_MULT[renoLevel(g, shop)];
 /** Decor items a shop has bought. */
 export const renoDecorCount = (g: Pick<GameState, 'renovation'>, shop: NeighborhoodId): number => renoOf(g, shop).decor.length;
 

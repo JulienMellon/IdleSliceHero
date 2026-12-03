@@ -40,13 +40,6 @@ export const freeGiftReady = (g: GameState, now: number): boolean => {
   return s.ready || due(g, s, now);
 };
 
-/** Seconds until the next gift is ready, 0 when one is waiting (the first one counts play seconds, the later ones real time). */
-export function freeGiftIn(g: GameState, now: number): number {
-  const s = read(g);
-  if (s.ready || due(g, s, now)) return 0;
-  return Math.ceil(s.nextAt === 0 ? FREE_GIFT.firstAtPlaySeconds - g.playSeconds : (s.nextAt - now) / 1000);
-}
-
 /** The cash the gift would pay now: 5 minutes of the shop's income, whole dollars, at least $1. */
 export const freeGiftCash = (g: GameState): number => Math.max(1, Math.floor(minutesToCash(g, FREE_GIFT.cashMinutes)));
 

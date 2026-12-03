@@ -7,9 +7,9 @@ import type { GameDayView } from '../../../engine/features/layers/game-day';
 import type { PersonProps } from '../../scene/looks';
 import { PATIO_SEAT, SEAT, type Layout } from '../../scene/layout';
 import { STEP_FRAMES } from '../../scene/quantise';
-import { P, frameRight, unprojectX } from '../../scene/projection';
+import { frameRight, unprojectX } from '../../scene/projection';
 import { dressed } from '../../../content/copy';
-import { fillText, LABELS, lc, lcc } from '../layer-text';
+import { fillText, lc, lcc } from '../layer-text';
 import { mmss } from '../layer-model';
 
 // ---------- the HUD chip and the banner ----------
@@ -198,9 +198,6 @@ export function seatedFamilies(lay: Pick<Layout, 'door' | 'frame'>, chairs: read
   }
   return out;
 }
-
-/** Screen point of a room point on the floor. */
-export const floorPt = (x: number, y: number): [number, number] => P(x, y);
 
 // ---------- the pop ----------
 

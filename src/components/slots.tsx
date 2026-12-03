@@ -38,7 +38,6 @@ import { CriticScene } from './layers/stars/critic-scene';
 import { ShiftsSheet } from './layers/shifts/shifts-sheet';
 import { IngredientsCard } from './layers/stars/ingredients-card';
 import { JamOverlay } from './layers/shifts/jam-overlay';
-import { JamPulses } from './layers/shifts/jam-pulses';
 import { NightTint } from './layers/shifts/night-tint';
 import { ShiftBanner } from './layers/shifts/shift-banner';
 import { ShiftChip } from './layers/shifts/shift-chip';
@@ -172,9 +171,8 @@ export const BANNERS: SlotEntry[] = [
   { id: 'recipe-reveal', order: 20, Component: RecipeReveal },
   // v5.16 (S2a): the layers' notices and the rival's card, a column under the endgame stack
   { id: 'layer-stack', order: 30, Component: LayerStack },
-  // v5.16 (S2b): the factory whistle, the jam pulses for the audio lane (draws nothing), and the critic's arrival and verdict
+  // v5.16 (S2b): the factory whistle, and the critic's arrival and verdict
   { id: 'shift-banner', order: 40, Component: ShiftBanner },
-  { id: 'jam-pulses', order: 41, Component: JamPulses },
   { id: 'critic-banner', order: 42, Component: CriticBanner },
 ];
 // v5.15 (U1): "Coming soon" with the next city's teaser, once, after the last finale

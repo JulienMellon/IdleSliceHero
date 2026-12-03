@@ -659,50 +659,6 @@ const GoalWords = memo(function GoalWords({
   );
 });
 
-export function UpgradeRow(props: {
-  icon: string | React.ReactNode;
-  title: string;
-  level: string;
-  detail: string;
-  milestone?: { from: number; to: number; level: number } | null;
-  cost: number | null;
-  costLabel?: string;
-  canBuy: boolean;
-  highlight?: boolean;
-  onBuy: () => boolean | void;
-  testID?: string;
-}) {
-  const m = props.milestone;
-  return (
-    <View style={[styles.row, props.highlight && styles.rowHighlight]}>
-      <View style={styles.iconTile}>{typeof props.icon === 'string' ? <Text style={styles.iconText}>{props.icon}</Text> : props.icon}</View>
-      <View style={styles.rowMid}>
-        <Text style={styles.cardTitle} numberOfLines={1}>
-          {props.title} <Text style={styles.level}>{props.level}</Text>
-        </Text>
-        <Text style={styles.small} numberOfLines={2}>
-          {props.detail}
-        </Text>
-        {m ? (
-          <View style={styles.msBar}>
-            <View style={[styles.msFill, { width: `${Math.min(100, ((m.level - m.from) / (m.to - m.from)) * 100)}%` }]} />
-            <Text style={styles.msText}>×2 at {m.to}</Text>
-          </View>
-        ) : null}
-      </View>
-      <View style={styles.rowBtn}>
-        <BuyButton
-          testID={props.testID}
-          label={props.cost === null ? (props.costLabel ?? 'MAX') : money(props.cost)}
-          sub={props.cost === null ? undefined : 'BUY'}
-          enabled={props.canBuy}
-          onPress={props.onBuy}
-        />
-      </View>
-    </View>
-  );
-}
-
 // ---------- The welcome-back gift (v5.14): a night oven to open ----------
 
 const OVEN_INK = '#3B1F14';
@@ -1237,37 +1193,7 @@ const styles = StyleSheet.create({
   slot: { width: 13, height: 13, borderRadius: 6.5, backgroundColor: '#F1E4D3', borderWidth: 1.5, borderColor: '#D9C4AB' },
   slotFull: { backgroundColor: C.cheese, borderColor: C.cheeseDark },
 
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: C.panel,
-    borderRadius: 18,
-    padding: 9,
-    gap: 10,
-    borderWidth: 3,
-    borderColor: C.ink,
-    ...shadow,
-  },
-  rowHighlight: { borderColor: C.basilDark, backgroundColor: '#F1FFF0' },
-  iconTile: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
-    backgroundColor: '#FFE9C7',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: C.cheeseDark,
-  },
-  iconText: { fontSize: 26 },
-  rowMid: { flex: 1 },
-  rowBtn: { width: 96 },
-  cardTitle: { fontFamily: F.bold, color: C.ink, fontSize: 17 },
-  level: { fontFamily: F.semi, color: C.inkSoft, fontSize: 14 },
   small: { fontFamily: F.regular, color: C.inkSoft, fontSize: 13 },
-  msBar: { height: 13, borderRadius: 7, backgroundColor: '#F1E4D3', marginTop: 4, overflow: 'hidden', justifyContent: 'center' },
-  msFill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: C.cheese },
-  msText: { fontFamily: F.semi, fontSize: 10, color: C.ink, textAlign: 'center' },
 
   overlay: {
     position: 'absolute',

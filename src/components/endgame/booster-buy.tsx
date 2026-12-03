@@ -62,7 +62,6 @@ const BoosterCard = memo(function BoosterCard({
 export const BoosterBuy = memo(function BoosterBuy({ onStore }: { onStore: () => void }) {
   // a cheap key (U39): the section is built when the diamonds, the slot or the pace's five-second bucket change, never per game tick
   const key = useGame((s) => boosterKey(s.game, gameNow()));
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` is what the section depends on
   const last = useShopFlags((f) => f.lastBooster);
   const section = useMemo(() => boosterSection(useGame.getState().game, gameNow(), last), [key, last]);
   const [refused, setRefused] = useState(false);

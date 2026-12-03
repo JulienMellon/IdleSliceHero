@@ -2,11 +2,12 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
+import { LOOKS } from '../../../content/catalog';
 import { PAID_BOOSTERS, PAID_SLOT_CAP } from '../../../content/rewards';
 import * as G from '../../../engine/game';
 import { buyBooster } from '../../../engine/paid-boost';
 import { BOOSTER_LINES, BOOSTER_WORDS, boosterKey, boosterSection } from '../booster-model';
-import { vanityViews } from '../shop-model';
+import { lookView } from '../shop-model';
 
 const NOW = 1_700_000_000_000;
 const takenOver = (diamonds: number): G.GameState => {
@@ -130,7 +131,8 @@ describe('the Boosters tab, Buy section (card U5)', () => {
 
 describe('the Style tab before the takeover (no tab is locked)', () => {
   test('the looks are listed on a fresh save, each short of diamonds', () => {
-    const views = vanityViews(G.newGame(NOW));
+    const g = G.newGame(NOW);
+    const views = LOOKS.map((l) => lookView(g, l));
     expect(views.length).toBeGreaterThanOrEqual(7);
     expect(views.filter((v) => v.state === 'poor').length).toBeGreaterThan(0);
   });

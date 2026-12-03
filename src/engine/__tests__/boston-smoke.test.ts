@@ -1,5 +1,5 @@
 // T106: a Boston game never throws from the surfaces that used to read the home city (K2 night oven, K3 drawer and reroll pool, K4 mastery toast and goal),
-// and the founder, the scene heading and the story hint name Boston's own neighbourhoods.
+// and the founder and the scene heading name Boston's own neighbourhoods.
 import '../features';
 import * as G from '../game';
 import { cityOf, hoodIds } from '../../content/cities';
@@ -10,7 +10,6 @@ import { masteryTotal, nextStar } from '../features/mastery';
 import { drawerCards, drawerKey } from '../../components/drawer-model';
 import { masteryGoal } from '../../components/goal-model';
 import { nextStarLine, starToast } from '../../components/endgame/mastery-model';
-import { hintForHood } from '../../components/cutscene/story-hint-model';
 import { rerollTask } from '../../components/store/ad-model';
 
 const NOW = new Date(2026, 10, 11, 12, 0, 0).getTime();
@@ -68,9 +67,8 @@ describe('a Boston game never reads a home id', () => {
 });
 
 describe('Boston names (S65, G109)', () => {
-  test('the scene heading and the story hint use the display name', () => {
+  test('the scene heading uses the display name', () => {
     const scene = { title: 'Spoiler', neighborhood: 'back-bay', beat: 2, panels: [1, 2, 3] } as never;
     expect(sceneHeading(scene, 0, false)).toBe('Back Bay · Act 2');
-    expect(hintForHood('Win over Fenway to continue Back Bay’s story', 'back-bay')).not.toBeNull();
   });
 });

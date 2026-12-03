@@ -42,7 +42,6 @@ export const STATIONS = {
   tables: { name: 'Seating', speed: 0.3, cost: 14, growth: 1.082 },
 } as const;
 
-export const SHOP_POS = { x: 50, y: 36 };
 export const MAP_VIEWBOX = { w: 100, h: 84 };
 
 // ---------- Decor (per pizzeria) ----------
@@ -99,5 +98,3 @@ export const HEADS_OFFLINE_SHARE = 0.5;
 export const BATCH_GROWTH = { base: 1, every: 10, step: 1 } as const;
 
 export const HEAD_TITLE: Record<HeadKind, string> = { prep: 'Head Prep Cook', oven: 'Head Baker', counter: 'Head Cashier' };
-/** One word for what a head runs (goal bar, sidewalk). */
-export const HEAD_ROLE: Record<HeadKind, string> = { prep: 'prep', oven: 'ovens', counter: 'counter' };

@@ -3,7 +3,7 @@
 // spare. A city that has a pack is measured on its own numbers and on the planned ones (content/franchise.ts `cityNumbers`: the spec's
 // "bigger numbers" as the growth rule); one that has no pack yet on the planned ones alone. The player has every upgrade bought, the best
 // fleet and ovens, the biggest footprint, the finale perks, and 30 days of offline earnings in the bank.
-import { CITIES, hoodIds, type CityDef } from '../../content/cities';
+import { CITIES, type CityDef } from '../../content/cities';
 import { HOME_CITY } from '../../content/cities/home';
 import { CITY_ORDER, cityNumbers } from '../../content/franchise';
 import { DECOR_KINDS, DECOR_TIER_COST, STATIONS, TUNING } from '../../content/tuning';
@@ -116,7 +116,6 @@ describe('the number ceiling', () => {
 
   it('every magnitude below the last named suffix (1e36) has a readable name', () => {
     // report: the largest number any city reaches, for the card's report
-    // eslint-disable-next-line no-console
     console.info(`number ceiling: largest magnitude ${LARGEST.toExponential(2)} (${money(LARGEST)}); limit ${LIMIT.toExponential(0)}`);
     for (const v of ALL.filter((x) => x < 1e36)) {
       const text = money(v);

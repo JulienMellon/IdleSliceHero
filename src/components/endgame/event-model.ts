@@ -74,6 +74,3 @@ export function eventBannerView(v: EventView | null): EventBannerView | null {
     speaker: speakerOf(`rush.${k}.start`) ?? '',
   };
 }
-
-/** The start line stays up this long (ms) before the banner shrinks to its title. */
-export const START_LINE_MS = 6000;

@@ -358,7 +358,6 @@ describe('Boston reads its own tables (A35, C141, T108)', () => {
     for (const n of BOSTON_CITY.neighbourhoods) {
       expect(G.def(n.id)).toBe(n);
       expect(G.headCost(n.id, 'prep')).toBe(G.headCost(n.id, 'prep', BOSTON_CITY));
-      expect(G.buildAllIn(n.id)).toBe(G.buildAllIn(n.id, BOSTON_CITY));
       expect(G.stationCost(n.id, 'prep', 3)).toBe(G.stationCost(n.id, 'prep', 3, BOSTON_CITY));
     }
     const shop = { ...G.newGame(WED).shops[HOME[0]], perk: true };

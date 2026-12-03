@@ -4,10 +4,13 @@ import { cosmeticPart } from '../../../content/endgame';
 import * as G from '../../../engine/game';
 import { grantCosmetic, unwear, wear } from '../../../engine/rewards';
 import { cosmeticName } from '../../../content/rewards';
-import { vanityViews } from '../../endgame/shop-model';
+import { vanitySections } from '../../endgame/shop-model';
 import { furnitureDeps, furnitureInputs } from '../../scene/furniture-inputs';
 import { LOOKS } from '../../scene/identity';
 import { AWNING_FOUNDER, AWNING_GOLD, dressedLook, dressOf, isDressed, NO_DRESS } from '../../scene/cosmetics';
+
+/** Every card the Shop Style tab shows (the founder awning rides in the medium tier once owned). */
+const vanityViews = (g: G.GameState) => vanitySections(g, g.lastSavedAt).flatMap((s) => s.cards);
 
 describe("the founder awning (the Starter Pack's cosmetic)", () => {
   test('the grant names it, and it is an awning (it replaces the gold one)', () => {

@@ -95,10 +95,10 @@ export function averageDistance(shop: Pick<Shop, 'footprint'>, vehicle: number, 
 export const zoneDeliveryRate = (shop: Shop, vehicle: number, fit: CityFit): number => deliveryRate(shop, vehicle, fit) / averageDistance(shop, vehicle, fit);
 
 /**
- * The demand ratio the engine multiplies by: (walk-ins + the zones' delivery rate) / (walk-ins + the nominal delivery rate), and no more
- * than the prep rate when the mix slows prep. 1 for a mix of Cheese with drones (or the first zone only).
+ * The demand ratio the engine multiplies by: (walk-ins + the zones' delivery rate) / (walk-ins + the nominal delivery rate), at most 1.
+ * 1 for drones (or the first zone only). The mix slowing prep is `prepFactor`'s rule.
  */
-export function demandFactor(shop: Shop, vehicle: number, m: MenuState, fit: CityFit): number {
+export function demandFactor(shop: Shop, vehicle: number, fit: CityFit): number {
   const walk = walkInRate(shop);
   const total = walk + deliveryRate(shop, vehicle, fit);
   if (!(total > 0)) return 1;
@@ -244,7 +244,7 @@ export const menuLayer: Feature<MenuState> = {
     return id === hoodOf(g) && built(g) ? menuFactors(read(g)).value : 1;
   },
   shopDemandMult(g, id) {
-    return id === hoodOf(g) && built(g) ? demandFactor(g.shops[id], g.vehicle, read(g), cityOf(g).fit) : 1;
+    return id === hoodOf(g) && built(g) ? demandFactor(g.shops[id], g.vehicle, cityOf(g).fit) : 1;
   },
   stationMult(g, id) {
     if (id !== hoodOf(g) || !built(g)) return undefined;

@@ -4,7 +4,10 @@ import * as G from '../../../engine/game';
 import { grantCosmetic, wear } from '../../../engine/rewards';
 import { LOOKS, SETS, setLooks, SOLD_LOOKS, TIER_PRICE } from '../../../content/catalog';
 import { featured } from '../../../engine/vanity';
-import { boosterShelf, buyCosmetic, lookName, SHELF_EMPTY, SHOP_TABS, VANITY_IDS, VANITY_PRICE, vanitySections, vanityViews } from '../shop-model';
+import { boosterShelf, buyCosmetic, lookName, lookView, SHOP_TABS, VANITY_IDS, VANITY_PRICE, vanitySections } from '../shop-model';
+
+/** Every catalog look as its card, in catalog order (what the Style tab's tiers are cut from). */
+const vanityViews = (g: G.GameState) => LOOKS.map((l) => lookView(g, l));
 
 const base = (): G.GameState => G.newGame(1_700_000_000_000);
 const rich = (n = 500): G.GameState => ({ ...base(), rewards: { ...base().rewards, diamonds: n } });
@@ -96,9 +99,8 @@ describe('tab 1: Shop Style, the seven cosmetics', () => {
 });
 
 describe('tab 2: the booster shelf', () => {
-  test('empty: the empty-shelf line', () => {
+  test('empty: no rows', () => {
     expect(boosterShelf(base())).toEqual([]);
-    expect(SHELF_EMPTY()).toBe('Shelf’s empty. Check back later!');
   });
 
   test('the inventory, one row each, with the index startBooster takes; no price anywhere', () => {

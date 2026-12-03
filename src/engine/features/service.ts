@@ -12,7 +12,7 @@
 import { SERVICE } from '../../content/service';
 import type { NeighborhoodId } from '../../content/types';
 import { bonusUnlocked } from '../bonus';
-import type { Seen } from './types';
+import type { Seen, Feature } from './types';
 import {
   counterRate,
   deliveryRate,
@@ -30,7 +30,6 @@ import {
 import { LINE } from '../pipeline';
 import type { BarkAsk } from './heads';
 import { FEATURES } from './registry';
-import type { Feature } from './types';
 import { cityOf, hoodIds, type CityDef } from '../../content/cities';
 
 export const KEY = 'service';
@@ -151,7 +150,7 @@ export function flowOf(g: GameState, id: NeighborhoodId, now: number): Flow {
 // U17: the value hook (read by every `featureMults` pass) and the tick, the report and the heads' asks all want the same flow of one
 // state: each state's flows are kept per shop, so the other features' demand hooks run once per state, not once per reader.
 // (`featureMults` cannot hand its demand over: it is still building it when it calls the value hook.)
-const flowCache = new WeakMap<GameState, Partial<Record<NeighborhoodId, { now: number; list: Feature<any>[]; flow: Flow }>>>(); // eslint-disable-line @typescript-eslint/no-explicit-any
+const flowCache = new WeakMap<GameState, Partial<Record<NeighborhoodId, { now: number; list: Feature<any>[]; flow: Flow }>>>();
 const sameRegistry = (list: readonly unknown[]): boolean => list.length === FEATURES.length && list.every((f, i) => f === FEATURES[i]);
 
 /** Service, 0..1, in 5% steps (rounded down). */

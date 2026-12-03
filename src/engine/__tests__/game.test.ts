@@ -4,8 +4,7 @@ import { DECOR_BOOST, DECOR_TIER_COST, TUNING } from '../../content/tuning';
 import { duration, money } from '../format';
 import { piesInFlight } from '../pipeline';
 
-import { HOME_FIT } from '../../content/cities/home/fit';
-import { HEAD_COST_DOWNTOWN } from '../../content/cities/home/fit';
+import { HOME_FIT, HEAD_COST_DOWNTOWN } from '../../content/cities/home/fit';
 import { NEIGHBORHOODS } from '../../content/cities/home/data';
 const fresh = () => G.newGame(1_000_000);
 const managed = (s: G.GameState, id: G.GameState['active'] = 'downtown') => ({
@@ -15,12 +14,11 @@ const managed = (s: G.GameState, id: G.GameState['active'] = 'downtown') => ({
 
 describe('formulas', () => {
   test('cost grows 15% per level', () => {
-    expect(G.upgradeCost(100, 1)).toBe(115);
-    expect(G.upgradeCost(100, 10)).toBe(Math.ceil(100 * 1.15 ** 10));
+    expect(G.upgradeCost(100, 1, 1.15)).toBe(115);
+    expect(G.upgradeCost(100, 10, 1.15)).toBe(Math.ceil(100 * 1.15 ** 10));
   });
   test('milestones double output at 25 (v5.25: the only one)', () => {
     expect([24, 25, 50, 100].map(G.milestoneMultiplier)).toEqual([1, 2, 2, 2]);
-    expect(G.nextMilestone(30)).toBe(null);
   });
   test('a pizzeria sells at the rate of its slowest stage', () => {
     const shop = G.newShop(true);

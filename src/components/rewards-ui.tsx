@@ -33,7 +33,6 @@ import { canReroll } from './store/ad-model';
 import {
   BOOST_STRIP,
   boostFadeShown,
-  boosterLabel,
   boosterStartLabel,
   boostOnText,
   boostRingPct,

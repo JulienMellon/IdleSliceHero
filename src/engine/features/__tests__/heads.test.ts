@@ -9,7 +9,6 @@ import * as G from '../../game';
 import { FEATURES, getFeature, withFeatures } from '..';
 import { weekNumber } from '../counterattack';
 import {
-  barkShowing,
   barkText,
   headOfWeek,
   heads,
@@ -26,9 +25,8 @@ import {
   type BarkAsk,
 } from '../heads';
 
-import { HOME_BARKS } from '../../../content/cities/home/voice';
+import { HOME_BARKS, HOME_BARKS as BARKS } from '../../../content/cities/home/voice';
 import { HEADS, NEIGHBORHOODS } from '../../../content/cities/home/data';
-import { HOME_BARKS as BARKS } from '../../../content/cities/home/voice';
 const IDS = NEIGHBORHOODS.map((n) => n.id);
 const at = (y: number, m: number, d: number, h = 0) => new Date(y, m - 1, d, h).getTime();
 const withShop = (g: G.GameState, id: NeighborhoodId, patch: Partial<G.Shop>): G.GameState => ({
@@ -81,8 +79,6 @@ describe('barks', () => {
     const first = nextBark(mem, 'downtown', [ask('rush')], 100, false, HOME_BARKS);
     mem = first.mem;
     expect(first.bark).not.toBeNull();
-    expect(barkShowing(mem, 101)).toBe(true);
-    expect(barkShowing(mem, 100 + HEAD_BARKS.seconds + 0.01)).toBe(false);
     expect(nextBark(mem, 'downtown', [ask('rush')], 100 + HEAD_BARKS.gap - 0.1, false, HOME_BARKS).bark).toBeNull();
     expect(nextBark(mem, 'downtown', [ask('rush')], 100 + HEAD_BARKS.gap, false, HOME_BARKS).bark).not.toBeNull();
   });

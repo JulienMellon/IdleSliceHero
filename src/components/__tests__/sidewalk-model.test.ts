@@ -25,7 +25,6 @@ import {
   buildChipSub,
   buttonTone,
   capExpandCost,
-  goalHidesOwnHire,
   hireOnSidewalk,
   type MergedSlot,
   needText,
@@ -230,15 +229,6 @@ describe('who is offered the next hire (B1)', () => {
     expect(hireOnSidewalk(sh({ heads }), 'suburbs', HOME_CITY)).toBe(true); // all three heads: the GM is still on offer
     expect(hireOnSidewalk(sh({ managed: true, heads }), 'suburbs', HOME_CITY)).toBe(false);
     expect(hireOnSidewalk(sh({}), 'downtown', HOME_CITY)).toBe(false);
-  });
-  test('the goal bar steps aside for a head, but keeps the GM hire until it is bought', () => {
-    expect(goalHidesOwnHire(sh({}), 'suburbs', HOME_CITY)).toBe(true);
-    expect(goalHidesOwnHire(sh({ heads: { prep: true, oven: true, counter: false } }), 'suburbs', HOME_CITY)).toBe(true);
-    expect(goalHidesOwnHire(sh({ heads }), 'suburbs', HOME_CITY)).toBe(false);
-    expect(goalHidesOwnHire(sh({ managed: true, heads }), 'suburbs', HOME_CITY)).toBe(false);
-  });
-  test("Downtown's goal bar keeps its heads", () => {
-    expect(goalHidesOwnHire(sh({}), 'downtown', HOME_CITY)).toBe(false);
   });
 });
 

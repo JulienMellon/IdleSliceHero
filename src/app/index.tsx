@@ -17,7 +17,7 @@ import { emitRivalGlow } from '@/components/layers/rival/rival-glow';
 import { citywideText, hudRateText, rewardsHud, TAP_PREP_TEXT, type StoryGo, type TasksTab } from '@/components/rewards-model';
 import { coachMode, coachStep, hintsAllowed, reportCoachLive, reportCoachStep } from '@/engine/tutorial';
 import { useReportOpen } from '@/components/report/sheet-state';
-import { BuyButton, type Goal, haptic, Hud, MoonIcon, NightOvenSheet, OfflinePopup, Toast } from '@/components/game-ui';
+import { type Goal, haptic, Hud, MoonIcon, NightOvenSheet, OfflinePopup, Toast } from '@/components/game-ui';
 import { useBannerOpen } from '@/components/endgame/banner-state';
 import { useRevealUp } from '@/components/endgame/reveal-bus';
 import { holdsBonus } from '@/components/endgame/stack-model';

@@ -8,12 +8,11 @@ import { capacityAfter, missedOf, onServicePulse, quantise, reportActive, report
 import { HEAD_BARKS } from '../../../content/heads';
 import { newBarkMem, nextBark } from '../heads';
 import type { BarkTable } from '../../../content/cities/types';
-const bt = (o: unknown) => o as Partial<BarkTable>;
 
 import { HOME_CITY } from '../../../content/cities/home';
-import { HOME_BARKS } from '../../../content/cities/home/voice';
 import { NONNA_TAKEOVER } from '../../../content/cities/home/fit';
 import { MANAGERS } from '../../../content/cities/home/data';
+const bt = (o: unknown) => o as Partial<BarkTable>;
 const T0 = 1_800_000_000_000;
 const withShop = (g: G.GameState, id: NeighborhoodId, patch: Partial<G.Shop>): G.GameState => ({
   ...g,

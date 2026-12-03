@@ -399,7 +399,6 @@ describe('claims', () => {
     expect(s.rewards.diamonds).toBe(42);
     expect(s.cash - cash).toBeCloseTo(R.rewardIncome(s) * 60 * WEEKLY_TASK_REWARD.minutes * WEEKLY_TASK_COUNT);
     const cosmetic = WEEKLY_COSMETICS[R.isoWeek('2026-10-26') % WEEKLY_COSMETICS.length];
-    expect(R.weeklyCosmetic(s)).toBe(cosmetic);
     expect(R.claimableCount({ ...s, rewards: { ...s.rewards, daily: [] } }, T)).toBe(1);
     s = ok(R.claimWeeklyChest(s, T));
     expect(s.rewards.cosmetics).toEqual([cosmetic]);
@@ -489,7 +488,6 @@ describe('clock rollback', () => {
     expect(R.refreshRewards(s, back)).toBe(s);
     expect(R.boostMult(s, back)).toBe(1);
     expect(R.claimableCount(s, back)).toBe(0);
-    expect(R.shouldAutoOpenGift(s, back)).toBe(false);
     // once the clock catches up they work again
     expect(R.claimDaily(s, 0, T + 5 * HOUR).ok).toBe(true);
   });
@@ -600,15 +598,11 @@ describe('daily gift', () => {
     s = run(s, 58, 2);
     expect(R.runningBoosts(s, at(2026, 11, 1) + 59 * 24 * HOUR)[0].source).toBe(`visit-${VISITORS[1]}`);
   });
-  test('the calendar opens by itself once a day', () => {
+  test('marking the calendar shown is once a day', () => {
     let s = unlocked();
-    expect(R.shouldAutoOpenGift(s, day(2))).toBe(true);
     s = R.markGiftShown(s, day(2));
-    expect(R.shouldAutoOpenGift(s, day(2, 20))).toBe(false);
-    expect(R.shouldAutoOpenGift(s, day(3))).toBe(true);
+    expect(s.rewards.giftShownDay).toBe(R.dayKey(day(2)));
     s = ok(R.claimGift(s, day(3)));
-    expect(R.shouldAutoOpenGift(s, day(3))).toBe(false); // claimed
-    expect(R.shouldAutoOpenGift(G.newGame(T), T)).toBe(false); // locked
     const shown = R.markGiftShown(s, day(3));
     expect(R.markGiftShown(shown, day(3))).toBe(shown);
   });

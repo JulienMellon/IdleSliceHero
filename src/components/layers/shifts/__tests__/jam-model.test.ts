@@ -6,8 +6,7 @@ import { allHeads, newGame, type GameState } from '../../../../engine/game';
 import { layout } from '../../../scene/layout';
 import { D, P, SCENE_H, SCENE_W } from '../../../scene/projection';
 import { TAP } from '../../../tap-targets';
-import { onJam, onJamFixed, emitJam, emitJamFixed } from '../jam-bus';
-import { jamEdge, jamLabel, ovenSpot, WRENCH } from '../jam-model';
+import { jamLabel, ovenSpot, WRENCH } from '../jam-model';
 
 const NOW = new Date(2026, 10, 9, 9, 0, 0).getTime();
 const run = <T>(fn: () => T): T => withFeatures([shiftsLayer], fn);
@@ -63,26 +62,5 @@ describe('the wrench is a 44 pt target on the oven', () => {
         expect(at.x).toBeCloseTo(P((o.x0 + o.x1) / 2, D - 6, 0)[0], 5);
       }
     }
-  });
-});
-
-describe('the pulses', () => {
-  it('jam when the flag turns on, jamfixed when it turns off, nothing for the first value or no change', () => {
-    expect(jamEdge(null, true)).toBeNull();
-    expect(jamEdge(null, false)).toBeNull();
-    expect(jamEdge(false, true)).toBe('jam');
-    expect(jamEdge(true, false)).toBe('jamfixed');
-    expect(jamEdge(true, true)).toBeNull();
-    expect(jamEdge(false, false)).toBeNull();
-  });
-
-  it('reach their listeners, and stop after the unsubscribe', () => {
-    const seen: string[] = [];
-    const off = [onJam(() => seen.push('jam')), onJamFixed(() => seen.push('jamfixed'))];
-    emitJam();
-    emitJamFixed();
-    off.forEach((f) => f());
-    emitJam();
-    expect(seen).toEqual(['jam', 'jamfixed']);
   });
 });

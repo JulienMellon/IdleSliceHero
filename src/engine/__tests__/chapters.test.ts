@@ -26,13 +26,11 @@ import {
   taskProgress,
   visibleTasks,
 } from '../chapters';
-import { pickScene } from '../cutscene-input';
+import { pickScene, sceneReady } from '../cutscene-input';
 import { flowOf, reportView } from '../features/service';
 import * as G from '../game';
-import { NONNA_TAKEOVER } from '../../content/cities/home/fit';
 import { cityOf, hoodIds } from '../../content/cities';
 import { sceneTriggered, sceneWaitSeconds } from '../story';
-import { sceneReady } from '../cutscene-input';
 import { ALL_TASK_KEYS, withTasksDone } from './chapter-helpers';
 
 const scene = (id: string) => HOME_SCENES.find((s) => s.id === id)!;

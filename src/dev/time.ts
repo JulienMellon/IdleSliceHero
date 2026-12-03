@@ -54,9 +54,6 @@ export function clockReadout(offsetMs: number): string {
 }
 
 let busy = false;
-/** A time move is running (Away for waits for the save and the load; Play forward for its chunks): the panel greys its rows. */
-export const timeBusy = (): boolean => busy;
-
 /** Save, move the game clock forward by `ms`, then run the store's return path. Returns false for a move that is not forward or while one runs. */
 export async function awayFor(ms: number): Promise<boolean> {
   if (busy || !(ms > 0)) return false;

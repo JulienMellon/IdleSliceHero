@@ -6,7 +6,7 @@ import '../features';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as G from '../game';
-import { CITIES, cityOf, findHood, hoodIds } from '../../content/cities';
+import { CITIES, findHood, hoodIds } from '../../content/cities';
 import { HOME_CITY } from '../../content/cities/home';
 import { HOME_BARKS, HOME_ORDER_CAST } from '../../content/cities/home/voice';
 import { BOSTON_CITY } from '../../content/cities/boston';

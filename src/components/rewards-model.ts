@@ -67,9 +67,6 @@ export const countdownText = (seconds: number): string => `Resets in ${spanText(
 
 const multText = (m: number): string => `${Number.isInteger(m) ? m : Math.round(m * 10) / 10}×`;
 
-/** Drawer chip for a running boost: "2× · 6 d 23 h". */
-export const boostChip = (mult: number, seconds: number): string => `${multText(mult)} · ${spanText(seconds)}`;
-
 /** HUD subtitle tail: "2× 14m". */
 export const hudBoostText = (mult: number, seconds: number): string => `${multText(mult)} ${compactSpan(seconds)}`;
 
