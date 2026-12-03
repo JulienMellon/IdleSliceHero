@@ -30,3 +30,8 @@
 - R8c removed: DRIVER_EXIT_Y, walkSeconds, MilestoneStation, isMilestone, DRAWN_THINGS, progressStep, driverPhase, driverPose, payoutCrossed, guestPose (+ DRIVER_* constants), giftHit (gift.ts; storefront never hit-tested). scene/timelines.ts now holds only GUEST_WALK_Y and `along`. Dropped arg: `sceneW` from crew.ts buildRoutes/routesFor/seatFor/guestLeg/stepCrew/driverPoseAt/guestPoseAt (and cache key). FrontWall lost its `name` prop. Renamed: audio/mixer.ts useStingKey → activateStingKey. Boston skyline is now named function `Skyline`. kitchen-hud.tsx uses `sayHeight`.
 - Lint after wave 2: 0 errors, 208 warnings. Tests: 216 suites, 4326.
 - Shot check v5.27-w2: 0 changed vs v5.27-base (seam noise 24, 104, 105 only).
+
+## Wave 3
+- R9a new helpers: src/lib/bus.ts createBus<T=void>({safe?}) → on/emit/size/clear; src/lib/flag.ts createFlag(initial, server=initial) → get/set/subscribe/useValue. report/sheet-state, layers/sheet-state, endgame/banner-state, endgame/reveal-bus, pulse-bus, audio/bus (safe), scroll-cues-model, slots (ovenAsks), rival-glow now use them; exported names unchanged. layers/menu/sheet-state createSheetState kept as a thin wrapper over createFlag(false).
+- R9a dropped args: emitRivalGlow lost `ms` (keeps `now`); rivalGlowLevel lost `total`.
+- Listener sets still hand-rolled (left on purpose): engine/features/service.ts:373 pulseListeners, audio/director.ts:37 suppressedListeners, services/privacy.ts:10 listeners.

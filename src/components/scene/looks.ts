@@ -1,5 +1,6 @@
 // Pure character data: roles, seeded looks, palettes and the props a figure takes. No React, so the
 // cast builder and its tests can use it in node.
+import { mix32 } from '../../engine/hash';
 
 export type Kind = 'cook' | 'baker' | 'staff' | 'driver' | 'guest' | 'sit';
 
@@ -24,10 +25,7 @@ export interface Look {
 }
 /** Integer hash (mulberry32 step) so every look field is independent of the others. */
 export function hash32(n: number) {
-  let t = (n + 0x6d2b79f5) | 0;
-  t = Math.imul(t ^ (t >>> 15), t | 1);
-  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-  return (t ^ (t >>> 14)) >>> 0;
+  return mix32(n + 0x6d2b79f5);
 }
 /** Traits: 0 none · 1 glasses · 2 moustache · 3 freckles · 4 hair tuft. Workers always get one. */
 export function lookFor(seed: number, worker = false): Look {

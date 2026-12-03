@@ -4,6 +4,7 @@
 import { CAMEO, CAMEO_NONNA_LINES } from '../../content/heads';
 import { VISITOR_LINES, VISITOR_NAMES, VISITORS } from '../../content/rewards';
 import type { Boost, GameState } from '../../engine/game';
+import { compactSpan } from '../../engine/format';
 import { cameoOpen } from '../../engine/features/layers/gates';
 import type { Layout } from './layout';
 import { flipRect, plainOf } from './layout-space';
@@ -34,13 +35,7 @@ export function visitOf(boosts: readonly Pick<Boost, 'source' | 'until'>[], now:
 export const visitShown = (g: GameState, now: number): Visit | null => (cameoOpen(g) ? visitOf(g.rewards.boosts, now) : null);
 
 /** The tag's text: "6d 4h" while there are days, "5h 12m" under a day, "42m" under an hour. Rounded up to the minute, so it never reads 0m while the visit runs. */
-export function visitTag(left: number): string {
-  const mins = Math.max(1, Math.ceil(left / 60));
-  const d = Math.floor(mins / 1440);
-  const h = Math.floor((mins % 1440) / 60);
-  const m = mins % 60;
-  return d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}m` : `${m}m`;
-}
+export const visitTag = (left: number): string => compactSpan(left, true);
 
 /** D475: the tag names who it belongs to, so it is not read as the cashier's: "Nonna · 6d 4h". The short names keep it 13 characters at most, so it fits the room beside the doorway. */
 const TAG_NAMES: Readonly<Record<string, string>> = { nonna: 'Nonna', 'big-sal': 'Sal', genevieve: 'Gen' };

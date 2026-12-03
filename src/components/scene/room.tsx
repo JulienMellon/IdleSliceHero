@@ -11,84 +11,342 @@ import { hash32 } from './people';
 import { SCENE_OVERLAYS, SceneSlots } from '../slots';
 
 // ---------- the room shell (static per layout) ----------
-/** A small back-wall prop that tells neighbourhoods apart before any wall decor is bought. */
-export function LocalProp({ id, x, y }: { id: NeighborhoodId; x: number; y: number }) {
+function DowntownProp() {
   return (
-    <G transform={`translate(${x} ${y})`}>
-      {id === 'downtown' && (
-        <G>
-          <Rect x={-16} y={-12} width={32} height={22} rx={2} fill="#FFF4E0" stroke={INK} strokeWidth={1.1} />
-          {[
-            [-12, 8, 9],
-            [-4, 8, 15],
-            [4, 8, 11],
-            [10, 8, 17],
-          ].map(([bx, by, h], i) => (
-            <Rect key={i} x={bx} y={by - h} width={5} height={h} fill={['#A9B8D0', '#93A6C4', '#A9B8D0', '#7F92B0'][i]} />
-          ))}
-          <SvgText x={0} y={-4.5} fontFamily={F.bold} fontSize={3.8} fill="#D9443A" textAnchor="middle">
-            I ♥ PORT M.
-          </SvgText>
-        </G>
-      )}
-      {id === 'suburbs' && (
-        <G>
-          <Rect x={-14} y={-12} width={28} height={22} rx={2} fill="#C98F63" stroke={INK} strokeWidth={1.1} />
-          <Rect x={-11} y={-9} width={22} height={16} fill="#D6EAF8" />
-          {[-6, 0, 6].map((dx, i) => (
-            <Circle key={i} cx={dx} cy={-1} r={2.6} fill={['#F2C9A0', '#C98F63', '#F2C9A0'][i]} stroke={INK} strokeWidth={0.5} />
-          ))}
-          <Path d="M-9 7 Q0 1 9 7" fill="#6FCF97" />
-        </G>
-      )}
-      {id === 'waterfront' && (
-        <G>
-          <Circle cx={0} cy={0} r={11} fill="#fff" stroke={INK} strokeWidth={1.1} />
-          <Circle cx={0} cy={0} r={6} fill={'#D6EEF8'} stroke={INK} strokeWidth={1} />
-          {[0, 90, 180, 270].map((a) => (
-            <Path
-              key={a}
-              d={`M${Math.cos((a * Math.PI) / 180) * 6} ${Math.sin((a * Math.PI) / 180) * 6} L${Math.cos((a * Math.PI) / 180) * 11} ${Math.sin((a * Math.PI) / 180) * 11}`}
-              stroke="#E8432E"
-              strokeWidth={4}
-            />
-          ))}
-          <Path d="M-14 12 q4 -4 8 0 t8 0 t8 0" stroke="#C99A6B" strokeWidth={1.6} fill="none" />
-        </G>
-      )}
-      {id === 'university' && (
-        <G>
-          <Path d="M-18 -10 L16 -4 L-18 2 Z" fill="#7B2CBF" stroke={INK} strokeWidth={1} />
-          <SvgText x={-7} y={-2.4} fontFamily={F.bold} fontSize={5} fill="#FFC531" textAnchor="middle">
-            U.P.M.
-          </SvgText>
-          <Path d="M-18 -11 V6" stroke="#8E5A3C" strokeWidth={1.6} />
-        </G>
-      )}
-      {id === 'industrial' && (
-        <G>
-          <Rect x={-17} y={-10} width={34} height={18} rx={2} fill="#F2C94C" stroke={INK} strokeWidth={1.1} />
-          {[-10, -4, 2, 8].map((dx) => (
-            <Path key={dx} d={`M${dx} 8 l4 -18`} stroke={INK} strokeWidth={1.6} opacity={0.7} />
-          ))}
-          <Rect x={-14} y={-6} width={28} height={10} rx={1} fill="#fff" stroke={INK} strokeWidth={0.6} />
-          <SvgText x={0} y={1} fontFamily={F.bold} fontSize={4.2} fill={INK} textAnchor="middle">
-            SAFETY 1ST
-          </SvgText>
-        </G>
-      )}
-      {id === 'uptown' && (
-        <G>
-          <Rect x={-16} y={-10} width={32} height={20} rx={1.5} fill="#7A4A26" stroke={INK} strokeWidth={1.1} />
-          {[0, 1, 2, 3].map((c) =>
-            [0, 1].map((r) => (
-              <Circle key={`${c}${r}`} cx={-11 + c * 7.3} cy={-4 + r * 8} r={2.6} fill={c % 2 ? '#7B1E3A' : '#2F5D3A'} stroke={INK} strokeWidth={0.5} />
-            )),
-          )}
-        </G>
+    <G>
+      <Rect x={-16} y={-12} width={32} height={22} rx={2} fill="#FFF4E0" stroke={INK} strokeWidth={1.1} />
+      {[
+        [-12, 8, 9],
+        [-4, 8, 15],
+        [4, 8, 11],
+        [10, 8, 17],
+      ].map(([bx, by, h], i) => (
+        <Rect key={i} x={bx} y={by - h} width={5} height={h} fill={['#A9B8D0', '#93A6C4', '#A9B8D0', '#7F92B0'][i]} />
+      ))}
+      <SvgText x={0} y={-4.5} fontFamily={F.bold} fontSize={3.8} fill="#D9443A" textAnchor="middle">
+        I ♥ PORT M.
+      </SvgText>
+    </G>
+  );
+}
+
+function SuburbsProp() {
+  return (
+    <G>
+      <Rect x={-14} y={-12} width={28} height={22} rx={2} fill="#C98F63" stroke={INK} strokeWidth={1.1} />
+      <Rect x={-11} y={-9} width={22} height={16} fill="#D6EAF8" />
+      {[-6, 0, 6].map((dx, i) => (
+        <Circle key={i} cx={dx} cy={-1} r={2.6} fill={['#F2C9A0', '#C98F63', '#F2C9A0'][i]} stroke={INK} strokeWidth={0.5} />
+      ))}
+      <Path d="M-9 7 Q0 1 9 7" fill="#6FCF97" />
+    </G>
+  );
+}
+
+function WaterfrontProp() {
+  return (
+    <G>
+      <Circle cx={0} cy={0} r={11} fill="#fff" stroke={INK} strokeWidth={1.1} />
+      <Circle cx={0} cy={0} r={6} fill={'#D6EEF8'} stroke={INK} strokeWidth={1} />
+      {[0, 90, 180, 270].map((a) => (
+        <Path
+          key={a}
+          d={`M${Math.cos((a * Math.PI) / 180) * 6} ${Math.sin((a * Math.PI) / 180) * 6} L${Math.cos((a * Math.PI) / 180) * 11} ${Math.sin((a * Math.PI) / 180) * 11}`}
+          stroke="#E8432E"
+          strokeWidth={4}
+        />
+      ))}
+      <Path d="M-14 12 q4 -4 8 0 t8 0 t8 0" stroke="#C99A6B" strokeWidth={1.6} fill="none" />
+    </G>
+  );
+}
+
+function UniversityProp() {
+  return (
+    <G>
+      <Path d="M-18 -10 L16 -4 L-18 2 Z" fill="#7B2CBF" stroke={INK} strokeWidth={1} />
+      <SvgText x={-7} y={-2.4} fontFamily={F.bold} fontSize={5} fill="#FFC531" textAnchor="middle">
+        U.P.M.
+      </SvgText>
+      <Path d="M-18 -11 V6" stroke="#8E5A3C" strokeWidth={1.6} />
+    </G>
+  );
+}
+
+function IndustrialProp() {
+  return (
+    <G>
+      <Rect x={-17} y={-10} width={34} height={18} rx={2} fill="#F2C94C" stroke={INK} strokeWidth={1.1} />
+      {[-10, -4, 2, 8].map((dx) => (
+        <Path key={dx} d={`M${dx} 8 l4 -18`} stroke={INK} strokeWidth={1.6} opacity={0.7} />
+      ))}
+      <Rect x={-14} y={-6} width={28} height={10} rx={1} fill="#fff" stroke={INK} strokeWidth={0.6} />
+      <SvgText x={0} y={1} fontFamily={F.bold} fontSize={4.2} fill={INK} textAnchor="middle">
+        SAFETY 1ST
+      </SvgText>
+    </G>
+  );
+}
+
+function UptownProp() {
+  return (
+    <G>
+      <Rect x={-16} y={-10} width={32} height={20} rx={1.5} fill="#7A4A26" stroke={INK} strokeWidth={1.1} />
+      {[0, 1, 2, 3].map((c) =>
+        [0, 1].map((r) => (
+          <Circle key={`${c}${r}`} cx={-11 + c * 7.3} cy={-4 + r * 8} r={2.6} fill={c % 2 ? '#7B1E3A' : '#2F5D3A'} stroke={INK} strokeWidth={0.5} />
+        )),
       )}
     </G>
   );
+}
+
+const LOCAL_PROPS: Partial<Record<NeighborhoodId, () => ReactElement>> = {
+  downtown: DowntownProp,
+  suburbs: SuburbsProp,
+  waterfront: WaterfrontProp,
+  university: UniversityProp,
+  industrial: IndustrialProp,
+  uptown: UptownProp,
+};
+
+function UptownWainscot({ L, R }: { L: number; R: number }) {
+  return (
+    <G>
+      <Polygon points={pts([P(L, D, 0), P(R, D, 0), P(R, D, 60), P(L, D, 60)])} fill="#7B1E3A" />
+      {Array.from({ length: Math.floor((R - L) / 26) }).map((_, i) => {
+        const xa = L + 6 + i * 26;
+        return (
+          <G key={`up${i}`}>
+            <Polygon points={pts([P(xa, D, 10), P(xa + 18, D, 10), P(xa + 18, D, 50), P(xa, D, 50)])} fill="none" stroke="#5A1229" strokeWidth={1.2} />
+            {/* lit top and left edges give the mouldings relief */}
+            <Path
+              d={`M${P(xa + 0.8, D, 11).join(' ')} L${P(xa + 0.8, D, 49).join(' ')} L${P(xa + 17.2, D, 49).join(' ')}`}
+              stroke="#B04A68"
+              strokeWidth={1.6}
+              opacity={0.9}
+              fill="none"
+            />
+            <Path
+              d={`M${P(xa + 17.2, D, 49).join(' ')} L${P(xa + 17.2, D, 11).join(' ')} L${P(xa + 0.8, D, 11).join(' ')}`}
+              stroke="#5A1228"
+              strokeWidth={1.6}
+              opacity={0.9}
+              fill="none"
+            />
+          </G>
+        );
+      })}
+      <Polygon points={pts([P(L, D, 58), P(R, D, 58), P(R, D, 63), P(L, D, 63)])} fill="#D4A84A" />
+      <Path d={`M${P(L, D, 62.6).join(' ')} L${P(R, D, 62.6).join(' ')}`} stroke="#FFE08A" strokeWidth={1.2} />
+      <Path d={`M${P(L, D, 63).join(' ')} L${P(R, D, 63).join(' ')}`} stroke="#9C7A2E" strokeWidth={0.8} />
+      {/* brass picture rail: a 2-unit band with a dark underside */}
+      <Polygon points={pts([P(L, D, 130), P(R, D, 130), P(R, D, 133), P(L, D, 133)])} fill="#D4A84A" stroke="#8A6A2A" strokeWidth={0.6} />
+      <Path d={`M${P(L, D, 132.6).join(' ')} L${P(R, D, 132.6).join(' ')}`} stroke="#FFE08A" strokeWidth={0.9} />
+    </G>
+  );
+}
+
+function IndustrialWainscot({ L, R }: { L: number; R: number }) {
+  return (
+    <G>
+      <Polygon points={pts([P(L, D, 0), P(R, D, 0), P(R, D, 60), P(L, D, 60)])} fill="#9AA1A8" />
+      <Path d={`M${P(L, D, 60).join(' ')} L${P(R, D, 60).join(' ')}`} stroke="#6E757B" strokeWidth={2} />
+      {/* hazard band: alternating dark / yellow chevrons */}
+      <Polygon points={pts([P(L, D, 60), P(R, D, 60), P(R, D, 65), P(L, D, 65)])} fill="#E8B23A" />
+      {Array.from({ length: Math.ceil((R - L) / 8) }).map((_, i) => (
+        <Polygon key={`hz${i}`} points={pts([P(L + i * 8, D, 60), P(L + i * 8 + 4, D, 60), P(L + i * 8 + 7, D, 65), P(L + i * 8 + 3, D, 65)])} fill="#1F1A17" />
+      ))}
+      <Path d={`M${P(L, D, 60).join(' ')} L${P(R, D, 60).join(' ')}`} stroke="#8C8478" strokeWidth={1.2} />
+      {Array.from({ length: Math.floor((R - L) / 14) }).map((_, i) => {
+        const [rx, ry] = P(L + 7 + i * 14, D, 54);
+        const [, ry2] = P(0, D, 8);
+        return (
+          <G key={`rv${i}`}>
+            <Circle cx={rx} cy={ry} r={1} fill="#C9CED4" />
+            <Circle cx={rx} cy={ry2} r={1} fill="#C9CED4" />
+          </G>
+        );
+      })}
+    </G>
+  );
+}
+
+/** The wall's lower band for the neighbourhoods that have their own (others draw none). */
+const WAINSCOTS: Partial<Record<NeighborhoodId, (p: { L: number; R: number }) => ReactElement>> = {
+  uptown: UptownWainscot,
+  industrial: IndustrialWainscot,
+};
+
+function Wainscot({ id, L, R }: { id: NeighborhoodId; L: number; R: number }) {
+  const Band = WAINSCOTS[id];
+  return Band ? <Band L={L} R={R} /> : null;
+}
+
+function UptownWindow({ wx, wy }: { wx: number; wy: number }) {
+  return (
+    // the arched window sits 20 lower than the plain one so its arch clears the menu board
+    <G transform="translate(0 20)">
+      <Path
+        d={`M${wx} ${wy + 38} L${wx} ${wy + 14} A20 20 0 0 1 ${wx + 40} ${wy + 14} L${wx + 40} ${wy + 38} Z`}
+        fill="#FBD3AE"
+        stroke="#C9A04A"
+        strokeWidth={2.4}
+      />
+      <Path
+        d={`M${wx + 6} ${wy + 38} L${wx + 6} ${wy + 30} L${wx + 12} ${wy + 18} L${wx + 20} ${wy + 26} L${wx + 28} ${wy + 12} L${wx + 34} ${wy + 24} L${wx + 34} ${wy + 38} Z`}
+        fill="#6E6FA0"
+      />
+      <Path d={`M${wx + 20} ${wy - 6} V${wy + 38} M${wx} ${wy + 20} H${wx + 40}`} stroke="#C9A04A" strokeWidth={1.6} />
+      <Rect x={wx - 3} y={wy + 37} width={46} height={4} fill="#7B1E3A" stroke={INK} strokeWidth={0.8} />
+    </G>
+  );
+}
+
+function WaterfrontWindow({ wx, wy }: { wx: number; wy: number }) {
+  return (
+    <G>
+      <Circle cx={wx + 20} cy={wy + 24} r={19} fill="#C9A04A" stroke={INK} strokeWidth={1.2} />
+      <Circle cx={wx + 20} cy={wy + 24} r={14} fill="#7CC8EE" stroke={INK} strokeWidth={1} />
+      <Path d={`M${wx + 6} ${wy + 28} q7 -3 14 0 t14 0`} stroke="#D6F0FB" strokeWidth={1.6} fill="none" />
+      <Path d={`M${wx + 12} ${wy + 15} A10 10 0 0 1 ${wx + 24} ${wy + 12}`} stroke="#fff" strokeWidth={1.6} opacity={0.6} fill="none" strokeLinecap="round" />
+      {[0, 90, 180, 270].map((a) => (
+        <Circle key={a} cx={wx + 20 + Math.cos((a * Math.PI) / 180) * 16.5} cy={wy + 24 + Math.sin((a * Math.PI) / 180) * 16.5} r={1.2} fill="#8C6A20" />
+      ))}
+      {/* fishing net gathered on a peg: fans to a sagging hem, uneven mesh, two cork floats */}
+      {(() => {
+        // under the porthole, clear of the menu board (D321: it used to cover the menu's last line)
+        const ax = wx + 20;
+        const ay = wy + 46;
+        const hl = wx + 9;
+        const hr = wx + 31;
+        const hy = wy + 66;
+        const sag = 6;
+        const hem = (f: number) => [hl + (hr - hl) * f, hy + sag * 4 * f * (1 - f)] as const;
+        const strands = [0, 0.18, 0.37, 0.55, 0.78, 1];
+        const knots = [0.3, 0.52, 0.71, 0.88];
+        return (
+          <G>
+            <Path d={`M${ax} ${ay} L${hl} ${hy} Q${(hl + hr) / 2} ${hy + sag * 2} ${hr} ${hy} Z`} fill="#B48E5E" opacity={0.16} />
+            {strands.map((f) => {
+              const [ex, ey] = hem(f);
+              return (
+                <Path
+                  key={`ns${f}`}
+                  d={`M${ax} ${ay} Q${(ax + ex) / 2 + (f - 0.5) * 3} ${(ay + ey) / 2 + 2} ${ex} ${ey}`}
+                  stroke="#B48E5E"
+                  strokeWidth={0.8}
+                  fill="none"
+                />
+              );
+            })}
+            {knots.map((k, j) => {
+              const y = ay + (hy - ay) * k;
+              const x0 = ax + (hl - ax) * k;
+              const x1 = ax + (hr - ax) * k;
+              return <Path key={`nk${j}`} d={`M${x0} ${y} Q${(x0 + x1) / 2} ${y + 2 + j * 0.6} ${x1} ${y}`} stroke="#A57E50" strokeWidth={0.7} fill="none" />;
+            })}
+            <Path d={`M${hl} ${hy} Q${(hl + hr) / 2} ${hy + sag * 2} ${hr} ${hy}`} stroke="#8E5A3C" strokeWidth={1.3} fill="none" />
+            <Circle cx={ax} cy={ay} r={1.8} fill="#5E3A26" />
+            {[0.28, 0.72].map((f) => {
+              const [fx, fy] = hem(f);
+              return <Ellipse key={`cf${f}`} cx={fx} cy={fy + 1.5} rx={3.4} ry={2.4} fill="#D9A35B" stroke={INK} strokeWidth={0.8} />;
+            })}
+          </G>
+        );
+      })()}
+    </G>
+  );
+}
+
+function DowntownView({ wx, wy }: { wx: number; wy: number }) {
+  return (
+    // the city skyline
+    <G>
+      <Rect x={wx + 3} y={wy + 14} width={8} height={22} fill="#8FA7BF" />
+      <Rect x={wx + 12} y={wy + 8} width={9} height={28} fill="#7C95AE" />
+      <Rect x={wx + 23} y={wy + 17} width={7} height={19} fill="#93ABC2" />
+      <Rect x={wx + 31} y={wy + 11} width={7} height={25} fill="#7C95AE" />
+      {[0, 1, 2].map((j) => (
+        <Rect key={j} x={wx + 14} y={wy + 12 + j * 6} width={2} height={2} fill="#FFE9A8" />
+      ))}
+    </G>
+  );
+}
+
+function SuburbsView({ wx, wy }: { wx: number; wy: number }) {
+  return (
+    // pitched rooftops and a tree
+    <G>
+      <Path d={`M${wx + 2} ${wy + 36} V${wy + 24} L${wx + 11} ${wy + 16} L${wx + 20} ${wy + 24} V${wy + 36} Z`} fill="#F7F3EA" />
+      <Path d={`M${wx} ${wy + 25} L${wx + 11} ${wy + 15} L${wx + 22} ${wy + 25}`} stroke="#C0563A" strokeWidth={2.4} fill="none" />
+      <Path d={`M${wx + 22} ${wy + 36} V${wy + 27} L${wx + 30} ${wy + 20} L${wx + 38} ${wy + 27} V${wy + 36} Z`} fill="#DDF2D2" />
+      <Path d={`M${wx + 21} ${wy + 28} L${wx + 30} ${wy + 19} L${wx + 39} ${wy + 28}`} stroke="#8A5A3C" strokeWidth={2.2} fill="none" />
+      <Circle cx={wx + 33} cy={wy + 31} r={4} fill="#4FA048" />
+    </G>
+  );
+}
+
+function UniversityView({ wx, wy }: { wx: number; wy: number }) {
+  return (
+    // the campus spire
+    <G>
+      <Path d={`M${wx + 5} ${wy + 36} V${wy + 24} H${wx + 35} V${wy + 36} Z`} fill="#B98AD0" />
+      <Rect x={wx + 16} y={wy + 14} width={8} height={12} fill="#A877C2" />
+      <Path d={`M${wx + 15} ${wy + 14} L${wx + 20} ${wy + 3} L${wx + 25} ${wy + 14} Z`} fill="#8E5BAA" />
+      <Circle cx={wx + 20} cy={wy + 19} r={2.2} fill="#FFF4D6" />
+    </G>
+  );
+}
+
+function IndustrialView({ wx, wy }: { wx: number; wy: number }) {
+  return (
+    // a smokestack in a warm haze
+    <G>
+      <Rect x={wx + 4} y={wy + 26} width={32} height={10} fill="#8E979E" />
+      <Rect x={wx + 22} y={wy + 8} width={6} height={20} fill="#6E757B" />
+      <Rect x={wx + 22} y={wy + 12} width={6} height={2} fill="#C0392B" />
+      <Circle cx={wx + 27} cy={wy + 5} r={4} fill="#E6E1DA" />
+      <Circle cx={wx + 32} cy={wy + 3} r={3} fill="#EEEAE4" />
+    </G>
+  );
+}
+
+/** What each neighbourhood shows through the plain back window (D362). */
+const WINDOW_VIEWS: Partial<Record<NeighborhoodId, (p: { wx: number; wy: number }) => ReactElement>> = {
+  downtown: DowntownView,
+  suburbs: SuburbsView,
+  university: UniversityView,
+  industrial: IndustrialView,
+};
+
+/** The back window: Uptown's arch and the Waterfront's porthole are their own; every other neighbourhood gets the plain frame with its own view. */
+const OWN_WINDOWS: Partial<Record<NeighborhoodId, (p: { wx: number; wy: number }) => ReactElement>> = {
+  uptown: UptownWindow,
+  waterfront: WaterfrontWindow,
+};
+
+function PlainWindow({ id, wx, wy }: { id: NeighborhoodId; wx: number; wy: number }) {
+  const View = WINDOW_VIEWS[id];
+  return (
+    <G>
+      <Rect x={wx} y={wy} width={40} height={36} rx={3} fill={id === 'industrial' ? '#F2D3AE' : '#BFE3F5'} stroke={INK} strokeWidth={1.2} />
+      {View ? <View wx={wx} wy={wy} /> : null}
+      <Path d={`M${wx + 20} ${wy} V${wy + 36} M${wx} ${wy + 18} H${wx + 40}`} stroke="#fff" strokeWidth={2} />
+      <Rect x={wx - 2} y={wy + 34} width={44} height={4} fill="#8E5A3C" stroke={INK} strokeWidth={0.8} />
+    </G>
+  );
+}
+
+function BackWindow({ id, wx, wy }: { id: NeighborhoodId; wx: number; wy: number }) {
+  const Own = OWN_WINDOWS[id];
+  return Own ? <Own wx={wx} wy={wy} /> : <PlainWindow id={id} wx={wx} wy={wy} />;
+}
+
+/** A small back-wall prop that tells neighbourhoods apart before any wall decor is bought. */
+export function LocalProp({ id, x, y }: { id: NeighborhoodId; x: number; y: number }) {
+  const Prop = LOCAL_PROPS[id];
+  return <G transform={`translate(${x} ${y})`}>{Prop ? <Prop /> : null}</G>;
 }
 
 export const RoomShell = memo(function RoomShell({
@@ -272,67 +530,8 @@ export const RoomShell = memo(function RoomShell({
       {/* a soft strip marks where the kitchen floor starts */}
       <Polygon points={pts([P(L, 57), P(lay.counter.x0 - 4, 57), P(lay.counter.x0 - 4, 60), P(L, 60)])} fill="#000" opacity={0.14} />
       <Path d={`M${P(L, 56.6).join(' ')} L${P(lay.counter.x0 - 4, 56.6).join(' ')}`} stroke="#FFFFFF" strokeWidth={1} opacity={0.3} />
-      {/* Uptown: burgundy wainscot with a gold cap and a brass picture rail */}
-      {id === 'uptown' && (
-        <G>
-          <Polygon points={pts([P(L, D, 0), P(R, D, 0), P(R, D, 60), P(L, D, 60)])} fill="#7B1E3A" />
-          {Array.from({ length: Math.floor((R - L) / 26) }).map((_, i) => {
-            const xa = L + 6 + i * 26;
-            return (
-              <G key={`up${i}`}>
-                <Polygon points={pts([P(xa, D, 10), P(xa + 18, D, 10), P(xa + 18, D, 50), P(xa, D, 50)])} fill="none" stroke="#5A1229" strokeWidth={1.2} />
-                {/* lit top and left edges give the mouldings relief */}
-                <Path
-                  d={`M${P(xa + 0.8, D, 11).join(' ')} L${P(xa + 0.8, D, 49).join(' ')} L${P(xa + 17.2, D, 49).join(' ')}`}
-                  stroke="#B04A68"
-                  strokeWidth={1.6}
-                  opacity={0.9}
-                  fill="none"
-                />
-                <Path
-                  d={`M${P(xa + 17.2, D, 49).join(' ')} L${P(xa + 17.2, D, 11).join(' ')} L${P(xa + 0.8, D, 11).join(' ')}`}
-                  stroke="#5A1228"
-                  strokeWidth={1.6}
-                  opacity={0.9}
-                  fill="none"
-                />
-              </G>
-            );
-          })}
-          <Polygon points={pts([P(L, D, 58), P(R, D, 58), P(R, D, 63), P(L, D, 63)])} fill="#D4A84A" />
-          <Path d={`M${P(L, D, 62.6).join(' ')} L${P(R, D, 62.6).join(' ')}`} stroke="#FFE08A" strokeWidth={1.2} />
-          <Path d={`M${P(L, D, 63).join(' ')} L${P(R, D, 63).join(' ')}`} stroke="#9C7A2E" strokeWidth={0.8} />
-          {/* brass picture rail: a 2-unit band with a dark underside */}
-          <Polygon points={pts([P(L, D, 130), P(R, D, 130), P(R, D, 133), P(L, D, 133)])} fill="#D4A84A" stroke="#8A6A2A" strokeWidth={0.6} />
-          <Path d={`M${P(L, D, 132.6).join(' ')} L${P(R, D, 132.6).join(' ')}`} stroke="#FFE08A" strokeWidth={0.9} />
-        </G>
-      )}
-      {id === 'industrial' && (
-        <G>
-          <Polygon points={pts([P(L, D, 0), P(R, D, 0), P(R, D, 60), P(L, D, 60)])} fill="#9AA1A8" />
-          <Path d={`M${P(L, D, 60).join(' ')} L${P(R, D, 60).join(' ')}`} stroke="#6E757B" strokeWidth={2} />
-          {/* hazard band: alternating dark / yellow chevrons */}
-          <Polygon points={pts([P(L, D, 60), P(R, D, 60), P(R, D, 65), P(L, D, 65)])} fill="#E8B23A" />
-          {Array.from({ length: Math.ceil((R - L) / 8) }).map((_, i) => (
-            <Polygon
-              key={`hz${i}`}
-              points={pts([P(L + i * 8, D, 60), P(L + i * 8 + 4, D, 60), P(L + i * 8 + 7, D, 65), P(L + i * 8 + 3, D, 65)])}
-              fill="#1F1A17"
-            />
-          ))}
-          <Path d={`M${P(L, D, 60).join(' ')} L${P(R, D, 60).join(' ')}`} stroke="#8C8478" strokeWidth={1.2} />
-          {Array.from({ length: Math.floor((R - L) / 14) }).map((_, i) => {
-            const [rx, ry] = P(L + 7 + i * 14, D, 54);
-            const [, ry2] = P(0, D, 8);
-            return (
-              <G key={`rv${i}`}>
-                <Circle cx={rx} cy={ry} r={1} fill="#C9CED4" />
-                <Circle cx={rx} cy={ry2} r={1} fill="#C9CED4" />
-              </G>
-            );
-          })}
-        </G>
-      )}
+      {/* Uptown: burgundy wainscot with a gold cap and a brass picture rail; Industrial: steel with a hazard band */}
+      <Wainscot id={id} L={L} R={R} />
       {/* each neighbourhood's wall band, at every decor tier (v5.0): subway tile, beadboard, shiplap, panelling, ducts */}
       {(() => {
         const band = LOOKS[id].band;
@@ -640,132 +839,7 @@ export const RoomShell = memo(function RoomShell({
           );
         })()}
       {/* back window: a brass porthole + fishing net at the Waterfront, trees elsewhere */}
-      {id === 'uptown' ? (
-        // the arched window sits 20 lower than the plain one so its arch clears the menu board
-        <G transform="translate(0 20)">
-          <Path
-            d={`M${wx} ${wy + 38} L${wx} ${wy + 14} A20 20 0 0 1 ${wx + 40} ${wy + 14} L${wx + 40} ${wy + 38} Z`}
-            fill="#FBD3AE"
-            stroke="#C9A04A"
-            strokeWidth={2.4}
-          />
-          <Path
-            d={`M${wx + 6} ${wy + 38} L${wx + 6} ${wy + 30} L${wx + 12} ${wy + 18} L${wx + 20} ${wy + 26} L${wx + 28} ${wy + 12} L${wx + 34} ${wy + 24} L${wx + 34} ${wy + 38} Z`}
-            fill="#6E6FA0"
-          />
-          <Path d={`M${wx + 20} ${wy - 6} V${wy + 38} M${wx} ${wy + 20} H${wx + 40}`} stroke="#C9A04A" strokeWidth={1.6} />
-          <Rect x={wx - 3} y={wy + 37} width={46} height={4} fill="#7B1E3A" stroke={INK} strokeWidth={0.8} />
-        </G>
-      ) : id === 'waterfront' ? (
-        <G>
-          <Circle cx={wx + 20} cy={wy + 24} r={19} fill="#C9A04A" stroke={INK} strokeWidth={1.2} />
-          <Circle cx={wx + 20} cy={wy + 24} r={14} fill="#7CC8EE" stroke={INK} strokeWidth={1} />
-          <Path d={`M${wx + 6} ${wy + 28} q7 -3 14 0 t14 0`} stroke="#D6F0FB" strokeWidth={1.6} fill="none" />
-          <Path
-            d={`M${wx + 12} ${wy + 15} A10 10 0 0 1 ${wx + 24} ${wy + 12}`}
-            stroke="#fff"
-            strokeWidth={1.6}
-            opacity={0.6}
-            fill="none"
-            strokeLinecap="round"
-          />
-          {[0, 90, 180, 270].map((a) => (
-            <Circle key={a} cx={wx + 20 + Math.cos((a * Math.PI) / 180) * 16.5} cy={wy + 24 + Math.sin((a * Math.PI) / 180) * 16.5} r={1.2} fill="#8C6A20" />
-          ))}
-          {/* fishing net gathered on a peg: fans to a sagging hem, uneven mesh, two cork floats */}
-          {(() => {
-            // under the porthole, clear of the menu board (D321: it used to cover the menu's last line)
-            const ax = wx + 20;
-            const ay = wy + 46;
-            const hl = wx + 9;
-            const hr = wx + 31;
-            const hy = wy + 66;
-            const sag = 6;
-            const hem = (f: number) => [hl + (hr - hl) * f, hy + sag * 4 * f * (1 - f)] as const;
-            const strands = [0, 0.18, 0.37, 0.55, 0.78, 1];
-            const knots = [0.3, 0.52, 0.71, 0.88];
-            return (
-              <G>
-                <Path d={`M${ax} ${ay} L${hl} ${hy} Q${(hl + hr) / 2} ${hy + sag * 2} ${hr} ${hy} Z`} fill="#B48E5E" opacity={0.16} />
-                {strands.map((f) => {
-                  const [ex, ey] = hem(f);
-                  return (
-                    <Path
-                      key={`ns${f}`}
-                      d={`M${ax} ${ay} Q${(ax + ex) / 2 + (f - 0.5) * 3} ${(ay + ey) / 2 + 2} ${ex} ${ey}`}
-                      stroke="#B48E5E"
-                      strokeWidth={0.8}
-                      fill="none"
-                    />
-                  );
-                })}
-                {knots.map((k, j) => {
-                  const y = ay + (hy - ay) * k;
-                  const x0 = ax + (hl - ax) * k;
-                  const x1 = ax + (hr - ax) * k;
-                  return (
-                    <Path key={`nk${j}`} d={`M${x0} ${y} Q${(x0 + x1) / 2} ${y + 2 + j * 0.6} ${x1} ${y}`} stroke="#A57E50" strokeWidth={0.7} fill="none" />
-                  );
-                })}
-                <Path d={`M${hl} ${hy} Q${(hl + hr) / 2} ${hy + sag * 2} ${hr} ${hy}`} stroke="#8E5A3C" strokeWidth={1.3} fill="none" />
-                <Circle cx={ax} cy={ay} r={1.8} fill="#5E3A26" />
-                {[0.28, 0.72].map((f) => {
-                  const [fx, fy] = hem(f);
-                  return <Ellipse key={`cf${f}`} cx={fx} cy={fy + 1.5} rx={3.4} ry={2.4} fill="#D9A35B" stroke={INK} strokeWidth={0.8} />;
-                })}
-              </G>
-            );
-          })()}
-        </G>
-      ) : (
-        // each neighbourhood's own view out of the back window (D362)
-        <G>
-          <Rect x={wx} y={wy} width={40} height={36} rx={3} fill={id === 'industrial' ? '#F2D3AE' : '#BFE3F5'} stroke={INK} strokeWidth={1.2} />
-          {id === 'downtown' && (
-            // the city skyline
-            <G>
-              <Rect x={wx + 3} y={wy + 14} width={8} height={22} fill="#8FA7BF" />
-              <Rect x={wx + 12} y={wy + 8} width={9} height={28} fill="#7C95AE" />
-              <Rect x={wx + 23} y={wy + 17} width={7} height={19} fill="#93ABC2" />
-              <Rect x={wx + 31} y={wy + 11} width={7} height={25} fill="#7C95AE" />
-              {[0, 1, 2].map((j) => (
-                <Rect key={j} x={wx + 14} y={wy + 12 + j * 6} width={2} height={2} fill="#FFE9A8" />
-              ))}
-            </G>
-          )}
-          {id === 'suburbs' && (
-            // pitched rooftops and a tree
-            <G>
-              <Path d={`M${wx + 2} ${wy + 36} V${wy + 24} L${wx + 11} ${wy + 16} L${wx + 20} ${wy + 24} V${wy + 36} Z`} fill="#F7F3EA" />
-              <Path d={`M${wx} ${wy + 25} L${wx + 11} ${wy + 15} L${wx + 22} ${wy + 25}`} stroke="#C0563A" strokeWidth={2.4} fill="none" />
-              <Path d={`M${wx + 22} ${wy + 36} V${wy + 27} L${wx + 30} ${wy + 20} L${wx + 38} ${wy + 27} V${wy + 36} Z`} fill="#DDF2D2" />
-              <Path d={`M${wx + 21} ${wy + 28} L${wx + 30} ${wy + 19} L${wx + 39} ${wy + 28}`} stroke="#8A5A3C" strokeWidth={2.2} fill="none" />
-              <Circle cx={wx + 33} cy={wy + 31} r={4} fill="#4FA048" />
-            </G>
-          )}
-          {id === 'university' && (
-            // the campus spire
-            <G>
-              <Path d={`M${wx + 5} ${wy + 36} V${wy + 24} H${wx + 35} V${wy + 36} Z`} fill="#B98AD0" />
-              <Rect x={wx + 16} y={wy + 14} width={8} height={12} fill="#A877C2" />
-              <Path d={`M${wx + 15} ${wy + 14} L${wx + 20} ${wy + 3} L${wx + 25} ${wy + 14} Z`} fill="#8E5BAA" />
-              <Circle cx={wx + 20} cy={wy + 19} r={2.2} fill="#FFF4D6" />
-            </G>
-          )}
-          {id === 'industrial' && (
-            // a smokestack in a warm haze
-            <G>
-              <Rect x={wx + 4} y={wy + 26} width={32} height={10} fill="#8E979E" />
-              <Rect x={wx + 22} y={wy + 8} width={6} height={20} fill="#6E757B" />
-              <Rect x={wx + 22} y={wy + 12} width={6} height={2} fill="#C0392B" />
-              <Circle cx={wx + 27} cy={wy + 5} r={4} fill="#E6E1DA" />
-              <Circle cx={wx + 32} cy={wy + 3} r={3} fill="#EEEAE4" />
-            </G>
-          )}
-          <Path d={`M${wx + 20} ${wy} V${wy + 36} M${wx} ${wy + 18} H${wx + 40}`} stroke="#fff" strokeWidth={2} />
-          <Rect x={wx - 2} y={wy + 34} width={44} height={4} fill="#8E5A3C" stroke={INK} strokeWidth={0.8} />
-        </G>
-      )}
+      <BackWindow id={id} wx={wx} wy={wy} />
     </G>
   );
 });

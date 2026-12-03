@@ -9,7 +9,7 @@ import { money } from '../../../engine/format';
 import { useGame } from '../../../store/game-store';
 import { C, F } from '../../../theme';
 import { BUTTON_H } from '../menu/layer-model';
-import { LayerSheet } from '../menu/layer-ui';
+import { SheetShell } from '../../sheet-shell';
 import { dressed } from '../../../content/copy';
 import { COPY } from './copy';
 import { PAY_RULE, starsSheet } from './stars-model';
@@ -20,7 +20,7 @@ function Sheet() {
   const buy = useGame((s) => s.buyIngredients);
   const m = starsSheet(game);
   return (
-    <LayerSheet
+    <SheetShell
       testID="uptown-sheet"
       title={dressed(game.city, 'layer.uptown.stars.info.title', COPY['layer.uptown.stars.info.title'])}
       onClose={starsSheetState.close}
@@ -65,7 +65,7 @@ function Sheet() {
         <Text style={styles.small}>{`${m.criticNext} · ${m.criticTarget}`}</Text>
         <Text style={styles.small}>{COPY['layer.uptown.critic.info.body']}</Text>
       </View>
-    </LayerSheet>
+    </SheetShell>
   );
 }
 

@@ -8,6 +8,16 @@ export function fnv1a(s: string): number {
   return h >>> 0;
 }
 
+/**
+ * A string hash that multiplies by 31 (Java's `hashCode` shape), seeded with 7. Unsigned 32-bit by default; with `modulo` it keeps the running
+ * value below it at every step (a small seed for the scene's per-shop crowd). Each scene copy computed exactly this.
+ */
+export function hash31(s: string, modulo?: number): number {
+  let h = 7;
+  for (let i = 0; i < s.length; i++) h = modulo ? (h * 31 + s.charCodeAt(i)) % modulo : (h * 31 + s.charCodeAt(i)) >>> 0;
+  return h;
+}
+
 /** The mixing step of mulberry32: an integer in, an unsigned 32-bit integer out. (A generator adds 0x6d2b79f5 to its state first; `scene/looks.hash32(n)` is `mix32(n + 0x6d2b79f5)`.) */
 export function mix32(x: number): number {
   let t = x;

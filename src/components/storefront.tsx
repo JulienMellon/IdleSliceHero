@@ -76,6 +76,7 @@ import { setSpeaker } from './endgame/shop-model';
 import { t } from '../content/copy';
 import { SceneViewContext } from './scene/view-context';
 import { gameNow } from '../engine/clock';
+import { hash31 } from '../engine/hash';
 import { publishProtected } from './scene/protected';
 import { floorYFor, liftLayout, stripTop } from './scene/strip-clear';
 import { trafficFor, vanOpacity } from './scene/street-props';
@@ -192,7 +193,7 @@ let flourishSeeded = false;
 let flourishGen = -1;
 
 /** Per-shop character seed (stable crowd per neighbourhood). */
-const seedFor = (id: string) => Array.from(id).reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 997, 7) * 97;
+const seedFor = (id: string) => hash31(id, 997) * 97;
 
 /**
  * Re-renders on its own 15 fps clock (reading the latest game state each frame) and when the shop's

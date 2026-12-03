@@ -1,6 +1,7 @@
 // Whether a layer's sheet is open: a tiny external store per sheet, so a HUD chip or a scene strip can open the sheet (in the SHEETS slot, over
 // the whole screen) without props, and neither repaints the game screen. The three layers of card S2b each make one; this is the only place.
-import { useSyncExternalStore } from 'react';
+// Kept (a thin wrapper over `createFlag`): its three users and a test read `open`/`close`/`use` better than `set(true)`.
+import { createFlag } from '../../../lib/flag';
 
 export interface SheetState {
   open: () => void;
@@ -12,19 +13,6 @@ export interface SheetState {
 }
 
 export function createSheetState(): SheetState {
-  let open = false;
-  const listeners = new Set<() => void>();
-  const set = (v: boolean) => {
-    if (open === v) return;
-    open = v;
-    listeners.forEach((fn) => fn());
-  };
-  const subscribe = (fn: () => void) => {
-    listeners.add(fn);
-    return () => {
-      listeners.delete(fn);
-    };
-  };
-  const get = () => open;
-  return { open: () => set(true), close: () => set(false), isOpen: get, subscribe, use: () => useSyncExternalStore(subscribe, get, () => false) };
+  const flag = createFlag(false);
+  return { open: () => flag.set(true), close: () => flag.set(false), isOpen: flag.get, subscribe: flag.subscribe, use: flag.useValue };
 }

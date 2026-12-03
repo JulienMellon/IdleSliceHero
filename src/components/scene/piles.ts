@@ -164,7 +164,10 @@ export function pileSpots(lay: Layout, id: NeighborhoodId, avoid: readonly Rect[
       avoid.map((r) => flipRect(r, a)),
     );
     const out = {} as Record<PileKind, PileSpot | null>;
-    for (const kind of PILE_KINDS) out[kind] = plain[kind] && { ...plain[kind]!, ax: a - plain[kind]!.ax, dir: -1 };
+    for (const kind of PILE_KINDS) {
+      const spot = plain[kind];
+      out[kind] = spot && { ...spot, ax: a - spot.ax, dir: -1 };
+    }
     return out;
   }
   const blockers = obstacles(lay, id).all;

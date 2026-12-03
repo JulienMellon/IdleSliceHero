@@ -9,7 +9,7 @@ import { useGame } from '../../../store/game-store';
 import { C, F } from '../../../theme';
 import { fill } from '../../report/report-model';
 import { mmss } from '../layer-model';
-import { LayerSheet } from '../menu/layer-ui';
+import { SheetShell } from '../../sheet-shell';
 import { dressed } from '../../../content/copy';
 import { COPY } from './copy';
 import { shiftsSheetState, useShiftsSheetOpen } from './shifts-state';
@@ -22,7 +22,7 @@ function Sheet() {
   const jv = jamView(game);
   const label = jamLabel(jv, game.city);
   return (
-    <LayerSheet
+    <SheetShell
       testID="industrial-sheet"
       title={dressed(game.city, 'layer.industrial.shift.info.title', COPY['layer.industrial.shift.info.title'])}
       onClose={shiftsSheetState.close}
@@ -44,7 +44,7 @@ function Sheet() {
       <View style={styles.jam} testID="jam-status">
         <Text style={styles.jamHead}>{label ?? `Next jam in ${mmss(jv.nextIn)}`}</Text>
       </View>
-    </LayerSheet>
+    </SheetShell>
   );
 }
 

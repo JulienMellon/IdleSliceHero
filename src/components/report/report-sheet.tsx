@@ -2,7 +2,7 @@
 // pizzas a minute it can handle, then the customers as one stacked bar (deliveries, then seats) that ends at the one dashed ink line across all of
 // them (G119: the drivers alone could never reach a line that counts the walk-ins too), then served and missed, and the service score. No lamps, no red, no station named as the limit. Built only while it is open; opening it tells the store (`reportOpened`).
 import { memo, useEffect } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 
 import { t } from '../../content/copy';
@@ -10,6 +10,7 @@ import { useGame } from '../../store/game-store';
 import { C, F } from '../../theme';
 import type { CoachTargetId } from '../../engine/coach-types';
 import { useCoachTarget } from '../coach/targets';
+import { SheetShell } from '../sheet-shell';
 import { missedZeroSeen, REPORT_TARGET, sheetModel, type BarRow, type CustomersRow } from './report-model';
 import { closeReport, useReportOpen } from './sheet-state';
 
@@ -87,65 +88,57 @@ function Sheet() {
   // D556: the strip plays the payoff (flash, coins, Nonna's line) once per shop per session; while Missed stays at 0 the sheet keeps her line up
   const played = m.zero && missedZeroSeen(game.active);
   return (
-    <View style={styles.overlay} testID="report-sheet">
-      <Pressable style={StyleSheet.absoluteFill} onPress={closeReport} accessibilityRole="button" accessibilityLabel="Close the shop report" />
-      <View style={styles.card}>
-        <Text style={styles.title}>{m.title}</Text>
-        <ScrollView style={styles.scroll} contentContainerStyle={styles.body}>
-          {/* the coach's "customers" look covers the legend and the bars, so the dashed line itself is lit (S92) */}
-          <View ref={demandTarget} onLayout={demandTarget.onLayout} style={styles.body} testID="report-demand">
-            <View style={styles.legend}>
-              <Svg width={6} height={16} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                <Line x1="3" x2="3" y1="0" y2="16" stroke={C.ink} strokeWidth={2} strokeDasharray="4 3" />
-              </Svg>
-              <Text style={styles.legendText} numberOfLines={1}>
-                {m.demand.label}
-              </Text>
-            </View>
-            <View style={styles.bars}>
-              {m.bars.map((b: BarRow) => (
-                <Bar key={b.key} id={b.target} name={b.name} value={b.value} frac={b.frac} you={b.you} />
-              ))}
-              <Customers name={m.customers.name} value={m.customers.value} deliveries={m.customers.deliveries} seats={m.customers.seats} />
-              <View style={styles.lineBox} pointerEvents="none">
-                <DemandLine frac={m.demand.frac} />
-              </View>
-            </View>
-            <Text style={styles.split} testID="report-split">
-              {m.customers.split}
-            </Text>
+    <SheetShell
+      testID="report-sheet"
+      title={m.title}
+      onClose={closeReport}
+      scrimLabel="Close the shop report"
+      closeTestID="close-report"
+      closeTarget={closeTarget}
+      bodyGap={10}
+    >
+      {/* the coach's "customers" look covers the legend and the bars, so the dashed line itself is lit (S92) */}
+      <View ref={demandTarget} onLayout={demandTarget.onLayout} style={styles.body} testID="report-demand">
+        <View style={styles.legend}>
+          <Svg width={6} height={16} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <Line x1="3" x2="3" y1="0" y2="16" stroke={C.ink} strokeWidth={2} strokeDasharray="4 3" />
+          </Svg>
+          <Text style={styles.legendText} numberOfLines={1}>
+            {m.demand.label}
+          </Text>
+        </View>
+        <View style={styles.bars}>
+          {m.bars.map((b: BarRow) => (
+            <Bar key={b.key} id={b.target} name={b.name} value={b.value} frac={b.frac} you={b.you} />
+          ))}
+          <Customers name={m.customers.name} value={m.customers.value} deliveries={m.customers.deliveries} seats={m.customers.seats} />
+          <View style={styles.lineBox} pointerEvents="none">
+            <DemandLine frac={m.demand.frac} />
           </View>
-          <View style={styles.flow} testID="report-flow">
-            <Text style={styles.served}>{m.served}</Text>
-            <Text style={styles.missed}>{m.missed}</Text>
-          </View>
-          {played ? (
-            <View style={styles.payoff} testID="report-missed-zero">
-              <Text style={styles.payoffText}>{t('report.missedZero')}</Text>
-            </View>
-          ) : null}
-          <View style={styles.service} testID="report-service">
-            <View style={styles.serviceTop}>
-              <Text style={styles.serviceHead}>{m.service}</Text>
-              {m.stateWord ? <Text style={styles.stateWord}>{m.stateWord}</Text> : null}
-            </View>
-            <Text style={styles.small}>{m.tip}</Text>
-            <Text style={styles.small}>{m.cold}</Text>
-            {m.timer ? <Text style={[styles.small, styles.timer]}>{m.timer}</Text> : null}
-          </View>
-        </ScrollView>
-        <Pressable
-          ref={closeTarget}
-          onLayout={closeTarget.onLayout}
-          testID="close-report"
-          accessibilityRole="button"
-          onPress={closeReport}
-          style={styles.close}
-        >
-          <Text style={styles.closeText}>Close</Text>
-        </Pressable>
+        </View>
+        <Text style={styles.split} testID="report-split">
+          {m.customers.split}
+        </Text>
       </View>
-    </View>
+      <View style={styles.flow} testID="report-flow">
+        <Text style={styles.served}>{m.served}</Text>
+        <Text style={styles.missed}>{m.missed}</Text>
+      </View>
+      {played ? (
+        <View style={styles.payoff} testID="report-missed-zero">
+          <Text style={styles.payoffText}>{t('report.missedZero')}</Text>
+        </View>
+      ) : null}
+      <View style={styles.service} testID="report-service">
+        <View style={styles.serviceTop}>
+          <Text style={styles.serviceHead}>{m.service}</Text>
+          {m.stateWord ? <Text style={styles.stateWord}>{m.stateWord}</Text> : null}
+        </View>
+        <Text style={styles.small}>{m.tip}</Text>
+        <Text style={styles.small}>{m.cold}</Text>
+        {m.timer ? <Text style={[styles.small, styles.timer]}>{m.timer}</Text> : null}
+      </View>
+    </SheetShell>
   );
 }
 
@@ -160,20 +153,6 @@ const VALUE_W = 58;
 const GAP = 6;
 
 const styles = StyleSheet.create({
-  overlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(30,14,8,0.6)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 16,
-  },
-  card: { backgroundColor: C.bg, borderRadius: 20, borderWidth: 4, borderColor: C.ink, padding: 14, width: '100%', maxWidth: 360, maxHeight: '88%', gap: 8 },
-  title: { fontFamily: F.bold, fontSize: 22, color: C.ink, textAlign: 'center' },
-  scroll: { flexGrow: 0 },
   body: { gap: 10 },
   legend: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
   legendText: { fontFamily: F.bold, fontSize: 14, color: C.ink },
@@ -212,6 +191,4 @@ const styles = StyleSheet.create({
   stateWord: { fontFamily: F.semi, fontSize: 12, color: C.inkSoft },
   small: { fontFamily: F.regular, fontSize: 12, lineHeight: 15, color: C.inkSoft },
   timer: { fontFamily: F.semi, color: C.tomatoDark },
-  close: { height: 44, borderRadius: 12, borderWidth: 2, borderColor: C.ink, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  closeText: { fontFamily: F.bold, fontSize: 15, color: C.ink },
 });

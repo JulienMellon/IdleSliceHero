@@ -1114,7 +1114,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(30,14,8,0.6)',
+    backgroundColor: C.scrim,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,

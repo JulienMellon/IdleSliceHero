@@ -1,5 +1,6 @@
 // Audio event bus: the store and components say *what happened*; the director decides what it sounds like.
 // Pure TS (no expo-audio) so the store stays testable in Node.
+import { createBus } from '../lib/bus';
 import type { NeighborhoodId } from '../content/types';
 import type { Purchase, StingKind } from './logic';
 
@@ -18,22 +19,8 @@ export type AudioEvent =
   | { type: 'scene-panel'; sceneId: string; panel: number }
   | { type: 'scene-skip' };
 
-type Listener = (e: AudioEvent) => void;
-const listeners = new Set<Listener>();
+// `safe`: audio must never break gameplay, so a listener that throws is swallowed.
+const bus = createBus<AudioEvent>({ safe: true });
 
-export function emitAudio(e: AudioEvent) {
-  for (const l of listeners) {
-    try {
-      l(e);
-    } catch {
-      // audio must never break gameplay
-    }
-  }
-}
-
-export function onAudio(l: Listener) {
-  listeners.add(l);
-  return () => {
-    listeners.delete(l);
-  };
-}
+export const emitAudio = bus.emit;
+export const onAudio = bus.on;

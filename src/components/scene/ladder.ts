@@ -76,6 +76,8 @@ export const STEPS: readonly StepDef[] = [
   { id: 'wrap', station: 'drivers', level: 40, mount: 'street' },
   { id: 'photo', station: 'drivers', level: 80, mount: 'wall' },
 ];
+/** The step of each prop (every PropId has one, which `ladder.test` pins). */
+export const STEP_BY_ID = Object.fromEntries(STEPS.map((s) => [s.id, s])) as Record<PropId, StepDef>;
 
 /** The dispatch board holds one pin per driver, up to this many. */
 export const MAX_PINS = 12;
@@ -278,7 +280,7 @@ export type Candidate = Placed & { ok: boolean; why: string[] };
 export function candidates(lay: Layout, inp: Pick<LadderInput, 'id' | 'pins' | 'outside'> & { vehicle?: number }): Candidate[] {
   const out: Candidate[] = [];
   const push = (id: PropId, ax: number, ay: number, k: number, sortY: number, n = 0) => {
-    const def = STEPS.find((s) => s.id === id)!;
+    const def = STEP_BY_ID[id];
     out.push({ id, station: def.station, mount: def.mount, ax, ay, k, sortY, n, rect: rectOf(id, ax, ay, k, n), ok: true, why: [] });
   };
   const z = wallZones(lay);
@@ -413,7 +415,7 @@ export function ladderProps(lay: Layout, inp: LadderInput): Placed[] {
   }
   const placed: Placed[] = [];
   for (const c of candidates(lay, inp)) {
-    const def = STEPS.find((s) => s.id === c.id)!;
+    const def = STEP_BY_ID[c.id];
     if (!c.ok || stepOf(inp, def.station) <= LADDER_LEVELS.indexOf(def.level as (typeof LADDER_LEVELS)[number])) continue;
     if (def.mount === 'street' && !inp.outside) continue;
     if (placed.some((p) => p.id !== 'wrap' && c.id !== 'wrap' && hits(p.rect, c.rect))) continue;
