@@ -44,7 +44,7 @@ export function SheetShell({
   onCloseLayout,
   footer,
   titleStyle,
-  titleOneLine = false,
+  titleOneLine = true,
   bodyGap = 8,
 }: SheetShellProps) {
   return (
