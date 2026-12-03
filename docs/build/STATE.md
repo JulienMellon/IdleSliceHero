@@ -6,10 +6,10 @@ Keep this file under 40 lines. It is the only file the orchestrator edits by han
 version: 5.27                   # cleanup refactor (docs/build/v5.27/VERSION.md); v5.26 closed 2026-11-29 at r2 (critic SATISFIED 0 bug 0 major 2 minor U; code APPROVED 1 medium 8 low; story SATISFIED 3 minor; audio SATISFIED 4 minor)
 step: waves                         # setup | waves | verify | review | fix | close
 round: r1              # r1 | r2 | r3
-last_shots: v5.27-base             # wave 0 baseline: True 0, layout 0 new
+last_shots: v5.27-w2               # w2 shot check: True 0, layout 0; 3 changed = seam noise 24/104/105 only
 codecritic_range_start: ac817b5   # v5.27 start (v5.26 closed, S17)
 cards:                 # todo | running | done | partial | blocked
-  R8a done  R8b done  R8c done  R9a todo  R9b done  R9c todo  R9d todo
+  R8a done  R8b done  R8c done  R9a running  R9b done  R9c todo  R9d running
   R10 todo  R11 todo  R2 todo  R3 todo  R4 todo  R2b todo  R12 todo
 reviews:               # latest review file per critic, with verdict and counts
   critic: docs/build/v5.26/review-r2-critic.md (r2 SATISFIED; bug 0 major 0 minor 2; U2)
@@ -38,3 +38,4 @@ next: v5.27 wave 2 R8c ‖ R9b done; then shot check v5.27-w2 vs v5.27-base. Bas
 - 2026-12-03 S17 w2 R8c done (giftHit swap had no site); resumed with default: delete giftHit + 2 deps-line disables.
 - 2026-12-03 S17 w2 R9b done (math/hash/coerce/slot; goldens; pacing = base). Waiting R8c resume.
 - 2026-12-03 S17 w2 R8c done; checks tsc ok, lint 208, 4326 tests. Shot check v5.27-w2 running.
+- 2026-12-03 S17 shot check v5.27-w2 pass (0 changed but seam noise). Wave 3 R9a ‖ R9d launched.
