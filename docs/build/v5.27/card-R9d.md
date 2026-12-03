@@ -46,7 +46,7 @@ Pixel-identical.
 - [x] **6. Lazy `!`.**
   - `ladder.ts:281,416`: replace `STEPS.find(...)!` with a `STEP_BY_ID` record.
   - `piles.ts:167`: bind a local instead of `plain[kind]!`.
-- [ ] **7. Checks.**
+- [x] **7. Checks.**
   - `npx tsc --noEmit 2>&1 | tail -3`
   - `npx expo lint 2>&1 | tail -2`
   - `npm test 2>&1 | tail -6`
