@@ -1,12 +1,8 @@
 /// <reference types="jest" />
 // v5.18 card V1: the shop's width as data. Every footprint still asks for one screen, so nothing changes today; these tests prove the frame,
 // the scroll rules and that a layout built in a wider frame (640) is the same shop, shifted: nothing outside the room, the crowd budgets hold.
-import { buildCast, type CastMember } from '../cast';
-import { emptyCrew, stepCrew, type CrewState } from '../crew';
-import { advanceLine, AUTOMATIC, emptyLine, type Line, type LineRates } from '../../../engine/pipeline';
+import { crowdBudgets, simulateCrowd } from './crowd-sim';
 import { layout, moreTagAt, waitTagAt, QUEUE_PITCH, type Layout } from '../layout';
-import { seatPalette } from '../palette';
-import { hash32 } from '../looks';
 import {
   FRAME_WIDTH,
   ONE_SCREEN,
@@ -14,7 +10,6 @@ import {
   SCENE_H,
   SCENE_W,
   isWide,
-  kAt,
   makeFrame,
   openScroll,
   sceneFit,
@@ -254,37 +249,10 @@ describe('a layout in a 640 frame', () => {
   });
 });
 
-// ---- the crowd, simulated in the 640 frame: the budgets of crowd.test.ts, in a frame-aware box ----
-const FPS = 15;
-const SECONDS = 14;
-function box(c: CastMember, frame: typeof WIDE) {
-  const [sx, sy] = P(c.props.x, c.props.y, 0, frame);
-  const k = kAt(c.props.y) * 1.14;
-  const h = (c.props.kind === 'sit' ? 40 : 50) * k;
-  return { x0: sx - 11 * k, x1: sx + 11 * k, y0: sy - h, y1: sy };
-}
-type Box = ReturnType<typeof box>;
-const area = (b: Box) => (b.x1 - b.x0) * (b.y1 - b.y0);
-function overlap(a: Box, b: Box) {
-  const w = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
-  const h = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
-  return w > 0 && h > 0 ? (w * h) / Math.min(area(a), area(b)) : 0;
-}
+// ---- the crowd, simulated in the 640 frame: the budgets of crowd.test.ts, in a frame-aware box (crowd-sim.ts) ----
 function simulate(fp: number, tables: number, frame: typeof WIDE, pace: number) {
   const lay = layout(fp, Math.min(fp + 1, 6), fp === 0 ? 2 : 3, 2, tables, DRIVER_SLOTS[fp], 1, frame);
-  const shopSeed = 97 * (fp + 3);
-  const pal = seatPalette(hash32(shopSeed) % 8, hash32(shopSeed + 9) % 6, 8, 6, lay.tables.length);
-  const r: LineRates = { prep: 4 * pace, oven: 4 * pace, serve: 4 * pace, shop: 3 * pace, price: 5, walkInFraction: 0.4, tapBatch: 4 };
-  let line: Line = emptyLine();
-  let crew: CrewState = emptyCrew();
-  const out: CastMember[][] = [];
-  for (let f = 0; f < SECONDS * FPS; f++) {
-    const clock = f / FPS;
-    line = advanceLine(line, 1 / FPS, r, AUTOMATIC).line;
-    crew = stepCrew(crew, { lay, walkins: true, departures: line.departures }, clock);
-    out.push(buildCast({ lay, shop: { drivers: 12, tables: 40, prep: 120 }, running: true, pace, clock, shopSeed, nIdx: 1, pal, crew }).cast);
-  }
-  return { lay, frames: out };
+  return { lay, frames: simulateCrowd(lay, fp, pace) };
 }
 
 describe('the crowd in a 640 frame', () => {
@@ -294,48 +262,7 @@ describe('the crowd in a 640 frame', () => {
     [3, 8],
     [4, 8],
   ] as const;
-  test('nobody walks in front of a baker or cook covering more than 35% of their torso', () => {
-    const bad: string[] = [];
-    for (const [fp, tables] of cases) {
-      const { frames } = simulate(fp, tables, WIDE, 1.5);
-      frames.forEach((cast, f) => {
-        const crew = cast.filter((c) => c.role === 'baker' || c.role === 'cook').map((c) => ({ c, b: box(c, WIDE) }));
-        const movers = cast.filter((c) => (c.role === 'walkin' && c.props.kind !== 'sit') || c.role === 'driver');
-        for (const m of movers)
-          for (const cb of crew) {
-            const mb = box(m, WIDE);
-            const h = cb.b.y1 - cb.b.y0;
-            const torso = { x0: cb.b.x0, x1: cb.b.x1, y0: cb.b.y0 + h * 0.3, y1: cb.b.y0 + h * 0.7 };
-            if (mb.y1 > cb.b.y1 && overlap(mb, torso) > 0.35) bad.push(`fp${fp} f${f} ${m.key} over ${cb.c.key}`);
-          }
-      });
-    }
-    expect(bad.slice(0, 5)).toEqual([]);
-  });
-  test('nobody stands still on the doormat, and people standing still never cover each other', () => {
-    for (const [fp, tables] of cases) {
-      const { lay, frames } = simulate(fp, tables, WIDE, 1.5);
-      const c4 = [P(lay.door.x0 + 2, -8, 0, WIDE), P(lay.door.x1 - 2, -8, 0, WIDE), P(lay.door.x1 + 1, -22, 0, WIDE), P(lay.door.x0 - 1, -22, 0, WIDE)];
-      const mat = {
-        x0: Math.min(...c4.map((p) => p[0])),
-        x1: Math.max(...c4.map((p) => p[0])),
-        y0: Math.min(...c4.map((p) => p[1])),
-        y1: Math.max(...c4.map((p) => p[1])),
-      };
-      for (const cast of frames) {
-        for (const c of cast) {
-          const still = !c.props.step && c.props.kind !== 'sit';
-          expect([fp, c.key, still && overlap(box(c, WIDE), mat) > 0.2]).toEqual([fp, c.key, false]);
-        }
-        const still = cast.filter((c) => !c.props.step).map((c) => ({ c, b: box(c, WIDE) }));
-        for (const a of still)
-          for (const o of still) {
-            if (a === o || a.b.y1 <= o.b.y1) continue;
-            expect([fp, a.c.key, o.c.key, overlap(a.b, o.b) > 0.3]).toEqual([fp, a.c.key, o.c.key, false]);
-          }
-      }
-    }
-  });
+  crowdBudgets(cases, (fp, tables) => ({ ...simulate(fp, tables, WIDE, 1.5), frame: WIDE, project: (x, y) => P(x, y, 0, WIDE) }));
   test("everyone drawn stands inside the drawing, and the walkers come in from its right edge, not one screen's", () => {
     for (const [fp, tables] of cases) {
       const { frames } = simulate(fp, tables, WIDE, 1.5);

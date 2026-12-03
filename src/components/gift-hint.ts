@@ -2,7 +2,7 @@
 // and never over another toast. Not saved: a returning player knows the box; a new launch can remind them once.
 import { t } from '../content/copy';
 import { freeGiftReady } from '../engine/features/free-gift';
-import { useGame } from '../store/game-store';
+import { showToast, useGame } from '../store/game-store';
 
 /** How long the hint stays up (ms). */
 export const GIFT_HINT_MS = 4000;
@@ -29,10 +29,7 @@ export function showGiftHintOnce(now: number = Date.now()): boolean {
     return false;
   }
   shown = true;
-  useGame.setState({ toast: { text: t('gift.hint', {}, s.game.city), at: now } });
-  setTimeout(() => {
-    if (useGame.getState().toast?.at === now) useGame.setState({ toast: null });
-  }, GIFT_HINT_MS);
+  showToast(t('gift.hint', {}, s.game.city), GIFT_HINT_MS, { at: now });
   return true;
 }
 

@@ -13,7 +13,7 @@
 // makes the engine's demand equal the walk-ins plus the delivery rate with those trips; a slower prep is `stationMult` (the prep
 // station's own rate, A32). A faster oven (Garlic Knots) is left out on purpose: lifting it changes pacing, so the menu view shows it and
 // the shop's rate does not until the owner decides.
-import { LAYER_KEYS, MENU, ZONES } from '../../../content/layers';
+import { LAYER_KEYS, MENU, RECIPES, ZONES, type Recipe } from '../../../content/layers';
 import { deliveryRate, featureMults, shopRevenue, tripSeconds, walkInRate, type BuyResult, type GameState, type Shop } from '../../game';
 import type { Feature } from '../types';
 import { cityOf, type CityFit } from '../../../content/cities';
@@ -31,7 +31,6 @@ export interface MenuState {
 const { hoodOf, shopOf, built } = layerShop('menu');
 const fresh = (): MenuState => ({ pepperoni: 0, knots: 0 });
 const { read, write } = slot<MenuState>(LAYER_KEYS.menu, () => fresh());
-const recipe = (id: 'cheese' | 'pepperoni' | 'knots') => MENU.recipes.find((r) => r.id === id)!;
 
 // ---------- the menu ----------
 
@@ -52,8 +51,7 @@ export interface MenuFactors {
 /** What a mix does to price and to the two stations' times. */
 export function menuFactors(m: MenuState): MenuFactors {
   const s = shares(m);
-  const mix = (pick: (r: (typeof MENU.recipes)[number]) => number) =>
-    s.cheese * pick(recipe('cheese')) + s.pepperoni * pick(recipe('pepperoni')) + s.knots * pick(recipe('knots'));
+  const mix = (pick: (r: Recipe) => number) => s.cheese * pick(RECIPES.cheese) + s.pepperoni * pick(RECIPES.pepperoni) + s.knots * pick(RECIPES.knots);
   return { value: mix((r) => r.price), prepTime: mix((r) => r.prep), bakeTime: mix((r) => r.bake) };
 }
 

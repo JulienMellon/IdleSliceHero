@@ -26,7 +26,7 @@ import { TUNING, type DecorKind } from '../content/tuning';
 import type { NeighborhoodId, Scene } from '../content/types';
 import { money } from '../engine/format';
 import * as B from '../engine/bonus';
-import { buyMany, buyPlan, type BuyAmount } from '../engine/buy-many';
+import { buyMany, buyPlan, isLevelUpgrade, type BuyAmount } from '../engine/buy-many';
 import { markMissedZeroShown, markReportOpened } from '../engine/chapters';
 import { anyAmbientSeen, dueAmbient, markAmbientPlayed } from '../engine/story';
 import * as G from '../engine/game';
@@ -257,6 +257,27 @@ const UPGRADE_NAMES: Record<string, string> = {
   headCounter: 'Head Cashier',
 };
 
+/** The station each bottleneck stage is bought with. */
+const STAGE_UPGRADE: Record<G.Stage, string> = { prep: 'prep', ovens: 'ovens', counter: 'counter', customers: 'drivers' };
+/** The sound of a plain tap: a click. */
+const CLICK = (): AudioEvent => ({ type: 'click' });
+
+/**
+ * Put a toast up and take it down `ms` later, unless another toast has replaced it by then. `at` is the toast's clock (and its identity): the game clock
+ * by default. Not saved.
+ */
+export function showToast(text: string, ms: number, extra: { at?: number; need?: number } = {}): void {
+  const at = extra.at ?? gameNow();
+  useGame.setState({ toast: { text, at, ...(extra.need !== undefined ? { need: extra.need } : {}) } });
+  setTimeout(() => {
+    if (useGame.getState().toast?.at === at) useGame.setState({ toast: null });
+  }, ms);
+}
+
+/** What the player paid for is theirs after a reset or an economy reset (the Founder awning): the standing part of each owned product. */
+const restoreStanding = (game: G.GameState, now: number): G.GameState =>
+  standingGrants(purchases.owned()).reduce((g, grant) => applyGrant(g, grant, now), game);
+
 /** Serialises saves so a resume never reads a save that is still being written. */
 let pendingSave: Promise<void> = Promise.resolve();
 /** When rewards were last refreshed in a tick (ms): a day change or a boost ending needs at most a second's wait. */
@@ -320,10 +341,8 @@ export const useGame = create<Store>((set, get) => {
         if (get().ambientBark?.at === at) set({ ambientBark: null });
       }, HEAD_BARKS.seconds * 1000);
     } else {
-      set({ game: next, toast: { text, at } });
-      setTimeout(() => {
-        if (get().toast?.at === at) set({ toast: null });
-      }, 3000);
+      set({ game: next });
+      showToast(text, 3000, { at });
     }
     void get().save();
   };
@@ -332,14 +351,10 @@ export const useGame = create<Store>((set, get) => {
   const commit = (result: G.BuyResult, item?: { name: string; cost: number | null; hint?: string }, sound?: (next: G.GameState) => AudioEvent) => {
     if (!result.ok) {
       emitAudio({ type: 'refused' });
-      const at = gameNow();
       // name what the player tapped
       const needCash = result.reason === 'Not enough cash' && item && item.cost !== null ? item.cost : undefined;
       const text = needCash !== undefined && item ? `${item.name}: need ${money(needCash)}${item.hint ?? ''}` : result.reason;
-      set({ toast: { text, at, need: needCash } });
-      setTimeout(() => {
-        if (get().toast?.at === at) set({ toast: null });
-      }, 1800);
+      showToast(text, 1800, { need: needCash });
       return false;
     }
     if (sound) emitAudio(sound(result.state));
@@ -353,6 +368,19 @@ export const useGame = create<Store>((set, get) => {
     (before: G.GameState) =>
     (next: G.GameState): AudioEvent =>
       next.cash > before.cash ? { type: 'collect', size: collectSize(next.cash - before.cash, before.cash) } : { type: 'click' };
+  /** Run an engine step on the game: when it changed anything, the sound (if any), the new game and a save. An unchanged game is a no-op. */
+  const apply = (fn: (g: G.GameState) => G.GameState, sound?: (next: G.GameState) => AudioEvent) => {
+    const g = get().game;
+    const next = fn(g);
+    if (next === g) return;
+    if (sound) emitAudio(sound(next));
+    set({ game: next });
+    void get().save();
+  };
+  /** Set one plain field of the store only when it differs. */
+  const setIf = <K extends 'bonusHold' | 'layerHold' | 'background' | 'buyAmount' | 'plus'>(key: K, value: Store[K]) => {
+    if (get()[key] !== value) set({ [key]: value } as Pick<Store, K>);
+  };
   const claim = (run: (g: G.GameState, now: number) => G.BuyResult) => {
     const g = get().game;
     return commit(run(g, gameNow()), undefined, claimSound(g));
@@ -380,15 +408,14 @@ export const useGame = create<Store>((set, get) => {
   const purchase = (what: G.Upgrade, result: G.BuyResult, cost: number | null) => {
     const g = get().game;
     // when the tapped station isn't what's holding the shop back, the toast says so
-    const STAGE_UPGRADE: Record<G.Stage, string> = { prep: 'prep', ovens: 'ovens', counter: 'counter', customers: 'drivers' };
     const shop = g.shops[g.active];
     const fit = cityOf(g).fit;
     const neck = STAGE_UPGRADE[G.bottleneck(shop, g.vehicle, fit)];
-    const hint = ['prep', 'ovens', 'counter', 'drivers'].includes(what) && what !== neck ? ` · ${UPGRADE_NAMES[neck]} is the bottleneck` : '';
+    const hint = isLevelUpgrade(what) && what !== neck ? ` · ${UPGRADE_NAMES[neck]} is the bottleneck` : '';
     // a station level crossing 25/50/100 gets the milestone stinger; a fixed bottleneck gets its own (AU14)
     const sound = (next: G.GameState): AudioEvent => {
       const after = next.shops[g.active];
-      const level = what === 'prep' || what === 'ovens' || what === 'counter' || what === 'drivers' || what === 'tables' ? what : null;
+      const level = G.stationKeyOf(what);
       const kind: Purchase = G.isHeadUpgrade(what) ? 'head' : what;
       const sting = purchaseSting(kind, {
         levelBefore: level ? shop[level] : undefined,
@@ -420,7 +447,7 @@ export const useGame = create<Store>((set, get) => {
         const parsed: unknown = JSON.parse(raw);
         let saved = G.migrate(parsed, now);
         // C210: an economy reset (migrate returns a new game) keeps what the player paid for, as resetGame does (the Founder awning)
-        if (G.isEconomyReset(parsed)) saved = standingGrants(purchases.owned()).reduce((g, grant) => applyGrant(g, grant, now), saved);
+        if (G.isEconomyReset(parsed)) saved = restoreStanding(saved, now);
         const r = G.applyOffline(saved, now);
         // an order that ran out while away is over (silently); the pies sold meanwhile don't count toward one that didn't
         game = R.refreshRewards(B.bonusAway(O.returnFromAway(saved, r.state, r.awaySeconds), r.awaySeconds), now);
@@ -590,17 +617,11 @@ export const useGame = create<Store>((set, get) => {
       return r.reason;
     },
 
-    setBonusHold: (hold) => {
-      if (get().bonusHold !== hold) set({ bonusHold: hold });
-    },
+    setBonusHold: (hold) => setIf('bonusHold', hold),
 
-    setLayerHold: (hold) => {
-      if (get().layerHold !== hold) set({ layerHold: hold });
-    },
+    setLayerHold: (hold) => setIf('layerHold', hold),
 
-    setBackground: (background) => {
-      if (get().background !== background) set({ background });
-    },
+    setBackground: (background) => setIf('background', background),
 
     tapBonus: () => {
       const g = get().game;
@@ -612,23 +633,9 @@ export const useGame = create<Store>((set, get) => {
       return { paid: r.paid, lucky: r.lucky };
     },
 
-    acceptOrder: () => {
-      const g = get().game;
-      const next = O.acceptOrder(g);
-      if (next === g) return;
-      emitAudio({ type: 'click' });
-      set({ game: next });
-      void get().save();
-    },
+    acceptOrder: () => apply(O.acceptOrder, CLICK),
 
-    declineOrder: () => {
-      const g = get().game;
-      const next = O.declineOrder(g);
-      if (next === g) return;
-      emitAudio({ type: 'click' });
-      set({ game: next });
-      void get().save();
-    },
+    declineOrder: () => apply(O.declineOrder, CLICK),
 
     buy: (what) => {
       const g = get().game;
@@ -643,33 +650,19 @@ export const useGame = create<Store>((set, get) => {
       return purchase(what, buyMany(g, g.active, what, plan.count), plan.total);
     },
 
-    setBuyAmount: (a) => {
-      if (get().buyAmount !== a) set({ buyAmount: a });
-    },
+    setBuyAmount: (a) => setIf('buyAmount', a),
 
     defend: () => {
-      const g = get().game;
-      const r = startChallenge(g, gameNow());
-      if (r.ok) emitAudio({ type: 'click' });
-      return commit(r);
+      return commit(startChallenge(get().game, gameNow()), undefined, CLICK);
     },
 
     startRival: (id) => {
-      const r = startRivalChallenge(get().game, id, gameNow());
-      if (r.ok) emitAudio({ type: 'click' });
-      return commit(r);
+      return commit(startRivalChallenge(get().game, id, gameNow()), undefined, CLICK);
     },
 
     buyRack: () => commit(buyRackTier(get().game), { name: 'Warming rack', cost: rackPrice(get().game) }, plain('grade')),
 
-    equip: (id, on) => {
-      const g = get().game;
-      const next = on ? R.wear(g, id) : R.unwear(g, id);
-      if (next === g) return;
-      emitAudio({ type: 'click' });
-      set({ game: next });
-      void get().save();
-    },
+    equip: (id, on) => apply((g) => (on ? R.wear(g, id) : R.unwear(g, id)), CLICK),
 
     // v5.24: `now` stamps `rewards.setsDone`, which the set-complete flourish reads (scene/**)
     buyCosmetic: (id) => commit(buyVanity(get().game, id, gameNow()), undefined, plain('decor')),
@@ -680,7 +673,7 @@ export const useGame = create<Store>((set, get) => {
       if (next !== g) set({ game: next });
     },
 
-    setMenu: (pepperoni, knots) => commit(setUniversityMenu(get().game, pepperoni, knots), undefined, () => ({ type: 'click' })),
+    setMenu: (pepperoni, knots) => commit(setUniversityMenu(get().game, pepperoni, knots), undefined, CLICK),
 
     claimShopGift: () => {
       const at = gameNow();
@@ -701,17 +694,11 @@ export const useGame = create<Store>((set, get) => {
       if (get().giftClaimed) set({ giftClaimed: null });
     },
 
-    fixJam: () => commit(fixOvenJam(get().game), undefined, () => ({ type: 'click' })),
+    fixJam: () => commit(fixOvenJam(get().game), undefined, CLICK),
 
     buyIngredients: () => commit(buyUptownIngredients(get().game), { name: 'Ingredients', cost: ingredientsPrice(get().game) }, plain('decor')),
 
-    ackCritic: () => {
-      const g = get().game;
-      const next = ackUptownCritic(g);
-      if (next === g) return;
-      set({ game: next });
-      void get().save();
-    },
+    ackCritic: () => apply(ackUptownCritic),
 
     buyFleet: () =>
       commit(G.buyVehicle(get().game), undefined, (next) => ({
@@ -728,14 +715,7 @@ export const useGame = create<Store>((set, get) => {
         plain('decor'),
       ),
 
-    noteCoach: (note) => {
-      const g = get().game;
-      const next = tutorialNote(g, note);
-      if (next !== g) {
-        set({ game: next });
-        void get().save();
-      }
-    },
+    noteCoach: (note) => apply((g) => tutorialNote(g, note)),
 
     buyNightOven: () => {
       const g = get().game;
@@ -822,44 +802,16 @@ export const useGame = create<Store>((set, get) => {
       return ok;
     },
     claimGift: (repair = false) => claimTracked('gift', (g, now) => R.claimGift(g, now, { repair })),
-    markGiftShown: () => {
-      const g = get().game;
-      const next = R.markGiftShown(g, gameNow());
-      if (next !== g) {
-        set({ game: next });
-        void get().save();
-      }
-    },
+    markGiftShown: () => apply((g) => R.markGiftShown(g, gameNow())),
 
-    reportOpened: () => {
-      const g = get().game;
-      const next = markReportOpened(g);
-      if (next !== g) {
-        set({ game: next });
-        void get().save();
-      }
-    },
+    reportOpened: () => apply(markReportOpened),
 
-    missedZeroShown: () => {
-      const g = get().game;
-      const next = markMissedZeroShown(g);
-      if (next !== g) {
-        set({ game: next });
-        void get().save();
-      }
-    },
+    missedZeroShown: () => apply(markMissedZeroShown),
 
-    markScrapbookViewed: () => {
-      const g = get().game;
-      if (g.scrapbookViewed !== g.seenScenes.length) {
-        set({ game: { ...g, scrapbookViewed: g.seenScenes.length } });
-        void get().save();
-      }
-    },
+    markScrapbookViewed: () => apply((g) => (g.scrapbookViewed !== g.seenScenes.length ? { ...g, scrapbookViewed: g.seenScenes.length } : g)),
 
     syncPlus: () => {
-      const plus = purchases.owned().includes('nonnas_plus');
-      if (plus !== get().plus) set({ plus });
+      setIf('plus', purchases.owned().includes('nonnas_plus'));
     },
 
     receiveGrant: (grant) =>
@@ -888,7 +840,7 @@ export const useGame = create<Store>((set, get) => {
       });
     },
 
-    rerollDaily: (i) => benefit(() => commit(rerollDailyTask(get().game, i, gameNow()), undefined, () => ({ type: 'click' }))),
+    rerollDaily: (i) => benefit(() => commit(rerollDailyTask(get().game, i, gameNow()), undefined, CLICK)),
 
     repairGiftByAd: () =>
       benefit(() => {
@@ -899,7 +851,7 @@ export const useGame = create<Store>((set, get) => {
     freeBooster: () =>
       benefit(() => {
         const now = gameNow();
-        const ok = commit(grantDailyBooster(get().game, now), undefined, () => ({ type: 'click' }));
+        const ok = commit(grantDailyBooster(get().game, now), undefined, CLICK);
         if (ok) setPrefs({ boosterAdDay: R.dayKey(now) });
         return ok;
       }),
@@ -934,8 +886,8 @@ export const useGame = create<Store>((set, get) => {
     resetGame: async () => {
       await AsyncStorage.removeItem(SAVE_KEY).catch(() => {});
       const now = gameNow();
-      // C129: what the player paid for is theirs after a reset (the Founder awning; Plus is the store's own flag): the standing part of each owned product
-      const game = standingGrants(purchases.owned()).reduce((g, grant) => applyGrant(g, grant, now), G.newGame(now));
+      // C129: what the player paid for is theirs after a reset (Plus is the store's own flag)
+      const game = restoreStanding(G.newGame(now), now);
       set({ game, loadGen: get().loadGen + 1, offline: null, playing: null, lastSceneEndPlay: null, claimed: null });
       queueScene();
       void get().save();

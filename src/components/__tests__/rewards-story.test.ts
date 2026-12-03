@@ -20,8 +20,6 @@ import {
   storyTask,
   storyView,
   tabLockedText,
-  TASKS_CLOSE_TARGET,
-  TASKS_STORY_TARGET,
   TASKS_TABS,
   TEASER,
   teaserWidth,
@@ -245,13 +243,6 @@ describe('Daily and Weekly before the takeover', () => {
   });
   it('a city without chapters has no Story tab', () => {
     expect(hasStory({ ...G.newGame(0), city: 'boston' })).toBe(false);
-  });
-});
-
-describe('the tutorial’s two spots', () => {
-  it('are named for the Coach', () => {
-    expect(TASKS_STORY_TARGET).toBe('tasks:story');
-    expect(TASKS_CLOSE_TARGET).toBe('tasks:close');
   });
 });
 

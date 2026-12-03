@@ -1,5 +1,6 @@
 // T87 (C112): the "+$X/s" caches refresh when an event, an attack or a recipe card moves a shop's value.
 // T88 (A31): a feature can be imported before the game, and only importing the features registers them.
+/* eslint-disable @typescript-eslint/no-require-imports -- every require() here runs inside jest.isolateModules: it is a deliberate fresh load of the registry, which an import cannot give */
 import type { NeighborhoodId } from '../../content/types';
 import { getFeature } from '../features';
 import { counterattack } from '../features/counterattack';

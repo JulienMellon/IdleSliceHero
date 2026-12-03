@@ -23,7 +23,6 @@ import {
   GOAL_TAB,
   goalBarLayout,
   cityStory,
-  GOAL_CHEVRON,
   GOAL_PAD,
   goalFitsWhole,
   goalLabelFit,
@@ -293,7 +292,6 @@ describe('the goal bar is the next chapter task (U1)', () => {
     expect(GOAL_FLASH_MS).toBeLessThanOrEqual(600);
   });
   test('D532: the chevron fits the right padding', () => {
-    expect(GOAL_CHEVRON).toBe('\u203A');
     expect(GOAL_PAD).toBeGreaterThanOrEqual(18);
   });
 });

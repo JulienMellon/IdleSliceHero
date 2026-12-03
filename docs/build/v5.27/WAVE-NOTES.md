@@ -39,3 +39,4 @@
 - R9d unverified by fixture (watch at w4 shot check): layer-sheet-<kind>, University/Industrial/Uptown sheets, room/backdrop tables for hoods not shown in 130_p1.
 - R9d: SheetShell `closeTarget` prop is now `closeRef` + `onCloseLayout`.
 - Lint after wave 3: 0 errors, 207 warnings. Tests: 220 suites, 4346.
+- R9c: game-store.ts exports `showToast(text, ms, {at?, need?})` (index.tsx flashToast and gift-hint use it; gift-hint still passes `at: Date.now()`, for R2's clock change); local `apply`, `setIf`, `CLICK`, `restoreStanding`; game.ts `stationKeyOf(upgrade)` (sidewalk-model.capExpandCost uses it); content/layers.ts `RECIPES` + `Recipe`; kit.ts `Who2` (panel's `who` is now a 0-2 tuple type); director.ts catalog cast removed; migrateStats builds from newStats(). features/index.ts has no eslint comment any more (nothing to move).

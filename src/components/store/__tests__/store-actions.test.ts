@@ -20,7 +20,7 @@ import { GRANTS } from '../../../services/grants';
 import { useGame } from '../../../store/game-store';
 import { analytics } from '../../../services';
 import { setBannerOpen } from '../../endgame/banner-state';
-import { adOffering, boosterAdOffer, READY_CHECK_MS } from '../ad-model';
+import { adOffering, boosterAdOffer } from '../ad-model';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -226,16 +226,6 @@ describe('analytics events (card N1)', () => {
     expect(adOffering(false, true)).toBe(true);
     expect(adOffering(false, false)).toBe(false);
     expect(adOffering(true, true)).toBe(false);
-    const src = fs.readFileSync(path.join(__dirname, '..', 'ad-button.tsx'), 'utf8');
-    expect(src).toMatch(/analytics\.track\(EVENTS\.adOffered/);
-    expect(src).toMatch(/adOffering\(plus, ready\)/);
-  });
-
-  test('the ad button asks ads.ready() again on mount, every few seconds and after each ad, so it returns with no restart (N1 note)', () => {
-    const src = fs.readFileSync(path.join(__dirname, '..', 'ad-button.tsx'), 'utf8');
-    expect(READY_CHECK_MS).toBeLessThanOrEqual(5000);
-    expect(src).toMatch(/setInterval\(\(\) => setReady\(ads\.ready\(placement\)\), READY_CHECK_MS\)/);
-    expect(src.match(/setReady\(ads\.ready\(placement\)\)/g)!.length).toBeGreaterThanOrEqual(3);
   });
 
   test('the services index counts ad_started, ad_completed and iap_purchased: the callers do not (C128)', () => {

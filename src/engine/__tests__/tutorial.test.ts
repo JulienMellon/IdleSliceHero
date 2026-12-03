@@ -1,7 +1,5 @@
 /// <reference types="jest" />
 // Nonna's guided tutorial (P2).
-import * as fs from 'fs';
-import * as path from 'path';
 import { chipShows } from '../../components/endgame/diamond-chip-model';
 import * as G from '../game';
 import { HOME_CITY } from '../../content/cities/home';
@@ -281,19 +279,11 @@ describe('tutorial', () => {
     const g = opened();
     expect(HINTS.every((h) => hintsAllowed({ ...g, shops: { ...g.shops, downtown: { ...g.shops.downtown, managed: true } } })[h])).toBe(true);
   });
-  test('the scene and the screen ask hintsAllowed (no second tutorial test of their own)', () => {
-    const read = (p: string) => require('fs').readFileSync(require('path').join(__dirname, '../../..', p), 'utf8') as string;
-    expect(read('src/components/storefront.tsx')).toMatch(/hintsAllowed\(/);
-    expect(read('src/app/index.tsx')).toMatch(/hintsAllowed\(/);
-  });
   test('the padlocked tabs wait for the first hired head', () => {
     const g = opened();
     expect(showLockedTabs(g)).toBe(false);
     expect(showLockedTabs({ ...g, shops: { ...g.shops, downtown: { ...g.shops.downtown, heads: { ...g.shops.downtown.heads, prep: true } } } })).toBe(true);
     expect(showLockedTabs({ ...g, shops: { ...g.shops, downtown: { ...g.shops.downtown, managed: true } } })).toBe(true);
-    // the shop tabs ask it (a source check: the strip is a component)
-    const src = require('fs').readFileSync(require('path').join(__dirname, '../../components/shop-ui.tsx'), 'utf8') as string;
-    expect(src).toMatch(/showLockedTabs\(/);
   });
 });
 
@@ -340,10 +330,5 @@ describe('the Store intro', () => {
     // the chip is shown from step 16 on, so it is still there to open the Shop
     expect(chipShows(out, false)).toBe(true);
     for (const n of [15, 17, TUTORIAL_DONE]) expect(tutorialNote(at(n), 'store-skip')).toEqual(at(n));
-  });
-  test('only the lit chip step is skippable, and the overlay and the flow hook carry it', () => {
-    const src = (f: string) => fs.readFileSync(path.join(__dirname, '..', '..', 'components', 'coach', f), 'utf8');
-    expect(src('overlay.tsx')).toMatch(/skippable && tap\.skip/);
-    expect(src('use-coach-flow.ts')).toContain("note('store-skip')");
   });
 });

@@ -169,11 +169,17 @@ export function nextBark(
     a.by === 'manager' ? managerText(managers, shopId, a.trigger as ManagerTrigger) : barks[shopId] ? barkText(barks, shopId, a.station, a.trigger) : undefined;
   // the best ask that has a line to say (a city or a shop without lines is silent)
   const best = open
-    .filter((a) => text(a) !== undefined)
-    .reduce<BarkAsk | null>((b, a) => (!b || HEAD_BARKS.priority.indexOf(a.trigger) < HEAD_BARKS.priority.indexOf(b.trigger) ? a : b), null);
+    .flatMap((a) => {
+      const line = text(a);
+      return line === undefined ? [] : [{ a, text: line }];
+    })
+    .reduce<{ a: BarkAsk; text: string } | null>(
+      (b, c) => (!b || HEAD_BARKS.priority.indexOf(c.a.trigger) < HEAD_BARKS.priority.indexOf(b.a.trigger) ? c : b),
+      null,
+    );
   if (!best) return { mem, bark: null };
-  const seen = best.key ? [...mem.seen, best.key].slice(-16) : mem.seen;
-  return { mem: { at: now, seen, sym: isSymptom(best.trigger) ? now : sym }, bark: { ...best, text: text(best)! } };
+  const seen = best.a.key ? [...mem.seen, best.a.key].slice(-16) : mem.seen;
+  return { mem: { at: now, seen, sym: isSymptom(best.a.trigger) ? now : sym }, bark: { ...best.a, text: best.text } };
 }
 
 /** Which hired head speaks for something that belongs to the whole shop (a rush, an attack): rotated by `salt`, null when nobody is hired. */

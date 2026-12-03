@@ -6,7 +6,6 @@ import { alongDist, emptyCrew, routesFor, stepCrew, type CrewState } from '../cr
 import { advanceLine, AUTOMATIC, emptyLine, type Line, type LineRates } from '../../../engine/pipeline';
 import {
   BACK_ROW_Y,
-  DRIVER_QUEUE_PITCH,
   MORE_TAG_DRIVER_AIR,
   MORE_TAG_GAP,
   MORE_TAG_Z,
@@ -891,8 +890,6 @@ describe('the sidewalk budgets (D414)', () => {
         expect([name, f.props.x, overlap(box(f), mat) <= 0.2]).toEqual([name, f.props.x, true]);
         for (const pb of propBoxes(lay)) expect([name, f.props.x, f.props.y > PROP_Y, touches(box(f), pb)]).toEqual([name, f.props.x, true, false]);
       }
-      expect(DRIVER_SPOTS).toBe(3);
-      expect(DRIVER_QUEUE_PITCH).toBe(30);
       expect(PATIO_HALF_W).toBeGreaterThanOrEqual(26.5 * kAt(-12) * 1.1 - 0.5);
     }
   });

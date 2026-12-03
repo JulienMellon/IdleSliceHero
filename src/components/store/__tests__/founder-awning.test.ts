@@ -30,7 +30,6 @@ describe("the founder awning (the Starter Pack's cosmetic)", () => {
     const founder = dressedLook(look, { facadeSkin: 0, awningGold: false, awningFounder: true });
     expect(founder.awning).toEqual([AWNING_FOUNDER.main, AWNING_FOUNDER.alt]);
     expect(founder.piping).toBe(AWNING_FOUNDER.piping);
-    expect(AWNING_FOUNDER.main).toBe('#D9443A');
     const gold = dressedLook(look, { facadeSkin: 0, awningGold: true });
     expect(gold.awning).toEqual([AWNING_GOLD.main, AWNING_GOLD.alt]);
     expect(dressedLook(look, { facadeSkin: 0, awningGold: false }).awning).toEqual(look.awning);

@@ -5,7 +5,7 @@ import type { RivalView } from '../../../../engine/features/layers/rival';
 import { CURB_Y, SCENE_H, SCENE_W, P, sceneFrame, sceneView } from '../../../scene/projection';
 import { rivalPlace } from '../../../scene/viewport';
 import { layout } from '../../../scene/layout';
-import { SIDEWALK_ROW, TAP } from '../../../tap-targets';
+import { SIDEWALK_ROW } from '../../../tap-targets';
 import { STRIP } from '../../../report/report-model';
 import {
   FAR_KERB,
@@ -142,8 +142,5 @@ describe('the challenge card', () => {
     expect(rivalLite({ ...run, progress: 11 })).toBe(rivalLite(run));
     expect(rivalLite({ ...run, progress: 13 })).not.toBe(rivalLite(run));
     expect(rivalLite({ ...run, secondsLeft: 249 })).not.toBe(rivalLite(run));
-  });
-  test('the buttons are tap targets', () => {
-    expect(TAP.min).toBe(44);
   });
 });

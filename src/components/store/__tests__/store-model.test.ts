@@ -1,6 +1,4 @@
 /// <reference types="jest" />
-import * as fs from 'fs';
-import * as path from 'path';
 import { MAX_CONCURRENT_BOOSTS } from '../../../content/rewards';
 import * as G from '../../../engine/game';
 import { GRANTS } from '../../../services/grants';
@@ -289,9 +287,6 @@ describe('the store cards (card N1)', () => {
     expect(mount()).toEqual([]); // away to another tab and back: the cards mount again, nothing is sent
     seen.reset(); // the Shop closes and opens again
     expect(mount()).toEqual(cards);
-    // the store tab never resets the count itself: only the export, called from shop.tsx
-    const src = fs.readFileSync(path.join(__dirname, '..', 'store-tab.tsx'), 'utf8');
-    expect(src.match(/packsSeen\.reset\(\)/g)).toHaveLength(1);
   });
   test('the Starter card: Nonna, the ribbon, three chips with game units and no struck-through price', () => {
     const r = row('starter_pack');

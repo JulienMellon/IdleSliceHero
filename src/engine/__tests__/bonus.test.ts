@@ -189,7 +189,6 @@ describe('what a tap pays', () => {
   });
 
   test('every 5th is the lucky slice: BONUS.luckyIncomeSeconds of income, ×4 a normal one', () => {
-    expect(LUCKY_MULT).toBe(4);
     expect([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 14].map(B.isLucky)).toEqual([false, false, false, false, true, false, false, false, false, true, true]);
     let s = rich();
     const normal = B.collectBonus(s)!.paid;

@@ -26,7 +26,7 @@ const STING_OUT_MS = 150; // a scene's first panel clears gameplay stingers (AU2
 const CATALOG: Catalog = {
   sfxCount: (id) => SFX[id as SfxId].length,
   // a track this build lacks plays the Downtown bed rather than throwing (a city's own set comes with its bundle)
-  music: (t) => (MUSIC[t as keyof typeof MUSIC] ?? MUSIC.downtown) as unknown as ReturnType<Catalog['music']>,
+  music: (t) => MUSIC[t as keyof typeof MUSIC] ?? MUSIC.downtown,
   sting: (k) => STINGS[k as keyof typeof STINGS],
   story: (id) => STORY[id as StoryCueId],
 };

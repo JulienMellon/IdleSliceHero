@@ -9,7 +9,7 @@ round: r1              # r1 | r2 | r3
 last_shots: v5.27-w2               # w2 shot check: True 0, layout 0; 3 changed = seam noise 24/104/105 only
 codecritic_range_start: ac817b5   # v5.27 start (v5.26 closed, S17)
 cards:                 # todo | running | done | partial | blocked
-  R8a done  R8b done  R8c done  R9a done  R9b done  R9c running  R9d done
+  R8a done  R8b done  R8c done  R9a done  R9b done  R9c done  R9d done
   R10 todo  R11 running  R2 todo  R3 todo  R4 todo  R2b todo  R12 todo
 reviews:               # latest review file per critic, with verdict and counts
   critic: docs/build/v5.26/review-r2-critic.md (r2 SATISFIED; bug 0 major 0 minor 2; U2)
@@ -32,3 +32,4 @@ next: v5.27 wave 4 R9c ‖ R11 running; then shot check v5.27-w4 vs v5.27-base (
 - 2026-12-03 S17 w3 R9a done (createBus/createFlag). Waiting R9d.
 - 2026-12-03 S17 w3 R9d reported; lint 209 (>208: sheet-shell.tsx:59 react-hooks/refs) sent back. tests 4346.
 - 2026-12-03 S17 w3 done (lint 207, 4346 tests). Wave 4 R9c ‖ R11 launched.
+- 2026-12-03 S17 w4 R9c done (game-store 959→911; pacing = base). Waiting R11.

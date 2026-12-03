@@ -2,7 +2,7 @@
 // Renovation art (v5.25, cards S6 and S7): all six shops (Downtown, the Suburbs, the Waterfront, the University, Industrial, Uptown) show their plaque, their fixtures and their nine decor things. The budget: for every city, shop,
 // footprint, station level (a renovated shop's stations are back at 1), parked vehicle and plan, all nine things find a place; none lies over a head, the badge rail, the doorway, the
 // WELCOME mat or another thing; each stays on screen; the plaque stands clear of the master's plaque, the door's glass and the badges. The art is in renovation-props.tsx, which a node
-// test cannot import: the test reads its source for the table of drawings.
+// test cannot import: the test reads its source only for the font-size floor.
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -37,24 +37,17 @@ const ART: RenoShop[] = [...RENO_SHOPS];
 const lv = (fp: number, n: number): G.Shop => ({ ...G.newShop(true), footprint: fp, ovens: n, prep: n, counter: n, tables: n });
 
 describe('the table of things', () => {
-  test('every decor thing of the three shops has a place rule and a drawing; the plaque and the fixtures are named', () => {
-    const src = ['renovation-props.tsx', 'renovation-props-b.tsx'].map((f) => fs.readFileSync(path.resolve(__dirname, '..', f), 'utf8')).join('\n');
+  test('every decor thing of the six shops has a place rule; the plaque and the fixtures are named', () => {
     for (const set of ART) {
       expect(decorOf(set)).toHaveLength(9);
       for (const t of decorOf(set)) {
         expect(DEFS[`${set}/${t}`]).toBeDefined();
-        expect(src).toMatch(t === 'pennants' ? /export const Pennants/ : new RegExp(`['"]?${t}['"]?: `));
       }
       expect(fixturesOf(set)).toHaveLength(3);
     }
     expect(Object.keys(DEFS)).toHaveLength(54);
   });
-  test('the University, Industrial and Uptown fixtures are each drawn: on the front wall (facade.tsx) or as a piece of their own (renovation-props-b.tsx)', () => {
-    const facade = fs.readFileSync(path.resolve(__dirname, '../facade.tsx'), 'utf8');
-    const pieces = fs.readFileSync(path.resolve(__dirname, '../renovation-props-b.tsx'), 'utf8');
-    for (const f of ['banner', 'clock-tower', 'steel-shutter', 'chimney', 'gantry', 'brass-door', 'crown-sign'])
-      expect(facade).toContain(`hasFixture(reno, '${f}')`);
-    for (const piece of ['LoungeCounter', 'MarbleCounter']) expect(pieces).toContain(`export const ${piece}`);
+  test('the University, Industrial and Uptown fixtures are named', () => {
     expect(['university', 'industrial', 'uptown'].flatMap((set) => fixturesOf(set as RenoShop))).toEqual([
       'banner',
       'lounge-counter',

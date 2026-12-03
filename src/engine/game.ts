@@ -553,7 +553,9 @@ function migrateRewards(raw: unknown, now: number): Rewards {
 
 function migrateStats(raw: unknown): Stats {
   const r = rec(raw) ?? {};
-  return Object.fromEntries(STAT_KEYS.map((k) => [k, int(r[k], 0, 0)])) as unknown as Stats;
+  const stats = newStats();
+  for (const k of STAT_KEYS) stats[k] = int(r[k], 0, 0);
+  return stats;
 }
 
 /**
@@ -954,6 +956,9 @@ export type HeadUpgrade = 'headPrep' | 'headOven' | 'headCounter';
 export type Upgrade = 'prep' | 'ovens' | 'counter' | 'drivers' | 'tables' | 'grade' | 'expand' | 'manager' | HeadUpgrade;
 export const HEAD_UPGRADE: Record<HeadKind, HeadUpgrade> = { prep: 'headPrep', oven: 'headOven', counter: 'headCounter' };
 const HEAD_OF: Record<HeadUpgrade, HeadKind> = { headPrep: 'prep', headOven: 'oven', headCounter: 'counter' };
+/** The shop level an upgrade raises (`shop[key]`): the four stations and the tables; null for the rest. */
+export const stationKeyOf = (u: Upgrade): 'prep' | 'ovens' | 'counter' | 'drivers' | 'tables' | null =>
+  u === 'prep' || u === 'ovens' || u === 'counter' || u === 'drivers' || u === 'tables' ? u : null;
 export const isHeadUpgrade = (u: Upgrade): u is HeadUpgrade => u in HEAD_OF;
 export const headOf = (u: HeadUpgrade): HeadKind => HEAD_OF[u];
 

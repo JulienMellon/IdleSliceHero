@@ -51,7 +51,7 @@ import { nightOvenView } from '@/engine/night-oven';
 import * as R from '@/engine/rewards';
 import { nextScene, teaserStep } from '@/engine/teaser';
 import type { Station } from '@/engine/pipeline';
-import { useGame } from '@/store/game-store';
+import { showToast, useGame } from '@/store/game-store';
 import { C, F } from '@/theme';
 
 /** A head's face for the drawer cards (D345). */
@@ -113,13 +113,7 @@ function cachedIcon(icon: DrawerIcon): React.ReactNode {
 const MOON_ICON = <MoonIcon size={26} />;
 
 /** C175: a toast that owns its own timer (the effect that asks for it may re-run or unmount before it ends). */
-function flashToast(text: string, ms = 2200) {
-  const at = gameNow();
-  useGame.setState({ toast: { text, at } });
-  setTimeout(() => {
-    if (useGame.getState().toast?.at === at) useGame.setState({ toast: null });
-  }, ms);
-}
+const flashToast = (text: string, ms = 2200): void => showToast(text, ms);
 
 type DrawerCardView = DrawerView['cards'][number];
 

@@ -75,7 +75,8 @@ export function needText(cost: number | null, cash: number): string | null {
  */
 export function capExpandCost(s: G.GameState, id: NeighborhoodId, what: G.Upgrade): number | null {
   const shop = s.shops[id];
-  const level = what === 'drivers' ? shop.drivers : what === 'prep' || what === 'ovens' || what === 'counter' || what === 'tables' ? shop[what] : null;
+  const key = G.stationKeyOf(what);
+  const level = key === null ? null : shop[key];
   if (level === null || level < G.levelCap(shop)) return null;
   if (G.upgradeLock(s, id, what) === null || G.upgradeLock(s, id, 'expand') !== null) return null;
   return G.upgradeCostOf(s, id, 'expand');

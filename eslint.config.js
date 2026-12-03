@@ -22,6 +22,8 @@ module.exports = defineConfig([
   ...softened,
   { ignores: ['dist/**', 'dist-test/**', 'node_modules/**', '.expo/**', 'site/**', 'tools/**', 'scripts/**', 'marketing/**'] },
   { rules: { 'import/no-cycle': 'warn' } },
+  // jest.mock must come before the imports it mocks, so a test file cannot keep its imports first
+  { files: TESTS, rules: { 'import/first': 'off' } },
   {
     // the engine and the content are the game's rules: they may not reach up into the screens, the store, the audio or the services
     files: ['src/engine/**/*.{ts,tsx}', 'src/content/**/*.{ts,tsx}'],
