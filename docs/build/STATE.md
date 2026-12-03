@@ -6,7 +6,7 @@ Keep this file under 40 lines. It is the only file the orchestrator edits by han
 version: 5.27                   # cleanup refactor (docs/build/v5.27/VERSION.md); v5.26 closed 2026-11-29 at r2 (critic SATISFIED 0 bug 0 major 2 minor U; code APPROVED 1 medium 8 low; story SATISFIED 3 minor; audio SATISFIED 4 minor)
 step: waves                         # setup | waves | verify | review | fix | close
 round: r1              # r1 | r2 | r3
-last_shots: v5.27-w2               # w2 shot check: True 0, layout 0; 3 changed = seam noise 24/104/105 only
+last_shots: v5.27-w4               # w4 shot check FAIL: True 0, layout 0; changed 04-after-20s-play 0.12%, 84b-zones-drones 0.77% (+ seam noise)
 codecritic_range_start: ac817b5   # v5.27 start (v5.26 closed, S17)
 cards:                 # todo | running | done | partial | blocked
   R8a done  R8b done  R8c done  R9a done  R9b done  R9c done  R9d done
@@ -34,3 +34,4 @@ next: v5.27 wave 4 R9c ‖ R11 done; then shot check v5.27-w4 vs v5.27-base (0 c
 - 2026-12-03 S17 w3 done (lint 207, 4346 tests). Wave 4 R9c ‖ R11 launched.
 - 2026-12-03 S17 w4 R9c done (game-store 959→911; pacing = base). Waiting R11.
 - 2026-12-03 S17 w4 R11 done; checks: lint 117, 4332 tests, pacing = base. Shot check v5.27-w4 running.
+- 2026-12-03 S17 shot check v5.27-w4: 2 changed (04 0.12%, 84b 0.77%); sent to R9d, R9c.
