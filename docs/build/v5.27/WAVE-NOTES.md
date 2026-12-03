@@ -40,3 +40,9 @@
 - R9d: SheetShell `closeTarget` prop is now `closeRef` + `onCloseLayout`.
 - Lint after wave 3: 0 errors, 207 warnings. Tests: 220 suites, 4346.
 - R9c: game-store.ts exports `showToast(text, ms, {at?, need?})` (index.tsx flashToast and gift-hint use it; gift-hint still passes `at: Date.now()`, for R2's clock change); local `apply`, `setIf`, `CLICK`, `restoreStanding`; game.ts `stationKeyOf(upgrade)` (sidewalk-model.capExpandCost uses it); content/layers.ts `RECIPES` + `Recipe`; kit.ts `Who2` (panel's `who` is now a 0-2 tuple type); director.ts catalog cast removed; migrateStats builds from newStats(). features/index.ts has no eslint comment any more (nothing to move).
+
+## Wave 4
+- R9c: store/game-store.ts exports `showToast(text, ms, {at?, need?})` (replaces index.tsx `flashToast`; gift-hint uses it, still Date.now() — R2 owns the clock); engine/game.ts new `stationKeyOf` (purchase, sidewalk-model capExpandCost); content/layers.ts new `RECIPES` record + `Recipe` type (MENU.recipes kept); boston scenes/kit.ts `Who2` tuple type. game-store.ts 959 → 911 lines.
+- R11: eslint.config.js `import/first` off for `**/__tests__/**` and `__fixtures__`. Deleted endgame/__tests__/shop-screen.test.ts; 14 tests removed, 2 merged into scene/__tests__/crowd-sim.ts (`simulateCrowd`, `crowdBudgets`). draw-layout.ts now has an explicit re-export list.
+- Carried test lint (not routed further): import/no-duplicates in city-r2, test-city-smoke, golden-helpers, stack-model tests; require() warnings in stack-model.test and audio/logic.test.
+- Lint after wave 4: 0 errors, 117 warnings. Tests: 219 suites, 4332. Pacing-sim identical to baseline.

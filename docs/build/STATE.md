@@ -10,14 +10,14 @@ last_shots: v5.27-w2               # w2 shot check: True 0, layout 0; 3 changed 
 codecritic_range_start: ac817b5   # v5.27 start (v5.26 closed, S17)
 cards:                 # todo | running | done | partial | blocked
   R8a done  R8b done  R8c done  R9a done  R9b done  R9c done  R9d done
-  R10 todo  R11 running  R2 todo  R3 todo  R4 todo  R2b todo  R12 todo
+  R10 todo  R11 done  R2 todo  R3 todo  R4 todo  R2b todo  R12 todo
 reviews:               # latest review file per critic, with verdict and counts
   critic: docs/build/v5.26/review-r2-critic.md (r2 SATISFIED; bug 0 major 0 minor 2; U2)
   code:   docs/build/v5.26/review-r2-code.md (r2 APPROVED; blocker/high 0 medium 1 low 8; E2 U4 S1 N1 A1)
   story:  docs/build/v5.26/review-r1-story.md (r1 SATISFIED advisory; bug 0 major 0 minor 3; E1 U1 T1)
   audio:  docs/build/v5.26/review-r1-audio.md (r1 SATISFIED; bug 0 major 0 minor 4; A5)
 open: Julien 2026-11-23: things may cover the WELCOME mat transiently (protected check: only static/parked elements count); scrolling wide shops are fine, no scroll cue needed. ON HOLD (Julien 2026-11-18): every city beyond Boston; cards in docs/build/v5.19/later/ (W4b W4s E4 E4f CITY A3) are not launched; R2 R2b R3 R4 R5f moved into v5.27, R6s stays deferred. Economy refit and pacing: now v5.25 (docs/build/v5.25/VERSION.md, Julien 2026-11-28; ECONOMY 4 full reset, hood ladder 20K-1.5M, shop renovation, free gifts). Carried: A2 + audio notes AU41 AU39 AU40 AU25 AU82 (music round waits on Julien's R1 listen), SliceAudioSession native module not built; Boston heads need a writer pass (5 barks per head, one per trigger; their script has 4 numbered); Boston GMs placeholder; v5.17/v5.18 critic minors D481 D505 D512 D514 (D493 D495 owned by v5.25 E8/E9). Tools: expo install is refused by the proxy (use npm install with the version from node_modules/expo/bundledNativeModules.json); loop_stats.py cannot read loop: commits; programmer --only takes the fixture name without .py; seam-noise shots 00/24/104/105 and 29-31b. App Store privacy label must say Tracking = Yes; native paths unverified until DEVICE-CHECKLIST.
-next: v5.27 wave 4 R9c ‖ R11 running; then shot check v5.27-w4 vs v5.27-base (0 changed) + pacing-sim vs pacing-base.log; then wave 5 R10 alone. Baseline in docs/build/v5.27/WAVE-NOTES.md (4311 tests, lint 278 warnings, pacing in pacing-base.log). Carried from v5.26: critic D505 D599 (U); code r2 rows in docs/build/v5.26/review-r2-code.md; story r1 3 minor, audio r1 4 minor; M71 U33 by design. Julien: diamonds_2600 ($19.99, consumable) in ASC + RevenueCat; paste the Starter Pack description (v5.25 WAVE-NOTES "W1 N3 App Store Connect") into ASC.
+next: v5.27 wave 4 R9c ‖ R11 done; then shot check v5.27-w4 vs v5.27-base (0 changed) + pacing-sim vs pacing-base.log; then wave 5 R10 alone. Baseline in docs/build/v5.27/WAVE-NOTES.md (4311 tests, lint 278 warnings, pacing in pacing-base.log). Carried from v5.26: critic D505 D599 (U); code r2 rows in docs/build/v5.26/review-r2-code.md; story r1 3 minor, audio r1 4 minor; M71 U33 by design. Julien: diamonds_2600 ($19.99, consumable) in ASC + RevenueCat; paste the Starter Pack description (v5.25 WAVE-NOTES "W1 N3 App Store Connect") into ASC.
 ```
 
 ## Log (one line per event, newest last; trim to the last 10)
@@ -33,3 +33,4 @@ next: v5.27 wave 4 R9c ‖ R11 running; then shot check v5.27-w4 vs v5.27-base (
 - 2026-12-03 S17 w3 R9d reported; lint 209 (>208: sheet-shell.tsx:59 react-hooks/refs) sent back. tests 4346.
 - 2026-12-03 S17 w3 done (lint 207, 4346 tests). Wave 4 R9c ‖ R11 launched.
 - 2026-12-03 S17 w4 R9c done (game-store 959→911; pacing = base). Waiting R11.
+- 2026-12-03 S17 w4 R11 done; checks: lint 117, 4332 tests, pacing = base. Shot check v5.27-w4 running.
