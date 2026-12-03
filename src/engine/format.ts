@@ -69,6 +69,25 @@ export function goalAmount(current: number, target: number): string {
   return `${side(Math.min(current, target))} / ${side(target)}`;
 }
 
+/** "3:07": seconds as minutes and seconds (rounded up, never negative; a number that is not finite reads 0:00). */
+export function mmss(seconds: number): string {
+  const t = Math.max(0, Math.ceil(Number.isFinite(seconds) ? seconds : 0));
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+}
+
+/**
+ * "6d 4h" while there are days, "5h 12m" under a day, "42m" under an hour. `roundUp` counts a part minute as a whole one and never reads
+ * less than 1m (a countdown must not read 0m while it runs); without it the minutes round down, and the least is 0m.
+ */
+export function compactSpan(seconds: number, roundUp = false): string {
+  const mins = roundUp ? Math.max(1, Math.ceil(seconds / 60)) : Math.max(0, Math.floor(seconds / 60));
+  const d = Math.floor(mins / 1440);
+  const h = Math.floor((mins % 1440) / 60);
+  const m = mins % 60;
+  return d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+// Three span texts on purpose (this one, offline-model `clock` and rewards-model `spanText`): their spacing differs ("1h 5m", "1 h 5 m") and each is pinned by its own screen's tests.
 export function duration(seconds: number): string {
   const h = Math.floor(seconds / 3600);
   const m = Math.floor((seconds % 3600) / 60);

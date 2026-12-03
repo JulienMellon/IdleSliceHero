@@ -10,6 +10,8 @@
 import { cityOf } from '../content/cities';
 import type { Chapter, ChapterTask } from '../content/cities/types';
 import type { NeighborhoodId, Scene } from '../content/types';
+import { clamp } from '../lib/math';
+import { plainRec, pos, rec } from './coerce';
 import { challengeWon } from './features/layers/rival';
 import { flowOf, missedOf } from './features/service';
 import { STORE_INTRO_START, type GameState } from './game';
@@ -49,25 +51,27 @@ export interface ChapterSave {
 
 export const newChapterSave = (): ChapterSave => ({ done: [], best: {}, run: {}, calm: {}, report: false, missedZero: false, coachDone: [], banked: 0 });
 
-const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, v) : 0);
-const numMap = (v: unknown): Record<string, number> =>
-  v && typeof v === 'object' && !Array.isArray(v)
+const numMap = (v: unknown): Record<string, number> => {
+  const m = plainRec(v);
+  return m
     ? Object.fromEntries(
-        Object.entries(v as Record<string, unknown>)
+        Object.entries(m)
           .filter((e) => typeof e[1] === 'number' && Number.isFinite(e[1]))
-          .map((e) => [e[0], num(e[1])]),
+          .map((e) => [e[0], pos(e[1])]),
       )
     : {};
+};
 
 /** A saved slice, checked field by field; anything broken is dropped. Null when there is no slice (a new game, a save from before chapters). */
 export function migrateChapterSave(raw: unknown): ChapterSave | null {
-  if (!raw || typeof raw !== 'object') return null;
-  const r = raw as Record<string, unknown>;
+  const r = rec(raw);
+  if (!r) return null;
   const run: ChapterSave['run'] = {};
-  if (r.run && typeof r.run === 'object')
-    for (const [k, v] of Object.entries(r.run as Record<string, unknown>)) {
-      const o = v as Record<string, unknown> | null;
-      if (o && typeof o === 'object') run[k] = { lo: num(o.lo), secs: Math.min(RATE_HOLD_SECONDS, num(o.secs)) };
+  const saved = rec(r.run);
+  if (saved)
+    for (const [k, v] of Object.entries(saved)) {
+      const o = rec(v);
+      if (o) run[k] = { lo: pos(o.lo), secs: Math.min(RATE_HOLD_SECONDS, pos(o.secs)) };
     }
   return {
     done: Array.isArray(r.done) ? (r.done as unknown[]).filter((x): x is string => typeof x === 'string') : [],
@@ -77,7 +81,7 @@ export function migrateChapterSave(raw: unknown): ChapterSave | null {
     report: r.report === true,
     missedZero: r.missedZero === true,
     coachDone: Array.isArray(r.coachDone) ? [...new Set((r.coachDone as unknown[]).filter((x): x is string => typeof x === 'string'))] : [],
-    banked: Math.floor(num(r.banked)),
+    banked: Math.floor(pos(r.banked)),
   };
 }
 
@@ -127,7 +131,6 @@ export interface TaskProgress {
   done: boolean;
 }
 
-const clamp = (x: number, target: number) => Math.min(target, Math.max(0, x));
 const yes = (on: boolean, target: number): TaskProgress => ({ current: on ? target : 0, target, done: on });
 
 /** How far a task is: read from the save, never from a screen. A done task stays done. */
@@ -140,7 +143,7 @@ function progressFrom(c: ChapterSave, g: GameState, task: ChapterTask): TaskProg
   const shop = g.shops[task.shop];
   switch (task.kind) {
     case 'serve': {
-      const current = clamp(shop?.sold ?? 0, target);
+      const current = clamp(shop?.sold ?? 0, 0, target);
       return { current, target, done: current >= target };
     }
     case 'build':
@@ -153,12 +156,12 @@ function progressFrom(c: ChapterSave, g: GameState, task: ChapterTask): TaskProg
       return yes(!!shop?.perk, target);
     case 'rate':
     case 'noMissed': {
-      const current = clamp(Math.max(c.best[task.key] ?? 0, task.kind === 'noMissed' ? (c.calm[task.key] ?? 0) : 0), target);
+      const current = clamp(Math.max(c.best[task.key] ?? 0, task.kind === 'noMissed' ? (c.calm[task.key] ?? 0) : 0), 0, target);
       return { current, target, done: current >= target };
     }
     case 'playtime': {
       const from = task.scene !== undefined && g.seenScenes.includes(task.scene) ? (g.sceneAt[task.scene] ?? 0) : null;
-      const current = from === null ? 0 : clamp(g.playSeconds - from, target);
+      const current = from === null ? 0 : clamp(g.playSeconds - from, 0, target);
       return { current, target, done: current >= target };
     }
     case 'report':

@@ -3,6 +3,7 @@
 import { NIGHT_OVEN, RING_STEP } from '../content/hooks';
 import { shownValue } from '../engine/format';
 import { commas } from '../engine/teaser';
+import { easeOutCubic } from '../lib/math';
 
 /** What the store keeps about a return (OfflineSummary in game-store.ts is this shape). */
 export interface GiftSummary {
@@ -87,5 +88,5 @@ export function countUpValue(total: number, elapsedMs: number, ms: number): numb
   if (!(ms > 0) || elapsedMs >= ms) return total;
   if (elapsedMs <= 0) return 0;
   const k = elapsedMs / ms;
-  return total * (1 - Math.pow(1 - k, 3));
+  return total * easeOutCubic(k);
 }

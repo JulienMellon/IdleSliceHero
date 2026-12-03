@@ -21,7 +21,7 @@ import {
 } from '../content/rewards';
 import { cityOf } from '../content/cities';
 import { paidBoostLeft } from '../engine/paid-boost';
-import { count, money, pizzas, rate } from '../engine/format';
+import { count, mmss, money, pizzas, rate } from '../engine/format';
 import {
   CHAPTER_DIAMONDS,
   chapterDiamonds,
@@ -396,10 +396,7 @@ export const tabLockedText = (s: GameState): string => `Opens when ${founderName
 export const hasStory = (s: GameState): boolean => chaptersOf(s).length > 0;
 
 /** "0:42", "12:05". */
-export function clockText(seconds: number): string {
-  const n = Math.max(0, Math.ceil(Number.isFinite(seconds) ? seconds : 0));
-  return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
-}
+export const clockText = mmss;
 
 export interface StoryTask {
   key: string;

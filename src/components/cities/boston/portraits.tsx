@@ -29,7 +29,7 @@ const BOSTON_OUTFIT = {
 
 /** Boston's outfit pieces: one per lead who has one (Kayla's is her ponytail, drawn behind the head). */
 const OUTFITS: CityPortraits['outfits'] = {
-  'father-dom': ({ shirt, tone }) => {
+  'father-dom': ({ tone }) => {
     // black clerical shirt with the white tab collar, a small silver cross on a chain
     return (
       <G>

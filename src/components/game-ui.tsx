@@ -6,6 +6,7 @@ import Svg, { Circle, Defs, G, Path, RadialGradient, Rect, Stop } from 'react-na
 
 import { GIFT } from '../content/hooks';
 import { cashText, goalAmount, money } from '../engine/format';
+import { easeOutCubic } from '../lib/math';
 import type { NightOvenView } from '../engine/night-oven';
 import { C, F } from '../theme';
 import { useCoachTarget } from './coach/targets';
@@ -78,7 +79,7 @@ export function useCountUp(target: number) {
     const t0 = Date.now();
     const id = setInterval(() => {
       const k = Math.min(1, (Date.now() - t0) / 900);
-      setShown(start + jump * (1 - Math.pow(1 - k, 3)));
+      setShown(start + jump * easeOutCubic(k));
       if (k >= 1) clearInterval(id);
     }, 33);
     return () => clearInterval(id);

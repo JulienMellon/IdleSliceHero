@@ -353,7 +353,7 @@ export function createMixer(deps: MixerDeps) {
   }
 
   // ------------------------------------------------------------------------------------------ stingers
-  function useStingKey(hood: NeighborhoodId) {
+  function activateStingKey(hood: NeighborhoodId) {
     if (stingHood === hood) return;
     // the held build stinger of the key we are moving to stays in the set: it is still sounding and Skip must reach it
     const keep = heldKind === 'build' && now() < heldUntil ? `${hood}_build` : null;
@@ -378,7 +378,7 @@ export function createMixer(deps: MixerDeps) {
   }
 
   function stingVoice(hood: NeighborhoodId, kind: StingKind | 'bid') {
-    if (kind !== 'build' && kind !== 'bid') useStingKey(hood);
+    if (kind !== 'build' && kind !== 'bid') activateStingKey(hood);
     const key = `${hood}_${kind}`;
     const id = stingId(key);
     if (!stingLoaded.has(key)) {

@@ -6,9 +6,11 @@
 import { RECIPE, recipeId } from '../../content/endgame';
 import type { NeighborhoodId } from '../../content/types';
 import { finaleId, type GameState, type Shop } from '../game';
+import { rec } from '../coerce';
 import { defendedHoods } from './counterattack';
 import { savedHoods, type Feature } from './types';
 import { cityOf, hoodIds } from '../../content/cities';
+import { slot } from './slot';
 
 export interface RecipesState {
   /** Card ids owned. */
@@ -44,8 +46,7 @@ export function cardEarned(g: GameState, id: NeighborhoodId, n: CardNo): boolean
 }
 
 const empty = (): RecipesState => ({ owned: [], fresh: [], synced: false, summary: null });
-const read = (g: GameState): RecipesState => (g.x?.[KEY] as RecipesState | undefined) ?? empty();
-const write = (g: GameState, s: RecipesState): GameState => ({ ...g, x: { ...g.x, [KEY]: s } });
+const { read, write } = slot<RecipesState>(KEY, () => empty());
 
 const COUNTS = new WeakMap<readonly string[], Map<NeighborhoodId, number>>();
 /** Cards owned in one shop, 0..4. Counted once per `owned` list (U12): it is read by every price and key of the shop, many times a second. */
@@ -118,11 +119,11 @@ export const recipes: Feature<RecipesState> = {
   key: KEY,
   init: () => empty(),
   migrate(raw, _now, city) {
-    if (!raw || typeof raw !== 'object') return empty();
-    const r = raw as Record<string, unknown>;
+    const r = rec(raw);
+    if (!r) return empty();
     const valid = new Set(savedHoods(city).flatMap((id) => CARDS.map((n) => recipeId(id, n))));
     const owned = Array.isArray(r.owned) ? [...new Set((r.owned as unknown[]).filter((x): x is string => typeof x === 'string' && valid.has(x)))] : [];
-    const sum = r.summary && typeof r.summary === 'object' ? (r.summary as Record<string, unknown>) : null;
+    const sum = rec(r.summary);
     return {
       owned,
       fresh: [],

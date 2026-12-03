@@ -7,6 +7,7 @@ import { RENO_MULT } from '../content/renovation';
 import type { HeadKind } from '../content/tuning';
 import type { NeighborhoodId } from '../content/types';
 import { money } from '../engine/format';
+import { clamp01 } from '../lib/math';
 import { firstHood, type GameState } from '../engine/game';
 import { countUpValue } from './offline-model';
 import { hoodName } from './reno-model';
@@ -175,8 +176,6 @@ export interface Frame {
   /** The button is up: the moment can be closed. */
   button: boolean;
 }
-
-const clamp01 = (x: number): number => Math.max(0, Math.min(1, x));
 
 /** When the count ends (ms from the start). */
 export function countEnd(plan: RenoPlan | GiftPlan): number {

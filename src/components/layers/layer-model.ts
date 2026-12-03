@@ -2,11 +2,8 @@
 // endgame stack. Pure: unit-tested in node.
 import { STACK, stackTop } from '../endgame/stack-model';
 
-/** "3:07": seconds as minutes and seconds (rounded up, never negative). */
-export function mmss(seconds: number): string {
-  const t = Math.max(0, Math.ceil(Number.isFinite(seconds) ? seconds : 0));
-  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
-}
+// the m:ss clock is engine/format `mmss`; the layer screens import it from here
+export { mmss } from '../../engine/format';
 
 /** Progress in steps of 5% (0..20): a bar repaints a step at a time, never per game tick. */
 export const STEPS = 20;

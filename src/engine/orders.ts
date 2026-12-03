@@ -3,7 +3,7 @@
 // The chip is components/order-chip.tsx. Times are play seconds; one order at a time; a failure costs nothing.
 import { ORDER, type OrderCast } from '../content/hooks';
 import type { NeighborhoodId } from '../content/types';
-import { seededUnit } from './bonus';
+import { seededUnit } from './hash';
 import { pizzas } from './format';
 import { sceneId, runsItself, shopRate, type ActiveOrder, type GameState, type OrderOffer, type OrderState, type Shop } from './game';
 import { LINE } from './pipeline';

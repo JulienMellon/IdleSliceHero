@@ -220,7 +220,7 @@ describe('music and story cues (AU12, AU13, AU20)', () => {
       if (s.beat === 4) expect(cues.some((c) => EXCLUSIVE_CUES.has(c))).toBe(true);
     }
     const reveal = (id: string) =>
-      HOME_SCENES.find((s) => s.id === id)!.panels.map((_, i, a) =>
+      HOME_SCENES.find((s) => s.id === id)!.panels.map((_, i) =>
         panelCue(
           HOME_SCENES.find((s) => s.id === id)!,
           i,

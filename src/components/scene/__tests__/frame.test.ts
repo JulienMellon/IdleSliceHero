@@ -281,7 +281,7 @@ function simulate(fp: number, tables: number, frame: typeof WIDE, pace: number) 
   for (let f = 0; f < SECONDS * FPS; f++) {
     const clock = f / FPS;
     line = advanceLine(line, 1 / FPS, r, AUTOMATIC).line;
-    crew = stepCrew(crew, { lay, walkins: true, departures: line.departures }, clock, frame.width);
+    crew = stepCrew(crew, { lay, walkins: true, departures: line.departures }, clock);
     out.push(buildCast({ lay, shop: { drivers: 12, tables: 40, prep: 120 }, running: true, pace, clock, shopSeed, nIdx: 1, pal, crew }).cast);
   }
   return { lay, frames: out };

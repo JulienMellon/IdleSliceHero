@@ -12,7 +12,6 @@ import { SCENE_W, P } from '../projection';
 import { doorwaySignRect, staffFaces } from '../stations';
 
 import { FOOTPRINTS } from '../../../content/cities/home/fit';
-import { NEIGHBORHOODS } from '../../../content/cities/home/data';
 const DS = [2, 2, 3, 3, 4];
 const shopAt = (fp: number, staff = 2) => layout(fp, FOOTPRINTS[fp].ovenSlots, fp === 0 ? 2 : 3, staff, 8, DS[fp], 1);
 

@@ -5,6 +5,7 @@ import type { ZonesView } from '../../../engine/features/layers/menu';
 import { dressed } from '../../../content/copy';
 import { hoodOf } from '../city-layers';
 import { fill } from '../../report/report-model';
+import { clamp01, lerp } from '../../../lib/math';
 import { COPY } from './copy';
 
 export const DRONES_NOTE = COPY['zone.drone.trip'];
@@ -75,5 +76,5 @@ export function droneLane(i: number): DroneLane {
 export function droneX(lane: DroneLane, p: number, width: number, size: number): number {
   const from = lane.dir === 1 ? -size : width + size;
   const to = lane.dir === 1 ? width + size : -size;
-  return from + (to - from) * Math.max(0, Math.min(1, p));
+  return lerp(from, to, clamp01(p));
 }

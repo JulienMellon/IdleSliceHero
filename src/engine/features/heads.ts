@@ -8,10 +8,12 @@
 import type { BarkTable } from '../../content/cities/types';
 import { HEAD_BARKS, STATION_TASKS, SYMPTOM_TRIGGERS, type BarkStation, type BarkTrigger, type ManagerBarks, type ManagerTrigger } from '../../content/heads';
 import type { NeighborhoodId } from '../../content/types';
-import { seededUnit } from '../bonus';
+import { nat, rec } from '../coerce';
+import { seededPick } from '../hash';
 import { type GameState, type Shop } from '../game';
 import { weekNumber } from './counterattack';
 import { savedHoods, type Feature } from './types';
+import { slot } from './slot';
 
 export const KEY = 'heads';
 export const STATIONS: readonly BarkStation[] = ['prep', 'oven', 'counter'];
@@ -29,8 +31,7 @@ export interface HeadsState {
 }
 
 const fresh = (): HeadsState => ({ week: 0, pick: null });
-const read = (g: GameState): HeadsState => (g.x?.[KEY] as HeadsState | undefined) ?? fresh();
-const write = (g: GameState, s: HeadsState): GameState => ({ ...g, x: { ...g.x, [KEY]: s } });
+const { read, write } = slot<HeadsState>(KEY, () => fresh());
 
 /** Every hired head in a built shop, in shop then station order. */
 export function hiredHeads(g: Pick<GameState, 'shops'>): HeadPick[] {
@@ -47,7 +48,7 @@ export function hiredHeads(g: Pick<GameState, 'shops'>): HeadPick[] {
 export function pickHead(g: Pick<GameState, 'shops'>, week: number): HeadPick | null {
   const pool = hiredHeads(g);
   if (!pool.length) return null;
-  return pool[Math.min(pool.length - 1, Math.floor(seededUnit(week, pool.length, HEAD_BARKS.seedSalt) * pool.length))];
+  return seededPick(pool, week, HEAD_BARKS.seedSalt);
 }
 
 /** The Head of the Week right now, or null. */
@@ -91,10 +92,10 @@ export const heads: Feature<HeadsState> = {
   key: KEY,
   init: () => fresh(),
   migrate(raw, _now, city) {
-    if (!raw || typeof raw !== 'object') return fresh();
-    const r = raw as Record<string, unknown>;
-    const week = typeof r.week === 'number' && Number.isFinite(r.week) ? Math.max(0, Math.floor(r.week)) : 0;
-    const p = r.pick && typeof r.pick === 'object' ? (r.pick as Record<string, unknown>) : null;
+    const r = rec(raw);
+    if (!r) return fresh();
+    const week = nat(r.week);
+    const p = rec(r.pick);
     const pick =
       p && savedHoods(city).includes(p.shopId as NeighborhoodId) && STATIONS.includes(p.station as BarkStation)
         ? { shopId: p.shopId as NeighborhoodId, station: p.station as BarkStation }

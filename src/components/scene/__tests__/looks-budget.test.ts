@@ -47,7 +47,6 @@ import { SEAT } from '../layout';
 import { flipRect, plainOf } from '../layout-space';
 
 const MINE = ['classic', 'diner', 'dockside'];
-const mineSet = CATALOG.filter((l) => l.set === null || MINE.includes(l.set));
 
 describe('every look of the card has art', () => {
   test('the sets and the generic small looks are all drawn: 12 set pieces and the 11 new generic looks', () => {

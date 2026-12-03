@@ -3,16 +3,8 @@
 // All times are play seconds (`GameState.playSeconds`); the schedule is a hash of the saved seed, so it replays the same.
 import { BONUS, BONUS_VIEW } from '../content/hooks';
 import type { GameState } from './game';
+import { seededUnit } from './hash';
 import { minutesToCash, rewardsUnlocked } from './rewards';
-
-/** A repeatable number in [0, 1) from a seed and two small integers (a hash, not a generator: no state to keep). */
-export function seededUnit(seed: number, a: number, salt = 0): number {
-  let h = (seed ^ Math.imul(a + 1, 0x9e3779b1) ^ Math.imul(salt + 1, 0x85ebca6b)) >>> 0;
-  h = Math.imul(h ^ (h >>> 16), 0x7feb352d);
-  h = Math.imul(h ^ (h >>> 15), 0x846ca68b);
-  h ^= h >>> 16;
-  return (h >>> 0) / 4294967296;
-}
 
 /** Play seconds between the end of golden pizza number `n` (tapped or flown away) and the next: BONUS.gapMin..gapMax. */
 export function bonusGap(seed: number, n: number): number {

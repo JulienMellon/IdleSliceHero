@@ -2,7 +2,6 @@
 // from the neighbourhood's data (`plan`), the counts from the city's fit, and the overlays get the draw space the storefront uses. The budget that matters: in a mirrored
 // shop the jam wrench lies on the oven that is drawn (shot 145: wrench at x330, oven at x256, before).
 import { CITIES, cityOf, findHood } from '../../../content/cities';
-import { HOME_CITY } from '../../../content/cities/home';
 import { TEST_CITY, TEST_IDS } from '../../../content/cities/__fixtures__/test-city';
 import type { CityDef } from '../../../content/cities/types';
 import { isMirrored } from '../../../content/shop-layout';

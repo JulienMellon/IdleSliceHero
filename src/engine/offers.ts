@@ -7,6 +7,7 @@ import { DECOR_KINDS } from '../content/tuning';
 import { cityOf, hoodIds } from '../content/cities';
 import type { Grant } from '../services/grants';
 import { nextHire, offlineBoostOf, type Boost, type BuyResult, type GameState, type Task } from './game';
+import { fnv1a } from './hash';
 import * as R from './rewards';
 
 // ---------- limits ----------
@@ -54,13 +55,6 @@ const REROLL_POOL: readonly { kind: Task['kind']; target: number; ok: (g: GameSt
   { kind: 'decor', target: 1, ok: (g) => hoodIds(cityOf(g)).some((id) => g.shops[id].built && DECOR_KINDS.some((k) => g.shops[id].decor[k] < 3)) },
 ];
 
-/** A small repeatable hash (FNV-1a), so the replacement is the same on every device for the same day and row. */
-function hash(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-  return h >>> 0;
-}
-
 /** The task that would replace daily task `i`, or null: the row can't be swapped (done, claimed, none), the day's reroll is used, or no other kind fits. */
 export function rerollTask(g: GameState, i: number): Task | null {
   const r = g.rewards;
@@ -69,7 +63,7 @@ export function rerollTask(g: GameState, i: number): Task | null {
   const taken = new Set(r.daily.map((t) => t.kind));
   const fits = REROLL_POOL.filter((p) => !taken.has(p.kind) && p.ok(g));
   if (!fits.length) return null;
-  const pick = fits[hash(`reroll:${r.day}:${i}`) % fits.length];
+  const pick = fits[fnv1a(`reroll:${r.day}:${i}`) % fits.length];
   return { kind: pick.kind, target: pick.target, base: R.taskCounter(g, pick.kind), claimed: false };
 }
 

@@ -43,7 +43,7 @@ import { CURB_Y, FRONT_TOP, P, SCENE_H, SCENE_W, kAt, unprojectX } from '../proj
 import { SIDEWALK_ROW } from '../../tap-targets';
 import { PILL_UMBRELLA_AIR, UMBRELLA_TOP, patioSortYs } from '../patio-deck';
 import { CHIME_SORT, chimeRect } from '../look-art';
-import { doorwaySignRect, placePops, popPlace, popRect, popsCover, popWidth, staffFaces, stationRects } from '../stations';
+import { doorwaySignRect, placePops, popPlace, popRect, popsCover, popWidth, staffFaces } from '../stations';
 import { bodyBy, chairBack, SEATED_TORSO_HALF } from '../geometry';
 import { quantArm, quantStep } from '../quantise';
 import type { Layout } from '../layout';
@@ -106,7 +106,7 @@ function frames(shop: Shop, pace: number, burst = false) {
     for (let f = 0; f < SECONDS * FPS; f++) {
       const clock = f / FPS;
       line = advanceLine(line, 1 / FPS, r, AUTOMATIC).line;
-      crew = stepCrew(crew, { lay: shop.lay, walkins: true, departures: line.departures }, clock, SCENE_W);
+      crew = stepCrew(crew, { lay: shop.lay, walkins: true, departures: line.departures }, clock);
       const { cast } = buildCast({
         lay: shop.lay,
         shop: { drivers: 12, tables: 40, prep: 120 },
@@ -251,7 +251,7 @@ describe('the sidewalk row (D352)', () => {
       let line: Line = emptyLine();
       for (let f = 0; f < SECONDS * FPS; f++) {
         line = advanceLine(line, 1 / FPS, r, AUTOMATIC).line;
-        crew = stepCrew(crew, { lay: shop.lay, walkins: true, idle: true, departures: line.departures }, f / FPS, SCENE_W);
+        crew = stepCrew(crew, { lay: shop.lay, walkins: true, idle: true, departures: line.departures }, f / FPS);
         const { cast } = buildCast({
           lay: shop.lay,
           shop: { drivers: 12, tables: 40, prep: 120 },
@@ -499,7 +499,7 @@ function sideFrames(sh: SideShop) {
     for (let f = 0; f < SIDE_SECONDS * SIDE_FPS; f++) {
       const clock = f / SIDE_FPS;
       line = advanceLine(line, 1 / SIDE_FPS, r, AUTOMATIC).line;
-      crew = stepCrew(crew, { lay: sh.lay, walkins: true, idle: sh.idle, patio: sh.patio, departures: line.departures }, clock, SCENE_W);
+      crew = stepCrew(crew, { lay: sh.lay, walkins: true, idle: sh.idle, patio: sh.patio, departures: line.departures }, clock);
       out.push(
         buildCast({
           lay: sh.lay,
@@ -902,7 +902,7 @@ describe('the patio and walk-ins at every table', () => {
   test("patio chairs sit on no walker's or driver's route (a patio guest touches only their own chair)", () => {
     for (const sh of sideShops()) {
       if (sh.idle || !sh.patio) continue;
-      const R = routesFor(sh.lay, SCENE_W, false, sh.patio);
+      const R = routesFor(sh.lay, false, sh.patio);
       const chairs = sh.lay.patio.flatMap((p) => [p.x - PATIO_SEAT, p.x + PATIO_SEAT].map((cx) => ({ cx, cy: p.y })));
       const legs: { name: string; pts: readonly [number, number][]; own: number | null }[] = [
         { name: 'driver toDoor', pts: R.driver.toDoor.pts, own: null },
@@ -966,7 +966,7 @@ describe('the patio and walk-ins at every table', () => {
     const lay = layout(4, 3, 2, 2, 6, 4, 0);
     const n = lay.patio.length;
     expect(n).toBeGreaterThanOrEqual(1);
-    const R = routesFor(lay, SCENE_W, false, 2);
+    const R = routesFor(lay, false, 2);
     expect(R.guests.length).toBe(lay.tables.length + n);
     const g = R.guests[lay.tables.length];
     expect(g.patio).toBe(true);
@@ -974,7 +974,7 @@ describe('the patio and walk-ins at every table', () => {
     const exit = alongDist(g.toSeat.pts, 1e9);
     expect(exit).toEqual(g.seat);
     expect(g.toSeat.pts.some(([x, y]) => x === lay.door.lanes.guestPauseX && y < 0)).toBe(true);
-    expect(routesFor(lay, SCENE_W, true, 2).guests.length).toBe(lay.tables.length); // idle: no patio
+    expect(routesFor(lay, true, 2).guests.length).toBe(lay.tables.length); // idle: no patio
   });
 });
 

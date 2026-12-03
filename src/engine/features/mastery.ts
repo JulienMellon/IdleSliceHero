@@ -8,8 +8,10 @@ import { HEAD_KINDS } from '../../content/tuning';
 import type { NeighborhoodId } from '../../content/types';
 import { allHeadsHired, type GameState, type Shop } from '../game';
 import { grantCosmetic } from '../rewards';
+import { rec } from '../coerce';
 import type { Feature } from './types';
 import { cityOf, hoodIds, type CityDef } from '../../content/cities';
+import { slot } from './slot';
 
 /** One thing the UI should celebrate once: a star just earned, or a cosmetic a milestone just gave. */
 export type MasteryNews = { kind: 'star'; shopId: NeighborhoodId; star: MasteryStar } | { kind: 'cosmetic'; id: string };
@@ -103,8 +105,7 @@ const empty = (): MasteryState => ({ announced: [], granted: [], fresh: [], sync
 const strings = (v: unknown, max: number): string[] =>
   Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= 60))].slice(0, max) : [];
 
-const read = (g: GameState): MasteryState => (g.x?.[KEY] as MasteryState | undefined) ?? empty();
-const write = (g: GameState, s: MasteryState): GameState => ({ ...g, x: { ...g.x, [KEY]: s } });
+const { read, write } = slot<MasteryState>(KEY, () => empty());
 
 /** Every star the shops have right now, as keys. */
 function earnedKeys(g: GameState): { key: string; shopId: NeighborhoodId; star: MasteryStar }[] {
@@ -187,10 +188,10 @@ export const mastery: Feature<MasteryState> = {
   key: KEY,
   init: () => empty(),
   migrate(raw) {
-    if (!raw || typeof raw !== 'object') return empty();
-    const r = raw as Record<string, unknown>;
+    const r = rec(raw);
+    if (!r) return empty();
     const nums = Array.isArray(r.granted) ? [...new Set((r.granted as unknown[]).filter((x): x is number => typeof x === 'number'))] : [];
-    const sum = r.summary && typeof r.summary === 'object' ? (r.summary as Record<string, unknown>) : null;
+    const sum = rec(r.summary);
     return {
       announced: strings(r.announced, 64),
       granted: nums.filter((t) => MILESTONES.includes(t)),

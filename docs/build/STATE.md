@@ -9,7 +9,7 @@ round: r1              # r1 | r2 | r3
 last_shots: v5.27-base             # wave 0 baseline: True 0, layout 0 new
 codecritic_range_start: ac817b5   # v5.27 start (v5.26 closed, S17)
 cards:                 # todo | running | done | partial | blocked
-  R8a done  R8b done  R8c running  R9a todo  R9b running  R9c todo  R9d todo
+  R8a done  R8b done  R8c partial  R9a todo  R9b running  R9c todo  R9d todo
   R10 todo  R11 todo  R2 todo  R3 todo  R4 todo  R2b todo  R12 todo
 reviews:               # latest review file per critic, with verdict and counts
   critic: docs/build/v5.26/review-r2-critic.md (r2 SATISFIED; bug 0 major 0 minor 2; U2)
@@ -35,3 +35,4 @@ next: v5.27 wave 2 R8c ‖ R9b running; then shot check v5.27-w2 vs v5.27-base. 
 - 2026-12-03 S17 wave 0 baseline: shots v5.27-base True 0 layout 0; 4311 tests; lint 278 warnings. Wave 1 R8a ‖ R8b launched.
 - 2026-12-03 S17 w1 R8a done (13 exports, 2 args; lint→243 w/ R8b in flight).
 - 2026-12-03 S17 w1 R8b done; wave 1 checks: tsc ok, lint 243, 4294 tests. Wave 2 R8c ‖ R9b launched.
+- 2026-12-03 S17 w2 R8c partial (giftHit swap had no site); resumed with default: delete giftHit + 2 deps-line disables.

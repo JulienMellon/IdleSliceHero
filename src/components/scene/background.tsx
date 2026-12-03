@@ -125,7 +125,7 @@ export const SKYLINE: Record<NeighborhoodId, () => ReactElement> = {
         <Path
           key={yy}
           d={`M${-10 + j * 14} ${yy} ${Array.from({ length: 12 })
-            .map((_, i) => `q10 -4 20 0 t20 0`)
+            .map(() => `q10 -4 20 0 t20 0`)
             .join(' ')}`}
           stroke="#D6F0FB"
           strokeWidth={1.6}

@@ -19,7 +19,7 @@ import * as Game from '../engine/game';
 import { dressFor } from '../engine/vanity';
 import { useGame } from '../store/game-store';
 import { emitAudio } from '../audio/bus';
-import { CHEER_SECONDS, emitPayout, onCheer } from './pulse-bus';
+import { CHEER_SECONDS, emitCoin, emitPayout, onCheer } from './pulse-bus';
 import { Backdrop } from './scene/background';
 import { useClock, usePerfMarks, useReducedMotion } from './scene/clock';
 import { SceneDefs } from './scene/defs';
@@ -56,9 +56,8 @@ import { freeGiftReady } from '../engine/features/free-gift';
 import { showGiftHintOnce } from './gift-hint';
 import { ChromeCounter, OvenArch, PlankDeck, RopeRail, RenoDecor } from './scene/renovation-props';
 import { BrassCounter, HardwoodFloor, LightPools, Wainscot } from './scene/renovation-surfaces';
-import { fasciaSignBox, overlaySpan, slideInto, visibleSpan } from './scene/viewport';
+import { fasciaSignBox, overlaySpan, rivalPlace, slideInto, visibleSpan } from './scene/viewport';
 import {
-  CREST_R,
   flourishBubbleRect,
   FLOURISH_SECONDS,
   crestOpacity,
@@ -81,7 +80,6 @@ import { publishProtected } from './scene/protected';
 import { floorYFor, liftLayout, stripTop } from './scene/strip-clear';
 import { trafficFor, vanOpacity } from './scene/street-props';
 import { RIVAL_SHOP, rivalRect } from './layers/rival/rival-model';
-import { rivalPlace } from './scene/viewport';
 import { rivalOpen } from '../engine/features/layers/rival';
 import { Car, CARS, Cloud, ParkedVehicle, Sidewalk, sidewalkItems, Street } from './scene/street';
 import { buildCast, sidewalkOf } from './scene/cast';
@@ -145,7 +143,6 @@ import {
 } from './scene/moments';
 import { rushCombo, rushPill } from './rush-model';
 import { emptyCrew, stepCrew, type CrewState } from './scene/crew';
-import { emitCoin } from './pulse-bus';
 import { BADGE_R, COIN_FLIGHT, badgeAt, badgeModels, badgeRowY, badgeXs, MIN_TAP_PT, placePops, popsCover, stationAt, stationRects } from './scene/stations';
 import { coachReporter, type CoachInput } from './scene/coach-rects';
 import { registerTarget } from './coach/targets';
@@ -356,7 +353,6 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
         m0.crew,
         { lay, walkins, idle: hireOnSidewalk(shop, id, city), patio: Game.patioTables(shop, city.fit), departures: line.departures, since: tickSince },
         clock,
-        frame.width,
       );
   m0.crew = crew;
   // who waits outside: hungry diners and idle drivers (steady state, so only while the shop runs); the patio's tables
@@ -450,7 +446,6 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
   });
   // Furniture only changes with upgrades and the dough/box counts, so it is built once per change (M12), not 15 times a second.
   // The visual ladder (v5.11): the props this shop's levels have earned, placed from the layout; built once per upgrade like the furniture
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- deps are lay + every value of `fin`, the builder's only inputs
   const finDeps = furnitureDeps(fin);
   const placed = useMemo(() => ladderProps(lay, ladderInput(fin)), [lay, ...finDeps]);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- deps are lay + every value of `fin`, the builder's only inputs
@@ -764,7 +759,6 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
   const next = shop.managed ? null : Game.nextStation(shop);
   // the rush pill (GM shops): decided on a 200 ms bucket of the wall clock and the shop's levels, not rebuilt on every 15 fps frame
   const rushBucket = Math.floor(nowMs / 200);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` covers the levels the rates depend on; `rushBucket` is the time
   const rushModel = useMemo(
     () =>
       rushPill({
@@ -860,7 +854,6 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
   // the Coach's targets (scene/coach-rects.ts): reported after layout and whenever the footprint, the oven count, the screen size or the scroll changes (an event, never a frame);
   // the registry ignores a rect that has not moved, so a settled scroll costs nothing
   coachIn.current = { lay, fit };
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- `lay` changes with the footprint and the oven count; the fit with the screen's size
   useEffect(() => {
     measureOrigin();
   }, [lay, fit.s, fit.ox, fit.oy, width, height]);
@@ -1390,7 +1383,6 @@ function buildFurniture(lay: Layout, fin: FurnitureInputs, ladder: readonly Plac
       <Flip key="front" {...flip}>
         <FrontWall
           lay={plainOf(lay)}
-          name={fin.name}
           signage={fin.signageTier}
           plants={fin.plants}
           id={fin.id}

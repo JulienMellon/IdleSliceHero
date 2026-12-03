@@ -467,8 +467,6 @@ export const CHIP_SECONDS = 0.8;
 
 // ---------- milestone moments ----------
 
-export type MilestoneStation = Station;
-export const isMilestone = (level: number) => (TUNING.milestones as readonly number[]).includes(level);
 /** The highest milestone a jump from `before` to `after` crossed, or null. */
 export function crossedMilestone(before: number, after: number): number | null {
   const hit = TUNING.milestones.filter((m) => before < m && after >= m);

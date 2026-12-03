@@ -7,6 +7,7 @@ import { money } from '../../../engine/format';
 import { canAfford, bidAvailable, bidPrice, type GameState } from '../../../engine/game';
 import type { BoatsView } from '../../../engine/features/layers/boats';
 import { mmss } from '../layer-model';
+import { smoothstep } from '../../../lib/math';
 import { dressed } from '../../../content/copy';
 import { LABELS, lc, lcc } from '../layer-text';
 import type { Layout } from '../../scene/layout';
@@ -31,11 +32,10 @@ export interface BoatPose {
  * (`sinceLeft`: seconds since it left the dock, or -1 when it did not just leave). The ease is a smooth step, so it slows into the dock.
  */
 export function boatPose(a: { active: boolean; docked: boolean; untilNext: number }, sinceLeft = -1): BoatPose {
-  const ease = (k: number) => k * k * (3 - 2 * k);
   if (!a.active) return { phase: 'away', along: 0 };
   if (a.docked) return { phase: 'docked', along: 1 };
-  if (a.untilNext > 0 && a.untilNext <= BOAT.sailIn) return { phase: 'arriving', along: ease(1 - a.untilNext / BOAT.sailIn) };
-  if (sinceLeft >= 0 && sinceLeft < BOAT.sailOut) return { phase: 'leaving', along: ease(1 - sinceLeft / BOAT.sailOut) };
+  if (a.untilNext > 0 && a.untilNext <= BOAT.sailIn) return { phase: 'arriving', along: smoothstep(1 - a.untilNext / BOAT.sailIn) };
+  if (sinceLeft >= 0 && sinceLeft < BOAT.sailOut) return { phase: 'leaving', along: smoothstep(1 - sinceLeft / BOAT.sailOut) };
   return { phase: 'away', along: 0 };
 }
 

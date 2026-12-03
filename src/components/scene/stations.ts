@@ -90,9 +90,6 @@ export function badgeXs(lay: Layout): Record<Station, number> {
   return xs;
 }
 
-/** Ring progress snapped to 1/24 steps, so a memoised badge only re-renders when its arc visibly changes (M36). */
-export const progressStep = (p: number) => Math.max(0, Math.min(24, Math.floor(p * 24)));
-
 // ---------- badge view-model (A19): primitives per station, built from the line; tested in node ----------
 
 /** Every badge wears the basil ring: no station is coloured for being the limit (v5.22; G80's tomato tint on the tied stations is gone). */

@@ -8,6 +8,7 @@ import { EVENT_FRESH_MS, EVENT_HEADS_UP_SECONDS, EVENT_STAMP_MS, EVENTS, type Ev
 import type { NeighborhoodId } from '../../content/types';
 import { boostMult, type GameState } from '../game';
 import type { Feature } from './types';
+import { slot } from './slot';
 
 export interface EventsState {
   /** The event running at the last foreground tick (null = none). */
@@ -55,7 +56,7 @@ export function eventView(now: number, g?: Pick<GameState, 'shops'>): EventView 
 const defOf = (id: EventId | null): EventDef | undefined => EVENTS.find((e) => e.id === id);
 const hits = (e: EventDef, id: NeighborhoodId) => e.hoods === 'all' || e.hoods.includes(id);
 
-const read = (g: GameState): EventsState => (g.x?.[KEY] as EventsState | undefined) ?? { id: null, at: 0 };
+const { read, write } = slot<EventsState>(KEY, () => ({ id: null, at: 0 }));
 
 /** The event multiplying `id` at `now` as the game sees it (the stamp must be fresh), or null. */
 function runningFor(g: GameState, id: NeighborhoodId, now: number): EventDef | null {
@@ -67,7 +68,7 @@ function runningFor(g: GameState, id: NeighborhoodId, now: number): EventDef | n
 }
 
 /** `g` with no event running (for a reward that must not be inflated by one). */
-export const withoutEvent = (g: GameState): GameState => (read(g).id === null ? g : { ...g, x: { ...g.x, [KEY]: { id: null, at: 0 } } });
+export const withoutEvent = (g: GameState): GameState => (read(g).id === null ? g : write(g, { id: null, at: 0 }));
 
 export const events: Feature<EventsState> = {
   key: KEY,

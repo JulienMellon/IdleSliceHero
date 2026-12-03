@@ -5,8 +5,10 @@
 // it is the player's clock, not the city's). Numbers: content/free-gift.ts.
 import { FREE_GIFT } from '../../content/free-gift';
 import type { GameState } from '../game';
+import { nat, rec } from '../coerce';
 import { clockBehind, minutesToCash } from '../rewards';
 import type { Feature } from './types';
+import { slot } from './slot';
 
 export const KEY = 'freeGift';
 
@@ -28,8 +30,7 @@ export interface FreeGiftClaimedEvent {
 export type ClaimFreeGiftResult = { ok: true; state: GameState; event: FreeGiftClaimedEvent } | { ok: false; reason: string };
 
 const fresh = (): FreeGiftState => ({ nextAt: 0, count: 0, ready: false });
-const read = (g: GameState): FreeGiftState => (g.x?.[KEY] as FreeGiftState | undefined) ?? fresh();
-const write = (g: GameState, s: FreeGiftState): GameState => ({ ...g, x: { ...g.x, [KEY]: s } });
+const { read, write } = slot<FreeGiftState>(KEY, () => fresh());
 
 /** The gift is due at `now`: the first one at 120 s of play, the later ones when their wall time has come. */
 const due = (g: GameState, s: FreeGiftState, now: number): boolean => (s.nextAt === 0 ? g.playSeconds >= FREE_GIFT.firstAtPlaySeconds : now >= s.nextAt);
@@ -78,10 +79,9 @@ export const freeGiftFeature: Feature<FreeGiftState> = {
   key: KEY,
   init: fresh,
   migrate(raw) {
-    if (!raw || typeof raw !== 'object') return fresh();
-    const r = raw as Record<string, unknown>;
-    const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, v) : 0);
-    return { nextAt: Math.floor(num(r.nextAt)), count: Math.floor(num(r.count)), ready: r.ready === true };
+    const r = rec(raw);
+    if (!r) return fresh();
+    return { nextAt: nat(r.nextAt), count: nat(r.count), ready: r.ready === true };
   },
   tick: (g, _dt, now) => step(g, now),
   // the time away counts: a gift whose time came while the app was closed is waiting on return

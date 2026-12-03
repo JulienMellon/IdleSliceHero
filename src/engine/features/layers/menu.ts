@@ -16,8 +16,9 @@
 import { LAYER_KEYS, MENU, ZONES } from '../../../content/layers';
 import { deliveryRate, featureMults, shopRevenue, tripSeconds, walkInRate, type BuyResult, type GameState, type Shop } from '../../game';
 import type { Feature } from '../types';
-import { cityOf, layerHood, type CityFit } from '../../../content/cities';
-import type { NeighborhoodId } from '../../../content/types';
+import { cityOf, type CityFit } from '../../../content/cities';
+import { pct, rec } from '../../coerce';
+import { layerShop, slot } from '../slot';
 
 export interface MenuState {
   /** Percent of the pies that are Pepperoni, a whole number 0..100. */
@@ -27,15 +28,9 @@ export interface MenuState {
 }
 
 /** C154: this city's shop for the layer, or null when it has none (the layer is then off: every tick and hook returns early). */
-const hoodOf = (g: GameState): NeighborhoodId | null => layerHood(cityOf(g), 'menu');
-const shopOf = (g: GameState): Shop | undefined => {
-  const id = hoodOf(g);
-  return id === null ? undefined : g.shops[id];
-};
+const { hoodOf, shopOf, built } = layerShop('menu');
 const fresh = (): MenuState => ({ pepperoni: 0, knots: 0 });
-const read = (g: GameState): MenuState => (g.x?.[LAYER_KEYS.menu] as MenuState | undefined) ?? fresh();
-const write = (g: GameState, s: MenuState): GameState => ({ ...g, x: { ...g.x, [LAYER_KEYS.menu]: s } });
-const built = (g: GameState): boolean => !!shopOf(g)?.built;
+const { read, write } = slot<MenuState>(LAYER_KEYS.menu, () => fresh());
 const recipe = (id: 'cheese' | 'pepperoni' | 'knots') => MENU.recipes.find((r) => r.id === id)!;
 
 // ---------- the menu ----------
@@ -234,9 +229,8 @@ export const menuLayer: Feature<MenuState> = {
   key: LAYER_KEYS.menu,
   init: fresh,
   migrate(raw) {
-    if (!raw || typeof raw !== 'object') return fresh();
-    const r = raw as Record<string, unknown>;
-    const pct = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(100, Math.max(0, Math.round(v))) : 0);
+    const r = rec(raw);
+    if (!r) return fresh();
     const pepperoni = pct(r.pepperoni);
     return { pepperoni, knots: Math.min(100 - pepperoni, pct(r.knots)) };
   },

@@ -1,6 +1,6 @@
 // Card A3: the shop's state by ear. The rate limits are the point: a piled-up oven must not tick like a metronome, a line must not ring the
 // phone all night, and a long tip streak must not chime on every sale.
-import { EAR_VARIATION, EARS, ShopEars, earVoice, type EarsInput } from '../shop-ears';
+import { EAR_VARIATION, ShopEars, earVoice, type EarsInput } from '../shop-ears';
 
 const base: EarsInput = { live: true, ovens: null, floor: null, tipping: false, baked: 0, sold: 0, order: 0 };
 const at = (i: Partial<EarsInput>): EarsInput => ({ ...base, ...i });

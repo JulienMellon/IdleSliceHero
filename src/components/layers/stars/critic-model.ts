@@ -4,6 +4,7 @@ import type { CriticView } from '../../../engine/features/layers/stars';
 import { money } from '../../../engine/format';
 import { DINING_AISLE_Y } from '../../scene/layout';
 import { fill } from '../../report/report-model';
+import { clamp01, lerp } from '../../../lib/math';
 import { COPY, SPEAKERS } from './copy';
 
 /** The critic comes in this many seconds before the visit (the engine judges the shop at the visit, not at the door). */
@@ -28,11 +29,10 @@ export const targetChip = (target: number): string => fill(COPY['layer.uptown.cr
 
 /** The figure's path through the door, in room units, for progress p of the walk (0..1): along the pavement to the door, then in to its spot. */
 export function criticPath(p: number, doorCx: number, doorX0: number): { x: number; y: number; step: number; flip: boolean } {
-  const q = Math.max(0, Math.min(1, p));
+  const q = clamp01(p);
   const spot = { x: doorX0 - 26, y: DINING_AISLE_Y };
   const start = { x: doorCx + 60, y: -9 };
   const door = { x: doorCx, y: -4 };
-  const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
   if (q < 0.4) {
     const t = q / 0.4;
     return { x: lerp(start.x, door.x, t), y: lerp(start.y, door.y, t), step: q * 40, flip: true };

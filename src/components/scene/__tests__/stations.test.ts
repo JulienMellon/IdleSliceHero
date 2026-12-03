@@ -1,7 +1,7 @@
 /// <reference types="jest" />
 // Station tap targets and the badge row (playtest 2, v4.8).
 import { layout } from './draw-layout';
-import { badgeRowY, badgeXs, BADGE_R, HIT_ORDER, MIN_TAP_PT, progressStep, stationAt, stationRects } from '../stations';
+import { badgeRowY, badgeXs, BADGE_R, HIT_ORDER, MIN_TAP_PT, stationAt, stationRects } from '../stations';
 import { P, FRONT_TOP, D } from '../projection';
 
 const shops = [layout(0, 1, 1, 1, 1, 2), layout(1, 2, 2, 1, 3, 2), layout(2, 3, 2, 2, 4, 3), layout(3, 4, 3, 2, 5, 3), layout(4, 6, 3, 2, 6, 4)];
@@ -58,14 +58,10 @@ describe('badge row', () => {
       expect(x.counter - x.oven).toBeGreaterThanOrEqual(BADGE_R * 4.6 - 1e-6);
     }
   });
-  test('progress snaps to 24 steps', () => {
-    expect([0, 0.04, 0.5, 0.999, 1, 2].map(progressStep)).toEqual([0, 0, 12, 23, 24, 24]);
-  });
 });
 
 import { badgeModels, popModels, ringSteps, COIN_FLIGHT } from '../stations';
 import { emptyLine } from '../../../engine/pipeline';
-import { SCENE_W } from '../projection';
 
 describe('codecritic round 16', () => {
   const base = { auto: { prep: false, oven: false, counter: false }, managed: false, tapBatch: 4, since: 0 };

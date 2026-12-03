@@ -136,7 +136,7 @@ export function buildCast({
   // drivers and walk-ins follow the engine's departures (crew.ts): one driver per pickup spot, out the door with
   // each order and back again; walk-ins wait at their own order spot for a pie, eat, and leave
   {
-    const dp = driverPoseAt(lay, crew.driver, clock, lay.frame.width, crew.idle);
+    const dp = driverPoseAt(lay, crew.driver, clock, crew.idle);
     if (dp) {
       const [x, y] = dp.pos;
       const o = fadeAt(x, y);
@@ -170,12 +170,12 @@ export function buildCast({
   // keeps the left chair, and a companion takes the right one only while no walk-in has the table
   const claimed = new Set<number>();
   for (const slot of crew.guests) {
-    const L = guestLeg(lay, lay.frame.width, slot, crew.idle, crew.patio);
+    const L = guestLeg(lay, slot, crew.idle, crew.patio);
     if (clock < guestSchedule(slot, L).done) claimed.add(L.table);
   }
   const fixedFill = Math.min(1, 0.4 + shop.tables / 40);
   for (const slot of crew.guests) {
-    const g = guestPoseAt(lay, slot, clock, lay.frame.width, crew.idle, crew.patio);
+    const g = guestPoseAt(lay, slot, clock, crew.idle, crew.patio);
     if (!g) continue;
     const i = slot.visit;
     // a different customer every visit, and different crowds in every shop

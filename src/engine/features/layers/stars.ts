@@ -9,16 +9,17 @@
 // it pays CRITIC.rewardMinutes of citywide income (45 s: the card's 3 minutes on Julien's reduced reward scale; the rewards' income, which ignores boosts and events) and adds a star to the sign, a cosmetic
 // count; missing it does nothing. Play time only; inactive until Uptown is built; old saves load as "inactive, the first visit is one gap
 // after the shop is first seen built".
-import { seededUnit } from '../../bonus';
+import { seededUnit } from '../../hash';
 import { CRITIC, LAYER_KEYS, STARS } from '../../../content/layers';
 import { DECOR_KINDS } from '../../../content/tuning';
 import { pay, shopRevenue, type BuyResult, type GameState, type Shop } from '../../game';
 import { minutesToCash } from '../../rewards';
 import { renoDecorCount } from '../renovation';
 import type { Feature } from '../types';
-import { cityOf, layerHood } from '../../../content/cities';
-import type { NeighborhoodId } from '../../../content/types';
+import { cityOf } from '../../../content/cities';
 import { freshTimed, gapOf, type TimedSpec } from './game-day';
+import { numAtLeast, rec } from '../../coerce';
+import { layerShop, slot } from '../slot';
 
 /** How the last visit went; the UI shows it until `ackCritic`. */
 export interface CriticResult {
@@ -44,17 +45,11 @@ export interface StarsState {
 }
 
 /** C154: this city's shop for the layer, or null when it has none (the layer is then off: every tick and hook returns early). */
-const hoodOf = (g: GameState): NeighborhoodId | null => layerHood(cityOf(g), 'stars');
-const shopOf = (g: GameState): Shop | undefined => {
-  const id = hoodOf(g);
-  return id === null ? undefined : g.shops[id];
-};
+const { hoodOf, shopOf, built } = layerShop('stars');
 const MAX_TIER = STARS.ingredients.length - 1;
 const spec: TimedSpec = { ...CRITIC, rushSeconds: 0 };
 const fresh = (now: number): StarsState => ({ seed: freshTimed(now).seed, n: 0, nextAt: -1, tier: 0, sign: 0, result: null });
-const read = (g: GameState): StarsState => (g.x?.[LAYER_KEYS.stars] as StarsState | undefined) ?? fresh(0);
-const write = (g: GameState, s: StarsState): GameState => ({ ...g, x: { ...g.x, [LAYER_KEYS.stars]: s } });
-const built = (g: GameState): boolean => !!shopOf(g)?.built;
+const { read, write } = slot<StarsState>(LAYER_KEYS.stars, () => fresh(0));
 
 // ---------- the rating ----------
 
@@ -215,20 +210,19 @@ export const starsLayer: Feature<StarsState> = {
   init: fresh,
   migrate(raw, now) {
     const f = fresh(now);
-    if (!raw || typeof raw !== 'object') return f;
-    const r = raw as Record<string, unknown>;
-    const num = (v: unknown, d: number, min: number) => (typeof v === 'number' && Number.isFinite(v) && v >= min ? v : d);
-    const res = r.result && typeof r.result === 'object' ? (r.result as Record<string, unknown>) : null;
+    const r = rec(raw);
+    if (!r) return f;
+    const res = rec(r.result);
     const result: CriticResult | null =
       res && typeof res.hit === 'boolean'
-        ? { target: Math.floor(num(res.target, 2, 1)), stars: Math.floor(num(res.stars, 1, 1)), hit: res.hit, cash: num(res.cash, 0, 0) }
+        ? { target: Math.floor(numAtLeast(res.target, 2, 1)), stars: Math.floor(numAtLeast(res.stars, 1, 1)), hit: res.hit, cash: numAtLeast(res.cash, 0, 0) }
         : null;
     return {
-      seed: Math.floor(num(r.seed, f.seed, 0)),
-      n: Math.floor(num(r.n, 0, 0)),
-      nextAt: num(r.nextAt, -1, 0),
-      tier: Math.min(MAX_TIER, Math.floor(num(r.tier, 0, 0))),
-      sign: Math.floor(num(r.sign, 0, 0)),
+      seed: Math.floor(numAtLeast(r.seed, f.seed, 0)),
+      n: Math.floor(numAtLeast(r.n, 0, 0)),
+      nextAt: numAtLeast(r.nextAt, -1, 0),
+      tier: Math.min(MAX_TIER, Math.floor(numAtLeast(r.tier, 0, 0))),
+      sign: Math.floor(numAtLeast(r.sign, 0, 0)),
       result,
     };
   },

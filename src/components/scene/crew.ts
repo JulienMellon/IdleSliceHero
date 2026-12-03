@@ -18,8 +18,6 @@ export const WALK = 110;
 export const EAT_S = 6;
 /** With walk-ins no longer selling, one still waiting gives up after this long (C78/codecritic #4). */
 export const MAX_WAIT_S = 8;
-/** Drivers leave and return along this depth: in front of the pickup line and the register queue (D336). */
-export const DRIVER_EXIT_Y = 40;
 /** Near the door, drivers cross at this depth: in front of the walk-in waiting beside the counter. */
 const DOOR_LANE_Y = 32;
 /** At most this many walk-ins in the shop (one waiting, the rest seating, eating or leaving). */
@@ -60,7 +58,6 @@ export function alongDist(path: readonly Pt[], d: number): Pt {
 }
 /** Position `seconds` into a walk at WALK speed. */
 export const alongTimed = (path: readonly Pt[], seconds: number) => alongDist(path, seconds * WALK);
-export const walkSeconds = (path: readonly Pt[]) => pathLength(path) / WALK;
 
 // ---------- routes (cached per layout) ----------
 
@@ -108,7 +105,7 @@ const routeCache = new WeakMap<Layout, Map<string, Routes>>();
  */
 export const IDLE_WALK_Y = -16;
 
-function buildRoutes(lay: Layout, sceneW: number, idle: boolean, patio: number): Routes {
+function buildRoutes(lay: Layout, idle: boolean, patio: number): Routes {
   // the managed lanes stay above the shop report's strip (D514: a walk-in used to cross behind it): `lay.floorY`, none in the plain layout. An unmanaged shop's lane is already the raised one (D352).
   const above = (y: number) => Math.max(y, lay.floorY);
   const walkY = idle ? IDLE_WALK_Y : above(GUEST_WALK_Y);
@@ -168,13 +165,13 @@ function buildRoutes(lay: Layout, sceneW: number, idle: boolean, patio: number):
  * The routes for a layout, built once (M46). `idle`: the shop has no manager (raised sidewalk row, no patio).
  * `patio`: how many patio tables stand outside (0..2).
  */
-export function routesFor(lay: Layout, sceneW: number, idle = false, patio = 0): Routes {
+export function routesFor(lay: Layout, idle = false, patio = 0): Routes {
   let byW = routeCache.get(lay);
   if (!byW) routeCache.set(lay, (byW = new Map()));
   const n = idle ? 0 : Math.max(0, Math.min(lay.patio.length, patio));
-  const key = `${sceneW}|${idle}|${n}`;
+  const key = `${idle}|${n}`;
   let r = byW.get(key);
-  if (!r) byW.set(key, (r = buildRoutes(lay, sceneW, idle, n)));
+  if (!r) byW.set(key, (r = buildRoutes(lay, idle, n)));
   return r;
 }
 
@@ -255,16 +252,16 @@ export function guestSchedule(g: GuestSlot, L: GuestLeg): GuestSchedule {
  * The table visit `visit` is sent to, in turn (visit v takes seat v mod n of the room's tables, then the patio's). Called once, when
  * the walk-in spawns; the slot keeps the answer (C108: the modulus changes whenever a table or patio set is bought).
  */
-export function seatFor(lay: Layout, sceneW: number, visit: number, idle = false, patio = 0): Pick<GuestSlot, 'table' | 'patio'> {
-  const gs = routesFor(lay, sceneW, idle, patio).guests;
+export function seatFor(lay: Layout, visit: number, idle = false, patio = 0): Pick<GuestSlot, 'table' | 'patio'> {
+  const gs = routesFor(lay, idle, patio).guests;
   if (!gs.length) return { table: 0, patio: false };
   const g = gs[visit % gs.length];
   return { table: g.patio ? g.table - gs.filter((x) => !x.patio).length : g.table, patio: g.patio };
 }
 
 /** The route and seat of the table a walk-in was sent to (`slot.table`, set at spawn). A patio seat that is gone (the shop went idle) falls back to a room table. */
-export const guestLeg = (lay: Layout, sceneW: number, slot: Pick<GuestSlot, 'table' | 'patio'>, idle = false, patio = 0) => {
-  const gs = routesFor(lay, sceneW, idle, patio).guests;
+export const guestLeg = (lay: Layout, slot: Pick<GuestSlot, 'table' | 'patio'>, idle = false, patio = 0) => {
+  const gs = routesFor(lay, idle, patio).guests;
   const i = (slot.patio ? gs.filter((x) => !x.patio).length : 0) + slot.table;
   return gs[i] ?? gs[((i % gs.length) + gs.length) % gs.length];
 };
@@ -275,13 +272,13 @@ const legOf = guestLeg;
  * the same inputs return the same state object, so calling it on every render costs almost nothing.
  * A waiting walk-in only gives up while walk-ins aren't buying (the engine always serves one in time otherwise).
  */
-export function stepCrew(prev: CrewState, input: CrewInput, now: number, sceneW: number): CrewState {
+export function stepCrew(prev: CrewState, input: CrewInput, now: number): CrewState {
   const { lay } = input;
   const idle = !!input.idle;
   const patio = idle ? 0 : Math.max(0, Math.min(lay.patio.length, input.patio ?? 0));
-  const R = routesFor(lay, sceneW, idle, patio);
+  const R = routesFor(lay, idle, patio);
   const canSeat = R.guests.length > 0;
-  const live = (g: GuestSlot) => now < guestSchedule(g, legOf(lay, sceneW, g, idle, patio)).done;
+  const live = (g: GuestSlot) => now < guestSchedule(g, legOf(lay, g, idle, patio)).done;
   // while walk-ins buy, the one at the register waits as long as it takes (the engine will serve them); once they
   // stop, they give up after MAX_WAIT_S
   const patience = (g: GuestSlot) => g.servedAt === null && (input.walkins ? g.quitAt !== null : g.quitAt === null);
@@ -315,8 +312,8 @@ export function stepCrew(prev: CrewState, input: CrewInput, now: number, sceneW:
         guests = guests.map((g, j) => (j === i ? { ...g, servedAt: at, dep: dep.id, quitAt: null, start: Math.min(g.start, at - g.arriveT) } : g));
       } else if (canSeat) {
         // the scene missed the arrival (it was paused): this walk-in is served the moment they appear at the register
-        const seat = seatFor(lay, sceneW, nextVisit, idle, patio);
-        const L = legOf(lay, sceneW, seat, idle, patio);
+        const seat = seatFor(lay, nextVisit, idle, patio);
+        const L = legOf(lay, seat, idle, patio);
         const arriveT = L.arrive.len / L.arriveSpeed;
         guests = [...guests, { start: at - arriveT, arriveT, servedAt: at, dep: dep.id, visit: nextVisit++, ...seat, quitAt: null }];
       }
@@ -326,8 +323,8 @@ export function stepCrew(prev: CrewState, input: CrewInput, now: number, sceneW:
   // timed to arrive exactly when the engine's walk-in lap ends; on a fresh mount one is already there. A shop going
   // idle only stops new arrivals: nobody vanishes mid-meal (C78)
   if (input.walkins && canSeat && !guests.some((g) => g.servedAt === null)) {
-    const seat = seatFor(lay, sceneW, nextVisit, idle, patio);
-    const L = legOf(lay, sceneW, seat, idle, patio);
+    const seat = seatFor(lay, nextVisit, idle, patio);
+    const L = legOf(lay, seat, idle, patio);
     const arriveT = L.arrive.len / L.arriveSpeed;
     let lastServe = -Infinity;
     for (const g of guests) if (g.servedAt !== null && g.servedAt > lastServe) lastServe = g.servedAt;
@@ -352,11 +349,11 @@ export interface MoverPose {
 }
 const NONE: readonly number[] = [];
 
-export function driverPoseAt(lay: Layout, d: DriverSlot, now: number, sceneW: number, idle = false): MoverPose | null {
+export function driverPoseAt(lay: Layout, d: DriverSlot, now: number, idle = false): MoverPose | null {
   const spot = lay.spots[0];
   if (!spot) return null;
   if (d.leftAt === null) return { pos: [spot.x, spot.y], walking: false, face: false, carry: false, leaving: false, deps: NONE };
-  const L = routesFor(lay, sceneW, idle).driver;
+  const L = routesFor(lay, idle).driver;
   let t = now - d.leftAt;
   if (t < LINE.departSeconds)
     return { pos: alongDist(L.toDoor.pts, (t / LINE.departSeconds) * L.toDoor.len), walking: true, face: false, carry: true, leaving: true, deps: d.deps };
@@ -375,8 +372,8 @@ export interface GuestPoseAt extends MoverPose {
   stage: GuestStage;
 }
 
-export function guestPoseAt(lay: Layout, g: GuestSlot, now: number, sceneW: number, idle = false, patio = 0): GuestPoseAt | null {
-  const L = legOf(lay, sceneW, g, idle, patio);
+export function guestPoseAt(lay: Layout, g: GuestSlot, now: number, idle = false, patio = 0): GuestPoseAt | null {
+  const L = legOf(lay, g, idle, patio);
   const S = guestSchedule(g, L);
   if (now < g.start) return null;
   const base = { carry: false, deps: NONE };

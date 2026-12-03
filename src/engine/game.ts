@@ -40,6 +40,8 @@ import { migrateRenovation, type Renovated } from '../content/renovation';
 import { cosmeticPart } from '../content/endgame';
 import type { NeighborhoodId, Scene, SceneReward } from '../content/types';
 import { pizzasLeft } from './format';
+import { int, nat, num, plainRec, rec } from './coerce';
+import { seedOf } from './hash';
 import { migrateStory } from './story';
 import { buildChapter, CHAPTERS_KEY, chapterNumber, chaptersTick, migrateChapters, migrateChapterSave, payChapter } from './chapters';
 import { FEATURES } from './features/registry';
@@ -307,7 +309,6 @@ export const newStats = (): Stats => ({
 });
 
 /** A starting seed from the clock (a save keeps its own). */
-const seedOf = (now: number) => Math.abs(Math.floor(now)) % 2147483647;
 export const newBonus = (now: number): BonusState => ({ seed: seedOf(now), spawned: 0, next: BONUS.firstAtPlay, until: 0 });
 export const newOrders = (now: number): OrderState => ({
   seed: seedOf(now + 7919),
@@ -420,15 +421,12 @@ export function newGame(now: number, cityId: string = HOME_ID): GameState {
   };
 }
 
-const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
-const int = (v: unknown, d: number, min: number, max = Number.MAX_SAFE_INTEGER) => Math.min(max, Math.max(min, Math.floor(num(v, d))));
 /** Cash for "what would this purchase add?" checks: above any price in the game (MAX_SAFE_INTEGER was not: Uptown prices pass 9e15). */
 const WHAT_IF_CASH = 1e300;
 
 /** A saved line, checked field by field; anything malformed starts empty (keeping the id counter moving). */
 function migrateLine(raw: unknown, queued: number): Line {
   const base = emptyLine();
-  const nat = (v: unknown) => Math.max(0, Math.floor(num(v, 0)));
   const jobOf = (v: unknown) => {
     if (!v || typeof v !== 'object') return null;
     const j = v as Record<string, unknown>;
@@ -487,7 +485,7 @@ function migrateSetsDone(raw: unknown, now: number): SetDone[] {
   if (!Array.isArray(raw)) return [];
   const out: SetDone[] = [];
   for (const x of raw as unknown[]) {
-    const e = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
+    const e = rec(x) ?? {};
     if (typeof e.set === 'string' && SETS.some((s) => s.id === e.set) && !out.some((o) => o.set === e.set))
       out.push({ set: e.set, at: Math.min(now + 400 * 86400_000, Math.max(0, num(e.at, 0))) });
   }
@@ -501,15 +499,15 @@ function migrateRewards(raw: unknown, now: number): Rewards {
   const r = raw as Record<string, unknown>;
   const daily = migrateTasks(r.daily, DAILY_TASK_COUNT);
   const weekly = migrateTasks(r.weekly, WEEKLY_TASK_COUNT);
-  const g = (r.gift && typeof r.gift === 'object' ? r.gift : {}) as Record<string, unknown>;
+  const g = rec(r.gift) ?? {};
   const chests = Array.isArray(r.chests) ? (r.chests as unknown[]) : [];
   const boosters = (Array.isArray(r.boosters) ? (r.boosters as unknown[]) : []).slice(0, MAX_BOOSTERS).flatMap((x) => {
-    const b = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
+    const b = rec(x) ?? {};
     const seconds = num(b.seconds, 0);
     return seconds > 0 ? [{ mult: Math.min(MAX_MULT, Math.max(1, num(b.mult, 1))), seconds: Math.min(30 * 86400, seconds) }] : [];
   });
   const boosts = (Array.isArray(r.boosts) ? (r.boosts as unknown[]) : []).slice(0, MAX_CONCURRENT_BOOSTS).flatMap((x) => {
-    const b = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
+    const b = rec(x) ?? {};
     const until = num(b.until, 0);
     return until > 0
       ? [
@@ -554,7 +552,7 @@ function migrateRewards(raw: unknown, now: number): Rewards {
 }
 
 function migrateStats(raw: unknown): Stats {
-  const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const r = rec(raw) ?? {};
   return Object.fromEntries(STAT_KEYS.map((k) => [k, int(r[k], 0, 0)])) as unknown as Stats;
 }
 
@@ -564,7 +562,7 @@ function migrateStats(raw: unknown): Stats {
  * kept for its remaining flight; bonus.ts `bonusAway` takes the time away off it.
  */
 function migrateBonus(raw: unknown, play: number, now: number): BonusState {
-  const b = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const b = rec(raw) ?? {};
   const until = num(b.until, 0);
   return {
     seed: int(b.seed, seedOf(now), 0, 2147483647),
@@ -580,12 +578,11 @@ function migrateBonus(raw: unknown, play: number, now: number): BonusState {
  * takes the time away off them. The result flash is never saved.
  */
 function migrateOrders(raw: unknown, play: number, now: number, shops: Record<NeighborhoodId, Shop>): OrderState {
-  const o = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
-  const obj = (v: unknown) => (v && typeof v === 'object' ? (v as Record<string, unknown>) : null);
+  const o = rec(raw) ?? {};
   const hoodOf = (v: unknown) => (typeof v === 'string' && Object.prototype.hasOwnProperty.call(shops, v) ? v : null);
   const variantOf = (v: unknown): 0 | 1 => (v === 1 ? 1 : 0);
-  const offerRaw = obj(o.offer);
-  const activeRaw = obj(o.active);
+  const offerRaw = rec(o.offer);
+  const activeRaw = rec(o.active);
   const offerHood = offerRaw ? hoodOf(offerRaw.hood) : null;
   const activeHood = activeRaw ? hoodOf(activeRaw.hood) : null;
   const offer: OrderOffer | null =
@@ -720,7 +717,7 @@ export function migrate(raw: unknown, now: number): GameState {
   // feature slices: a save without `x` (or without a feature's key) gets that feature's defaults. A key no feature owns is kept as it
   // was (C117): a registry that is empty or short (a module loaded in the wrong order, a feature behind a flag) must not delete a
   // player's saved layer state at the next save.
-  const savedX = (r.x && typeof r.x === 'object' && !Array.isArray(r.x) ? r.x : {}) as Record<string, unknown>;
+  const savedX = plainRec(r.x) ?? {};
   if (!FEATURES.length && typeof __DEV__ !== 'undefined' && __DEV__)
     console.warn('migrate: no features are registered (import engine/features before loading a game)');
   game.x = { ...savedX, ...Object.fromEntries(FEATURES.map((f) => [f.key, f.migrate(savedX[f.key], now, city)])) };

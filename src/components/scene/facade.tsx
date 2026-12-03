@@ -17,7 +17,6 @@ import { SIGN_BOARDS, type SignShape } from './look-art';
 import { SET_MARBLE } from './palette';
 import { LOOKS } from './identity';
 import { doorwaySignRect } from './stations';
-import { Sidewalk } from './street';
 import { PICKET } from './street-props';
 import { Upright } from './primitives';
 
@@ -27,7 +26,6 @@ import { Upright } from './primitives';
  */
 export const FrontWall = memo(function FrontWall({
   lay,
-  name,
   signage,
   plants,
   id,
@@ -41,7 +39,6 @@ export const FrontWall = memo(function FrontWall({
   renoLevel = 0,
 }: {
   lay: Layout;
-  name: string;
   signage: number;
   plants: number;
   id: NeighborhoodId;
