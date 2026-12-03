@@ -22,7 +22,7 @@
 - Do not touch: `src/components/scene/**`, `storefront.tsx`, `src/components/cities/**`, `src/audio/**` (R8c); `src/engine/**` beyond the one line above (R8a).
 
 ## Steps
-- [ ] **1. Exports nothing references.** Delete:
+- [x] **1. Exports nothing references.** Delete:
   - `a11y-labels.ts` `countLabel`
   - `endgame/event-model.ts` `START_LINE_MS`
   - `game-ui.tsx` `UpgradeRow`, and the styles only it uses (`row`, `rowHighlight`, `iconTile`, `iconText`: check each)
@@ -33,8 +33,8 @@
   - `report/sheet-state.ts` `reportIsOpen`
   - `sidewalk-model.ts` `capacityNow`
   - `dev/time.ts` `timeBusy`
-- [ ] **2. The whole `cutscene/story-hint-model.ts`.** Nothing imports it. Delete it, `components/__tests__/story-hint-model.test.ts`, and its line in `boston-smoke.test.ts`.
-- [ ] **3. Functions only tests call.**
+- [x] **2. The whole `cutscene/story-hint-model.ts`.** Nothing imports it. Delete it, `components/__tests__/story-hint-model.test.ts`, and its line in `boston-smoke.test.ts`.
+- [x] **3. Functions only tests call.**
   - **Delete with their test lines:**
     - `cutscene/scrapbook-model.ts` `storiesCount` (the live one is `franchise/scrapbook-view.ts`)
     - `cutscene/panel-speech.ts` `sceneTexts` (and the tautological length test in `a11y-model.test.ts`)
@@ -43,21 +43,21 @@
     - `endgame/shop-model.ts` `SHELF_EMPTY`
   - **`SHELF_EMPTY`'s copy key:** if `shop.boosters.empty` has no other user, remove it from the generated table *and* its source row in `docs/story/COPY-*.md`, then re-run `scripts/gen-copy.ts` so the copy-sync test stays green. If that isn't clean, keep the key and say so.
   - **`vanityViews`: re-point, don't delete blindly.** Its tests also exercise `lookView`, which is live. Move those tests to `vanitySections` or `lookView`, then delete `vanityViews`.
-- [ ] **4. The dead pulses (Julien: delete).**
+- [x] **4. The dead pulses (Julien: delete).**
   - Delete `layers/shifts/jam-pulses.tsx`, its slot line in `slots.tsx`, and `layers/shifts/jam-bus.ts`.
   - Delete `jamEdge` in `jam-model.ts` only if `jam-pulses` was its only user.
   - Delete `pulse-bus.ts` `emitGameDay` and `onGameDay`, and the call in `layers/layer-stack.tsx`. Fix the `pulse-bus` header if it says the audio listens.
   - Remove the matching test lines in `jam-model.test.ts`.
-- [ ] **5. Unused locals and dead destructures:**
+- [x] **5. Unused locals and dead destructures:**
   - `app/index.tsx` `BuyButton` import
   - `rewards-ui.tsx` `boosterLabel`
   - `gameday-model.ts` `LABELS`
   - `endgame/shop-model.ts:82` `diamonds`
   - `reno-model.test.ts` `HOME`
-- [ ] **6. Stale lint in your files.**
+- [x] **6. Stale lint in your files.**
   - Remove the unused `eslint-disable` directives (including `src/dev/jumps.ts`).
   - `npx eslint --fix --rule '{"import/no-duplicates":"warn"}'` on your folders, then read the diff.
-- [ ] **7. Checks.**
+- [x] **7. Checks.**
   - `npx tsc --noEmit 2>&1 | tail -3`
   - `npx expo lint 2>&1 | tail -2`
   - `npm test 2>&1 | tail -6`
