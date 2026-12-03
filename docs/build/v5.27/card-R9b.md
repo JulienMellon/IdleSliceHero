@@ -51,7 +51,7 @@
   - Use them in the feature modules that re-declare these: counterattack, free-gift, heads, franchise, events, mastery, recipes, service, and `layers/{boats,game-day,menu,shifts,stars,rival}`.
   - It must be a leaf module: no import of `features/index.ts`.
   - Same save shapes and keys.
-- [ ] **7. Checks.**
+- [x] **7. Checks.**
   - `npx tsc --noEmit 2>&1 | tail -3`
   - `npx expo lint 2>&1 | tail -2` (no new `import/no-cycle`)
   - `npm test 2>&1 | tail -6`

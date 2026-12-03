@@ -22,7 +22,7 @@
     - `scene/stations.ts` `progressStep` (the live formula is the one at about :136)
     - `scene/timelines.ts` `driverPhase`, `driverPose`, `payoutCrossed`, `guestPose`, and the `DRIVER_*` constants only they use, with their `scene.test.ts` blocks. `crew.ts` `driverPoseAt` / `guestPoseAt` replaced them, and `crew.ts` and `walkout.ts` import only `GUEST_WALK_Y`.
   - **Keep (test seams):** `ovenOpening`, `surfaceNodes`, `roomSpan`, `wideFit`, `coverFindings`, `newMoments`, `boxInPanel`.
-- [x] **3. (kitchen-hud done; storefront has no re-typed gift rect check to replace) Use the helper instead of the copy.**
+- [x] **3. Use the helper instead of the copy.** (sayHeight in kitchen-hud; storefront never hit-tests, so `giftHit` and its test were deleted instead)
   - `storefront.tsx` (about :467) calls `scene/gift.ts` `giftHit` instead of re-typing the rect check.
   - `scene/kitchen-hud.tsx` (about :284) calls `scene/cameo.ts` `sayHeight` instead of `6 + 12 * lines.length`.
   - Same numbers, so no pixel changes.

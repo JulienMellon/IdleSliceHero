@@ -45,9 +45,3 @@ export function giftTapRect(rect: Rect, s: number): Rect {
   const hh = Math.max(reach, (rect.y1 - rect.y0) / 2);
   return { x0: cx - hw, x1: cx + hw, y0: cy - hh, y1: cy + hh };
 }
-
-/** Whether a tap at scene point (`x`, `y`) lands on the box's tap target. */
-export function giftHit(rect: Rect, x: number, y: number, s: number): boolean {
-  const t = giftTapRect(rect, s);
-  return x >= t.x0 && x <= t.x1 && y >= t.y0 && y <= t.y1;
-}

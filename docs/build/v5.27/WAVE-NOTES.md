@@ -19,3 +19,11 @@
 - Lint after wave 1: 0 errors, 243 warnings (baseline 278).
 - For R8c (tsc --noUnusedLocals leftovers in its scope): scene/background.tsx:128 `i`; cosmetic-props.tsx:9 `JAR_H`; crew.ts:111 `sceneW`; facade.tsx:20 `Sidewalk`, :30 `name`; ladder-props.tsx:15-16 `WOOD`, `WOOD_DK`; people.tsx:9 `HAIR_COLORS`, `Mood`, :387 `sitting`, :415 `shirt`, :642 `front`; props.tsx:134 `ay`, :175 `mh`; renovation-props.tsx:461 `sag`; cities/boston/portraits.tsx:32 `shirt`; storefront.tsx:61 `CREST_R`; unused eslint-disable directives in storefront.tsx at 453, 767, 863.
 - For R11 (unused locals in tests): scene/__tests__ cosmetics.test:15 `NEIGHBORHOODS`, crowd.test:46 `stationRects`, looks-budget.test:50 `mineSet`, ovens.test:4 `ROOM_W`, scene.test:31 `unprojectX`, shop-layout.test:5 `HOME_CITY`, stations.test:68 `SCENE_W`; audio/__tests__/logic.test.ts:223 `a`, shop-ears.test.ts:3 `EARS`.
+
+## Wave 2
+- R9b new helpers: src/lib/math.ts (clamp, clamp01, lerp, easeOutCubic, smoothstep); src/engine/hash.ts (seedOf, fnv1a, mix32, seededUnit — moved from bonus.ts, seededPick); src/engine/coerce.ts (num(v,d,min?,max?), numAtLeast, int, nat, pos, pct, rec, plainRec); src/engine/features/slot.ts (slot(key, fresh), layerShop(kind)); format.ts mmss + compactSpan(seconds, roundUp=false). Golden tests: src/engine/__tests__/golden-helpers.test.ts (+ snapshot), hash.test.ts, coerce.test.ts, lib/__tests__/math.test.ts, features/__tests__/slot.test.ts.
+- R9b moved/renamed: `seededUnit` now in engine/hash.ts (not bonus.ts); `seedOf` in engine/hash.ts (not game-day.ts); layer-model.mmss re-exports format.mmss; order-model clockText → mmss (non-finite now "0:00").
+- R9b left on purpose: mastery summary.stars/diamonds, recipes summary.cards (typeof number, NaN passes); counterattack/rival `c.left` checks; stars `tier` and timed `seed` keep their floor/min.
+- For R9d: scene/looks.hash32(n) === mix32(n + 0x6d2b79f5) (proved in hash.test.ts); visitTag(left) === compactSpan(left, true).
+- Layering note (for codecritic): content/renovation.ts now imports ../engine/coerce — the only content→engine import.
+- Lint after R9b: 0 errors, 212 warnings.

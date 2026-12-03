@@ -447,6 +447,7 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
   // Furniture only changes with upgrades and the dough/box counts, so it is built once per change (M12), not 15 times a second.
   // The visual ladder (v5.11): the props this shop's levels have earned, placed from the layout; built once per upgrade like the furniture
   const finDeps = furnitureDeps(fin);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- deps are lay + every value of `fin`, the builder's only inputs
   const placed = useMemo(() => ladderProps(lay, ladderInput(fin)), [lay, ...finDeps]);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- deps are lay + every value of `fin`, the builder's only inputs
   const furniture = useMemo(() => buildFurniture(lay, fin, placed), [lay, placed, ...finDeps]);
@@ -769,6 +770,7 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
         kitchenRate: Math.min(Game.prepRate(shop), Game.ovenRate(shop, city.fit), Game.counterRate(shop)),
         demandRate: Game.demandRate(shop, game.vehicle, city.fit),
       }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` covers the levels the rates depend on; `rushBucket` is the time
     [key, rushTaps, rushBucket, visitAt],
   );
   // back-wall rects the rush pill keeps clear of: the menu board and the ladder's wall props (D406)
@@ -856,6 +858,7 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
   coachIn.current = { lay, fit };
   useEffect(() => {
     measureOrigin();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `lay` changes with the footprint and the oven count; the fit with the screen's size
   }, [lay, fit.s, fit.ox, fit.oy, width, height]);
   // the layout probe's protected rects (scene/protected.ts): web only (the screenshot build), a getter so a scroll needs no refresh
   useEffect(
