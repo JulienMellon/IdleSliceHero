@@ -35,3 +35,4 @@ next: v5.27 w4 shot check failed (04-after-20s-play, 84b-zones-drones): R9d + R9
 - 2026-12-03 S17 w4 R9c done (game-store 959→911; pacing = base). Waiting R11.
 - 2026-12-03 S17 w4 R11 done; checks: lint 117, 4332 tests, pacing = base. Shot check v5.27-w4 running.
 - 2026-12-03 S17 shot check v5.27-w4: 2 changed (04 0.12%, 84b 0.77%); sent to R9d, R9c.
+- 2026-12-03 S17 R9c: not the cause; 84b = SheetShell row offset (R9d), 04 = timing noise (fresh run = base).
