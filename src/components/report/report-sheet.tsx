@@ -94,7 +94,8 @@ function Sheet() {
       onClose={closeReport}
       scrimLabel="Close the shop report"
       closeTestID="close-report"
-      closeTarget={closeTarget}
+      closeRef={closeTarget}
+      onCloseLayout={closeTarget.onLayout}
       bodyGap={10}
     >
       {/* the coach's "customers" look covers the legend and the bars, so the dashed line itself is lit (S92) */}

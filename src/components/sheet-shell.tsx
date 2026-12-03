@@ -19,8 +19,9 @@ export interface SheetShellProps {
   closeTestID?: string;
   /** The Close button's words. Default "Close". */
   closeLabel?: string;
-  /** The coach target for the Close button (its ref and its onLayout). */
-  closeTarget?: CoachTargetRef;
+  /** The coach target for the Close button: its ref callback and its onLayout, passed apart. */
+  closeRef?: CoachTargetRef;
+  onCloseLayout?: () => void;
   /** What sits between the body and Close (a sheet's own action button). */
   footer?: ReactNode;
   /** Extra title style (a sheet that sets its own size). */
@@ -39,7 +40,8 @@ export function SheetShell({
   scrimLabel = `Close ${title}`,
   closeTestID = `${testID}-close`,
   closeLabel = 'Close',
-  closeTarget,
+  closeRef,
+  onCloseLayout,
   footer,
   titleStyle,
   titleOneLine = false,
@@ -56,7 +58,7 @@ export function SheetShell({
           {children}
         </ScrollView>
         {footer}
-        <Pressable ref={closeTarget} onLayout={closeTarget?.onLayout} testID={closeTestID} accessibilityRole="button" onPress={onClose} style={styles.close}>
+        <Pressable ref={closeRef} onLayout={onCloseLayout} testID={closeTestID} accessibilityRole="button" onPress={onClose} style={styles.close}>
           <Text style={styles.closeText}>{closeLabel}</Text>
         </Pressable>
       </View>
