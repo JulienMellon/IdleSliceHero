@@ -7,7 +7,7 @@ version: 5.27                   # cleanup refactor (docs/build/v5.27/VERSION.md)
 step: waves                         # setup | waves | verify | review | fix | close
 round: r1              # r1 | r2 | r3
 last_shots: v5.26-r2             # r2 verify: True 0, layout 0 new; 35 changed, 6 noted vs v5.26
-codecritic_range_start: 09a19ac   # v5.26 start (v5.25 closed commit)
+codecritic_range_start: ac817b5   # v5.27 start (v5.26 closed, S17)
 cards:                 # todo | running | done | partial | blocked
   R8a todo  R8b todo  R8c todo  R9a todo  R9b todo  R9c todo  R9d todo
   R10 todo  R11 todo  R2 todo  R3 todo  R4 todo  R2b todo  R12 todo
