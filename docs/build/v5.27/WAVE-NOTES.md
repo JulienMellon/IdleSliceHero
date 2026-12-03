@@ -27,3 +27,5 @@
 - For R9d: scene/looks.hash32(n) === mix32(n + 0x6d2b79f5) (proved in hash.test.ts); visitTag(left) === compactSpan(left, true).
 - Layering note (for codecritic): content/renovation.ts now imports ../engine/coerce — the only content→engine import.
 - Lint after R9b: 0 errors, 212 warnings.
+- R8c removed: DRIVER_EXIT_Y, walkSeconds, MilestoneStation, isMilestone, DRAWN_THINGS, progressStep, driverPhase, driverPose, payoutCrossed, guestPose (+ DRIVER_* constants), giftHit (gift.ts; storefront never hit-tested). scene/timelines.ts now holds only GUEST_WALK_Y and `along`. Dropped arg: `sceneW` from crew.ts buildRoutes/routesFor/seatFor/guestLeg/stepCrew/driverPoseAt/guestPoseAt (and cache key). FrontWall lost its `name` prop. Renamed: audio/mixer.ts useStingKey → activateStingKey. Boston skyline is now named function `Skyline`. kitchen-hud.tsx uses `sayHeight`.
+- Lint after wave 2: 0 errors, 208 warnings. Tests: 216 suites, 4326.
