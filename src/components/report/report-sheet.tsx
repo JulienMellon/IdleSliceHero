@@ -97,6 +97,7 @@ function Sheet() {
       closeRef={closeTarget}
       onCloseLayout={closeTarget.onLayout}
       bodyGap={10}
+      titleOneLine={false}
     >
       {/* the coach's "customers" look covers the legend and the bars, so the dashed line itself is lit (S92) */}
       <View ref={demandTarget} onLayout={demandTarget.onLayout} style={styles.body} testID="report-demand">

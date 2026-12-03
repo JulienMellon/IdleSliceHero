@@ -22,6 +22,7 @@ function Sheet({ kind }: { kind: SheetKind }) {
       closeTestID="close-layer-sheet"
       closeLabel={LABELS.close}
       titleStyle={styles.title}
+      titleOneLine={false}
       footer={
         m.action ? (
           <Pressable

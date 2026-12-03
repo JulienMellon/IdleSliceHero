@@ -26,7 +26,7 @@ export interface SheetShellProps {
   footer?: ReactNode;
   /** Extra title style (a sheet that sets its own size). */
   titleStyle?: StyleProp<TextStyle>;
-  /** Cap the title at one line. Default off. */
+  /** Cap the title at one line. Default on (the University, Industrial and Uptown sheets); the report and the layer info sheet pass false, as they always drew it. */
   titleOneLine?: boolean;
   /** The gap between the body's children. Default 8. */
   bodyGap?: number;
