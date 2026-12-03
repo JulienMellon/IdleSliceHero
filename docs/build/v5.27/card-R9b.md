@@ -14,8 +14,8 @@
     - `src/components/game-ui.tsx` (the ease at about :81 only)
     - `src/components/offline-model.ts`
     - `src/components/layers/game-day/gameday-model.ts`
-    - `src/components/layers/zones-model.ts` (or wherever `zones-model` lives)
-    - `src/components/layers/*/critic-model.ts`
+    - `src/components/layers/menu/zones-model.ts`
+    - `src/components/layers/stars/critic-model.ts`
     - `src/components/layers/boats/boats-model.ts`
   - the `m:ss` call sites:
     - `src/components/layers/layer-model.ts` (`mmss`)
