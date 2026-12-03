@@ -21,16 +21,6 @@ next: v5.27 wave 2 R8c ‖ R9b done; then shot check v5.27-w2 vs v5.27-base. Bas
 ```
 
 ## Log (one line per event, newest last; trim to the last 10)
-- 2026-11-29 S15 r1 gate: code APPROVED, critic NOT SATISFIED (G126 bug franchise multiplier, 7 minor). Fix round r2: U8 + E11, then U9.
-- 2026-11-29 S15 r2 U8 done (G126 D586 C223 T153 D600; D505 finishing in index.tsx).
-- 2026-11-29 S15 r2 U8 done (D505 wired in index.tsx; Unverified D505). U9 resumed (D599 D601). Queued: S8 (D573).
-- 2026-11-29 S15 r2 E11 done (C222 U45 T154 T152 D602 S97). S8 resumed (D573 + S rows).
-- 2026-11-29 S15 r2 U9 done (D599 D601). Waiting S8.
-- 2026-11-29 S15 r2 S8 partial (C224; D573 needs shop-view nowMs → A7 resumed).
-- 2026-11-29 S15 r2 A7 done (D573 clock; shot 214 unchanged). Verify v5.26-r2.
-- 2026-11-29 S15 verify v5.26-r2 pass (True 0, layout 0; 35 changed). r2 critic + code re-checks launched.
-- 2026-11-29 S15 r2 critic SATISFIED (0 bug, 0 major, 2 minor U: D505 D599). Waiting code.
-- 2026-11-29 S15 v5.26 closed at r2 (critic SATISFIED 2 minor; code APPROVED 1 medium 8 low).
 - 2026-11-30 S16 plan: v5.27 = cleanup refactor (dead code, dead args, duplication, layout constants, useless tests, R2 R3 R4 R2b; R12 visible fixes last). Cards in docs/build/v5.27/.
 - 2026-12-03 S17 wave 0 baseline: shots v5.27-base True 0 layout 0; 4311 tests; lint 278 warnings. Wave 1 R8a ‖ R8b launched.
 - 2026-12-03 S17 w1 R8a done (13 exports, 2 args; lint→243 w/ R8b in flight).
