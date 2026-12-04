@@ -38,13 +38,13 @@ export interface Hit {
  */
 export const ALLOWLIST: readonly { file: string; rule: Hit['rule']; text: string; reason: string }[] = [
   {
-    file: 'components/game-ui.tsx',
+    file: 'components/buy-button.tsx',
     rule: 'amber-outside-buybutton',
     text: 'EXPAND_AMBER',
     reason: 'BuyButton itself: the one place the tone `expand` becomes amber (D407); every other file asks for the tone',
   },
   {
-    file: 'components/game-ui.tsx',
+    file: 'components/buy-button.tsx',
     rule: 'amber-outside-buybutton',
     text: '#B9780B',
     reason: "BuyButton itself: the Expand button's darker lip",
