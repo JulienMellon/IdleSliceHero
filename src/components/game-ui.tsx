@@ -32,8 +32,8 @@ import { BookIcon, ClipboardIcon, CoinIcon, GiftIcon, MapIcon, SliceIcon, StarIc
 import { countUpValue, offlineGiftView, type GiftSummary } from './offline-model';
 import { Portrait } from './portrait/index';
 import { emitCoin, emitPayout, onPayout, setCoinTarget } from './pulse-bus';
-import { AdButton } from './store/ad-button';
-import { offlineOffer } from './store/ad-model';
+import { AdButton } from './monetization/ad-button';
+import { offlineOffer } from './monetization/ad-model';
 import { useGame } from '../store/game-store';
 import { useMotion } from './scene/clock';
 import { buttonOutline, type ButtonTone } from './sidewalk-model';

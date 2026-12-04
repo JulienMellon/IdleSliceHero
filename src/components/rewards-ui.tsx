@@ -28,8 +28,8 @@ import { BuyButton } from './game-ui';
 import { BoostIcon, CoinIcon, DiamondIcon, GiftIcon, LockIcon, StarIcon } from './icons';
 import { Portrait } from './portrait/index';
 import { useMotion } from './scene/clock';
-import { AdButton } from './store/ad-button';
-import { canReroll } from './store/ad-model';
+import { AdButton } from './monetization/ad-button';
+import { canReroll } from './monetization/ad-model';
 import {
   BOOST_STRIP,
   boostFadeShown,

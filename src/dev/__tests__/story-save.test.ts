@@ -27,7 +27,7 @@ jest.mock('../../services', () => ({
 import { withRivalGate } from '../../engine/features/layers/__tests__/gate-helpers';
 import { CITIES, cityOf } from '../../content/cities';
 import { STORY_PACING } from '../../content/tuning';
-import { TEST_PREFS_KEY } from '../../components/store/store-model';
+import { TEST_PREFS_KEY } from '../../components/monetization/store-model';
 import { TEST_LEDGER_KEY } from '../../services/purchases-core';
 import { gameClockOffset, gameSpeed, resetGameClockOffset, setGameClockOffset, setGameSpeed } from '../../engine/clock';
 import {

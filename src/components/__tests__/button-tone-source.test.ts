@@ -57,7 +57,7 @@ export const ALLOWLIST: readonly { file: string; rule: Hit['rule']; text: string
       "the Uptown stars sheet's ingredients buy is a plain Pressable (no BuyButton) that raises income, so it is basil, greyed by `buyOff` when it cannot be bought",
   },
   {
-    file: 'components/store/store-tab.tsx',
+    file: 'components/monetization/store-tab.tsx',
     rule: 'palette-on-buy-style',
     text: 'btnBuy',
     reason:

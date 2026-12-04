@@ -51,7 +51,7 @@ import { MenuChip } from './layers/menu/menu-chip';
 import { MenuSheet } from './layers/menu/menu-sheet';
 import { ReportSheet } from './report/report-sheet';
 import { ReportStrip } from './report/report-strip';
-import { ClaimSheet } from './store/claim-sheet';
+import { ClaimSheet } from './monetization/claim-sheet';
 
 /** The slot kinds with no props: each component reads its own state. */
 export type SlotProps = Readonly<Record<never, never>>;

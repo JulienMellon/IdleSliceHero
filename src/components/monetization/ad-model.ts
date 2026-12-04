@@ -75,17 +75,8 @@ export {
 
 // ---------- the claim the sheet is about ----------
 
-export type ClaimKind = 'daily' | 'weekly' | 'gift';
-
-export interface ClaimInfo {
-  kind: ClaimKind;
-  /** What the claim paid (once). */
-  delta: ClaimDelta;
-  /** The claim has been doubled (by an ad or by Nonna's Plus). */
-  doubled: boolean;
-  /** Ms; the sheet's key. */
-  at: number;
-}
+// The claim's record is in engine/monetization.ts (A34); re-exported for the sheet.
+export type { ClaimInfo, ClaimKind } from '../../engine/monetization';
 
 /** The double button's words (D497): what it adds when that is one thing ("Double it · +$81.2K"), "×2" when the claim paid cash and diamonds. */
 export function doubleLabel(d: ClaimDelta, money: (n: number) => string): string {

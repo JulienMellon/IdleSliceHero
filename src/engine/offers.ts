@@ -1,7 +1,7 @@
 // What the store's rewards and ad placements do to a game (A34): the claim double, the daily reroll, the streak repair, the free
-// booster, the offline total's doubling and a paid-out grant, as pure functions of a game. They lived in components/store; the game store
+// booster, the offline total's doubling and a paid-out grant, as pure functions of a game. They lived in components/monetization; the game store
 // calls them from here, and ad-model.ts / store-model.ts re-export them for the screens and tests. The placements and their limits are
-// described in components/store/ad-model.ts.
+// described in components/monetization/ad-model.ts.
 import { MAX_BOOSTERS, MAX_CONCURRENT_BOOSTS, STREAK_SAVE_DIAMONDS } from '../content/rewards';
 import { DECOR_KINDS } from '../content/tuning';
 import { cityOf, hoodIds } from '../content/cities';

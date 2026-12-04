@@ -10,7 +10,7 @@ import { masteryTotal, nextStar } from '../features/mastery';
 import { drawerCards, drawerKey } from '../../components/drawer-model';
 import { masteryGoal } from '../../components/goal-model';
 import { nextStarLine, starToast } from '../../components/endgame/mastery-model';
-import { rerollTask } from '../../components/store/ad-model';
+import { rerollTask } from '../../components/monetization/ad-model';
 
 const NOW = new Date(2026, 10, 11, 12, 0, 0).getTime();
 const BOSTON = hoodIds(cityOf({ city: 'boston' }));

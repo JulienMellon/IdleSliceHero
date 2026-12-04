@@ -60,3 +60,8 @@
 - For R2b: chapters.ts, rewards.ts, features/service.ts moved off the barrel in wave 6 (to clear 3 no-cycle warnings).
 - R2 also moved every src/engine and src/content file off the `engine/game` barrel (bonus, offers, cutscene-input, paid-boost, teaser, night-oven, orders, vanity, buy-many, tutorial — `TUTORIAL_DONE` via alias — features/*, features/layers/*). For R2b: only components, app, store, dev, audio, services and tests still import `engine/game`.
 - Lint: use `npx expo lint --no-cache` from now on (the cache keeps stale import/no-cycle results). After wave 6: 0 errors, 115 warnings uncached; 13 no-cycle lines remain (intrinsic purchases → chapters → rival/service/rewards → purchases). Tests: 220 suites, 4352. Pacing-sim = baseline.
+
+## Wave 7
+- R3: src/components/store/ → src/components/monetization/ (no shim). New src/engine/monetization.ts (StorePrefs, parsePrefs, NO_PREFS, PREFS keys, withAdGrant, adCount7, ClaimInfo, ClaimKind, `offerWaits(g, bannerOpen)` — now 2 args, `attackWantsStrip`); store-model, ad-model, stack-model re-export/delegate. New src/store/{types,helpers,banner-open}.ts and src/store/slices/{core,shop,rewards,monetization,layers,story}.ts; game-store.ts is a 36-line create() (was 911). endgame/banner-state.ts re-exports the banner flag from store/banner-open.ts. eslint store → components is now `error`. Persistence still uses AsyncStorage directly (services/kv.ts has no AsyncStorage backend).
+- R3 fixture 29–31b differ from base in cash digits only (seam-noise list).
+- Lint after wave 7: 0 errors, 111 warnings (--no-cache). Tests: 221 suites, 4376. Pacing = baseline.

@@ -9,8 +9,6 @@ import {
   buyLine,
   productChips,
   PRODUCT_RIBBON,
-  AD_WINDOW_MS,
-  adCount7,
   amountsFrom,
   bestRate,
   ALL_LOOK_PRICES,
@@ -18,11 +16,7 @@ import {
   looksUnowned,
   createSeenOnce,
   type RowContext,
-  type StorePrefs,
   starterBestRate,
-  withAdGrant,
-  NO_PREFS,
-  parsePrefs,
   PRODUCT_ORDER,
   PRODUCTS,
   pricesFrom,
@@ -123,19 +117,6 @@ describe('a paid-out grant', () => {
     let g = g0();
     for (let i = 0; i < MAX_CONCURRENT_BOOSTS + 3; i++) g = applyGrant(g, GRANTS.starter_pack, NOW + i);
     expect(g.rewards.boosts).toHaveLength(MAX_CONCURRENT_BOOSTS);
-  });
-});
-
-describe('saved prefs', () => {
-  test('read back, and a damaged value is the default', () => {
-    expect(parsePrefs(JSON.stringify({ starterOffered: true, boosterAdDay: '2026-11-11', adGrants: [5, 'x', 7] }))).toEqual({
-      starterOffered: true,
-      boosterAdDay: '2026-11-11',
-      adGrants: [5, 7],
-    });
-    expect(parsePrefs(null)).toEqual(NO_PREFS);
-    expect(parsePrefs('{"starterOffered":"yes","boosterAdDay":5}')).toEqual(NO_PREFS);
-    expect(parsePrefs('nope')).toEqual(NO_PREFS);
   });
 });
 
@@ -316,30 +297,5 @@ describe('the store cards (card N1)', () => {
   test('looks are whole looks at the catalog prices, cheapest first', () => {
     expect([looksFor(59), looksFor(60), looksFor(120), looksFor(400)]).toEqual([0, 1, 2, 6]);
     expect(looksFor(1000, [400, 400, 400])).toBe(2);
-  });
-  test('the rolling 7-day ad count', () => {
-    const now = 10 * AD_WINDOW_MS;
-    // the grants of 8, 6 and 3 days ago and now: the first is outside the window when the last comes in
-    const day = 86_400_000;
-    let p: StorePrefs = { ...NO_PREFS, adGrants: [now - 8 * day] };
-    for (const ago of [6, 3, 0]) p = withAdGrant(p, now - ago * day);
-    // the 8-day-old stamp was dropped when a later grant came in
-    expect(p.adGrants).toHaveLength(3);
-    expect(adCount7(p.adGrants, now)).toBe(3);
-    expect(adCount7([now - AD_WINDOW_MS], now)).toBe(0);
-    expect(adCount7([now - AD_WINDOW_MS + 1], now)).toBe(1);
-    expect(withAdGrant(NO_PREFS, now).adGrants).toEqual([now]);
-  });
-  test('the ad stamps are a window and a cap, and a stamp from the future counts (T134)', () => {
-    const now = 10 * AD_WINDOW_MS;
-    // the window is dropped on write: only stamps inside it survive, the new one last
-    expect(withAdGrant({ ...NO_PREFS, adGrants: [now - AD_WINDOW_MS - 1, now - AD_WINDOW_MS + 5] }, now).adGrants).toEqual([now - AD_WINDOW_MS + 5, now]);
-    // the cap: 200 kept, the newest
-    const many = Array.from({ length: 250 }, (_, i) => now - 1000 + i);
-    const capped = withAdGrant({ ...NO_PREFS, adGrants: many }, now).adGrants;
-    expect(capped).toHaveLength(200);
-    expect(capped[capped.length - 1]).toBe(now);
-    // a clock set back leaves stamps ahead of now: they still count
-    expect(adCount7([now + 3 * 86_400_000], now)).toBe(1);
   });
 });

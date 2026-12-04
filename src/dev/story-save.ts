@@ -3,7 +3,7 @@
 // wires the real ones. Nothing here may write the real save (slice-empire/save/v1).
 import { cityOf } from '../content/cities';
 import { STORY_PACING } from '../content/tuning';
-import { TEST_PREFS_KEY } from '../components/store/store-model';
+import { TEST_PREFS_KEY } from '../components/monetization/store-model';
 import { TEST_LEDGER_KEY } from '../services/purchases-core';
 import { challengeOffered, firstHood, markSceneSeen, migrate, sceneId, TUTORIAL_DONE, type GameState } from '../engine/game';
 import { rivalOpen } from '../engine/features/layers/rival';

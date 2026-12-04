@@ -10,9 +10,17 @@ import { BuyButton } from '@/components/game-ui';
 import { ScreenHeader } from '@/components/screen-header';
 import { BUTTON_H } from '@/components/tap-targets';
 import { APP_VERSION } from '@/content/version';
-import { copyText } from '@/components/store/copy-text';
-import { PRIVACY_URL, SUPPORT_URL } from '@/components/store/links';
-import { analyticsNote, analyticsSwitchText, copyLine, INSTALL_ID_NOTE, installIdText, RESTORING, restoreResult } from '@/components/store/settings-model';
+import { copyText } from '@/components/monetization/copy-text';
+import { PRIVACY_URL, SUPPORT_URL } from '@/components/monetization/links';
+import {
+  analyticsNote,
+  analyticsSwitchText,
+  copyLine,
+  INSTALL_ID_NOTE,
+  installIdText,
+  RESTORING,
+  restoreResult,
+} from '@/components/monetization/settings-model';
 import { money } from '@/engine/format';
 import { analytics, isOptedOut, purchases } from '@/services';
 import { useGame } from '@/store/game-store';

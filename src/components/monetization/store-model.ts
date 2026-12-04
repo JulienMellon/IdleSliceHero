@@ -286,45 +286,15 @@ export { applyGrant } from '../../engine/offers';
 
 // ---------- prefs ----------
 
-/** Saved on their own (not in the game save), so Start over doesn't offer a bought pack again. */
-export interface StorePrefs {
-  starterOffered: boolean;
-  /** The local day the shelf's free booster was last taken ('' = never). */
-  boosterAdDay: string;
-  /** Ms stamps of the rewarded ads that paid, the last 7 days of them (Plus's card counts them). */
-  adGrants: number[];
-}
-export const PREFS_KEY = 'slice-empire/store/v1';
-/** X1: the test build's prefs key (src/store/game-store.ts picks it when EXPO_PUBLIC_TEST_MODE is on). */
-export const TEST_PREFS_KEY = 'slice-empire/store/test-v1';
-/** The key the prefs are saved under in this build (game-store.ts picks the same). */
-export const activePrefsKey = (): string => (process.env.EXPO_PUBLIC_TEST_MODE === '1' ? TEST_PREFS_KEY : PREFS_KEY);
-export const NO_PREFS: StorePrefs = { starterOffered: false, boosterAdDay: '', adGrants: [] };
-
-export function parsePrefs(raw: string | null): StorePrefs {
-  try {
-    const v = JSON.parse(raw ?? '') as Partial<StorePrefs>;
-    return {
-      starterOffered: v.starterOffered === true,
-      boosterAdDay: typeof v.boosterAdDay === 'string' ? v.boosterAdDay : '',
-      adGrants: Array.isArray(v.adGrants) ? v.adGrants.filter((n): n is number => typeof n === 'number' && Number.isFinite(n)) : [],
-    };
-  } catch {
-    return NO_PREFS;
-  }
-}
-
-// ---------- the 7-day ad count ----------
-
-export const AD_WINDOW_MS = 7 * 24 * 3600 * 1000;
-/** The most stamps kept: a window can't hold more than this many ads a person watches. */
-const AD_KEEP = 200;
-
-/** Rewarded ads that paid in the 7 days up to `now` (a stamp from the future, a clock set back, counts as now). */
-export const adCount7 = (stamps: readonly number[], now: number): number => stamps.filter((t0) => now - t0 < AD_WINDOW_MS).length;
-
-/** The prefs with one more rewarded-ad grant at `now`; stamps older than the window are dropped. */
-export const withAdGrant = (prefs: StorePrefs, now: number): StorePrefs => ({
-  ...prefs,
-  adGrants: [...prefs.adGrants.filter((t0) => now - t0 < AD_WINDOW_MS), now].slice(-AD_KEEP),
-});
+// Moved to engine/monetization.ts (A34); re-exported for the screens, the dev tools and the tests.
+export {
+  AD_WINDOW_MS,
+  activePrefsKey,
+  adCount7,
+  NO_PREFS,
+  parsePrefs,
+  PREFS_KEY,
+  TEST_PREFS_KEY,
+  withAdGrant,
+  type StorePrefs,
+} from '../../engine/monetization';

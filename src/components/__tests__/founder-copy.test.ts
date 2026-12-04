@@ -5,7 +5,7 @@ import { cityOf } from '../../content/cities';
 import { claimDelta } from '../../engine/offers';
 import * as G from '../../engine/game';
 import { money } from '../../engine/format';
-import { deltaText, doubleLabel } from '../store/ad-model';
+import { deltaText, doubleLabel } from '../monetization/ad-model';
 import { lotView, piesToGo } from '../city-model';
 import { chestRows, dailyRows, giftHeader, giftTiles, rewardsHud, weeklyRows } from '../rewards-model';
 

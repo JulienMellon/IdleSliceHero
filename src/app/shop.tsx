@@ -1,7 +1,7 @@
 // The Shop screen (v5.15), opened from the diamond chip. Tab 1, the Vanity tab (v5.24): the Featured four, each set with its progress, then the generic looks
 // by tier; each look owned (wear / take off), for its tier's diamonds, or earned (the master's plaque: "earn 18 stars", never sold). Tab 2, Booster Shelf: a "Buy" section of three diamond boosters
 // (v5.23, endgame/booster-buy.tsx), then one free booster a day for an ad. Boosters the player owns come first under "Yours" with an Activate button each; an empty shelf shows nothing.
-// Tab 3, Store (v5.17, components/store): the Starter Pack, Nonna's Plus and the diamond packs, for money. Data: endgame/shop-model.ts.
+// Tab 3, Store (v5.17, components/monetization): the Starter Pack, Nonna's Plus and the diamond packs, for money. Data: endgame/shop-model.ts.
 // No tab is locked (DECISIONS #47). `?tab=store` opens the Store tab; `?from=` says how the Shop was reached (store_opened). The first refused
 // buy of a look shows Nonna's nudge to the Store (once per save).
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -18,9 +18,9 @@ import { nudgeShows } from '@/components/endgame/shop-flags-model';
 import { boosterShelf, SHOP_TABS, vanitySections } from '@/components/endgame/shop-model';
 import { SectionHead, VanityCard } from '@/components/endgame/vanity-card';
 import { haptic, Toast } from '@/components/game-ui';
-import { AdButton } from '@/components/store/ad-button';
-import { boosterAdOffer } from '@/components/store/ad-model';
-import { resetPacksSeen, StoreTab } from '@/components/store/store-tab';
+import { AdButton } from '@/components/monetization/ad-button';
+import { boosterAdOffer } from '@/components/monetization/ad-model';
+import { resetPacksSeen, StoreTab } from '@/components/monetization/store-tab';
 import { BoostIcon, DiamondIcon } from '@/components/icons';
 import { ScreenHeader } from '@/components/screen-header';
 import { TAP } from '@/components/tap-targets';

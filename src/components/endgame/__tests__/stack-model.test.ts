@@ -136,11 +136,11 @@ describe('U4: one sky event at a time', () => {
 
   test('an offer behind the attack banner keeps its wait; an offer in front does not need holding', () => {
     const a = stateWith(['attack', 'offer']);
-    expect(offerWaits(a.g, a.open, NOW([]))).toBe(true);
+    expect(offerWaits(a.g, a.open)).toBe(true);
     const o = stateWith(['offer']);
-    expect(offerWaits(o.g, false, NOW([]))).toBe(false);
+    expect(offerWaits(o.g, false)).toBe(false);
     // a collapsed badge holds nothing
-    expect(offerWaits(a.g, false, NOW([]))).toBe(false);
+    expect(offerWaits(a.g, false)).toBe(false);
   });
 
   test('an event runs for hours: after its first moments a golden pizza that is due goes first, and the banner returns after it', () => {

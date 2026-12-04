@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { NO_PREFS } from '../components/store/store-model';
+import { NO_PREFS } from '../components/monetization/store-model';
 import { resetGameClockOffset, setGameSpeed } from '../engine/clock';
 import { setFreeBuys } from '../engine/game';
 import { setTestBuyAnswer } from '../services';
