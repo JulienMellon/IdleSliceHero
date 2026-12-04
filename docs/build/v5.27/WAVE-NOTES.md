@@ -46,3 +46,4 @@
 - R11: eslint.config.js `import/first` off for `**/__tests__/**` and `__fixtures__`. Deleted endgame/__tests__/shop-screen.test.ts; 14 tests removed, 2 merged into scene/__tests__/crowd-sim.ts (`simulateCrowd`, `crowdBudgets`). draw-layout.ts now has an explicit re-export list.
 - Carried test lint (not routed further): import/no-duplicates in city-r2, test-city-smoke, golden-helpers, stack-model tests; require() warnings in stack-model.test and audio/logic.test.
 - Lint after wave 4: 0 errors, 117 warnings. Tests: 219 suites, 4332. Pacing-sim identical to baseline.
+- Shot check v5.27-w4b: 0 changed vs v5.27-base (seam noise 24, 104, 105). v5.27-w4 had failed on 84b (SheetShell title cap default, fixed by R9d) and 04 (timing flake, gone on rerun).
