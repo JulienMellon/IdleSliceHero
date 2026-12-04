@@ -51,3 +51,4 @@
 ## Wave 5
 - R10 new: tap-targets.ts BUY_FACE, BUY_CHROME, CHIP_FACE, CHIP_COIN_X, SHEET_MAX_W, RENO_SHEET_MAX_W, CLAIM_SHEET_MAX_W, SCREEN_HEAD_PAD; src/components/screen-header.tsx `ScreenHeader` (city, scrapbook, settings, shop, franchise/past-scrapbook). Shop Back: `minWidth: 70` → `width: 70`. sheet-shell.tsx maxWidth 360 → SHEET_MAX_W routed to R9d.
 - R10 found wrong-today literals, left as is (fixing moves pixels; not in R12's card, so for Julien): layer-stack coin point 30 (derives to 27, portrait 34); news-toast coin point 28 (derives to 25); sidewalk-row:201 subtracts 24 (full BuyButton face) for the compact manager button (real chrome SIDEWALK_ROW.buttonChrome = 6).
+- Shot check v5.27-w5b: 0 changed vs v5.27-base (seam noise only); v5.27-w5's 132-report-quiet was a timing flake (cash + golden pizza; fresh fixture run = base). Lint after wave 5: 0 errors, 117 warnings. Tests: 219 suites, 4334.
