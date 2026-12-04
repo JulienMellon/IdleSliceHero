@@ -8,7 +8,7 @@ import { cityOf } from '../content/cities';
 import type { NeighborhoodId } from '../content/types';
 import { buttonTone } from './sidewalk-model';
 import { renoShopOf, type RenoShop } from '../content/renovation';
-import type { GameState } from '../engine/game';
+import { canAfford, type GameState } from '../engine/game';
 import { useGame } from '../store/game-store';
 import { C, F } from '../theme';
 import { BuyButton } from './game-ui';
@@ -166,7 +166,17 @@ export function RenoBlock({ game, id, teaching, part = 'top' }: { game: GameStat
         </View>
       )}
       {decor.map((d: DecorCardView) => (
-        <DecorCard key={d.id} shop={id} id={d.id} set={d.set} thing={d.thing} name={d.name} detail={d.detail} label={d.label} canBuy={game.cash >= d.price} />
+        <DecorCard
+          key={d.id}
+          shop={id}
+          id={d.id}
+          set={d.set}
+          thing={d.thing}
+          name={d.name}
+          detail={d.detail}
+          label={d.label}
+          canBuy={canAfford(game, d.price)}
+        />
       ))}
     </>
   );

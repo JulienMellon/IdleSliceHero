@@ -3,6 +3,7 @@
 // pizzerias until it has a manager. v5.16: this is scripts/review/sim2.ts's `run('continuous')` (one player, one set of rules: it also plays
 // the rewards, REWARDS=0 turns them off), printed as the scene table it always was. NOTAP=1: a casual player who only taps Downtown.
 import { HOME_SCENES } from '../src/content/scenes/home';
+import '../src/engine/features'; // the registry must be live: the game's tick throws without it
 import * as G from '../src/engine/game';
 import { masteryTotal } from '../src/engine/features/mastery';
 import { applyCfg, options, reportLines, run } from './review/sim2';

@@ -25,25 +25,25 @@
 - Do not touch: `features/index.ts` and `registry.ts` beyond the guard in step 4.
 
 ## Steps
-- [ ] **1. Move.**
+- [x] **1. Move.**
   - Split `game.ts` as `card-R2.md` step 1 lists: `state`, `migrate`, `economy`, `purchases`, `offline`, `story` (extend it), `hints`.
   - `game.ts` becomes `export * from './state'` and so on.
   - Move code verbatim. The dependency direction is `state` ← `economy` ← `purchases` / `offline` / `hints`, and `migrate` and `story` depend on `state` and `economy`.
   - `npx expo lint` must show no new `import/no-cycle`; report whether the count fell.
-- [ ] **2. Money.**
+- [x] **2. Money.**
   - Move `canAfford` and `pay` to `purchases.ts`.
   - Convert the remaining raw spend sites and "can buy" checks (`grep -rn "cash >=\|\.cash -=" src/engine src/components`) to them.
   - Tests: exact cash, `NaN` cost refused.
-- [ ] **3. Game time.**
+- [x] **3. Game time.**
   - Replace the game-time `Date.now()` calls with `gameNow()`. That includes `gift-hint.ts`: today it compares wall time with the store's game time, which disagree in the test build.
   - In the report, list every `Date.now()` you kept as animation.
-- [ ] **4. Registry guard.**
+- [x] **4. Registry guard.**
   - `playTick`, `featureMults` and `offlineTick` throw `Error('features not registered: import engine/features')` when `FEATURES.length === 0` outside `withFeatures` in dev and test.
   - `migrate`'s warning becomes the same throw.
   - Every script that runs the game (`pacing-sim.ts`, `pacing-fit.ts`, `test-snapshots.ts`, `scripts/review/*.ts`) imports `../src/engine/features` explicitly.
   - Test: the guard throws.
-- [ ] **5. M62 / U12.** As `card-R2.md` step 5 says: an early-out in the mastery and recipe settle on a per-shop fingerprint, and the recipe count cached on the `owned` array's identity. Skip either if a measurement shows no gain, and say so.
-- [ ] **6. Checks.**
+- [x] **5. M62 / U12.** As `card-R2.md` step 5 says: an early-out in the mastery and recipe settle on a per-shop fingerprint, and the recipe count cached on the `owned` array's identity. Skip either if a measurement shows no gain, and say so.
+- [x] **6. Checks.**
   - `npx tsc --noEmit 2>&1 | tail -3`
   - `npx expo lint 2>&1 | tail -2`
   - `npm test 2>&1 | tail -6`

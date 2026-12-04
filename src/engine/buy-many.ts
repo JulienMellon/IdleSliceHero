@@ -59,7 +59,7 @@ export function buyPlan(s: GameState, id: NeighborhoodId, what: Upgrade, amount:
   let count: number;
   if (amount === 'max') {
     count = 0;
-    while (count < ladder.length && ladder[count] <= s.cash) count++;
+    while (count < ladder.length && canAfford(s, ladder[count])) count++;
     count = Math.max(1, count);
   } else count = Math.min(amount, ladder.length);
   return { count, total: ladder[count - 1], affordable: canAfford(s, ladder[count - 1]) };

@@ -1,6 +1,7 @@
 /// <reference types="jest" />
 import { DECOR_KINDS } from '../../content/tuning';
 import * as G from '../../engine/game';
+import * as hints from '../../engine/hints';
 import * as service from '../../engine/features/service';
 import { buyKeyOf, drawerCards, drawerKey, parseBuyKey, type DrawerBuy } from '../drawer-model';
 
@@ -93,9 +94,9 @@ describe('the drawer cache (M32)', () => {
     const s = withShop(base(), 'downtown', { managed: true });
     drawerCards({ game: s, id: 'downtown' });
     const cap = jest.spyOn(service, 'capacityAfter');
-    const gain = jest.spyOn(G, 'upgradeGain');
-    const fleet = jest.spyOn(G, 'vehicleGain');
-    const decor = jest.spyOn(G, 'decorGain');
+    const gain = jest.spyOn(hints, 'upgradeGain');
+    const fleet = jest.spyOn(hints, 'vehicleGain');
+    const decor = jest.spyOn(hints, 'decorGain');
     try {
       drawerCards({ game: { ...s, cash: 12345 }, id: 'downtown' });
       drawerCards({ game: { ...s, cash: 99999, shops: { ...s.shops, downtown: { ...s.shops.downtown, sold: 777 } } }, id: 'downtown' });

@@ -14,7 +14,7 @@ import { starsLayer } from './layers/stars';
 import { boatsLayer } from './layers/boats';
 import { recipes } from './recipes';
 import { renovationFeature } from './renovation';
-import { FEATURES } from './registry';
+import { FEATURES, registryScope } from './registry';
 import { service } from './service';
 import type { Feature } from './types';
 
@@ -55,9 +55,11 @@ export function setFeature<S>(g: GameState, f: Feature<S>, s: S): GameState {
 export function withFeatures<T>(list: Feature<any>[], fn: () => T): T {
   const saved = FEATURES.slice();
   FEATURES.splice(0, FEATURES.length, ...list);
+  registryScope.depth++;
   try {
     return fn();
   } finally {
+    registryScope.depth--;
     FEATURES.splice(0, FEATURES.length, ...saved);
   }
 }

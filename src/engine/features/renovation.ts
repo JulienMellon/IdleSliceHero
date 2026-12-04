@@ -8,7 +8,7 @@ import { cityOf } from '../../content/cities';
 import { RENO_MAX, RENO_MULT, noRenovation, renoCost, renoDecorCost, renoItems, type RenoLevel, type Renovated } from '../../content/renovation';
 import { DECOR_BOOST } from '../../content/tuning';
 import type { NeighborhoodId } from '../../content/types';
-import { pay, perkOf, type BuyResult, type GameState } from '../game';
+import { canAfford, pay, perkOf, type BuyResult, type GameState } from '../game';
 import { shopStars } from './mastery';
 import type { Feature } from './types';
 
@@ -45,7 +45,7 @@ export function renovateLock(g: GameState, shop: NeighborhoodId): string | null 
   if (renoLevel(g, shop) >= RENO_MAX) return 'Fully renovated';
   const cost = nextRenoCost(g, shop);
   if (cost === null) return 'Not available';
-  return g.cash < cost ? 'Not enough cash' : null;
+  return canAfford(g, cost) ? null : 'Not enough cash';
 }
 
 /** The offer: the shop is at three stars, below level 3, and the player can pay. */
