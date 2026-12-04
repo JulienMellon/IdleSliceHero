@@ -7,6 +7,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type Tex
 import { C, F } from '../theme';
 import type { CoachTargetRef } from './coach/targets';
 import { BUTTON_H } from './layers/menu/layer-model';
+import { SHEET_MAX_W } from './tap-targets';
 
 export interface SheetShellProps {
   testID: string;
@@ -78,7 +79,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 16,
   },
-  card: { backgroundColor: C.bg, borderRadius: 20, borderWidth: 4, borderColor: C.ink, padding: 14, width: '100%', maxWidth: 360, maxHeight: '88%', gap: 8 },
+  card: {
+    backgroundColor: C.bg,
+    borderRadius: 20,
+    borderWidth: 4,
+    borderColor: C.ink,
+    padding: 14,
+    width: '100%',
+    maxWidth: SHEET_MAX_W,
+    maxHeight: '88%',
+    gap: 8,
+  },
   title: { fontFamily: F.bold, fontSize: 22, color: C.ink, textAlign: 'center' },
   scroll: { flexGrow: 0 },
   body: { gap: 8 },
