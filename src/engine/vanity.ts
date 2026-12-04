@@ -4,7 +4,8 @@
 import { lookOf, setLooks, showsIn, SOLD_LOOKS, type LookDef, type SetId } from '../content/catalog';
 import { partOf, SOLD_SKIN_BASE, VANITY_IDS, VANITY_PRICE } from '../content/endgame';
 import { gameNow } from './clock';
-import { payDiamonds, type BuyResult, type GameState } from './game';
+import { payDiamonds, type BuyResult } from './purchases';
+import { type GameState } from './state';
 import { dayKey, grantCosmetic } from './rewards';
 
 export { SOLD_SKIN_BASE, VANITY_IDS, VANITY_PRICE };

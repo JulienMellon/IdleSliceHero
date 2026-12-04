@@ -12,7 +12,9 @@
 import { seededUnit } from '../../hash';
 import { CRITIC, LAYER_KEYS, STARS } from '../../../content/layers';
 import { DECOR_KINDS } from '../../../content/tuning';
-import { pay, shopRevenue, type BuyResult, type GameState, type Shop } from '../../game';
+import { pay, type BuyResult } from '../../purchases';
+import { shopRevenue } from '../../economy';
+import { type GameState, type Shop } from '../../state';
 import { minutesToCash } from '../../rewards';
 import { renoDecorCount } from '../renovation';
 import type { Feature } from '../types';

@@ -5,7 +5,8 @@
 // summary, and play after that shows each card as it drops (`fresh`, drained by `ackRecipes`).
 import { RECIPE, recipeId } from '../../content/endgame';
 import type { NeighborhoodId } from '../../content/types';
-import { finaleId, type GameState, type Shop } from '../game';
+import { finaleId } from '../economy';
+import { type GameState, type Shop } from '../state';
 import { rec } from '../coerce';
 import { defendedHoods } from './counterattack';
 import { savedHoods, type Feature } from './types';

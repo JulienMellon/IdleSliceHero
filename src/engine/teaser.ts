@@ -5,7 +5,10 @@ import { RING_STEP } from '../content/hooks';
 import { CITIES, cityOf, HOME_ID } from '../content/cities';
 import type { CharacterId, Scene } from '../content/types';
 import { count } from './format';
-import { buildLock, def, bidAvailable, bidPrice, sceneTriggered, type GameState } from './game';
+import { buildLock, bidAvailable, bidPrice } from './purchases';
+import { def } from './economy';
+import { sceneTriggered } from './story';
+import { type GameState } from './state';
 
 /** The name the story line uses for a character (the character only, no scene content): the city's own names, then the home cast's (the returning characters). */
 const whoName = (s: GameState, id: CharacterId): string => cityOf(s).names?.[id] ?? CITIES[HOME_ID].names?.[id] ?? id;

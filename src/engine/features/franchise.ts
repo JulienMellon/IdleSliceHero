@@ -7,7 +7,7 @@
 import { CITIES } from '../../content/cities';
 import { CITY_ORDER, FRANCHISE, cityIndex, starDivisor } from '../../content/franchise';
 import { ORDER } from '../../content/hooks';
-import { newGame, newOrders, SAVE_VERSION, type GameState } from '../game';
+import { newGame, newOrders, SAVE_VERSION, type GameState } from '../state';
 import { finaleSeen } from './counterattack';
 import { masteryTotal } from './mastery';
 import { FEATURES } from './registry';

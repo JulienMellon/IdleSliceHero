@@ -3,7 +3,7 @@
 import { cityOf, layerHood } from '../../content/cities';
 import type { LayerKind } from '../../content/cities/types';
 import type { NeighborhoodId } from '../../content/types';
-import type { GameState, Shop } from '../game';
+import type { GameState, Shop } from '../state';
 
 export interface Slot<S> {
   /** The saved state, or `fresh(g)` when the game has none yet (a save from before the feature, or a registry that was not loaded). */

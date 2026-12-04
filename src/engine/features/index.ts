@@ -1,5 +1,5 @@
 // The feature registry. A new gameplay feature is a new file in this folder plus one line in FEATURES.
-import type { GameState } from '../game';
+import type { GameState } from '../state';
 import { counterattack } from './counterattack';
 import { events } from './events';
 import { franchiseFeature } from './franchise';

@@ -58,3 +58,5 @@
 - R2 step 5 (M62/U12): already in code (SETTLED WeakMaps in mastery/recipes, COUNTS in ownedIn); nothing changed.
 - Date.now() left as animation/timing/ids: scene/clock.ts, coach/overlay.tsx, cutscene-player.tsx, game-ui.tsx, moment-ui.tsx, boats/harbour-scene.tsx, rival/rival-scene.tsx, rival/rival-glow.ts, stars/critic-scene.tsx, app/index.tsx:363, title-card.tsx:44.
 - For R2b: chapters.ts, rewards.ts, features/service.ts moved off the barrel in wave 6 (to clear 3 no-cycle warnings).
+- R2 also moved every src/engine and src/content file off the `engine/game` barrel (bonus, offers, cutscene-input, paid-boost, teaser, night-oven, orders, vanity, buy-many, tutorial — `TUTORIAL_DONE` via alias — features/*, features/layers/*). For R2b: only components, app, store, dev, audio, services and tests still import `engine/game`.
+- Lint: use `npx expo lint --no-cache` from now on (the cache keeps stale import/no-cycle results). After wave 6: 0 errors, 115 warnings uncached; 13 no-cycle lines remain (intrinsic purchases → chapters → rival/service/rewards → purchases). Tests: 220 suites, 4352. Pacing-sim = baseline.

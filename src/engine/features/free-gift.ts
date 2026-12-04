@@ -4,7 +4,7 @@
 // `free_gift_claimed { cash, diamonds }` event for the scene, the sheet and the sounds. The save is the slice `x.freeGift` (a franchise keeps it:
 // it is the player's clock, not the city's). Numbers: content/free-gift.ts.
 import { FREE_GIFT } from '../../content/free-gift';
-import type { GameState } from '../game';
+import type { GameState } from '../state';
 import { nat, rec } from '../coerce';
 import { clockBehind, minutesToCash } from '../rewards';
 import type { Feature } from './types';

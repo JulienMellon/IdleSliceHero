@@ -6,7 +6,7 @@
 // boost the pipeline applies on top makes b + e - 1 in all.
 import { EVENT_FRESH_MS, EVENT_HEADS_UP_SECONDS, EVENT_STAMP_MS, EVENTS, type EventDef, type EventId } from '../../content/endgame';
 import type { NeighborhoodId } from '../../content/types';
-import { boostMult, type GameState } from '../game';
+import { boostMult, type GameState } from '../state';
 import type { Feature } from './types';
 import { slot } from './slot';
 

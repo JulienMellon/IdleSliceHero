@@ -6,7 +6,10 @@ import { MAX_BOOSTERS, MAX_CONCURRENT_BOOSTS, STREAK_SAVE_DIAMONDS } from '../co
 import { DECOR_KINDS } from '../content/tuning';
 import { cityOf, hoodIds } from '../content/cities';
 import type { Grant } from '../services/grants';
-import { nextHire, offlineBoostOf, type Boost, type BuyResult, type GameState, type Task } from './game';
+import { nextHire } from './economy';
+import { offlineBoostOf } from './offline';
+import { type Boost, type GameState, type Task } from './state';
+import { type BuyResult } from './purchases';
 import { fnv1a } from './hash';
 import * as R from './rewards';
 

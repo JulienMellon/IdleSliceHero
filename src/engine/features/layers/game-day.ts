@@ -11,7 +11,8 @@
 import { EVENT_FRESH_MS, EVENT_STAMP_MS } from '../../../content/endgame';
 import { GAME_DAY, LAYER_KEYS } from '../../../content/layers';
 import { seedOf, seededUnit } from '../../hash';
-import { deliveryRate, patioTables, tablesShown, walkInRate, type GameState, type Shop } from '../../game';
+import { deliveryRate, patioTables, tablesShown, walkInRate } from '../../economy';
+import { type GameState, type Shop } from '../../state';
 import type { Feature } from '../types';
 import { cityOf, type CityFit } from '../../../content/cities';
 import { numAtLeast, rec } from '../../coerce';

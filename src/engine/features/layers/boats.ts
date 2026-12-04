@@ -10,23 +10,9 @@
 // v5.25 (card E9, D493): the boats, the rack and the harbour readout wait for Downtown at two stars as well as the built Waterfront shop
 // (`boatsOpen`, gates.ts); the first boat comes one gap after both are true. The auction below is the Pier 9 bid's and runs from the build.
 import { BOATS, LAYER_KEYS, auctionMult } from '../../../content/layers';
-import {
-  boostMult,
-  counterRate,
-  demandRate,
-  featureMults,
-  ovenRate,
-  pay,
-  bidAvailable,
-  prepRate,
-  runsItself,
-  shopRate,
-  shopRevenue,
-  valuePerPizza,
-  type BuyResult,
-  type GameState,
-  type Shop,
-} from '../../game';
+import { boostMult, type GameState, type Shop } from '../../state';
+import { counterRate, demandRate, featureMults, ovenRate, prepRate, runsItself, shopRate, shopRevenue, valuePerPizza } from '../../economy';
+import { pay, bidAvailable, type BuyResult } from '../../purchases';
 import type { Feature } from '../types';
 import { cityOf } from '../../../content/cities';
 import type { NeighborhoodId } from '../../../content/types';

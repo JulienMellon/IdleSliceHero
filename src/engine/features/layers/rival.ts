@@ -6,7 +6,10 @@
 import { LAYER_KEYS, RIVAL } from '../../../content/layers';
 import type { NeighborhoodId } from '../../../content/types';
 import { cityOf } from '../../../content/cities';
-import { challengeOffered, featureMults, finaleId, sceneId, shopRate, type BuyResult, type GameState } from '../../game';
+import { featureMults, finaleId, sceneId, shopRate } from '../../economy';
+import type { BuyResult } from '../../purchases';
+import { challengeOffered } from '../../story';
+import type { GameState } from '../../state';
 import { savedHoods, type Feature } from '../types';
 import { rivalGateMet } from './gates';
 import { nat, rec } from '../../coerce';

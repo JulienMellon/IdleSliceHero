@@ -14,7 +14,9 @@
 // station's own rate, A32). A faster oven (Garlic Knots) is left out on purpose: lifting it changes pacing, so the menu view shows it and
 // the shop's rate does not until the owner decides.
 import { LAYER_KEYS, MENU, RECIPES, ZONES, type Recipe } from '../../../content/layers';
-import { deliveryRate, featureMults, shopRevenue, tripSeconds, walkInRate, type BuyResult, type GameState, type Shop } from '../../game';
+import { deliveryRate, featureMults, shopRevenue, tripSeconds, walkInRate } from '../../economy';
+import { type BuyResult } from '../../purchases';
+import { type GameState, type Shop } from '../../state';
 import type { Feature } from '../types';
 import { cityOf, type CityFit } from '../../../content/cities';
 import { pct, rec } from '../../coerce';

@@ -13,7 +13,8 @@
 // a jam never happens while the app is closed.
 import { EVENT_FRESH_MS, EVENT_STAMP_MS } from '../../../content/endgame';
 import { JAMS, LAYER_KEYS, SHIFTS } from '../../../content/layers';
-import { type BuyResult, type GameState, type Shop } from '../../game';
+import { type BuyResult } from '../../purchases';
+import { type GameState, type Shop } from '../../state';
 import type { Feature } from '../types';
 import { cityOf, type CityDef } from '../../../content/cities';
 import { freshTimed, gapOf, type TimedSpec } from './game-day';

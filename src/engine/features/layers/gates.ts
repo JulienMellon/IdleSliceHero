@@ -5,7 +5,7 @@ import { HOME_ID, cityOf, findHood, hoodIds, layerHood } from '../../../content/
 import { LAYER_GATES } from '../../../content/layers';
 import { CAMEO_GATE } from '../../../content/rewards';
 import type { NeighborhoodId } from '../../../content/types';
-import type { GameState } from '../../game';
+import type { GameState } from '../../state';
 import { shopStars } from '../mastery';
 
 export interface Gate {

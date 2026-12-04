@@ -4,7 +4,8 @@
 // it still covers, then base. The 2× offline ad replaces a boost already in the total, it never stacks with it (offers.ts `offlineFactor`).
 
 import { PAID_BOOSTERS, PAID_SLOT_CAP, type PaidBooster } from '../content/rewards';
-import { payDiamonds, type BuyResult, type GameState } from './game';
+import { payDiamonds, type BuyResult } from './purchases';
+import { type GameState } from './state';
 import { CLOCK_REASON, clockBehind, rewardIncome, rewardsUnlocked } from './rewards';
 
 export const paidBooster = (id: string): PaidBooster | undefined => PAID_BOOSTERS.find((b) => b.id === id);

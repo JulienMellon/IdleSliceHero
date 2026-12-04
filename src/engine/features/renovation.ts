@@ -8,7 +8,9 @@ import { cityOf } from '../../content/cities';
 import { RENO_MAX, RENO_MULT, noRenovation, renoCost, renoDecorCost, renoItems, type RenoLevel, type Renovated } from '../../content/renovation';
 import { DECOR_BOOST } from '../../content/tuning';
 import type { NeighborhoodId } from '../../content/types';
-import { canAfford, pay, perkOf, type BuyResult, type GameState } from '../game';
+import { canAfford, pay, type BuyResult } from '../purchases';
+import { perkOf } from '../economy';
+import { type GameState } from '../state';
 import { shopStars } from './mastery';
 import type { Feature } from './types';
 

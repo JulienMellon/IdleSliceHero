@@ -10,7 +10,7 @@ import { HEAD_BARKS, STATION_TASKS, SYMPTOM_TRIGGERS, type BarkStation, type Bar
 import type { NeighborhoodId } from '../../content/types';
 import { nat, rec } from '../coerce';
 import { seededPick } from '../hash';
-import { type GameState, type Shop } from '../game';
+import { type GameState, type Shop } from '../state';
 import { weekNumber } from './counterattack';
 import { savedHoods, type Feature } from './types';
 import { slot } from './slot';

@@ -6,7 +6,8 @@ import { MASTERY, MASTERY_STARS, type MasteryStar } from '../../content/endgame'
 import { WEEKLY_COSMETICS } from '../../content/rewards';
 import { HEAD_KINDS } from '../../content/tuning';
 import type { NeighborhoodId } from '../../content/types';
-import { allHeadsHired, type GameState, type Shop } from '../game';
+import { allHeadsHired } from '../economy';
+import type { GameState, Shop } from '../state';
 import { grantCosmetic } from '../rewards';
 import { rec } from '../coerce';
 import type { Feature } from './types';

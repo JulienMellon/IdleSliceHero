@@ -2,7 +2,7 @@
 // one appears, how it flies, whether it is the lucky slice and what a tap pays. The drawing is components/floating-bonus.tsx.
 // All times are play seconds (`GameState.playSeconds`); the schedule is a hash of the saved seed, so it replays the same.
 import { BONUS, BONUS_VIEW } from '../content/hooks';
-import type { GameState } from './game';
+import type { GameState } from './state';
 import { seededUnit } from './hash';
 import { minutesToCash, rewardsUnlocked } from './rewards';
 
