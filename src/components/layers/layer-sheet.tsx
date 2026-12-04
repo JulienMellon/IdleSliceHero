@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useGame } from '../../store/game-store';
 import { C, F } from '../../theme';
+import { TAP } from '../tap-targets';
 import { SheetShell } from '../sheet-shell';
 import { LABELS } from './layer-text';
 import { sheetModel } from './sheet-model';
@@ -82,7 +83,15 @@ const styles = StyleSheet.create({
   buy: { backgroundColor: '#fff', borderRadius: 12, borderWidth: 1.5, borderColor: C.lockedDark, padding: 8, gap: 1 },
   buyTitle: { fontFamily: F.bold, fontSize: 14, color: C.ink },
   small: { fontFamily: F.regular, fontSize: 12, lineHeight: 15, color: C.inkSoft },
-  start: { height: 44, borderRadius: 12, backgroundColor: C.tomato, borderWidth: 2, borderColor: C.tomatoDark, alignItems: 'center', justifyContent: 'center' },
+  start: {
+    height: TAP.min,
+    borderRadius: 12,
+    backgroundColor: C.tomato,
+    borderWidth: 2,
+    borderColor: C.tomatoDark,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   startWait: { backgroundColor: C.locked, borderColor: C.lockedDark },
   startText: { fontFamily: F.bold, fontSize: 15, color: '#fff' },
 });

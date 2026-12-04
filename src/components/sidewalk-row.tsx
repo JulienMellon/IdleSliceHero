@@ -30,7 +30,7 @@ import {
   type StationKey,
   type StationView,
 } from './sidewalk-model';
-import { COMPACT_FONT_MAX_SCALE, IDLE_STACK_GAP, SIDEWALK_ROW, SIDEWALK_SLOP, STATION_CARD } from './tap-targets';
+import { BUTTON_H, BUY_CHROME, COMPACT_FONT_MAX_SCALE, IDLE_STACK_GAP, SIDEWALK_ROW, SIDEWALK_SLOP, STATION_CARD } from './tap-targets';
 
 // static icon elements: built once, not per render (M24)
 const ICON: Record<StationKey, React.ReactNode> = {
@@ -198,7 +198,7 @@ export function SidewalkRow({
                   SIDEWALK_ROW.allWidth -
                   (toggleOn ? SIDEWALK_ROW.amountWidth : 0) -
                   SIDEWALK_ROW.gap * (toggleOn ? 2 : 1) -
-                  24,
+                  BUY_CHROME,
                 10,
                 MIN_FONT,
               )}
@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
     ...shadow,
   },
   // on an unmanaged shop "All" sits beside the manager button only, not stretched over both rows
-  allIdle: { height: 44 },
+  allIdle: { height: BUTTON_H },
   allIcon: { color: '#fff', fontSize: 16, lineHeight: 18 },
   allText: { color: '#fff', fontFamily: F.bold, fontSize: 12 },
   // G102: 40 pt wide (the cards need the room; 4 pt more reach into the gap on its right, SIDEWALK_SLOP) and the row's full 55 pt tall

@@ -10,6 +10,7 @@ import { money } from '../engine/format';
 import { useGame } from '../store/game-store';
 import { C, F } from '../theme';
 import { BuyButton, haptic } from './game-ui';
+import { SHEET_MAX_W } from './tap-targets';
 import {
   buttonAt,
   coinAt,
@@ -262,7 +263,7 @@ const styles = StyleSheet.create({
   },
   card: {
     width: '100%',
-    maxWidth: 360,
+    maxWidth: SHEET_MAX_W,
     backgroundColor: C.bg,
     borderRadius: 24,
     borderWidth: 4,

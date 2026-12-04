@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { money } from '../../engine/format';
 import { useGame } from '../../store/game-store';
 import { C, F } from '../../theme';
+import { CLAIM_SHEET_MAX_W } from '../tap-targets';
 import { AdButton } from './ad-button';
 import { deltaText, doubleLabel, type ClaimKind } from './ad-model';
 
@@ -68,7 +69,7 @@ const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', paddingHorizontal: 12 },
   card: {
     alignSelf: 'stretch',
-    maxWidth: 420,
+    maxWidth: CLAIM_SHEET_MAX_W,
     backgroundColor: C.bg,
     borderRadius: 20,
     borderWidth: 3,

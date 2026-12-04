@@ -47,3 +47,7 @@
 - Carried test lint (not routed further): import/no-duplicates in city-r2, test-city-smoke, golden-helpers, stack-model tests; require() warnings in stack-model.test and audio/logic.test.
 - Lint after wave 4: 0 errors, 117 warnings. Tests: 219 suites, 4332. Pacing-sim identical to baseline.
 - Shot check v5.27-w4b: 0 changed vs v5.27-base (seam noise 24, 104, 105). v5.27-w4 had failed on 84b (SheetShell title cap default, fixed by R9d) and 04 (timing flake, gone on rerun).
+
+## Wave 5
+- R10 new: tap-targets.ts BUY_FACE, BUY_CHROME, CHIP_FACE, CHIP_COIN_X, SHEET_MAX_W, RENO_SHEET_MAX_W, CLAIM_SHEET_MAX_W, SCREEN_HEAD_PAD; src/components/screen-header.tsx `ScreenHeader` (city, scrapbook, settings, shop, franchise/past-scrapbook). Shop Back: `minWidth: 70` → `width: 70`. sheet-shell.tsx maxWidth 360 → SHEET_MAX_W routed to R9d.
+- R10 found wrong-today literals, left as is (fixing moves pixels; not in R12's card, so for Julien): layer-stack coin point 30 (derives to 27, portrait 34); news-toast coin point 28 (derives to 25); sidewalk-row:201 subtracts 24 (full BuyButton face) for the compact manager button (real chrome SIDEWALK_ROW.buttonChrome = 6).

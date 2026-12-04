@@ -19,7 +19,7 @@ import { rateKey, renoConfirm, renoDecorCards, renoOffer, stationLevels, type Co
 import { DEFS, plaqueFrame } from './scene/renovation-art';
 import { RenoDecor, RenoPlaque } from './scene/renovation-props';
 import { StationCard } from './shop-ui';
-import { TAP } from './tap-targets';
+import { RENO_SHEET_MAX_W, TAP } from './tap-targets';
 
 // ---------- the offer and the new decor, in the upgrade list ----------
 
@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
   maxedLabel: { fontFamily: F.bold, fontSize: 12, color: C.basilDark },
   sheet: {
     width: '100%',
-    maxWidth: 380,
+    maxWidth: RENO_SHEET_MAX_W,
     maxHeight: '92%',
     backgroundColor: C.bg,
     borderRadius: 22,

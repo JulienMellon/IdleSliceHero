@@ -22,7 +22,7 @@
   - `src/store/**`
 
 ## Steps
-- [ ] **1. Constants that already exist:**
+- [x] **1. Constants that already exist:**
   - `game-ui.tsx` (about :1099) `hud.paddingHorizontal: 12` → `HUD_PAD` from `tap-targets.ts`. `hudRow()` and `cashWidth()` prove the tap rule assuming the two are equal.
   - `report-model.ts` (about :145, :149) `+ 6` → `STACK.gap` from `endgame/stack-model.ts`.
   - `sidewalk-row.tsx` (about :290) `allIdle` height 44 → `BUTTON_H`.
@@ -36,16 +36,16 @@
     - `app/scrapbook.tsx` (:137)
 
   Re-check each line number; R9d may have moved the sheet styles into `SheetShell`, so follow them there.
-- [ ] **2. Numbers that copy another element's size:**
+- [x] **2. Numbers that copy another element's size:**
   - `rewards-ui.tsx` (about :329, :1076–1083): `−22`, `52`, `4` and `44` are the chest's half-width, the track height, `(52 − 44) / 2` and `TAP.min`. Make one `CHEST` constant they derive from.
   - `sidewalk-row.tsx` (about :201) `− 24` is `BuyButton`'s padding and border on both sides. Make it a `BUY_CHROME` constant next to `SIDEWALK_ROW.buttonChrome` in `tap-targets.ts`, and use it where `BuyButton`'s styles set them.
   - The coin start points `x + 30` (`order-chip.tsx:49`, `endgame/challenge-chip.tsx:62`, `layers/layer-stack.tsx:166`) and `x + 28` (`endgame/news-toast.tsx:61`) are each "half the portrait". Derive them from the portrait size each chip draws. If 28 and 30 come from two different portrait sizes, keep both, derived.
-- [ ] **3. One screen header.**
+- [x] **3. One screen header.**
   - `ScreenHeader` (padding 14, a 70 pt Back button = `SCRAPBOOK_HEAD.back`, a title, an optional right slot, or the 70 pt spacer `settings.tsx` uses) replaces the copied header blocks in `app/city.tsx`, `app/scrapbook.tsx`, `app/settings.tsx`, `app/shop.tsx` and `franchise/past-scrapbook.tsx`.
   - `scrapbook.tsx`'s `width − 28` uses the header's padding constant.
   - Keep each screen's `testID`s and accessibility labels exactly.
-- [ ] **4. Sheet widths.** `SHEET_MAX_W = 360` for the sheets that use 360 (`game-ui`, `rewards-ui`, `moment-ui`, `report-sheet`, `layer-sheet`, `layer-ui`, or `SheetShell` after R9d). The reno sheet (380) and the claim sheet (420) get named constants with their own values.
-- [ ] **5. Leave for R12, and don't change:**
+- [x] **4. Sheet widths.** `SHEET_MAX_W = 360` for the sheets that use 360 (`game-ui`, `rewards-ui`, `moment-ui`, `report-sheet`, `layer-sheet`, `layer-ui`, or `SheetShell` after R9d). The reno sheet (380) and the claim sheet (420) get named constants with their own values.
+- [x] **5. Leave for R12, and don't change:**
   - `title-card.tsx`
   - the offline popup's `paddingTop: 64`
   - the sheets' `maxHeight` percentages
@@ -54,7 +54,7 @@
   - `city.tsx`'s `width * 0.84`
   - `order-chip.tsx`'s `minHeight`
   - `franchise/flow.tsx`'s `maxHeight: 360`
-- [ ] **6. Checks.**
+- [x] **6. Checks.**
   - `npx tsc --noEmit 2>&1 | tail -3`
   - `npx expo lint 2>&1 | tail -2`
   - `npm test 2>&1 | tail -6`

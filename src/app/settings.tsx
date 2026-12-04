@@ -7,7 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { musicSuppressed, onMusicSuppressed } from '@/audio/director';
 import { useAudioPrefs } from '@/audio/prefs';
 import { BuyButton } from '@/components/game-ui';
-import { BUTTON_H, TAP } from '@/components/tap-targets';
+import { ScreenHeader } from '@/components/screen-header';
+import { BUTTON_H } from '@/components/tap-targets';
 import { APP_VERSION } from '@/content/version';
 import { copyText } from '@/components/store/copy-text';
 import { PRIVACY_URL, SUPPORT_URL } from '@/components/store/links';
@@ -68,13 +69,7 @@ export default function Settings() {
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} style={styles.back} testID="back" accessibilityRole="button" accessibilityLabel="Back">
-          <Text style={styles.backText}>‹ Back</Text>
-        </Pressable>
-        <Text style={styles.title}>Settings</Text>
-        <View style={{ width: 70 }} />
-      </View>
+      <ScreenHeader onBack={() => router.back()} backLabel="Back" backTestID="back" title="Settings" titleSize={24} spacer />
       <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: insets.bottom + 24 }}>
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Stats</Text>
@@ -234,19 +229,6 @@ const styles = StyleSheet.create({
   toggleOff: { backgroundColor: '#E2D9CE', borderColor: '#C9BCAD' },
   toggleText: { fontFamily: F.bold, fontSize: 17 },
   root: { flex: 1, backgroundColor: C.bg },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingVertical: 4,
-    backgroundColor: C.tomato,
-    borderBottomWidth: 4,
-    borderColor: C.tomatoDark,
-  },
-  back: { width: 70, minHeight: TAP.min, justifyContent: 'center' },
-  backText: { fontFamily: F.bold, color: '#fff', fontSize: 18 },
-  title: { fontFamily: F.bold, color: '#fff', fontSize: 24 },
   card: { backgroundColor: '#fff', borderRadius: 18, borderWidth: 3, borderColor: C.ink, padding: 14 },
   cardTitle: { fontFamily: F.bold, fontSize: 19, color: C.ink, marginBottom: 4 },
   stat: { fontFamily: F.regular, fontSize: 15, color: C.inkSoft },

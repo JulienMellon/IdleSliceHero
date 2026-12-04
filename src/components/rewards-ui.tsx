@@ -60,9 +60,12 @@ import {
   type TaskState,
   type TasksTab,
 } from './rewards-model';
-import { CLOSE_SLOP, DRAWER_HEAD, TAP } from './tap-targets';
+import { CLOSE_SLOP, DRAWER_HEAD, SHEET_MAX_W, TAP } from './tap-targets';
 
 const native = Platform.OS !== 'web';
+
+/** The points track's chests: each is a TAP.min square centred on its percentage, in a track row 52 pt tall (so `top` centres it); the track is inset by half a chest so the 0 and 100 chests stay inside the card. */
+const CHEST = { size: TAP.min, half: TAP.min / 2, track: 52, top: (52 - TAP.min) / 2 } as const;
 
 /**
  * The game snapshot the tasks drawer and the calendar draw from (U1): taken while `open`, and then only when the second
@@ -325,7 +328,7 @@ const ChestButton = memo(function ChestButton({
       onPress={press}
       disabled={state === 'opened'}
       accessibilityLabel={`${points} point chest, ${state}`}
-      style={[styles.chest, state === 'ready' && styles.chestReady, state === 'opened' && styles.chestOpened, { left: `${points}%`, marginLeft: -22 }]}
+      style={[styles.chest, state === 'ready' && styles.chestReady, state === 'opened' && styles.chestOpened, { left: `${points}%`, marginLeft: -CHEST.half }]}
     >
       <View style={state === 'locked' ? { opacity: 0.45 } : null}>
         <GiftIcon size={28} />
@@ -914,7 +917,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: C.ink,
     borderRadius: 14,
-    height: 44,
+    height: TAP.min,
     justifyContent: 'center',
     alignItems: 'center',
     alignSelf: 'stretch',
@@ -928,7 +931,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    height: 44,
+    height: TAP.min,
     paddingHorizontal: 12,
     borderRadius: 14,
     backgroundColor: '#FFE7C2',
@@ -952,7 +955,7 @@ const styles = StyleSheet.create({
   bannerText: { fontFamily: F.semi, fontSize: 12.5, color: C.ink, textAlign: 'center' },
   tabs: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingBottom: 8 },
   tab: {
-    height: 44,
+    height: TAP.min,
     minWidth: 72,
     paddingHorizontal: 10,
     flexDirection: 'row',
@@ -1006,7 +1009,7 @@ const styles = StyleSheet.create({
   tickBoxOn: { borderColor: C.basilDark, backgroundColor: '#F1FFF0' },
   tickMark: { fontFamily: F.bold, fontSize: 16, lineHeight: 20, color: C.basilDark },
   rewardRow: {
-    minHeight: 44,
+    minHeight: TAP.min,
     borderRadius: 14,
     backgroundColor: '#FFE7C2',
     borderWidth: 2,
@@ -1020,7 +1023,7 @@ const styles = StyleSheet.create({
   coming: { fontFamily: F.semi, fontSize: 12, color: C.inkSoft, textAlign: 'center', paddingVertical: 2 },
   goBtn: {
     minWidth: 52,
-    height: 44,
+    height: TAP.min,
     borderRadius: 14,
     backgroundColor: C.basil,
     borderWidth: 2,
@@ -1032,7 +1035,7 @@ const styles = StyleSheet.create({
   goText: { fontFamily: F.bold, fontSize: 15, color: '#fff' },
   rewardText: { fontFamily: F.bold, fontSize: 15, color: C.ink },
   waitRow: {
-    minHeight: 44,
+    minHeight: TAP.min,
     borderRadius: 14,
     backgroundColor: '#F1FFF0',
     borderWidth: 2,
@@ -1072,14 +1075,14 @@ const styles = StyleSheet.create({
   pointsHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   pointsTitle: { fontFamily: F.bold, fontSize: 15, color: C.ink },
   pointsCount: { fontFamily: F.semi, fontSize: 13, color: C.inkSoft },
-  trackWrap: { height: 52, marginHorizontal: 22, justifyContent: 'center' },
+  trackWrap: { height: CHEST.track, marginHorizontal: CHEST.half, justifyContent: 'center' },
   track: { height: 14, borderRadius: 7, backgroundColor: '#F1E4D3', overflow: 'hidden' },
   trackFill: { height: 14, backgroundColor: C.cheese },
   chest: {
     position: 'absolute',
-    top: 4,
-    width: 44,
-    height: 44,
+    top: CHEST.top,
+    width: CHEST.size,
+    height: CHEST.size,
     borderRadius: 14,
     backgroundColor: '#fff',
     borderWidth: 2.5,
@@ -1127,7 +1130,7 @@ const styles = StyleSheet.create({
     padding: 18,
     alignItems: 'center',
     width: '100%',
-    maxWidth: 360,
+    maxWidth: SHEET_MAX_W,
     gap: 8,
   },
   giftHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -1169,7 +1172,7 @@ const styles = StyleSheet.create({
   },
   prizeLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   prizeText: { fontFamily: F.bold, fontSize: 16, color: C.ink, flexShrink: 1, textAlign: 'center' },
-  startOver: { height: 44, alignItems: 'center', justifyContent: 'center' },
+  startOver: { height: TAP.min, alignItems: 'center', justifyContent: 'center' },
   startOverText: { fontFamily: F.semi, fontSize: 13.5, color: '#8A7B6C' },
   actions: { alignSelf: 'stretch', gap: 8, alignItems: 'stretch' },
 });

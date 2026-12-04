@@ -19,6 +19,7 @@ import { hoursText } from '../engine/night-oven';
 import { rewardsUnlocked } from '../engine/rewards';
 import { useGame } from '../store/game-store';
 import { F } from '../theme';
+import { TAP } from './tap-targets';
 import { BannerStack } from './endgame/banner-stack';
 import { DiamondChip } from './endgame/diamond-chip';
 import { EventChip } from './endgame/event-chip';
@@ -210,6 +211,13 @@ export const SCENE_OVERLAYS: SlotEntry<SceneSlotProps>[] = [
 ];
 
 const styles = StyleSheet.create({
-  ovenChip: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' },
+  ovenChip: {
+    width: TAP.min,
+    height: TAP.min,
+    borderRadius: TAP.min / 2,
+    backgroundColor: 'rgba(255,255,255,0.22)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   ovenPillText: { fontFamily: F.bold, fontSize: 10, lineHeight: 12, color: '#fff' },
 });

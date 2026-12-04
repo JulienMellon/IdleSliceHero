@@ -37,7 +37,20 @@ import { offlineOffer } from './store/ad-model';
 import { useGame } from '../store/game-store';
 import { useMotion } from './scene/clock';
 import { buttonOutline, type ButtonTone } from './sidewalk-model';
-import { BUTTON_H, COMPACT_FONT_MAX_SCALE, GOAL_BAR_H, GOAL_TAP_H, GOAL_TAP_ROOM, HUD_BUTTON_SLOP, HUD_ROW_H, HUD_STACK } from './tap-targets';
+import {
+  BUTTON_H,
+  BUY_FACE,
+  COMPACT_FONT_MAX_SCALE,
+  GOAL_BAR_H,
+  GOAL_TAP_H,
+  GOAL_TAP_ROOM,
+  HUD_BUTTON_SLOP,
+  HUD_PAD,
+  HUD_ROW_H,
+  HUD_STACK,
+  SHEET_MAX_W,
+  TAP,
+} from './tap-targets';
 import { Z } from './z-order';
 
 // X1 (v5.19-test): the red TEST pill and its panel. The require sits inside the literal env check, so the normal export folds it away and
@@ -1027,9 +1040,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 14,
     paddingVertical: 5,
-    paddingHorizontal: 10,
+    paddingHorizontal: BUY_FACE.padX,
     alignItems: 'center',
-    borderWidth: 2,
+    borderWidth: BUY_FACE.border,
     borderColor: 'rgba(0,0,0,0.12)',
   },
   buyLabel: { fontFamily: F.bold, color: '#fff', fontSize: 17 },
@@ -1053,7 +1066,7 @@ const styles = StyleSheet.create({
     position: 'relative',
     zIndex: Z.hud,
     backgroundColor: C.tomato,
-    paddingHorizontal: 12,
+    paddingHorizontal: HUD_PAD,
     paddingBottom: HUD_STACK.padBottom,
     paddingTop: 6,
     gap: HUD_STACK.gap,
@@ -1215,7 +1228,7 @@ const styles = StyleSheet.create({
     padding: 22,
     alignItems: 'center',
     width: '100%',
-    maxWidth: 360,
+    maxWidth: SHEET_MAX_W,
     gap: 8,
   },
   modalHead: { fontFamily: F.bold, fontSize: 24, color: C.ink },
@@ -1244,7 +1257,7 @@ const styles = StyleSheet.create({
   giftOverlay: { justifyContent: 'flex-start', paddingTop: 64 },
   upgradeBtn: {
     alignSelf: 'stretch',
-    minHeight: 44,
+    minHeight: TAP.min,
     borderRadius: 14,
     borderWidth: 2,
     borderColor: C.ink,
@@ -1261,7 +1274,7 @@ const styles = StyleSheet.create({
   sheetSub: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   sheetClose: {
     alignSelf: 'stretch',
-    height: 44,
+    height: TAP.min,
     borderRadius: 12,
     borderWidth: 2,
     borderColor: C.ink,

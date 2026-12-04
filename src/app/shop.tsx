@@ -22,6 +22,7 @@ import { AdButton } from '@/components/store/ad-button';
 import { boosterAdOffer } from '@/components/store/ad-model';
 import { resetPacksSeen, StoreTab } from '@/components/store/store-tab';
 import { BoostIcon, DiamondIcon } from '@/components/icons';
+import { ScreenHeader } from '@/components/screen-header';
 import { TAP } from '@/components/tap-targets';
 import { Z } from '@/components/z-order';
 import { analytics } from '@/services';
@@ -117,15 +118,18 @@ export default function Shop() {
   );
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} style={styles.back} testID="back" accessibilityRole="button" accessibilityLabel="Back">
-          <Text style={styles.backText}>{'‹ Back'}</Text>
-        </Pressable>
-        <View style={styles.gems} testID="shop-diamonds">
-          <DiamondIcon size={22} />
-          <Text style={styles.gemsText}>{diamonds}</Text>
-        </View>
-      </View>
+      <ScreenHeader
+        onBack={() => router.back()}
+        backLabel="Back"
+        backTestID="back"
+        paddingVertical={8}
+        right={
+          <View style={styles.gems} testID="shop-diamonds">
+            <DiamondIcon size={22} />
+            <Text style={styles.gemsText}>{diamonds}</Text>
+          </View>
+        }
+      />
       <View style={styles.tabs} accessibilityRole="tablist">
         {tabs.map((label, i) => (
           <Pressable
@@ -203,18 +207,6 @@ export default function Shop() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
   coachLayer: { ...StyleSheet.absoluteFill, zIndex: Z.coach },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    backgroundColor: C.tomato,
-    borderBottomWidth: 4,
-    borderColor: C.tomatoDark,
-  },
-  back: { minWidth: 70, minHeight: TAP.min, justifyContent: 'center' },
-  backText: { fontFamily: F.bold, color: '#fff', fontSize: 18 },
   gems: {
     flexDirection: 'row',
     alignItems: 'center',

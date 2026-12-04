@@ -11,6 +11,7 @@ import { count, duration } from '../../engine/format';
 import type { GameState } from '../../engine/game';
 import { reportActive, reportView, type K3, type ReportView } from '../../engine/features/service';
 import { FIT_EM } from '../endgame/fit-model';
+import { STACK } from '../endgame/stack-model';
 import { BONUS_VIEW, ORDER_VIEW } from '../../content/hooks';
 
 /** Fill `{name}` slots of a copy line. An unknown slot stays as written (a test catches it). */
@@ -142,11 +143,11 @@ export const STRIP = {
  * Where an unmanaged shop's pill starts, pt from the scene area's top (C194): at `STRIP.top`, or, while the special-order chip is up (it stands from `ORDER_VIEW.top`, `ORDER_VIEW.height` tall, over the
  * top of the area), under it (the pill is at the top of its box, so the box starts clear of the chip). The golden pizza's lane then starts under the pill (`bonusLaneTop`).
  */
-export const idleStripTop = (chipUp: boolean): number => (chipUp ? ORDER_VIEW.top + ORDER_VIEW.height + 6 : STRIP.top);
+export const idleStripTop = (chipUp: boolean): number => (chipUp ? ORDER_VIEW.top + ORDER_VIEW.height + STACK.gap : STRIP.top);
 
 /** The golden pizza's lane top (pt from the area's top): the sky's lane, under the order chip, or under an unmanaged shop's pill (and the chip above it). */
 export const bonusLaneTop = (chipUp: boolean, idleShop: boolean): number =>
-  idleShop ? idleStripTop(chipUp) + STRIP.pill + 6 : chipUp ? ORDER_VIEW.top + ORDER_VIEW.height + 6 : BONUS_VIEW.laneTop;
+  idleShop ? idleStripTop(chipUp) + STRIP.pill + STACK.gap : chipUp ? ORDER_VIEW.top + ORDER_VIEW.height + STACK.gap : BONUS_VIEW.laneTop;
 
 /** A line of the strip's text at `size` takes this much height. */
 export const stripLineHeight = (size: number): number => size + 1;
