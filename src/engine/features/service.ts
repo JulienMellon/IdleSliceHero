@@ -13,20 +13,8 @@ import { SERVICE } from '../../content/service';
 import type { NeighborhoodId } from '../../content/types';
 import { bonusUnlocked } from '../bonus';
 import type { Seen, Feature } from './types';
-import {
-  counterRate,
-  deliveryRate,
-  demandRate,
-  levelCap,
-  ovenRate,
-  prepRate,
-  runsItself,
-  stationMults,
-  tapBatch,
-  walkInRate,
-  type GameState,
-  type Shop,
-} from '../game';
+import { counterRate, deliveryRate, demandRate, levelCap, ovenRate, prepRate, runsItself, stationMults, tapBatch, walkInRate } from '../economy';
+import type { GameState, Shop } from '../state';
 import { LINE } from '../pipeline';
 import type { BarkAsk } from './heads';
 import { FEATURES } from './registry';

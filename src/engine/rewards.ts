@@ -37,24 +37,9 @@ import { withoutEvent } from './features/events';
 import { withoutService } from './features/service';
 import { count, money } from './format';
 import { fnv1a, mix32 } from './hash';
-import {
-  boostMult,
-  buildLock,
-  earningsPerSecond,
-  nextHire,
-  nextToBuild,
-  nextVehicleLock,
-  payDiamonds,
-  runsItself,
-  upgradeCostOf,
-  shopRate,
-  walkInFraction,
-  type Boost,
-  type BuyResult,
-  type GameState,
-  type Rewards,
-  type Task,
-} from './game';
+import { boostMult, type Boost, type GameState, type Rewards, type Task } from './state';
+import { earningsPerSecond, nextHire, runsItself, shopRate, upgradeCostOf, walkInFraction } from './economy';
+import { buildLock, nextToBuild, nextVehicleLock, payDiamonds, type BuyResult } from './purchases';
 import { DECOR_KINDS } from '../content/tuning';
 import { cityOf, hoodIds } from '../content/cities';
 

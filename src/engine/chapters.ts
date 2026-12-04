@@ -14,7 +14,7 @@ import { clamp } from '../lib/math';
 import { plainRec, pos, rec } from './coerce';
 import { challengeWon } from './features/layers/rival';
 import { flowOf, missedOf } from './features/service';
-import { STORE_INTRO_START, type GameState } from './game';
+import { STORE_INTRO_START, type GameState } from './state';
 import { rewardsUnlocked } from './rewards';
 import { sceneWaitSeconds, scenesById, triggerPasses } from './story';
 
