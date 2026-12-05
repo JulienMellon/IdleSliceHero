@@ -9,6 +9,9 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { startAudio } from '@/audio/director';
 import { isForeground } from '@/components/app-state-model';
 import { CutscenePlayer } from '@/components/cutscene-player';
+// side-effect imports: they keep these modules in the common chunk, so the boot clock phase (and the screenshot fixtures) match the pre-store-split layout
+import '@/components/endgame/stack-model';
+import '@/components/endgame/banner-state';
 import { TitleCard } from '@/components/title-card';
 import { TUNING } from '@/content/tuning';
 import { shopTutorialDone } from '@/engine/tutorial';
