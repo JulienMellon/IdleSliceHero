@@ -10,14 +10,14 @@ last_shots: v5.27-w8d              # w8 gate passed: flagged fixtures rerun --on
 codecritic_range_start: ac817b5   # v5.27 start (v5.26 closed, S17)
 cards:                 # todo | running | done | partial | blocked
   R8a done  R8b done  R8c done  R9a done  R9b done  R9c done  R9d done
-  R10 done  R11 done  R2 done  R3 done  R4 done  R2b todo  R12 todo
+  R10 done  R11 done  R2 done  R3 done  R4 done  R2b running  R12 todo
 reviews:               # latest review file per critic, with verdict and counts
   critic: docs/build/v5.26/review-r2-critic.md (r2 SATISFIED; bug 0 major 0 minor 2; U2)
   code:   docs/build/v5.26/review-r2-code.md (r2 APPROVED; blocker/high 0 medium 1 low 8; E2 U4 S1 N1 A1)
   story:  docs/build/v5.26/review-r1-story.md (r1 SATISFIED advisory; bug 0 major 0 minor 3; E1 U1 T1)
   audio:  docs/build/v5.26/review-r1-audio.md (r1 SATISFIED; bug 0 major 0 minor 4; A5)
 open: Julien 2026-11-23: things may cover the WELCOME mat transiently (protected check: only static/parked elements count); scrolling wide shops are fine, no scroll cue needed. ON HOLD (Julien 2026-11-18): every city beyond Boston; cards in docs/build/v5.19/later/ (W4b W4s E4 E4f CITY A3) are not launched; R2 R2b R3 R4 R5f moved into v5.27, R6s stays deferred. Economy refit and pacing: now v5.25 (docs/build/v5.25/VERSION.md, Julien 2026-11-28; ECONOMY 4 full reset, hood ladder 20K-1.5M, shop renovation, free gifts). Carried: A2 + audio notes AU41 AU39 AU40 AU25 AU82 (music round waits on Julien's R1 listen), SliceAudioSession native module not built; Boston heads need a writer pass (5 barks per head, one per trigger; their script has 4 numbered); Boston GMs placeholder; v5.17/v5.18 critic minors D481 D505 D512 D514 (D493 D495 owned by v5.25 E8/E9). Tools: expo install is refused by the proxy (use npm install with the version from node_modules/expo/bundledNativeModules.json); loop_stats.py cannot read loop: commits; programmer --only takes the fixture name without .py; seam-noise shots 00/24/104/105 and 29-31b. App Store privacy label must say Tracking = Yes; native paths unverified until DEVICE-CHECKLIST.
-next: v5.27 w8 shots passed (fixture rerun = base); store-actions "daily swap" test failing → R3 fixing; then npm test green, commit; then wave 9 R2b alone, wave 10 R12 alone, wave 11 verify (L=v5.27, P=v5.27-base) + r1 reviews. Baseline in docs/build/v5.27/WAVE-NOTES.md (4311 tests, lint 278 warnings, pacing in pacing-base.log). Carried from v5.26: critic D505 D599 (U); code r2 rows in docs/build/v5.26/review-r2-code.md; story r1 3 minor, audio r1 4 minor; M71 U33 by design. Julien: diamonds_2600 ($19.99, consumable) in ASC + RevenueCat; paste the Starter Pack description (v5.25 WAVE-NOTES "W1 N3 App Store Connect") into ASC.
+next: v5.27 wave 9 R2b running alone (nothing else in flight); then wave 10 R12 alone, wave 11 verify (L=v5.27, P=v5.27-base) + r1 reviews. Baseline in docs/build/v5.27/WAVE-NOTES.md (4311 tests, lint 278 warnings, pacing in pacing-base.log). Carried from v5.26: critic D505 D599 (U); code r2 rows in docs/build/v5.26/review-r2-code.md; story r1 3 minor, audio r1 4 minor; M71 U33 by design. Julien: diamonds_2600 ($19.99, consumable) in ASC + RevenueCat; paste the Starter Pack description (v5.25 WAVE-NOTES "W1 N3 App Store Connect") into ASC.
 ```
 
 ## Log (one line per event, newest last; trim to the last 10)
@@ -51,3 +51,4 @@ next: v5.27 w8 shots passed (fixture rerun = base); store-actions "daily swap" t
 - 2026-12-05 S17 w8c: 184/151 clean; 46-patio-two-busy 5.1% → R4.
 - 2026-12-05 S17 w8c 46 = flake (3 runs = base); w8d 11 changed (05 series, 234) → R3 determinism study.
 - 2026-12-05 S17 w8 gate passed (fixture rerun = base). 1 test failing (store-actions daily swap) → R3.
+- 2026-12-05 S17 w8 closed (4413 tests; daily-swap test clock pinned). Wave 9 R2b launched.

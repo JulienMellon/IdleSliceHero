@@ -12,7 +12,9 @@ jest.mock('@react-native-async-storage/async-storage', () => {
 });
 
 jest.useFakeTimers();
-jest.setSystemTime(new Date(2026, 11, 5, 12));
+// The day's daily tasks are rolled from the date, and on some days (2026-12-05 is one) every other kind the swap could offer is already in the set or
+// does not fit, so the swap has nothing to put in. The swap test needs a day it has; the clock is pinned to one.
+jest.setSystemTime(new Date(2026, 10, 20, 12));
 
 import { HOME_SCENES } from '../../../content/scenes/home';
 import * as G from '../../../engine/game';
