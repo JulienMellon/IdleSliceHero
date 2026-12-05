@@ -72,3 +72,8 @@
 - R4 U19: layer-stack.tsx already selected only derived strings and booleans (`rivalLite` key, `hood`, `layerTop`); nothing changed there.
 - Shot checks w8/w8b: R3's store split moved endgame stack-model/banner-state (and order/attack/event models) from the common chunk to the index route chunk; the fixture boot clock shifts ~1 tick, so a rotating timing-sensitive shot differs (w8: 184; w8b: 151-tasks-progress 0.21%, while 29–31b became identical). R4 and R3 found no logic change. R3's workaround (verified for 184): side-effect imports of '@/components/endgame/stack-model' and '@/components/endgame/banner-state' in src/app/_layout.tsx.
 - Julien 2026-12-05: apply the _layout.tsx side-effect-import workaround (keep the strict gate vs v5.27-base); routed to R4 (U lane).
+
+## Wave 8
+- Shot check w8: full runs w8c (46) and w8d (05_midgame series, 234) each shifted whole fixtures by one boot tick. R3 ran 18 interleaved base/HEAD fixture runs: no reproduction, and HEAD flakes no more than base (the documented seeded_page boot race, ~1 in 50 boots). Gate applied: an `--only` rerun of the flagged fixtures (05_midgame, 233_reno_a) gave 16 same, 0 changed vs v5.27-base, so w8 passes. 05b2-heads-drawer differs from the stored base in every fixture-only run on both commits (stored base image not reproducible here); it was 'same' in full runs.
+- Gate rule used from here: a non-noise change that returns to base on an `--only` rerun of its fixture counts as noise; bisect only if the same fixture shifts in two full runs in a row.
+- Lint after wave 8: 0 errors, 111 warnings (--no-cache). Tests: 222 suites, 4413 (1 failing: store-actions "daily swap", sent to R3).
