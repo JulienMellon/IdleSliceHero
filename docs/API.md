@@ -3,7 +3,7 @@
 ## How to add a feature
 1. New file `src/engine/features/<name>.ts` exporting a `Feature<S>` (features/types.ts): `key`, `init(now)`, `migrate(raw, now)` (raw may be undefined: old saves).
 2. Optional hooks: `tick(g, dtPlay, now)`, `shopValueMult(g, id, now)`, `shopDemandMult(g, id, now)`, `onOffline(g, seconds, now)`.
-3. Add it to `FEATURES` in features/index.ts: one line. Hooks run in that order, after the ordinary tick / offline body. game.ts is not edited.
+3. Add it to `FEATURES` in features/index.ts: one line. Hooks run in that order, after the ordinary tick / offline body. the engine modules (state.ts, economy.ts, purchases.ts) are not edited.
 4. Its state lives at `GameState.x[key]` and is saved with the game (SAVE_VERSION stays 5). Read: `getFeature(g, f)`; write: `setFeature(g, f, s)`.
 5. Multipliers reach the UI through `shopEarnings(g, id)`; the pure rate helpers take an optional `FeatureMults` (`featureMults(g, id)`).
 6. Test with `withFeatures([f], () => ...)` (features.test.ts shows every hook); golden.test.ts must still pass with none registered.
