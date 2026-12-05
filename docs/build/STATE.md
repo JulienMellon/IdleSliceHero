@@ -6,7 +6,7 @@ Keep this file under 40 lines. It is the only file the orchestrator edits by han
 version: 5.27                   # cleanup refactor (docs/build/v5.27/VERSION.md); v5.26 closed 2026-11-29 at r2 (critic SATISFIED 0 bug 0 major 2 minor U; code APPROVED 1 medium 8 low; story SATISFIED 3 minor; audio SATISFIED 4 minor)
 step: waves                         # setup | waves | verify | review | fix | close
 round: r1              # r1 | r2 | r3
-last_shots: v5.27-w8c              # w8 rerun 2 (with _layout imports): True 0, layout 0; 46-patio-two-busy 5.1% → R4 checking
+last_shots: v5.27-w8d              # w8 rerun 3: True 0, layout 0; 11 non-noise changed (05_midgame series, 234) → R3 determinism study base vs HEAD
 codecritic_range_start: ac817b5   # v5.27 start (v5.26 closed, S17)
 cards:                 # todo | running | done | partial | blocked
   R8a done  R8b done  R8c done  R9a done  R9b done  R9c done  R9d done
@@ -17,7 +17,7 @@ reviews:               # latest review file per critic, with verdict and counts
   story:  docs/build/v5.26/review-r1-story.md (r1 SATISFIED advisory; bug 0 major 0 minor 3; E1 U1 T1)
   audio:  docs/build/v5.26/review-r1-audio.md (r1 SATISFIED; bug 0 major 0 minor 4; A5)
 open: Julien 2026-11-23: things may cover the WELCOME mat transiently (protected check: only static/parked elements count); scrolling wide shops are fine, no scroll cue needed. ON HOLD (Julien 2026-11-18): every city beyond Boston; cards in docs/build/v5.19/later/ (W4b W4s E4 E4f CITY A3) are not launched; R2 R2b R3 R4 R5f moved into v5.27, R6s stays deferred. Economy refit and pacing: now v5.25 (docs/build/v5.25/VERSION.md, Julien 2026-11-28; ECONOMY 4 full reset, hood ladder 20K-1.5M, shop renovation, free gifts). Carried: A2 + audio notes AU41 AU39 AU40 AU25 AU82 (music round waits on Julien's R1 listen), SliceAudioSession native module not built; Boston heads need a writer pass (5 barks per head, one per trigger; their script has 4 numbered); Boston GMs placeholder; v5.17/v5.18 critic minors D481 D505 D512 D514 (D493 D495 owned by v5.25 E8/E9). Tools: expo install is refused by the proxy (use npm install with the version from node_modules/expo/bundledNativeModules.json); loop_stats.py cannot read loop: commits; programmer --only takes the fixture name without .py; seam-noise shots 00/24/104/105 and 29-31b. App Store privacy label must say Tracking = Yes; native paths unverified until DEVICE-CHECKLIST.
-next: v5.27 w8: Julien chose the _layout.tsx import workaround (R4 applying); then re-run shot check v5.27-w8b vs v5.27-base (0 changed) + npm test; then wave 9 R2b alone, wave 10 R12 alone, wave 11 verify (L=v5.27, P=v5.27-base) + r1 reviews. Baseline in docs/build/v5.27/WAVE-NOTES.md (4311 tests, lint 278 warnings, pacing in pacing-base.log). Carried from v5.26: critic D505 D599 (U); code r2 rows in docs/build/v5.26/review-r2-code.md; story r1 3 minor, audio r1 4 minor; M71 U33 by design. Julien: diamonds_2600 ($19.99, consumable) in ASC + RevenueCat; paste the Starter Pack description (v5.25 WAVE-NOTES "W1 N3 App Store Connect") into ASC.
+next: v5.27 w8 gate open: runs w8c/w8d flaky (46; then 05_midgame series + 234). R3 is comparing base vs HEAD determinism (bisect waves 6-8 if HEAD is worse). If the harness itself is flaky, ask Julien how to gate. Then re-run shot check v5.27-w8e vs v5.27-base (0 changed) + npm test; then wave 9 R2b alone, wave 10 R12 alone, wave 11 verify (L=v5.27, P=v5.27-base) + r1 reviews. Baseline in docs/build/v5.27/WAVE-NOTES.md (4311 tests, lint 278 warnings, pacing in pacing-base.log). Carried from v5.26: critic D505 D599 (U); code r2 rows in docs/build/v5.26/review-r2-code.md; story r1 3 minor, audio r1 4 minor; M71 U33 by design. Julien: diamonds_2600 ($19.99, consumable) in ASC + RevenueCat; paste the Starter Pack description (v5.25 WAVE-NOTES "W1 N3 App Store Connect") into ASC.
 ```
 
 ## Log (one line per event, newest last; trim to the last 10)
@@ -49,3 +49,4 @@ next: v5.27 w8: Julien chose the _layout.tsx import workaround (R4 applying); th
 - 2026-12-04 S17 w8b: 151 changed (184 now same); R3 chunk/boot-phase shift. Asked Julien: _layout.tsx import workaround vs rebaseline.
 - 2026-12-05 S17 Julien: workaround. R4 adding endgame imports to _layout.tsx.
 - 2026-12-05 S17 w8c: 184/151 clean; 46-patio-two-busy 5.1% → R4.
+- 2026-12-05 S17 w8c 46 = flake (3 runs = base); w8d 11 changed (05 series, 234) → R3 determinism study.
