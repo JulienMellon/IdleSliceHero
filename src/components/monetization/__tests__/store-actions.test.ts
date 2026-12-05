@@ -12,6 +12,7 @@ jest.mock('@react-native-async-storage/async-storage', () => {
 });
 
 jest.useFakeTimers();
+jest.setSystemTime(new Date(2026, 11, 5, 12));
 
 import { HOME_SCENES } from '../../../content/scenes/home';
 import * as G from '../../../engine/game';
