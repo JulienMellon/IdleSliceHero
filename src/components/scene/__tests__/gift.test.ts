@@ -6,7 +6,7 @@ import * as path from 'path';
 
 import { CITIES, hoodIds } from '../../../content/cities';
 import { RENO_SHOPS } from '../../../content/renovation';
-import * as G from '../../../engine/game';
+import * as G from '../../../engine/state';
 import { badgeBand, doorRect, fixedPeople, hits, matRect } from '../ladder';
 import { COVER_MAX, coveredShare } from '../protected';
 import { GIFT_BOB_AMP, GIFT_GLINT_EVERY, GIFT_GLINT_LEN, giftPose, giftTapRect } from '../gift';

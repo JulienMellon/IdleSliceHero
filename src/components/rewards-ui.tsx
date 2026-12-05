@@ -19,7 +19,8 @@ import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-nativ
 
 import { DAILY_CHESTS, STREAK_SAVE_DIAMONDS } from '../content/rewards';
 import type { NeighborhoodId } from '../content/types';
-import { canAffordDiamonds, type GameState } from '../engine/game';
+import { canAffordDiamonds } from '../engine/purchases';
+import { type GameState } from '../engine/state';
 import * as R from '../engine/rewards';
 import { useGame } from '../store/game-store';
 import { C, F } from '../theme';

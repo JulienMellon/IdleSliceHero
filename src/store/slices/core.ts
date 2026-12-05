@@ -8,7 +8,11 @@ import { TUNING } from '../../content/tuning';
 import * as B from '../../engine/bonus';
 import { gameNow, gameSpeed } from '../../engine/clock';
 import { resumeSceneEnd } from '../../engine/cutscene-input';
-import * as G from '../../engine/game';
+import * as G from '../../engine/purchases';
+import * as GEconomy from '../../engine/economy';
+import * as GMigrate from '../../engine/migrate';
+import * as GOffline from '../../engine/offline';
+import * as GState from '../../engine/state';
 import { offerWaits, parsePrefs } from '../../engine/monetization';
 import * as O from '../../engine/orders';
 import * as R from '../../engine/rewards';
@@ -72,7 +76,7 @@ const loadSaveOf = (set: SetStore, get: GetStore, h: Helpers) => async () => {
   const now = gameNow();
   // On resume, keep in-memory progress if the save can't be read.
   const wasLoaded = get().loaded;
-  let game = wasLoaded ? get().game : G.newGame(now);
+  let game = wasLoaded ? get().game : GState.newGame(now);
   let offline: OfflineSummary | null = null;
   /** C135: the popup open when the app went to the background; its cash is held back from `game` and was saved with it. */
   const open = wasLoaded ? get().offline : null;
@@ -84,10 +88,10 @@ const loadSaveOf = (set: SetStore, get: GetStore, h: Helpers) => async () => {
     const raw = await AsyncStorage.getItem(SAVE_KEY);
     if (raw) {
       const parsed: unknown = JSON.parse(raw);
-      let saved = G.migrate(parsed, now);
+      let saved = GMigrate.migrate(parsed, now);
       // C210: an economy reset (migrate returns a new game) keeps what the player paid for, as resetGame does (the Founder awning)
-      if (G.isEconomyReset(parsed)) saved = restoreStanding(saved, now);
-      const r = G.applyOffline(saved, now);
+      if (GMigrate.isEconomyReset(parsed)) saved = restoreStanding(saved, now);
+      const r = GOffline.applyOffline(saved, now);
       // an order that ran out while away is over (silently); the pies sold meanwhile don't count toward one that didn't
       game = R.refreshRewards(B.bonusAway(O.returnFromAway(saved, r.state, r.awaySeconds), r.awaySeconds), now);
       awaySeconds = r.awaySeconds;
@@ -99,13 +103,13 @@ const loadSaveOf = (set: SetStore, get: GetStore, h: Helpers) => async () => {
           awaySeconds: r.awaySeconds,
           earned: r.earned,
           byShop: r.byShop.map((b) => ({
-            name: G.def(b.id, cityOf(saved)).name,
+            name: GEconomy.def(b.id, cityOf(saved)).name,
             earned: b.earned,
             managed: b.managed,
             headsOnly: b.headsOnly,
             pies: b.pies,
           })),
-          idle: r.idle.map((id) => G.def(id, cityOf(saved)).name),
+          idle: r.idle.map((id) => GEconomy.def(id, cityOf(saved)).name),
           boost: r.boost,
         };
         game = { ...game, cash: game.cash - r.earned, totalEarned: game.totalEarned - r.earned };
@@ -143,7 +147,7 @@ const loadSaveOf = (set: SetStore, get: GetStore, h: Helpers) => async () => {
 export const core = (set: SetStore, get: GetStore, h: Helpers): Pick<Store, CoreKeys> => {
   const loadSave = loadSaveOf(set, get, h);
   return {
-    game: G.newGame(gameNow()),
+    game: GState.newGame(gameNow()),
     loaded: false,
     loadGen: 0,
     offline: null,
@@ -200,7 +204,7 @@ export const core = (set: SetStore, get: GetStore, h: Helpers): Pick<Store, Core
         g = R.refreshRewards(g, now);
       }
       const st = get();
-      let game = tutorialAdvance(G.playTick(g, dt, now));
+      let game = tutorialAdvance(GOffline.playTick(g, dt, now));
       game = B.bonusTick(game, dt, bonusBlocked(st));
       const covered = gameCovered(st);
       const before = game;
@@ -258,7 +262,7 @@ export const core = (set: SetStore, get: GetStore, h: Helpers): Pick<Store, Core
       await AsyncStorage.removeItem(SAVE_KEY).catch(() => {});
       const now = gameNow();
       // C129: what the player paid for is theirs after a reset (Plus is the store's own flag)
-      const game = restoreStanding(G.newGame(now), now);
+      const game = restoreStanding(GState.newGame(now), now);
       set({ game, loadGen: get().loadGen + 1, offline: null, playing: null, lastSceneEndPlay: null, claimed: null });
       h.queueScene();
       void get().save();

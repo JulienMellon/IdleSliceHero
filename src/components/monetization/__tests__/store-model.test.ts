@@ -1,6 +1,6 @@
 /// <reference types="jest" />
 import { MAX_CONCURRENT_BOOSTS } from '../../../content/rewards';
-import * as G from '../../../engine/game';
+import * as G from '../../../engine/state';
 import { GRANTS } from '../../../services/grants';
 import { PRODUCT_IDS, type ProductId } from '../../../services/types';
 import { ANALYTICS_LABEL, analyticsNote, analyticsSwitchText, copyLine, installIdText, restoreResult } from '../settings-model';

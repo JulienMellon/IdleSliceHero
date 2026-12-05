@@ -1,6 +1,7 @@
 /// <reference types="jest" />
 import { MAX_BOOSTERS, STREAK_SAVE_DIAMONDS } from '../../../content/rewards';
-import * as G from '../../../engine/game';
+import * as G from '../../../engine/state';
+import * as GOffline from '../../../engine/offline';
 import { claimDaily, dayKey, giftStatus, refreshRewards } from '../../../engine/rewards';
 import type { AdPlacement, AdResult } from '../../../services/types';
 import {
@@ -244,8 +245,8 @@ describe('2x offline earnings replaces a timed boost, never stacks with it', () 
     const away = 3600;
     const stamped = { ...s0, lastSavedAt: NOW - away * 1000 };
     const boosted = withR(stamped, { boosts: [{ mult: 2, until: NOW - (away / 2) * 1000, source: 'x' }] });
-    const plain = G.applyOffline(stamped, NOW);
-    const withBoost = G.applyOffline(boosted, NOW);
+    const plain = GOffline.applyOffline(stamped, NOW);
+    const withBoost = GOffline.applyOffline(boosted, NOW);
     const f = offlineBoost(boosted.rewards.boosts, boosted.lastSavedAt, withBoost.seconds);
     expect(f).toBeCloseTo(1.5, 6);
     expect(withBoost.earned / plain.earned).toBeGreaterThan(1.3);

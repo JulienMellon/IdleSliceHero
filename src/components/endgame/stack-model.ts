@@ -4,7 +4,7 @@
 import { BONUS_VIEW, ORDER_VIEW } from '../../content/hooks';
 import { bonusUnlocked } from '../../engine/bonus';
 import { offerWaits as engineOfferWaits } from '../../engine/monetization';
-import type { GameState } from '../../engine/game';
+import type { GameState } from '../../engine/state';
 import { chipPhase } from '../order-model';
 import { attackLite } from './attack-model';
 import { eventViewNow } from './event-model';

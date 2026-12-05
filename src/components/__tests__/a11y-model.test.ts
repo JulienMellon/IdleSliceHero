@@ -6,7 +6,7 @@ import { panelSpeech, panelText } from '../cutscene/panel-speech';
 import { drawerCards } from '../drawer-model';
 import { motionPlan } from '../motion-model';
 import { HOME_SCENES } from '../../content/scenes/home';
-import * as G from '../../engine/game';
+import * as G from '../../engine/state';
 
 import { NEIGHBORHOODS } from '../../content/cities/home/data';
 const game = (cash: number): G.GameState => ({ ...G.newGame(0), cash });

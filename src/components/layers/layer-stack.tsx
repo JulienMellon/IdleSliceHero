@@ -8,7 +8,7 @@ import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ORDER_VIEW } from '../../content/hooks';
 import { cityOf } from '../../content/cities';
-import { valuePerPizza, featureMults } from '../../engine/game';
+import { valuePerPizza, featureMults } from '../../engine/economy';
 import { gameDayView } from '../../engine/features/layers/game-day';
 import { boatsView } from '../../engine/features/layers/boats';
 import { challengeWon, rivalView } from '../../engine/features/layers/rival';

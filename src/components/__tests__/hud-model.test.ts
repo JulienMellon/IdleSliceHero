@@ -1,6 +1,7 @@
 /// <reference types="jest" />
 import '../../engine/features';
-import * as G from '../../engine/game';
+import * as G from '../../engine/state';
+import * as GEconomy from '../../engine/economy';
 import { emptyLine } from '../../engine/pipeline';
 import { cityOf } from '../../content/cities';
 import { HOME_CHAPTERS } from '../../content/cities/home/chapters';
@@ -18,7 +19,7 @@ const boosted = (g: G.GameState, boosts: G.Boost[], paidUntil = 0): G.GameState 
 /** What the game screen passes: the active shop, the city's income, and the running boost (if any). */
 const subtitle = (g: G.GameState): string => {
   const hud = rewardsHud(g, NOW);
-  return hudSubtitle(g.shops[g.active], G.earningsPerSecond(g), hud.mult, !!hud.boost);
+  return hudSubtitle(g.shops[g.active], GEconomy.earningsPerSecond(g), hud.mult, !!hud.boost);
 };
 
 const base = G.newGame(0);

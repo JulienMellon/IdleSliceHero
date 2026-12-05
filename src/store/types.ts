@@ -3,7 +3,8 @@ import type { NeighborhoodId, Scene } from '../content/types';
 import type { DecorKind } from '../content/tuning';
 import type { BuyAmount } from '../engine/buy-many';
 import type { FreeGiftClaimedEvent } from '../engine/features/free-gift';
-import type * as G from '../engine/game';
+import type * as G from '../engine/economy';
+import type * as GState from '../engine/state';
 import type { ClaimInfo, StorePrefs } from '../engine/monetization';
 import type { Station } from '../engine/pipeline';
 import type { TutorialNote } from '../engine/tutorial';
@@ -28,7 +29,7 @@ export interface OfflineSummary {
 export const RUSH_TAPS_KEPT = 8;
 
 export interface Store {
-  game: G.GameState;
+  game: GState.GameState;
   loaded: boolean;
   /** C207: counts the times a whole game was put in place (a cold `load`, `resetGame`, `testSetGame`); a screen that holds game-derived state compares it to know the game was replaced, not played. Not saved. */
   loadGen: number;
@@ -172,6 +173,6 @@ export interface Store {
   resetGame: () => Promise<void>;
   // X4 (v5.19-test): the Test panel's story and save tools. Does nothing in a normal build.
   /** Put `game` in place as if it had just been loaded: the popups and the scene of the old one are gone, the story gap and the kitchen-tap gate are open (a waiting beat plays at once), and it is saved. */
-  testSetGame: (game: G.GameState) => void;
+  testSetGame: (game: GState.GameState) => void;
   // end X4
 }

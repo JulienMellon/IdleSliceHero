@@ -78,3 +78,6 @@
 - Gate rule used from here: a non-noise change that returns to base on an `--only` rerun of its fixture counts as noise; bisect only if the same fixture shifts in two full runs in a row.
 - Lint after wave 8: 0 errors, 111 warnings (--no-cache). Tests: 222 suites, 4413 (1 failing: store-actions "daily swap", sent to R3).
 - store-actions 'daily swap' test was date-dependent (some days no swap fits; fails at 476c88f too): clock pinned to 2026-11-20 in the test. Tests: 222 suites, 4413 pass.
+
+## Wave 9
+- R2b: src/engine/game.ts deleted. Importers now use the modules directly; namespace imports keep `G` for the file's dominant module and add `GEconomy`, `GPurchases`, `GOffline`, `GHints`, `GMigrate`, `GStory`, `GState` for the rest. registry.test requires `../state`; dev time.test builds its module object from state + purchases + offline. Lint 111 (--no-cache); tests 222 suites, 4411; pacing = baseline.

@@ -2,7 +2,7 @@
 import { MASTERY_STARS } from '../../../content/endgame';
 import type { NeighborhoodId } from '../../../content/types';
 import { HOME_CITY } from '../../../content/cities/home';
-import * as G from '../../../engine/game';
+import * as G from '../../../engine/state';
 import { masteryTotal, nextStar } from '../../../engine/features/mastery';
 import { masteryGoal, goalLabelFit, STAR_UNIT } from '../../goal-model';
 import { masteryNewsText, nextStarLine, pipBits, starName, starPath, starPips, starToast } from '../mastery-model';

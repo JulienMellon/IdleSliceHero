@@ -10,7 +10,10 @@ import { DECOR, DECOR_BOOST, DECOR_KINDS, HEAD_KINDS, HEAD_TITLE, type DecorKind
 import type { NeighborhoodId } from '../content/types';
 import { cityOf, hoodIds } from '../content/cities';
 import { money } from '../engine/format';
-import * as G from '../engine/game';
+import * as G from '../engine/economy';
+import * as GHints from '../engine/hints';
+import * as GPurchases from '../engine/purchases';
+import * as GState from '../engine/state';
 import { capacityAfter } from '../engine/features/service';
 import { aOrAn } from './goal-model';
 import { multiplierText } from './multiplier';
@@ -30,7 +33,7 @@ import {
 
 /** The one typed input of the drawer model. */
 export interface DrawerInput {
-  game: G.GameState;
+  game: GState.GameState;
   id: NeighborhoodId;
 }
 
@@ -98,9 +101,9 @@ export interface DrawerView {
 export function drawerKey({ game, id }: DrawerInput): string {
   return [
     id,
-    ...hoodIds(cityOf(game)).map((i) => G.shopLevelKey(game, i)),
+    ...hoodIds(cityOf(game)).map((i) => GHints.shopLevelKey(game, i)),
     game.dronesUnlocked ? 'd' : '-',
-    id === G.firstHood(cityOf(game)) && !game.shops[id].managed ? G.founderPizzasLeft(game) : '',
+    id === GState.firstHood(cityOf(game)) && !game.shops[id].managed ? G.founderPizzasLeft(game) : '',
   ].join('#');
 }
 
@@ -124,19 +127,19 @@ function levelPart(input: DrawerInput): LevelPart {
 }
 
 /** The lines of the three kitchen cards and the grade card, from the capacity numbers (the ones a hand-tapped station moves). */
-function handLine(game: G.GameState, id: NeighborhoodId, k: 'prep' | 'ovens' | 'counter'): string {
+function handLine(game: GState.GameState, id: NeighborhoodId, k: 'prep' | 'ovens' | 'counter'): string {
   const cap = stationCapacity(game, id, k);
   const shop = game.shops[id];
   return k === 'prep' ? `${cap} · batch ${G.tapBatch(shop)} (bigger at Lv ${G.nextBatchLevel(shop)})` : cap;
 }
 /** U37: how much one grade lifts the ovens' capacity (after / now), from the levels alone: asked once per level part, never per tick. */
-function gradeRatio(game: G.GameState, id: NeighborhoodId): number {
+function gradeRatio(game: GState.GameState, id: NeighborhoodId): number {
   const now = stationCap(game, id, 'ovens').now;
   const after = capacityAfter(game, id, 'grade', game.lastSavedAt);
   return now > 0 ? after / now : 1;
 }
 /** The grade card's line: the ovens' capacity now (the live number) and after the grade (the cached ratio of it). */
-function gradeLine(game: G.GameState, id: NeighborhoodId, next: string, ratio: number): string {
+function gradeLine(game: GState.GameState, id: NeighborhoodId, next: string, ratio: number): string {
   const now = stationCap(game, id, 'ovens').now;
   return `→ ${next} ×2 · Ovens ${capacityText(now, now * ratio)}`;
 }
@@ -149,7 +152,7 @@ function buildLevelPart({ game, id }: DrawerInput): LevelPart {
   const { fit } = city;
   const perk = G.perkOf(id, shop, city);
   // Until the stations run themselves, upgrades here only pay while you tap: mute them so the hires stand out (C68).
-  const first = id === G.firstHood(city);
+  const first = id === GState.firstHood(city);
   const idleShop = !G.runsItself(shop) && !first;
 
   const card = (
@@ -188,8 +191,8 @@ function buildLevelPart({ game, id }: DrawerInput): LevelPart {
   const gradeNext = fit.ovenGrades[shop.grade + 1];
   const ratio = gradeNext ? gradeRatio(game, id) : 1;
   const fpNext = fit.footprints[shop.footprint + 1];
-  const fleetLockRaw = G.nextVehicleLock(game);
-  const fleetLock = fleetLockRaw ? G.vehicleLockLabel(fleetLockRaw) : null;
+  const fleetLockRaw = GPurchases.nextVehicleLock(game);
+  const fleetLock = fleetLockRaw ? GPurchases.vehicleLockLabel(fleetLockRaw) : null;
   const nextVeh = fit.vehicles[v + 1];
   // the fleet's deliveries a minute now and with the next vehicle: the drivers' capacity scaled by what the vehicle changes
   const deliveries = (() => {
@@ -293,7 +296,7 @@ function buildLevelPart({ game, id }: DrawerInput): LevelPart {
   const decor: DrawerCard[] = DECOR_KINDS.map((kind) => {
     const d = DECOR[kind];
     const tier = shop.decor[kind];
-    const cost = G.decorCost(game, id, kind);
+    const cost = GPurchases.decorCost(game, id, kind);
     return {
       key: kind,
       testID: `decor-${kind}`,
@@ -321,7 +324,7 @@ function buildLevelPart({ game, id }: DrawerInput): LevelPart {
   };
 }
 
-const withCash = (c: DrawerCard, cash: number) => ({ ...c, canBuy: G.canAfford({ cash }, c.cost) });
+const withCash = (c: DrawerCard, cash: number) => ({ ...c, canBuy: GPurchases.canAfford({ cash }, c.cost) });
 
 /** The drawer's whole model for one shop: the cached level part plus what cash and time decide (`canBuy`, the header's line). */
 export function drawerCards(input: DrawerInput): DrawerView {

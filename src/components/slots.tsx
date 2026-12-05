@@ -12,7 +12,7 @@
 import { memo, type ComponentType } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
-import { offlineCapOf } from '../engine/game';
+import { offlineCapOf } from '../engine/offline';
 import { createBus } from '../lib/bus';
 import { cityOf } from '../content/cities';
 import { hoursText } from '../engine/night-oven';

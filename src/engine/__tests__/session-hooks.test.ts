@@ -2,7 +2,9 @@
 import { DAILY_POOL, DAILY_TASK_REWARD, TASK_KINDS, TASK_TEXT } from '../../content/rewards';
 import { BONUS, ORDER } from '../../content/hooks';
 import { TUNING } from '../../content/tuning';
-import * as G from '../game';
+import * as G from '../state';
+import * as GMigrate from '../migrate';
+import * as GOffline from '../offline';
 import * as R from '../rewards';
 
 const T0 = new Date(2026, 10, 11, 12, 0, 0).getTime();
@@ -10,7 +12,7 @@ const T0 = new Date(2026, 10, 11, 12, 0, 0).getTime();
 describe('G92: "Capped at 4h (away 4h)" on an uncapped return', () => {
   const away = (seconds: number) => {
     const s = { ...G.newGame(T0), lastSavedAt: T0 };
-    return G.applyOffline(s, T0 + seconds * 1000);
+    return GOffline.applyOffline(s, T0 + seconds * 1000);
   };
   const cap = TUNING.offlineCapSeconds;
 
@@ -40,15 +42,15 @@ describe('saves from before v5.13', () => {
     delete old.stats.bonusTaps;
     delete old.stats.ordersDone;
     old.playSeconds = 500;
-    const m = G.migrate(old, T0);
+    const m = GMigrate.migrate(old, T0);
     expect(m.saveVersion).toBe(G.SAVE_VERSION);
     expect(m.stats.bonusTaps).toBe(0);
     expect(m.stats.ordersDone).toBe(0);
     expect(m.bonus).toMatchObject({ spawned: 0, next: 500 + BONUS.firstAtPlay, until: 0 });
     expect(m.order).toMatchObject({ made: 0, nextAt: 500 + ORDER.firstOfferAtPlay, offer: null, active: null, result: null });
     // a save with no stats at all, and a v1-style save, still load
-    expect(G.migrate({ cash: 5 }, T0).bonus.until).toBe(0);
-    expect(G.migrate(null, T0).order.active).toBeNull();
+    expect(GMigrate.migrate({ cash: 5 }, T0).bonus.until).toBe(0);
+    expect(GMigrate.migrate(null, T0).order.active).toBeNull();
   });
 
   test('garbage in the new fields is dropped', () => {
@@ -61,7 +63,7 @@ describe('saves from before v5.13', () => {
       offer: { hood: 'atlantis', target: 10, left: 30 },
       active: { hood: 'suburbs', target: 40, startSold: 9e9, left: 90 },
     };
-    const m = G.migrate(s, T0);
+    const m = GMigrate.migrate(s, T0);
     expect(m.bonus.seed).toBeGreaterThanOrEqual(0);
     expect(m.bonus.spawned).toBe(0);
     expect(m.bonus.next).toBe(BONUS.firstAtPlay);
@@ -72,7 +74,7 @@ describe('saves from before v5.13', () => {
     // built, an active order is kept but never ahead of the shop's own pie count
     s.shops.suburbs.built = true;
     s.shops.suburbs.sold = 100;
-    const built = G.migrate(s, T0);
+    const built = GMigrate.migrate(s, T0);
     expect(built.order.active).toEqual({ hood: 'suburbs', target: 40, startSold: 100, left: 90, variant: 0 });
   });
 });

@@ -7,7 +7,9 @@ import { cityOf } from '../content/cities';
 import type { NeighborhoodDef } from '../content/cities/types';
 import type { NeighborhoodId } from '../content/types';
 import { money, rate } from '../engine/format';
-import * as Game from '../engine/game';
+import * as Game from '../engine/economy';
+import * as GamePurchases from '../engine/purchases';
+import * as GameState from '../engine/state';
 import { C, F } from '../theme';
 import { LockIcon } from './icons';
 import { lotView, piesToGo } from './city-model';
@@ -29,7 +31,7 @@ export function ShopTabs({
   onBuild,
   onHeld,
 }: {
-  game: Game.GameState;
+  game: GameState.GameState;
   /** The running income boost: the chips show what the shop earns now. */ boostMult?: number;
   onSelect: (id: NeighborhoodId) => void;
   onBuild: (id: NeighborhoodId) => boolean;
@@ -38,7 +40,7 @@ export function ShopTabs({
 }) {
   // v5.18: the tabs are the current city's neighbourhoods
   const NEIGHBORHOODS = cityOf(game).neighbourhoods;
-  const next = Game.nextToBuild(game);
+  const next = GamePurchases.nextToBuild(game);
   const scroller = useRef<{ scrollTo: (o: { x: number; animated: boolean }) => void } | null>(null);
   const activeIdx = NEIGHBORHOODS.findIndex((n) => n.id === game.active);
   // Keep the active pizzeria's tab in view, snapped so the strip always starts on a tab edge.
@@ -131,7 +133,7 @@ export function ShopTabs({
                 </View>
               );
             }
-            const can = Game.canAfford(game, n.buildCost);
+            const can = GamePurchases.canAfford(game, n.buildCost);
             // while the Pier 9 bid is on offer, building spends the cash saved for it: say so beside the price
             const warn = buildChipHint(game);
             return (

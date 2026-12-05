@@ -15,7 +15,12 @@ import { join } from 'path';
 import { ORDER } from '../src/content/hooks';
 import { CITIES, cityOf, layerHood } from '../src/content/cities';
 import { pickScene, scenePacesGap } from '../src/engine/cutscene-input';
-import * as G from '../src/engine/game';
+import * as G from '../src/engine/purchases';
+import * as GEconomy from '../src/engine/economy';
+import * as GHints from '../src/engine/hints';
+import * as GOffline from '../src/engine/offline';
+import * as GState from '../src/engine/state';
+import * as GStory from '../src/engine/story';
 import '../src/engine/features'; // the registry must be live: without this import no feature hook runs
 import { canFranchise, franchise } from '../src/engine/features/franchise';
 import { bestMix, mixOf, setMenu } from '../src/engine/features/layers/menu';
@@ -33,7 +38,7 @@ const clockAt = (wall: number) => INSTALL + wall * 1000;
 /** Collects the rows of one city: a state the second a shop first shows as built, and once at the city's end. */
 function collector(rows: SnapshotRow[]) {
   const done = new Set<string>();
-  const take = (s: G.GameState, wall: number, hood: NeighborhoodId, label: string) => {
+  const take = (s: GState.GameState, wall: number, hood: NeighborhoodId, label: string) => {
     const key = `${s.city}:${label}`;
     if (done.has(key)) return;
     done.add(key);
@@ -43,7 +48,7 @@ function collector(rows: SnapshotRow[]) {
     const fresh = R.rewardsUnlocked(s) ? R.refreshRewards(s, at) : s;
     rows.push({ city: s.city, hood, label, state: JSON.parse(JSON.stringify({ ...fresh, lastSavedAt: at })) });
   };
-  return (s: G.GameState, wall: number) => {
+  return (s: GState.GameState, wall: number) => {
     const city = cityOf(s);
     for (const n of city.neighbourhoods) if (s.shops[n.id].built) take(s, wall, n.id, `${n.name} — just built`);
     if (s.cityComplete) take(s, wall, city.neighbourhoods[city.neighbourhoods.length - 1].id, `${city.name} — complete`);
@@ -52,33 +57,38 @@ function collector(rows: SnapshotRow[]) {
 
 // ---- Boston: the sim2 player, generic over the city (sim2's own `options()` reads the home city's tables) ----
 
-type Option = { label: string; cost: number; gain: number; buy: (s: G.GameState) => G.BuyResult };
-const UPGRADES: G.Upgrade[] = ['prep', 'ovens', 'counter', 'drivers', 'tables', 'grade', 'headPrep', 'headOven', 'headCounter', 'manager'];
+type Option = { label: string; cost: number; gain: number; buy: (s: GState.GameState) => G.BuyResult };
+const UPGRADES: GEconomy.Upgrade[] = ['prep', 'ovens', 'counter', 'drivers', 'tables', 'grade', 'headPrep', 'headOven', 'headCounter', 'manager'];
 
-function options(s: G.GameState): Option[] {
+function options(s: GState.GameState): Option[] {
   const city = cityOf(s);
   const out: Option[] = [];
   for (const n of city.neighbourhoods) {
     const shop = s.shops[n.id];
     if (!shop.built) continue;
     for (const what of UPGRADES) {
-      const gain = G.upgradeGain(s, n.id, what);
-      const cost = G.upgradeCostOf(s, n.id, what);
-      if (gain === null || cost === null || G.upgradeLock(s, n.id, what)) continue;
+      const gain = GHints.upgradeGain(s, n.id, what);
+      const cost = GEconomy.upgradeCostOf(s, n.id, what);
+      if (gain === null || cost === null || GEconomy.upgradeLock(s, n.id, what)) continue;
       // a shop that runs itself earns without taps; one that doesn't only earns while tapped, so an upgrade there is worth a third
-      out.push({ label: `${n.id}:${what}`, cost, gain: what === 'manager' || G.runsItself(shop) ? gain : gain / 3, buy: (st) => G.buyUpgrade(st, n.id, what) });
+      out.push({
+        label: `${n.id}:${what}`,
+        cost,
+        gain: what === 'manager' || GEconomy.runsItself(shop) ? gain : gain / 3,
+        buy: (st) => G.buyUpgrade(st, n.id, what),
+      });
     }
     for (const kind of DECOR_KINDS) {
-      const gain = G.decorGain(s, n.id, kind);
+      const gain = GHints.decorGain(s, n.id, kind);
       const cost = G.decorCost(s, n.id, kind);
       if (gain !== null && cost !== null && shop.managed) out.push({ label: `${n.id}:decor-${kind}`, cost, gain, buy: (st) => G.buyDecor(st, n.id, kind) });
     }
-    const b = G.bottleneckBundle(s, n.id);
+    const b = GHints.bottleneckBundle(s, n.id);
     if (b)
       out.push({
         label: `${n.id}:bundle`,
         cost: b.cost,
-        gain: G.runsItself(shop) ? b.gain : b.gain / 3,
+        gain: GEconomy.runsItself(shop) ? b.gain : b.gain / 3,
         buy: (st) => {
           let cur = st;
           for (const w of b.steps) {
@@ -89,16 +99,16 @@ function options(s: G.GameState): Option[] {
           return { ok: true, state: cur };
         },
       });
-    if (!G.upgradeLock(s, n.id, 'expand')) {
-      const stage = G.bottleneck(shop, s.vehicle, city.fit);
-      const what: G.Upgrade = stage === 'customers' ? 'tables' : stage;
-      if (G.upgradeLock(s, n.id, what)) {
+    if (!GEconomy.upgradeLock(s, n.id, 'expand')) {
+      const stage = GEconomy.bottleneck(shop, s.vehicle, city.fit);
+      const what: GEconomy.Upgrade = stage === 'customers' ? 'tables' : stage;
+      if (GEconomy.upgradeLock(s, n.id, what)) {
         const after = G.buyUpgrade({ ...s, cash: 1e300 }, n.id, 'expand');
         if (after.ok)
           out.push({
             label: `${n.id}:expand`,
-            cost: G.upgradeCostOf(s, n.id, 'expand')!,
-            gain: G.upgradeGain(after.state, n.id, what) ?? 0,
+            cost: GEconomy.upgradeCostOf(s, n.id, 'expand')!,
+            gain: GHints.upgradeGain(after.state, n.id, what) ?? 0,
             buy: (st) => G.buyUpgrade(st, n.id, 'expand'),
           });
       }
@@ -106,14 +116,14 @@ function options(s: G.GameState): Option[] {
   }
   const next = G.nextToBuild(s);
   if (next && !G.buildLock(s, next.id))
-    out.push({ label: `build:${next.id}`, cost: next.buildCost, gain: G.buildGain(s, next.id) / 2, buy: (st) => G.buildShop(st, next.id) });
-  const vg = G.vehicleGain(s);
+    out.push({ label: `build:${next.id}`, cost: next.buildCost, gain: GHints.buildGain(s, next.id) / 2, buy: (st) => G.buildShop(st, next.id) });
+  const vg = GHints.vehicleGain(s);
   if (vg !== null) out.push({ label: 'fleet', cost: city.fit.vehicles[s.vehicle + 1].cost, gain: vg, buy: G.buyVehicle });
   return out.filter((o) => o.gain > 1e-9);
 }
 
 /** Play the franchised city from `start` (a continuous, tapping, greedy player) until its last finale has been seen. */
-function playCity(start: G.GameState, wall0: number, onSecond: (s: G.GameState, wall: number) => void, maxDays = 60) {
+function playCity(start: GState.GameState, wall0: number, onSecond: (s: GState.GameState, wall: number) => void, maxDays = 60) {
   let s = start;
   let wall = wall0;
   let lastSceneEnd: number | null = null;
@@ -137,10 +147,10 @@ function playCity(start: G.GameState, wall0: number, onSecond: (s: G.GameState, 
         if (!r.ok) break;
         s = r.state;
       }
-    s = G.playTick(s, 1);
+    s = GOffline.playTick(s, 1);
     wall += 1;
     for (let sc = pickScene(s, city.scenes, 1e15, 0, false, lastSceneEnd); sc; sc = pickScene(s, city.scenes, 1e15, 0, false, lastSceneEnd)) {
-      s = G.markSceneSeen(s, sc);
+      s = GStory.markSceneSeen(s, sc);
       if (scenePacesGap(sc)) lastSceneEnd = s.playSeconds;
       seen++;
     }
@@ -155,7 +165,7 @@ function playCity(start: G.GameState, wall0: number, onSecond: (s: G.GameState, 
     if (!rival)
       for (const n of hoods) {
         const sh = s.shops[n.id];
-        if (!sh.built || !G.runsItself(sh) || !G.challengeOffered(s, n.id) || rivalView(s, n.id, at).phase !== 'available') continue;
+        if (!sh.built || !GEconomy.runsItself(sh) || !GStory.challengeOffered(s, n.id) || rivalView(s, n.id, at).phase !== 'available') continue;
         const r = startRivalChallenge(s, n.id, at);
         if (r.ok) {
           s = r.state;
@@ -222,7 +232,7 @@ function main() {
     from = end.s;
     wall = end.wall;
   }
-  const file: SnapshotFile = { saveVersion: G.SAVE_VERSION, made: new Date().toISOString(), rows };
+  const file: SnapshotFile = { saveVersion: GState.SAVE_VERSION, made: new Date().toISOString(), rows };
   writeFileSync(OUT, JSON.stringify(file) + '\n');
   for (const r of rows)
     console.log(`${r.city.padEnd(7)} ${r.label.padEnd(26)} cash ${r.state.cash.toExponential(3).padStart(10)}  play ${Math.round(r.state.playSeconds)} s`);

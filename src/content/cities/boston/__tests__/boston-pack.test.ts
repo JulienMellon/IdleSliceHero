@@ -1,7 +1,7 @@
 // Boston's pack beyond the schema (card T2): the story's size and order, the numbers coming from the fit, the copy tables matching the data, and the
 // interlude chain that holds each beat 4 (and Dorchester's beat 3) back. The schema itself is src/content/__tests__/city-schema.test.ts.
 import '../../../../engine/features';
-import { migrate } from '../../../../engine/game';
+import { migrate } from '../../../../engine/migrate';
 import { HEAD_KINDS } from '../../../tuning';
 import { BOSTON_NUMBERS } from '../fit';
 import { BOSTON_CITY } from '..';

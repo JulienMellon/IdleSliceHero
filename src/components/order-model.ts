@@ -3,7 +3,7 @@ import { cityOf } from '../content/cities';
 import { ORDER, ORDER_FAIL_LINE, ORDER_VIEW } from '../content/hooks';
 import type { CharacterId, NeighborhoodId } from '../content/types';
 import { mmss, money, pizzas } from '../engine/format';
-import type { GameState } from '../engine/game';
+import type { GameState } from '../engine/state';
 import { castOf, offerLine, orderProgress, orderReward } from '../engine/orders';
 
 export type ChipPhase = 'none' | 'offer' | 'active' | 'done' | 'failed';

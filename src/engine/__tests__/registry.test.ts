@@ -5,7 +5,9 @@ import type { NeighborhoodId } from '../../content/types';
 import { getFeature } from '../features';
 import { counterattack } from '../features/counterattack';
 import { recipes } from '../features/recipes';
-import * as G from '../game';
+import * as G from '../state';
+import * as GHints from '../hints';
+import * as GOffline from '../offline';
 
 import { NEIGHBORHOODS } from '../../content/cities/home/data';
 const IDS = NEIGHBORHOODS.map((n) => n.id);
@@ -24,14 +26,14 @@ const city = (now: number): G.GameState => {
 
 describe('T87 shopLevelKey follows the features', () => {
   it('an event stamp, an attack and a new recipe card each change the key, and only of the shop they touch', () => {
-    const calm = G.playTick(city(at(2026, 11, 12, 18)), 1, at(2026, 11, 12, 18));
-    const key = (g: G.GameState, id: NeighborhoodId) => G.shopLevelKey(g, id);
-    const rush = G.playTick(city(FRI), 1, FRI);
+    const calm = GOffline.playTick(city(at(2026, 11, 12, 18)), 1, at(2026, 11, 12, 18));
+    const key = (g: G.GameState, id: NeighborhoodId) => GHints.shopLevelKey(g, id);
+    const rush = GOffline.playTick(city(FRI), 1, FRI);
     expect(key(rush, 'uptown')).not.toBe(key(calm, 'uptown'));
     // game day: suburbs and downtown only
     const SUN = at(2026, 11, 15, 14);
-    const game = G.playTick(city(SUN), 1, SUN);
-    const calmSun = G.playTick(city(at(2026, 11, 14, 14)), 1, at(2026, 11, 14, 14));
+    const game = GOffline.playTick(city(SUN), 1, SUN);
+    const calmSun = GOffline.playTick(city(at(2026, 11, 14, 14)), 1, at(2026, 11, 14, 14));
     expect(key(game, 'suburbs')).not.toBe(key(calmSun, 'suburbs'));
     expect(key(game, 'uptown')).toBe(key(calmSun, 'uptown'));
     // an attack on one shop
@@ -70,7 +72,7 @@ describe('T88 module order', () => {
 
   it('the game alone has no features; importing the features registers them once, in order', () => {
     jest.isolateModules(() => {
-      const game = require('../game');
+      const game = require('../state');
       expect(game.newGame(0).x).toEqual({});
       require('../features');
       expect(Object.keys(game.newGame(0).x)).toEqual([
@@ -98,7 +100,7 @@ describe('T88 module order', () => {
   it('importing the features first works too', () => {
     jest.isolateModules(() => {
       const f = require('../features');
-      const game = require('../game');
+      const game = require('../state');
       expect(f.FEATURES).toHaveLength(15);
       expect(Object.keys(game.newGame(0).x)).toHaveLength(15);
     });

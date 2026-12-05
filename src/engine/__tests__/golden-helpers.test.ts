@@ -15,7 +15,9 @@ import { pickHead } from '../features/heads';
 import { pickTarget } from '../features/counterattack';
 import { criticTarget } from '../features/layers/stars';
 import { freshTimed, migrateTimed } from '../features/layers/game-day';
-import * as G from '../game';
+import * as G from '../state';
+import * as GMigrate from '../migrate';
+import * as GPurchases from '../purchases';
 import { bonusGap, bonusPath } from '../bonus';
 import { seededUnit } from '../hash';
 import { refreshRewards } from '../rewards';
@@ -56,7 +58,7 @@ const digest = (v: unknown): string => createHash('sha1').update(canon(v)).diges
 function builtGame(): G.GameState {
   let g: G.GameState = { ...G.newGame(T0), cash: 1e12, seenScenes: [NONNA_TAKEOVER.sceneId] };
   for (const id of ['suburbs', 'waterfront'] as const) {
-    const b = G.buildShop({ ...g, cash: 1e12, seenScenes: [...g.seenScenes, 'suburbs-3'] }, id);
+    const b = GPurchases.buildShop({ ...g, cash: 1e12, seenScenes: [...g.seenScenes, 'suburbs-3'] }, id);
     if (!b.ok) throw new Error(b.reason);
     g = { ...b.state, cash: 5e5, seenScenes: g.seenScenes };
   }
@@ -209,22 +211,22 @@ describe('golden: migration coercion', () => {
   it('a whole save, over odd values in each top-level field and each section', () => {
     const g = builtGame();
     const save = JSON.parse(JSON.stringify({ ...g, saveVersion: 40 })) as Record<string, unknown>;
-    const out: Record<string, string> = { plain: digest(G.migrate(save, T0 + 1000)) };
+    const out: Record<string, string> = { plain: digest(GMigrate.migrate(save, T0 + 1000)) };
     for (const key of Object.keys(save)) {
       if (key === 'economy') continue;
       for (const odd of ODD) {
-        out[`${key} = ${label(odd)}`] = digest(G.migrate({ ...save, [key]: odd }, T0 + 1000));
+        out[`${key} = ${label(odd)}`] = digest(GMigrate.migrate({ ...save, [key]: odd }, T0 + 1000));
         const v = save[key];
         if (v && typeof v === 'object') {
           // every number inside this section at once, and every field of it on its own
           const all = leaves(v).reduce<unknown>((acc, p) => (typeof get(v, p) === 'number' ? put(acc, p, odd) : acc), v);
-          out[`${key}.* = ${label(odd)}`] = digest(G.migrate({ ...save, [key]: all }, T0 + 1000));
+          out[`${key}.* = ${label(odd)}`] = digest(GMigrate.migrate({ ...save, [key]: all }, T0 + 1000));
         }
       }
     }
     for (const odd of ODD) {
       const all = leaves(save).reduce((acc, p) => (p[0] !== 'economy' && typeof get(save, p) === 'number' ? put(acc, p, odd) : acc), save as unknown);
-      out[`** = ${label(odd)}`] = digest(G.migrate(all, T0 + 1000));
+      out[`** = ${label(odd)}`] = digest(GMigrate.migrate(all, T0 + 1000));
     }
     expect(out).toMatchSnapshot();
   });

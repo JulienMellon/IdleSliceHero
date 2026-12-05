@@ -2,8 +2,9 @@
 // game screen can subscribe to these primitives instead of the whole game (a shallow-equal view re-renders the screen only when a value moves).
 import { cityOf } from '../content/cities';
 import { nextScene, teaserStep } from '../engine/teaser';
-import { earningsPerSecond, nextStation, runsItself } from '../engine/game';
-import type { GameState, Shop } from '../engine/game';
+import { earningsPerSecond, runsItself } from '../engine/economy';
+import { nextStation } from '../engine/purchases';
+import type { GameState, Shop } from '../engine/state';
 import { pizzas } from '../engine/format';
 import { chapterGoal, cityStory, masteryGoal } from './goal-model';
 import { citywideText, hudRateText, rewardsHud, TAP_PREP_TEXT } from './rewards-model';

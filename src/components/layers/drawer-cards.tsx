@@ -3,7 +3,7 @@
 import { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { canAfford } from '../../engine/game';
+import { canAfford } from '../../engine/purchases';
 import { money } from '../../engine/format';
 import { boatsView } from '../../engine/features/layers/boats';
 import { useGame } from '../../store/game-store';

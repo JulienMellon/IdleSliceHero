@@ -9,7 +9,8 @@ import { HOME_CITY } from '../content/cities/home';
 import { MAP_VIEWBOX } from '../content/tuning';
 import type { NeighborhoodId } from '../content/types';
 import { rate } from '../engine/format';
-import * as Game from '../engine/game';
+import * as Game from '../engine/economy';
+import * as GameState from '../engine/state';
 import { canFranchise, nextCity } from '../engine/features/franchise';
 import { C, F } from '../theme';
 import { attackLite } from './endgame/attack-model';
@@ -133,7 +134,7 @@ export function CityMap({
   onPress,
   onFranchised,
 }: {
-  game: Game.GameState;
+  game: GameState.GameState;
   width: number;
   height: number;
   /** C177: the lot's own view comes with the id, so the screen never recomputes it. */

@@ -1,6 +1,7 @@
 /// <reference types="jest" />
 import { MASTERY } from '../../../content/endgame';
-import * as G from '../../../engine/game';
+import * as G from '../../../engine/state';
+import * as GPurchases from '../../../engine/purchases';
 import { grantCosmetic, wear } from '../../../engine/rewards';
 import { LOOKS, SETS, setLooks, SOLD_LOOKS, TIER_PRICE } from '../../../content/catalog';
 import { featured } from '../../../engine/vanity';
@@ -11,7 +12,7 @@ const vanityViews = (g: G.GameState) => LOOKS.map((l) => lookView(g, l));
 
 const base = (): G.GameState => G.newGame(1_700_000_000_000);
 const rich = (n = 500): G.GameState => ({ ...base(), rewards: { ...base().rewards, diamonds: n } });
-const ok = (r: G.BuyResult): G.GameState => {
+const ok = (r: GPurchases.BuyResult): G.GameState => {
   if (!r.ok) throw new Error(r.reason);
   return r.state;
 };

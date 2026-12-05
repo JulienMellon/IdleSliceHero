@@ -29,7 +29,9 @@ import { STREAK_SAVE_DIAMONDS } from '../../content/rewards';
 import { lookView } from '../../components/endgame/shop-model';
 import { LOOKS } from '../../content/catalog';
 import { stationViews } from '../../components/sidewalk-model';
-import * as G from '../../engine/game';
+import * as G from '../../engine/purchases';
+import * as GEconomy from '../../engine/economy';
+import * as GState from '../../engine/state';
 import { nightOvenView } from '../../engine/night-oven';
 import * as R from '../../engine/rewards';
 import { buyCosmetic } from '../../engine/vanity';
@@ -50,19 +52,19 @@ const at = (y: number, m: number, d: number, h = 12) => new Date(y, m - 1, d, h)
 const T = at(2026, 11, 11);
 
 /** Downtown running itself, `cash` in the till. */
-const shopState = (cash = 0, patch: Partial<G.Shop> = {}): G.GameState => {
-  const s = G.newGame(T);
+const shopState = (cash = 0, patch: Partial<GState.Shop> = {}): GState.GameState => {
+  const s = GState.newGame(T);
   return {
     ...s,
     cash,
-    tutorial: G.TUTORIAL_DONE,
+    tutorial: GState.TUTORIAL_DONE,
     seenScenes: ['downtown-4'],
     shops: { ...s.shops, downtown: { ...s.shops.downtown, managed: true, ...patch } },
   };
 };
-const withDiamonds = (s: G.GameState, n: number): G.GameState => ({ ...s, rewards: { ...s.rewards, diamonds: n } });
+const withDiamonds = (s: GState.GameState, n: number): GState.GameState => ({ ...s, rewards: { ...s.rewards, diamonds: n } });
 
-const vanityViews = (g: G.GameState) => LOOKS.map((l) => lookView(g, l));
+const vanityViews = (g: GState.GameState) => LOOKS.map((l) => lookView(g, l));
 
 describe('free buys (step 1)', () => {
   it('on: every cost is affordable, a null cost is not', () => {
@@ -94,16 +96,16 @@ describe('free buys (step 1)', () => {
       expect(r.state.totalEarned).toBe(s.totalEarned);
     }
     // the manager is locked until the three heads are hired: free buys do not open it
-    expect(G.upgradeLock(s, 'downtown', 'manager')).toBeTruthy();
-    expect(G.buyUpgrade(s, 'downtown', 'manager')).toEqual({ ok: false, reason: G.upgradeLock(s, 'downtown', 'manager') });
+    expect(GEconomy.upgradeLock(s, 'downtown', 'manager')).toBeTruthy();
+    expect(G.buyUpgrade(s, 'downtown', 'manager')).toEqual({ ok: false, reason: GEconomy.upgradeLock(s, 'downtown', 'manager') });
     // a shop's levels past the cap are locked too
     const top = shopState(0, { footprint: 4, prep: 125, ovens: 125, counter: 125, drivers: 125 });
-    expect(G.upgradeLock(top, 'downtown', 'prep')).toBeTruthy();
+    expect(GEconomy.upgradeLock(top, 'downtown', 'prep')).toBeTruthy();
     expect(G.buyUpgrade(top, 'downtown', 'prep').ok).toBe(false);
     // nothing to buy (a head already hired) has no cost, and no cost is never affordable
-    const hired = shopState(0, { heads: G.allHeads() });
-    expect(G.upgradeCostOf(hired, 'downtown', 'headPrep')).toBeNull();
-    expect(G.canAfford(hired, G.upgradeCostOf(hired, 'downtown', 'headPrep'))).toBe(false);
+    const hired = shopState(0, { heads: GState.allHeads() });
+    expect(GEconomy.upgradeCostOf(hired, 'downtown', 'headPrep')).toBeNull();
+    expect(G.canAfford(hired, GEconomy.upgradeCostOf(hired, 'downtown', 'headPrep'))).toBe(false);
   });
   it('off: exactly the A36 rule', () => {
     const s = shopState(5);
@@ -169,7 +171,7 @@ describe('diamonds (step 3)', () => {
   it('the streak repair: refused without diamonds, free with free buys, 20 charged otherwise', () => {
     const day = (d: number) => at(2026, 11, d);
     let s = shopState();
-    s = { ...s, seenScenes: ['downtown-4'], shops: { ...s.shops, downtown: { ...s.shops.downtown, managed: true, heads: G.allHeads() } } };
+    s = { ...s, seenScenes: ['downtown-4'], shops: { ...s.shops, downtown: { ...s.shops.downtown, managed: true, heads: GState.allHeads() } } };
     for (const d of [2, 3, 4]) {
       const r = R.claimGift(R.refreshRewards(s, day(d)), day(d));
       if (!r.ok) throw new Error(r.reason);
@@ -259,19 +261,19 @@ describe('the Money rows', () => {
     });
     return m as { store: typeof import('../../store/game-store'); money: typeof import('../money') };
   };
-  const rich = (): G.GameState => {
+  const rich = (): GState.GameState => {
     const s = shopState(100);
     return {
       ...s,
       totalEarned: 100,
-      shops: { ...s.shops, downtown: { ...s.shops.downtown, heads: G.allHeads(), prep: 10, ovens: 10, counter: 10, drivers: 5, tables: 5 } },
+      shops: { ...s.shops, downtown: { ...s.shops.downtown, heads: GState.allHeads(), prep: 10, ovens: 10, counter: 10, drivers: 5, tables: 5 } },
     };
   };
   it('+10 min and +1 h add $/s x seconds to cash and totalEarned', () => {
     const { store, money } = load();
     store.useGame.setState({ game: rich(), loaded: true });
     const g = store.useGame.getState().game;
-    const rate = G.earningsPerSecond(g);
+    const rate = GEconomy.earningsPerSecond(g);
     expect(rate).toBeGreaterThan(0);
     expect(money.addIncome(600)).toBeCloseTo(rate * 600, 6);
     const a = store.useGame.getState().game;

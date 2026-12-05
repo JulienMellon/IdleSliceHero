@@ -1,6 +1,6 @@
 /// <reference types="jest" />
 import { ORDER_VIEW } from '../../../content/hooks';
-import * as G from '../../../engine/game';
+import * as G from '../../../engine/state';
 import { TAP } from '../../tap-targets';
 import { BONUS_VIEW } from '../../../content/hooks';
 import { bonusScale } from '../../../engine/bonus';

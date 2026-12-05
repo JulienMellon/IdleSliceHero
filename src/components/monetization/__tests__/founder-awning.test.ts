@@ -1,7 +1,7 @@
 /// <reference types="jest" />
 import { GRANTS, FOUNDER_COSMETIC } from '../../../services/grants';
 import { cosmeticPart } from '../../../content/endgame';
-import * as G from '../../../engine/game';
+import * as G from '../../../engine/state';
 import { grantCosmetic, unwear, wear } from '../../../engine/rewards';
 import { cosmeticName } from '../../../content/rewards';
 import { vanitySections } from '../../endgame/shop-model';

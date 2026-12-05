@@ -4,7 +4,9 @@ import { HOME_CITY } from '../../../../content/cities/home';
 import { layerHood } from '../../../../content/cities';
 import { TUNING } from '../../../../content/tuning';
 import { getFeature, withFeatures } from '../../index';
-import * as G from '../../../game';
+import * as G from '../../../state';
+import * as GEconomy from '../../../economy';
+import * as GMigrate from '../../../migrate';
 import { averageDistance, bestMix, demandFactor, menuFactors, menuView, mixOf, setMenu, menuLayer, zoneDeliveryRate, zonesView } from '../menu';
 
 import { HOME_FIT, VEHICLES } from '../../../../content/cities/home/fit';
@@ -20,9 +22,9 @@ const mix = (g: G.GameState, pepperoni: number, knots: number): G.GameState => {
   if (!r.ok) throw new Error(r.reason);
   return r.state;
 };
-const fxOf = (g: G.GameState) => G.featureMults(g, HOOD, NOW);
-const rateOf = (g: G.GameState) => G.shopRate(g.shops[HOOD], g.vehicle, HOME_FIT, fxOf(g));
-const cashOf = (g: G.GameState) => G.shopEarnings(g, HOOD, NOW);
+const fxOf = (g: G.GameState) => GEconomy.featureMults(g, HOOD, NOW);
+const rateOf = (g: G.GameState) => GEconomy.shopRate(g.shops[HOOD], g.vehicle, HOME_FIT, fxOf(g));
+const cashOf = (g: G.GameState) => GEconomy.shopEarnings(g, HOOD, NOW);
 
 /** University built; the kitchen far faster than the deliveries (so the fleet is the slow stage), few seats. */
 function campus(vehicle = CAR, footprint = 2): G.GameState {
@@ -65,17 +67,19 @@ describe('the menu', () => {
       const g = campus(DRONE, 0);
       const pep = mix(g, 100, 0);
       expect(fxOf(pep).value).toBe(1.4);
-      expect(G.valuePerPizza(HOOD, pep.shops[HOOD], pep.vehicle, fxOf(pep)) / G.valuePerPizza(HOOD, g.shops[HOOD], g.vehicle, fxOf(g))).toBeCloseTo(1.4, 12);
+      expect(
+        GEconomy.valuePerPizza(HOOD, pep.shops[HOOD], pep.vehicle, fxOf(pep)) / GEconomy.valuePerPizza(HOOD, g.shops[HOOD], g.vehicle, fxOf(g)),
+      ).toBeCloseTo(1.4, 12);
       expect(fxOf(mix(g, 0, 100)).value).toBe(0.6);
-      expect(G.featureMults(pep, 'downtown', NOW).value).toBe(1);
+      expect(GEconomy.featureMults(pep, 'downtown', NOW).value).toBe(1);
     });
   });
 
   it('slower prep slows the shop when prep is the slow stage, and pays for it only where it pays more', () => {
     run(() => {
       const g = kitchenBound();
-      const prep = G.prepRate(g.shops[HOOD]);
-      expect(prep).toBeLessThan(G.demandRate(g.shops[HOOD], g.vehicle, HOME_FIT));
+      const prep = GEconomy.prepRate(g.shops[HOOD]);
+      expect(prep).toBeLessThan(GEconomy.demandRate(g.shops[HOOD], g.vehicle, HOME_FIT));
       expect(rateOf(g)).toBeCloseTo(prep, 9);
       const pep = mix(g, 100, 0);
       expect(rateOf(pep)).toBeCloseTo(prep / 1.3, 9);
@@ -165,7 +169,7 @@ describe('the zones', () => {
       expect(rate(CAR, 1) / rate(CAR, 0)).toBeLessThan(1);
       expect(rate(CAR, 2) / rate(CAR, 1)).toBeLessThan(1);
       const g = campus(CAR, 2);
-      expect(zoneDeliveryRate(g.shops[HOOD], CAR, HOME_FIT)).toBeCloseTo(G.deliveryRate(g.shops[HOOD], CAR, HOME_FIT) / 1.7, 9);
+      expect(zoneDeliveryRate(g.shops[HOOD], CAR, HOME_FIT)).toBeCloseTo(GEconomy.deliveryRate(g.shops[HOOD], CAR, HOME_FIT) / 1.7, 9);
       expect(demandFactor(g.shops[HOOD], CAR, HOME_FIT)).toBeLessThan(1);
       expect(demandFactor(campus(DRONE, 2).shops[HOOD], DRONE, HOME_FIT)).toBe(1);
     });
@@ -192,8 +196,8 @@ describe('the zones', () => {
   it('the far zones are worth serving with drones: they add pies per second only there', () => {
     run(() => {
       const perSecond = (v: number, fp: number) => zonesView(campus(v, fp)).zones.reduce((t, z) => t + z.perSecond, 0);
-      expect(perSecond(DRONE, 2)).toBeCloseTo(G.deliveryRate(campus(DRONE, 2).shops[HOOD], DRONE, HOME_FIT), 9);
-      expect(perSecond(CAR, 2)).toBeLessThan(G.deliveryRate(campus(CAR, 2).shops[HOOD], CAR, HOME_FIT));
+      expect(perSecond(DRONE, 2)).toBeCloseTo(GEconomy.deliveryRate(campus(DRONE, 2).shops[HOOD], DRONE, HOME_FIT), 9);
+      expect(perSecond(CAR, 2)).toBeLessThan(GEconomy.deliveryRate(campus(CAR, 2).shops[HOOD], CAR, HOME_FIT));
       const view = zonesView(campus(DRONE, 2));
       expect(view.zones.map((z) => Math.round((100 * z.perSecond) / view.deliveryRate))).toEqual([50, 30, 20]);
     });
@@ -202,7 +206,7 @@ describe('the zones', () => {
   it('only University feels the menu and the zones', () => {
     run(() => {
       const g = patch(campus(CAR, 2), { prep: 6 });
-      expect(G.featureMults(mix(g, 100, 0), 'downtown', NOW)).toEqual({ value: 1, demand: 1 });
+      expect(GEconomy.featureMults(mix(g, 100, 0), 'downtown', NOW)).toEqual({ value: 1, demand: 1 });
     });
   });
 });
@@ -212,7 +216,7 @@ describe('old saves', () => {
     const saved = JSON.parse(JSON.stringify(patch(G.newGame(NOW), { built: true, managed: true, heads: G.allHeads() })));
     delete saved.x;
     run(() => {
-      const g = G.migrate(saved, NOW + 1);
+      const g = GMigrate.migrate(saved, NOW + 1);
       expect(getFeature(g, menuLayer)).toEqual({ pepperoni: 0, knots: 0 });
       expect(fxOf(g)).toEqual({ value: 1, demand: 1 });
     });

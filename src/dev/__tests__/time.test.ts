@@ -25,13 +25,15 @@ jest.mock('../../services', () => ({
   startServices: async () => {},
 }));
 
-import type * as GameModule from '../../engine/game';
+import type * as StateModule from '../../engine/state';
+import type * as PurchasesModule from '../../engine/purchases';
+import type * as OfflineModule from '../../engine/offline';
 import type * as ClockModule from '../../engine/clock';
 import type * as RewardsModule from '../../engine/rewards';
 import type * as TimeModule from '../time';
 
 type Modules = {
-  G: typeof GameModule;
+  G: typeof StateModule & typeof PurchasesModule & typeof OfflineModule;
   clock: typeof ClockModule;
   R: typeof RewardsModule;
   time: typeof TimeModule;
@@ -62,7 +64,7 @@ afterEach(() => {
 function modules(): Modules {
   const m: Partial<Modules> = {};
   jest.isolateModules(() => {
-    m.G = require('../../engine/game');
+    m.G = Object.assign({}, require('../../engine/state'), require('../../engine/purchases'), require('../../engine/offline'));
     m.clock = require('../../engine/clock');
     m.R = require('../../engine/rewards');
     m.store = require('../../store/game-store');
@@ -264,7 +266,7 @@ describe('Play forward (step 9)', () => {
     m.store.useGame.setState({ game: baseGame(m, T), loaded: true, titleDone: true });
     return m.store.useGame;
   };
-  const settled = (g: GameModule.GameState): GameModule.GameState => ({ ...g, lastSavedAt: 0 });
+  const settled = (g: StateModule.GameState): StateModule.GameState => ({ ...g, lastSavedAt: 0 });
 
   it('10 min equals 600 calls of the store tick, each with the clock a second on', async () => {
     const a = modules();

@@ -33,7 +33,8 @@ import {
   taskProgress,
   visibleTasks,
 } from '../engine/chapters';
-import { def, founderName, type Booster, type GameState, type Task } from '../engine/game';
+import { def, founderName } from '../engine/economy';
+import { type Booster, type GameState, type Task } from '../engine/state';
 import { scenesById } from '../engine/story';
 import { t } from '../content/copy';
 import type { Chapter, ChapterTask } from '../content/cities/types';

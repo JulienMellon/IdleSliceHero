@@ -17,7 +17,8 @@ jest.useFakeTimers();
 jest.setSystemTime(new Date(2026, 10, 20, 12));
 
 import { HOME_SCENES } from '../../../content/scenes/home';
-import * as G from '../../../engine/game';
+import * as G from '../../../engine/state';
+import * as GPurchases from '../../../engine/purchases';
 import { dayKey, refreshRewards } from '../../../engine/rewards';
 import { GRANTS } from '../../../services/grants';
 import { useGame } from '../../../store/game-store';
@@ -209,7 +210,7 @@ describe('analytics events (card N1)', () => {
     expect(st().build('suburbs')).toBe(false);
     expect(track).not.toHaveBeenCalledWith('shop_built', expect.anything());
     useGame.setState({ game: { ...g, cash: 1e15, shops: { ...g.shops, suburbs: { ...g.shops.suburbs, built: false } } } });
-    const id = hoodIds(HOME_CITY).find((i) => !st().game.shops[i].built && G.buildLock(st().game, i) === null);
+    const id = hoodIds(HOME_CITY).find((i) => !st().game.shops[i].built && GPurchases.buildLock(st().game, i) === null);
     expect(id).toBeDefined();
     expect(st().build(id!)).toBe(true);
     expect(track).toHaveBeenCalledWith('shop_built', { shop: id });

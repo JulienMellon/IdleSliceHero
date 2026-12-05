@@ -1,6 +1,8 @@
 /// <reference types="jest" />
 import { HOME_SCENES } from '../../content/scenes/home';
-import * as G from '../game';
+import * as G from '../state';
+import * as GEconomy from '../economy';
+import * as GPurchases from '../purchases';
 import { withTasksDone } from './chapter-helpers';
 import { commas, nextSceneTeaser, ringStep, TEASER_COMPLETE, teaserStep } from '../teaser';
 
@@ -49,8 +51,8 @@ describe('nextSceneTeaser: one test per trigger kind', () => {
 
   test('unlock: progress is the cash toward the build once nothing else locks it', () => {
     const s = withShop(before('waterfront-1'), 'suburbs', { built: true });
-    expect(G.buildLock(s, 'waterfront')).toBeNull();
-    const t = nextSceneTeaser({ ...s, cash: G.def('waterfront').buildCost / 2 });
+    expect(GPurchases.buildLock(s, 'waterfront')).toBeNull();
+    const t = nextSceneTeaser({ ...s, cash: GEconomy.def('waterfront').buildCost / 2 });
     expect(t.progress).toBeCloseTo(0.5);
     expect(t.step).toBe(10);
     // locked behind the shop before it: no progress to show
@@ -73,8 +75,8 @@ describe('nextSceneTeaser: one test per trigger kind', () => {
       playSeconds: 10_000,
       x: { ...base.x, waterfrontBoats: { ...(base.x.waterfrontBoats as object), openedAt: 0 } },
     };
-    expect(G.bidAvailable(s)).toBe(true);
-    const price = G.bidPrice(s);
+    expect(GPurchases.bidAvailable(s)).toBe(true);
+    const price = GPurchases.bidPrice(s);
     expect(price).toBeGreaterThan(PIER9_BID.cost);
     expect(nextSceneTeaser(s).progress).toBeCloseTo(Math.min(1, s.cash / price));
   });

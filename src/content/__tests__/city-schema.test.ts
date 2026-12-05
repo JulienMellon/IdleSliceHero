@@ -10,8 +10,14 @@ import { TEST_CITY, TEST_IDS } from '../cities/__fixtures__/test-city';
 import { FIT_KEYS, LAYER_KINDS, type CityDef } from '../cities/types';
 import { HOME_COPY, t } from '../copy';
 import { LAYER_KEYS } from '../layers';
-import * as G from '../../engine/game';
-import { migrate, newGame, prerequisites, sceneId } from '../../engine/game';
+import * as G from '../../engine/state';
+import * as GOffline from '../../engine/offline';
+import * as GPurchases from '../../engine/purchases';
+import * as GStory from '../../engine/story';
+import { migrate } from '../../engine/migrate';
+import { newGame } from '../../engine/state';
+import { prerequisites } from '../../engine/story';
+import { sceneId } from '../../engine/economy';
 import { HEAD_KINDS } from '../tuning';
 import { CHARACTER_IDS, FIXED_BACKDROPS, NARRATOR_SPEAKERS, PROP_IDS, type Scene } from '../types';
 
@@ -311,18 +317,18 @@ function playThrough(city: CityDef): { game: G.GameState; order: string[] } {
   let g: G.GameState = { ...newGame(PLAY_START, city.id), cash: 1e21, tutorial: G.TUTORIAL_DONE };
   const take = (): void => {
     for (let guard = 0; guard < 100; guard++) {
-      const next = G.pendingScenes(g, city.scenes)[0];
+      const next = GStory.pendingScenes(g, city.scenes)[0];
       if (!next) return;
       order.push(next.id);
-      g = G.markSceneSeen(g, next);
+      g = GStory.markSceneSeen(g, next);
     }
   };
   take();
   for (let step = 0; step < 4000 && order.length < city.scenes.length; step++) {
     // the next shop, run by its heads and a manager (the pack's takeover scene must have played for the second)
-    const upNext = G.nextToBuild(g);
+    const upNext = GPurchases.nextToBuild(g);
     if (upNext) {
-      const r = G.buildShop(g, upNext.id);
+      const r = GPurchases.buildShop(g, upNext.id);
       if (r.ok)
         g = {
           ...r.state,
@@ -334,12 +340,12 @@ function playThrough(city: CityDef): { game: G.GameState; order: string[] } {
     }
     if (!g.shops[city.neighbourhoods[0].id].managed)
       g = { ...g, shops: { ...g.shops, [city.neighbourhoods[0].id]: { ...g.shops[city.neighbourhoods[0].id], managed: true, heads: G.allHeads() } } };
-    g = G.playTick(g, 30, PLAY_START + step * 30_000);
+    g = GOffline.playTick(g, 30, PLAY_START + step * 30_000);
     // a challenge won once its beat 3 has played
     const won = city.neighbourhoods.map((n) => n.id).filter((h) => g.seenScenes.includes(sceneId(h, 3)));
     g = { ...g, x: { ...g.x, [LAYER_KEYS.rival]: { won, challenge: null, retryAt: {} } } };
-    if (G.bidAvailable(g)) {
-      const bid = G.placeBid(g);
+    if (GPurchases.bidAvailable(g)) {
+      const bid = GPurchases.placeBid(g);
       if (bid.ok) g = bid.state;
     }
     take();

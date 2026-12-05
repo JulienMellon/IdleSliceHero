@@ -1,6 +1,6 @@
 // University's campus zones as plain data: the sheet's rows (the scene has no zones strip: it covered the dining room, D485), the HUD chip and
 // the drones' flight lanes. Text is the copy's, by key. Pure: unit-tested in node.
-import type { GameState } from '../../../engine/game';
+import type { GameState } from '../../../engine/state';
 import type { ZonesView } from '../../../engine/features/layers/menu';
 import { dressed } from '../../../content/copy';
 import { hoodOf } from '../city-layers';

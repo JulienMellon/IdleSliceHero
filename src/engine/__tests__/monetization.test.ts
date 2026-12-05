@@ -1,7 +1,7 @@
 /// <reference types="jest" />
 import { attackLite } from '../../components/endgame/attack-model';
 import { skyFirst, skyPresence } from '../../components/endgame/stack-model';
-import * as G from '../game';
+import * as G from '../state';
 import {
   AD_WINDOW_MS,
   activePrefsKey,

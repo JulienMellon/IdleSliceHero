@@ -5,7 +5,9 @@
 // the Head of the Week (seeded by the week number, rolled only when it rises, no income effect).
 import { CAMEO_NONNA_LINES, HEAD_BARKS, STATION_TASKS, type BarkTrigger } from '../../../content/heads';
 import type { NeighborhoodId } from '../../../content/types';
-import * as G from '../../game';
+import * as G from '../../state';
+import * as GEconomy from '../../economy';
+import * as GOffline from '../../offline';
 import { FEATURES, getFeature, withFeatures } from '..';
 import { weekNumber } from '../counterattack';
 import {
@@ -41,7 +43,7 @@ function city(): G.GameState {
   for (const id of IDS) g = withShop(g, id, { built: true, managed: true, heads: G.allHeads(), prep: 10, ovens: 10, counter: 10 });
   return g;
 }
-const tick = (g: G.GameState, now: number) => G.playTick(g, 1, now);
+const tick = (g: G.GameState, now: number) => GOffline.playTick(g, 1, now);
 
 describe('the copy', () => {
   test('every shop, station and trigger has a line, and every line fits the narrowest room', () => {
@@ -193,9 +195,9 @@ describe('Head of the Week', () => {
     expect(heads.shopValueMult).toBeUndefined();
     expect(heads.shopDemandMult).toBeUndefined();
     const g = city();
-    const without = withFeatures([], () => G.shopEarnings(g, 'downtown', MON));
-    const picked = withFeatures([heads], () => G.shopEarnings(tick(g, MON), 'downtown', MON));
-    const plain = withFeatures([], () => G.shopEarnings(G.playTick(g, 1, MON), 'downtown', MON));
+    const without = withFeatures([], () => GEconomy.shopEarnings(g, 'downtown', MON));
+    const picked = withFeatures([heads], () => GEconomy.shopEarnings(tick(g, MON), 'downtown', MON));
+    const plain = withFeatures([], () => GEconomy.shopEarnings(GOffline.playTick(g, 1, MON), 'downtown', MON));
     expect(picked).toBe(plain);
     expect(without).toBeGreaterThan(0);
   });

@@ -4,7 +4,8 @@ import { emitAudio } from '../../audio/bus';
 import * as B from '../../engine/bonus';
 import { markMissedZeroShown, markReportOpened } from '../../engine/chapters';
 import { gameNow } from '../../engine/clock';
-import type * as G from '../../engine/game';
+import type * as G from '../../engine/purchases';
+import type * as GState from '../../engine/state';
 import { claimDelta, claimOffer } from '../../engine/offers';
 import * as O from '../../engine/orders';
 import { buyBooster as buyPaidBooster } from '../../engine/paid-boost';
@@ -32,7 +33,7 @@ export type RewardsKeys =
 
 export const rewards = (set: SetStore, get: GetStore, h: Helpers): Pick<Store, RewardsKeys> => {
   /** v5.17 (U3): a claim that paid cash or diamonds is remembered for the "double it" sheet. */
-  const claimTracked = (kind: ClaimKind, run: (g: G.GameState, now: number) => G.BuyResult) => {
+  const claimTracked = (kind: ClaimKind, run: (g: GState.GameState, now: number) => G.BuyResult) => {
     const before = get().game;
     if (!h.claim(run)) return false;
     const delta = claimDelta(before, get().game);

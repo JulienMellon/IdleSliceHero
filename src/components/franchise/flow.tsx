@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { GameState } from '../../engine/game';
+import type { GameState } from '../../engine/state';
 import { useGame } from '../../store/game-store';
 import { C, F } from '../../theme';
 import { Portrait } from '../portrait/index';

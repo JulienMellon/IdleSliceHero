@@ -1,7 +1,7 @@
 /// <reference types="jest" />
 // v5.20 card C2: the shop tells the Coach where its stations, their dials and the oven bank are on the screen, so the overlay can light a station with its dial.
 import { HOME_CITY } from '../../../content/cities/home';
-import { newShop } from '../../../engine/game';
+import { newShop } from '../../../engine/state';
 import type { Rect } from '../../coach/targets';
 import { coachReporter, coachRects, DIAL_PILL, OVEN_HEAD_PT, DIAL_R, SCENE_TARGETS } from '../coach-rects';
 import { D, P, openScroll, sceneToScreen, sceneView } from '../projection';

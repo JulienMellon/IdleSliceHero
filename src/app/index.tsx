@@ -47,7 +47,7 @@ import type { HeadKind } from '@/content/tuning';
 import type { NeighborhoodId } from '@/content/types';
 import { APP_VERSION } from '@/content/version';
 import { gameNow } from '@/engine/clock';
-import * as G from '@/engine/game';
+import * as G from '@/engine/state';
 import { nightOvenView } from '@/engine/night-oven';
 import * as R from '@/engine/rewards';
 import type { Station } from '@/engine/pipeline';

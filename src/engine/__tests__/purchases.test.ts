@@ -2,10 +2,14 @@
 // run with no features registered, outside `withFeatures`).
 import { FEATURES } from '../features/registry';
 import { withFeatures } from '../features';
-import * as G from '../game';
+import * as G from '../purchases';
+import * as GEconomy from '../economy';
+import * as GMigrate from '../migrate';
+import * as GOffline from '../offline';
+import * as GState from '../state';
 
 const T0 = 1_700_000_000_000;
-const withCash = (cash: number): G.GameState => ({ ...G.newGame(T0), cash });
+const withCash = (cash: number): GState.GameState => ({ ...GState.newGame(T0), cash });
 
 describe('canAfford and pay', () => {
   it('exact cash is enough, one cent less is not', () => {
@@ -45,23 +49,23 @@ describe('the registry guard', () => {
     }
   };
   it('playTick, featureMults, offlineTick and migrate throw with an empty registry', () => {
-    const g = G.newGame(T0);
+    const g = GState.newGame(T0);
     const raw = JSON.parse(JSON.stringify(g));
     bare(() => {
-      expect(() => G.playTick(g, 1, T0)).toThrow(MSG);
-      expect(() => G.featureMults(g, 'downtown', T0)).toThrow(MSG);
-      expect(() => G.offlineTick(g, 60)).toThrow(MSG);
-      expect(() => G.migrate(raw, T0)).toThrow(MSG);
+      expect(() => GOffline.playTick(g, 1, T0)).toThrow(MSG);
+      expect(() => GEconomy.featureMults(g, 'downtown', T0)).toThrow(MSG);
+      expect(() => GOffline.offlineTick(g, 60)).toThrow(MSG);
+      expect(() => GMigrate.migrate(raw, T0)).toThrow(MSG);
     });
   });
   it('they run with the shipped registry, and inside withFeatures even when it is empty', () => {
-    const g = G.newGame(T0);
+    const g = GState.newGame(T0);
     expect(FEATURES.length).toBeGreaterThan(0);
-    expect(() => G.playTick(g, 1, T0)).not.toThrow();
+    expect(() => GOffline.playTick(g, 1, T0)).not.toThrow();
     withFeatures([], () => {
-      expect(() => G.playTick(g, 1, T0)).not.toThrow();
-      expect(G.featureMults(g, 'downtown', T0)).toEqual({ value: 1, demand: 1 });
+      expect(() => GOffline.playTick(g, 1, T0)).not.toThrow();
+      expect(GEconomy.featureMults(g, 'downtown', T0)).toEqual({ value: 1, demand: 1 });
     });
-    expect(() => bare(() => G.playTick(g, 1, T0))).toThrow(MSG);
+    expect(() => bare(() => GOffline.playTick(g, 1, T0))).toThrow(MSG);
   });
 });

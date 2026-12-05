@@ -3,21 +3,24 @@
 // refactor pass; change it only for an intended balance change.
 import { createHash } from 'crypto';
 import '../features'; // the registry is filled by importing it (A31): the recorded hash is with the shipped features
-import * as G from '../game';
+import * as G from '../purchases';
+import * as GEconomy from '../economy';
+import * as GOffline from '../offline';
+import * as GState from '../state';
 import type { NeighborhoodId } from '../../content/types';
 
 import { NONNA_TAKEOVER } from '../../content/cities/home/fit';
 const T0 = 1_700_000_000_000;
 const THREE_HOURS_MS = 3 * 3600 * 1000;
 
-function buy(s: G.GameState, id: NeighborhoodId, what: G.Upgrade): G.GameState {
+function buy(s: GState.GameState, id: NeighborhoodId, what: GEconomy.Upgrade): GState.GameState {
   const r = G.buyUpgrade({ ...s, cash: s.cash + 1e12 }, id, what);
   if (!r.ok) throw new Error(`${id}/${what}: ${r.reason}`);
   return { ...r.state, cash: s.cash };
 }
 
-export function goldenRun(): { state: G.GameState; offline: G.OfflineResult } {
-  let g = G.newGame(T0);
+export function goldenRun(): { state: GState.GameState; offline: GOffline.OfflineResult } {
+  let g = GState.newGame(T0);
   // Nonna's takeover is out of the way, so Suburbs can be built right away
   g = { ...g, cash: 1e12, seenScenes: [NONNA_TAKEOVER.sceneId] };
   for (const id of ['suburbs', 'waterfront'] as const) {
@@ -26,7 +29,7 @@ export function goldenRun(): { state: G.GameState; offline: G.OfflineResult } {
     if (!b.ok) throw new Error(`${id}: ${b.reason}`);
     g = { ...b.state, cash: g.cash, seenScenes: g.seenScenes };
   }
-  const script: [NeighborhoodId, G.Upgrade][] = [
+  const script: [NeighborhoodId, GEconomy.Upgrade][] = [
     ['downtown', 'prep'],
     ['downtown', 'ovens'],
     ['downtown', 'counter'],
@@ -70,9 +73,9 @@ export function goldenRun(): { state: G.GameState; offline: G.OfflineResult } {
   if (d.ok) g = { ...d.state, cash: g.cash };
   for (let i = 0; i < 900; i++) {
     if (i % 7 === 0) g = G.tapShop(g, 'downtown');
-    g = G.playTick(g, 1, T0 + i * 1000);
+    g = GOffline.playTick(g, 1, T0 + i * 1000);
   }
-  const offline = G.applyOffline({ ...g, lastSavedAt: T0 }, T0 + THREE_HOURS_MS);
+  const offline = GOffline.applyOffline({ ...g, lastSavedAt: T0 }, T0 + THREE_HOURS_MS);
   return { state: offline.state, offline };
 }
 

@@ -3,7 +3,10 @@ import { GAME_DAY } from '../../../../content/layers';
 import { HOME_CITY } from '../../../../content/cities/home';
 import { layerHood } from '../../../../content/cities';
 import { getFeature, withFeatures } from '../../index';
-import * as G from '../../../game';
+import * as G from '../../../state';
+import * as GEconomy from '../../../economy';
+import * as GMigrate from '../../../migrate';
+import * as GOffline from '../../../offline';
 import { freshTimed, gameDayView, gapOf, rushDemandMult, seatsFree, seatsOf, stepTimed, gameDayLayer, walkInFactor, type Timed } from '../game-day';
 
 import { HOME_FIT } from '../../../../content/cities/home/fit';
@@ -19,7 +22,7 @@ const game = (play = 0, p: Partial<G.Shop> = {}): G.GameState => ({
 });
 /** Play `seconds` one second at a time from `g`. */
 function play(g: G.GameState, seconds: number, now = NOW): G.GameState {
-  for (let i = 0; i < seconds; i++) g = G.playTick(g, 1, now);
+  for (let i = 0; i < seconds; i++) g = GOffline.playTick(g, 1, now);
   return g;
 }
 
@@ -55,7 +58,7 @@ describe('the schedule', () => {
       const unlock = g.playSeconds;
       let first = -1;
       for (let i = 0; i < 700 && first < 0; i++) {
-        g = G.playTick(g, 1, NOW);
+        g = GOffline.playTick(g, 1, NOW);
         if (state(g).n >= 1) first = g.playSeconds - unlock;
       }
       expect(first).toBeGreaterThanOrEqual(GAME_DAY.everySeconds * (1 - GAME_DAY.jitter) - 1);
@@ -68,7 +71,7 @@ describe('the schedule', () => {
     run(() => {
       const fine = play(game(), 1501);
       let coarse = play(game(), 1);
-      for (let i = 0; i < 300; i++) coarse = G.playTick(coarse, 5, NOW);
+      for (let i = 0; i < 300; i++) coarse = GOffline.playTick(coarse, 5, NOW);
       expect({ n: state(coarse).n, nextAt: state(coarse).nextAt }).toEqual({ n: state(fine).n, nextAt: state(fine).nextAt });
     });
   });
@@ -93,7 +96,7 @@ describe('the schedule', () => {
       let jumpy = game();
       const DAY = 86_400_000;
       const clocks = [NOW, NOW - 5 * DAY, NOW + 90 * DAY, NOW - 3600_000, NOW + 7 * DAY];
-      for (let i = 0; i < 700; i++) jumpy = G.playTick(jumpy, 1, clocks[i % clocks.length]);
+      for (let i = 0; i < 700; i++) jumpy = GOffline.playTick(jumpy, 1, clocks[i % clocks.length]);
       expect({ n: state(jumpy).n, nextAt: state(jumpy).nextAt, seed: state(jumpy).seed }).toEqual({
         n: state(steady).n,
         nextAt: state(steady).nextAt,
@@ -127,10 +130,10 @@ describe('the rush', () => {
     run(() => {
       const g = onRush();
       const shop = g.shops[HOOD];
-      const w = G.walkInRate(shop);
-      const d = G.deliveryRate(shop, g.vehicle, HOME_FIT);
+      const w = GEconomy.walkInRate(shop);
+      const d = GEconomy.deliveryRate(shop, g.vehicle, HOME_FIT);
       const m = gameDayLayer.shopDemandMult!(g, HOOD, NOW);
-      const demand = G.demandRate(shop, g.vehicle, HOME_FIT, { value: 1, demand: m });
+      const demand = GEconomy.demandRate(shop, g.vehicle, HOME_FIT, { value: 1, demand: m });
       // demand = drivers + walk-ins x the factor: the drivers are not multiplied
       expect(demand).toBeCloseTo(d + w * walkInFactor(shop, g.vehicle, HOME_FIT), 6);
       expect(walkInFactor(shop, g.vehicle, HOME_FIT)).toBeLessThanOrEqual(GAME_DAY.walkInMult);
@@ -159,23 +162,23 @@ describe('the rush', () => {
   it('raises what a demand-limited shop sells, and Dale’s perk pays more for the walk-ins in it', () => {
     run(() => {
       const g = onRush();
-      const fx = G.featureMults(g, HOOD, NOW);
+      const fx = GEconomy.featureMults(g, HOOD, NOW);
       expect(fx.demand).toBeGreaterThan(1);
-      const calm = G.shopRevenue(HOOD, g.shops[HOOD], g.vehicle);
-      const rush = G.shopRevenue(HOOD, g.shops[HOOD], g.vehicle, fx);
+      const calm = GEconomy.shopRevenue(HOOD, g.shops[HOOD], g.vehicle);
+      const rush = GEconomy.shopRevenue(HOOD, g.shops[HOOD], g.vehicle, fx);
       expect(rush).toBeGreaterThan(calm);
       const dale = { ...g.shops[HOOD], perk: true };
-      expect(G.shopRevenue(HOOD, dale, g.vehicle, fx) / G.shopRevenue(HOOD, dale, g.vehicle)).toBeGreaterThan(1);
-      expect(G.shopRevenue(HOOD, dale, g.vehicle, fx)).toBeGreaterThan(rush);
+      expect(GEconomy.shopRevenue(HOOD, dale, g.vehicle, fx) / GEconomy.shopRevenue(HOOD, dale, g.vehicle)).toBeGreaterThan(1);
+      expect(GEconomy.shopRevenue(HOOD, dale, g.vehicle, fx)).toBeGreaterThan(rush);
     });
   });
 
   it('is never earned by an offline catch-up (the stamp is stale)', () => {
     run(() => {
       const g = onRush();
-      expect(G.featureMults(g, HOOD, NOW).demand).toBeGreaterThan(1);
-      expect(G.featureMults(g, HOOD, NOW + 3600_000).demand).toBe(1);
-      expect(G.featureMults(g, HOOD, NOW - 1000).demand).toBe(1);
+      expect(GEconomy.featureMults(g, HOOD, NOW).demand).toBeGreaterThan(1);
+      expect(GEconomy.featureMults(g, HOOD, NOW + 3600_000).demand).toBe(1);
+      expect(GEconomy.featureMults(g, HOOD, NOW - 1000).demand).toBe(1);
     });
   });
 });
@@ -186,9 +189,9 @@ describe('old saves', () => {
     delete saved.x;
     saved.playSeconds = 5000;
     run(() => {
-      const g = G.migrate(saved, NOW + 1);
+      const g = GMigrate.migrate(saved, NOW + 1);
       expect(state(g)).toMatchObject({ n: 0, nextAt: -1, until: 0 });
-      const t = G.playTick(g, 1, NOW + 1);
+      const t = GOffline.playTick(g, 1, NOW + 1);
       // one gap after the save's own play clock, not an overdue game
       expect(state(t).nextAt).toBeGreaterThan(5001 + GAME_DAY.everySeconds * 0.85);
       expect(gameDayView(t, NOW + 1).rush).toBe(false);

@@ -7,7 +7,7 @@ import { AppState, Platform } from 'react-native';
 
 import { CITIES, HOME_ID, cityOf, hoodIds } from '../content/cities';
 import type { NeighborhoodId, PanelCue } from '../content/types';
-import * as G from '../engine/game';
+import * as G from '../engine/purchases';
 import { reportActive } from '../engine/features/service';
 import { useGame } from '../store/game-store';
 import { onAudio, type AudioEvent } from './bus';

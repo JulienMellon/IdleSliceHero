@@ -2,7 +2,8 @@
 // numbers right now, and what to buy to do better (real purchases with their prices). Pure: unit-tested in node.
 import { BOATS, RIVAL } from '../../content/layers';
 import { money } from '../../engine/format';
-import { upgradeCostOf, type GameState } from '../../engine/game';
+import { upgradeCostOf } from '../../engine/economy';
+import { type GameState } from '../../engine/state';
 import { gameDayView } from '../../engine/features/layers/game-day';
 import { boatsView } from '../../engine/features/layers/boats';
 import { rivalTarget, rivalView } from '../../engine/features/layers/rival';

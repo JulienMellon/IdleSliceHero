@@ -2,7 +2,9 @@
 // store and the storage passed in (`JumpHost`), so jest runs it in node; jumps-section.tsx wires the real ones. Nothing here may write the real save.
 import { CITIES, cityOf } from '../content/cities';
 import { chaptersOf } from '../engine/chapters';
-import { buildShop, migrate, nextToBuild, type BuyResult, type GameState } from '../engine/game';
+import { buildShop, nextToBuild, type BuyResult } from '../engine/purchases';
+import { migrate } from '../engine/migrate';
+import { type GameState } from '../engine/state';
 import { dayKey, weekKey } from '../engine/rewards';
 import { TEST_SAVE_KEY } from './test-mode';
 

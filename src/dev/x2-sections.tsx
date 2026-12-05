@@ -3,7 +3,7 @@ import { useReducer, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { gameClockOffset, gameSpeed } from '../engine/clock';
-import { freeBuysOn } from '../engine/game';
+import { freeBuysOn } from '../engine/purchases';
 import { testBuyAnswerOn } from '../services';
 import { TAP } from '../components/tap-targets';
 import { C, F } from '../theme';

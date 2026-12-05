@@ -1,6 +1,6 @@
 // The story: the title card, the scene that is playing, the scenes' pacing and what the tutorial is told.
 import { resolveScene, scenePacesGap } from '../../engine/cutscene-input';
-import * as G from '../../engine/game';
+import * as G from '../../engine/story';
 import { tutorialAdvance, tutorialNote } from '../../engine/tutorial';
 import { analytics, EVENTS } from '../../services';
 import type { Helpers, SetStore, GetStore } from '../helpers';

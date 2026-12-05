@@ -6,7 +6,10 @@ import type { HeadKind } from '../content/tuning';
 import type { NeighborhoodId } from '../content/types';
 import { BUY_AMOUNTS, buyPlan, isLevelUpgrade, type BuyAmount } from '../engine/buy-many';
 import { count, money } from '../engine/format';
-import * as G from '../engine/game';
+import * as G from '../engine/economy';
+import * as GHints from '../engine/hints';
+import * as GPurchases from '../engine/purchases';
+import * as GState from '../engine/state';
 import { fits } from './endgame/fit-model';
 import { capacityAfter, flowOf, KEY as SERVICE_KEY, reportActive, reportView, type ServiceStateSlice } from '../engine/features/service';
 
@@ -65,7 +68,7 @@ export const buttonOutline = (enabled: boolean, tone: ButtonTone): { borderColor
  * player has enough, or there is nothing to buy (a locked or maxed upgrade has no cost).
  */
 export function needText(cost: number | null, cash: number): string | null {
-  if (cost === null || !Number.isFinite(cost) || G.canAfford({ cash }, cost)) return null;
+  if (cost === null || !Number.isFinite(cost) || GPurchases.canAfford({ cash }, cost)) return null;
   return `need ${money(Math.max(1, Math.ceil(cost - cash - 1e-9)))}`;
 }
 
@@ -73,7 +76,7 @@ export function needText(cost: number | null, cash: number): string | null {
  * What Expand costs when `what` is locked by the level cap alone and the next footprint exists, else null (D413).
  * The one rule for the sidewalk's EXPAND card and the drawer's "Expand" button on a capped station.
  */
-export function capExpandCost(s: G.GameState, id: NeighborhoodId, what: G.Upgrade): number | null {
+export function capExpandCost(s: GState.GameState, id: NeighborhoodId, what: G.Upgrade): number | null {
   const shop = s.shops[id];
   const key = G.stationKeyOf(what);
   const level = key === null ? null : shop[key];
@@ -139,7 +142,7 @@ export function capacityFit(c: { now: number; after: number }, width: number): s
 type MachineCaps = Record<StationKey, { now: number; after: number }>;
 
 /** `g` with what the player made by hand left out of the service slice, so `capacityAfter` answers with the machines' own rates. */
-function withoutMade(g: G.GameState, id: NeighborhoodId): G.GameState {
+function withoutMade(g: GState.GameState, id: NeighborhoodId): GState.GameState {
   const sv = g.x?.[SERVICE_KEY] as ServiceStateSlice | undefined;
   const row = sv?.shops[id];
   if (!sv || !row) return g;
@@ -150,8 +153,8 @@ let machineKey = '';
 let machineVal: MachineCaps | null = null;
 
 /** The machines' capacity now and after, cached on the shop's levels (U34: what a hand-tapped station made is applied per render, in `stationCap`, not in a key). */
-function machineCaps(s: G.GameState, id: NeighborhoodId): MachineCaps {
-  const key = G.shopLevelKey(s, id);
+function machineCaps(s: GState.GameState, id: NeighborhoodId): MachineCaps {
+  const key = GHints.shopLevelKey(s, id);
   if (machineVal && key === machineKey) return machineVal;
   const flow = flowOf(s, id, s.lastSavedAt);
   const bare = withoutMade(s, id);
@@ -165,7 +168,7 @@ function machineCaps(s: G.GameState, id: NeighborhoodId): MachineCaps {
  * A station's capacity now and after one more level (the same number twice for a station at its cap). A station the player taps by hand shows what they
  * made lately, and after the buy that scaled by what the level adds to its machine; the rest is the cached machine numbers.
  */
-export function stationCap(s: G.GameState, id: NeighborhoodId, k: StationKey): { now: number; after: number } {
+export function stationCap(s: GState.GameState, id: NeighborhoodId, k: StationKey): { now: number; after: number } {
   const m = machineCaps(s, id)[k];
   if (k === 'drivers' || !reportActive(s, id)) return m;
   const v = reportView(s, id, s.lastSavedAt);
@@ -175,13 +178,13 @@ export function stationCap(s: G.GameState, id: NeighborhoodId, k: StationKey): {
 }
 
 /** A station card's capacity line in the drawer: "18/min → 22". */
-export function stationCapacity(s: G.GameState, id: NeighborhoodId, k: StationKey): string {
+export function stationCapacity(s: GState.GameState, id: NeighborhoodId, k: StationKey): string {
   const c = stationCap(s, id, k);
   return capacityText(c.now, c.after);
 }
 
 /** Whether the player taps a kitchen station by hand (its numbers move every tick: the drawer redoes those cards' lines per render). */
-export function tapsByHand(s: G.GameState, id: NeighborhoodId): boolean {
+export function tapsByHand(s: GState.GameState, id: NeighborhoodId): boolean {
   if (!reportActive(s, id)) return false;
   const you = reportView(s, id, s.lastSavedAt).you;
   return you.prep || you.ovens || you.counter;
@@ -219,10 +222,10 @@ export interface StationView extends StationModel {
 let cacheKey = '';
 let cacheVal: StationModel[] = [];
 
-const levelKey = G.shopLevelKey;
+const levelKey = GHints.shopLevelKey;
 
 /** The level-dependent part of every station button, cached on the shop's levels. */
-export function stationModels(s: G.GameState, id: NeighborhoodId): StationModel[] {
+export function stationModels(s: GState.GameState, id: NeighborhoodId): StationModel[] {
   const key = levelKey(s, id);
   if (key === cacheKey) return cacheVal;
   const shop = s.shops[id];
@@ -263,14 +266,14 @@ export function stationModels(s: G.GameState, id: NeighborhoodId): StationModel[
 export const stationTitle = (v: Pick<StationModel, 'name' | 'expand'>): string => (v.expand ? 'EXPAND' : v.name);
 
 /** Add the cash-dependent part. */
-export function stationViews(s: G.GameState, id: NeighborhoodId): StationView[] {
+export function stationViews(s: GState.GameState, id: NeighborhoodId): StationView[] {
   return stationModels(s, id).map((m) => {
     const cap = m.shows ? stationCap(s, id, m.key) : null;
     return {
       ...m,
       cap,
       foot: cap && capacityText(cap.now, cap.after),
-      affordable: !m.lock && G.canAfford(s, m.cost),
+      affordable: !m.lock && GPurchases.canAfford(s, m.cost),
       need: m.lock || s.cash <= 0 ? null : needText(m.cost, s.cash),
     };
   });
@@ -325,7 +328,7 @@ export function expandGroup(views: readonly Pick<StationView, 'key' | 'expand'>[
  * the amber button on the station's own card for one). Members need not be adjacent: the Expand card sits in the first member's slot and the
  * others' slots collapse into it.
  */
-export function sidewalkSlots(s: G.GameState, id: NeighborhoodId): SidewalkSlot[] {
+export function sidewalkSlots(s: GState.GameState, id: NeighborhoodId): SidewalkSlot[] {
   const views = stationViews(s, id);
   const shop = s.shops[id];
   const next = cityOf(s).fit.footprints[shop.footprint + 1];
@@ -340,7 +343,7 @@ export function sidewalkSlots(s: G.GameState, id: NeighborhoodId): SidewalkSlot[
       title: `EXPAND · ${next.name.split(' ')[0]}`, // G102: "EXPAND · Double", one word of the tier's name
       label: money(cost),
       foot: `Lv cap ${G.levelCap(shop)} → ${G.levelCap({ ...shop, footprint: shop.footprint + 1 })}`,
-      enabled: G.canAfford(s, cost),
+      enabled: GPurchases.canAfford(s, cost),
       steps: ['expand'],
     };
   }
@@ -372,14 +375,14 @@ export const hireSidewalkLabel = (hire: G.Upgrade, name: string): string =>
  * The sidewalk offers the next hire (each head in turn, then the General Manager) on every pizzeria without a GM,
  * except the city's first, whose GM is its founder via the story. It stays until the GM is hired: three heads do not end the offer (B1).
  */
-export const hireOnSidewalk = (shop: Pick<G.Shop, 'managed'>, id: NeighborhoodId, city: CityDef) => !shop.managed && id !== G.firstHood(city);
+export const hireOnSidewalk = (shop: Pick<GState.Shop, 'managed'>, id: NeighborhoodId, city: CityDef) => !shop.managed && id !== GState.firstHood(city);
 
 // ---------- the Pier 9 warning on the build chip ----------
 
 /** While the Pier 9 bid is on offer (and not yet won), building spends the cash saved for it: say so under the chip's price. */
-export function buildChipHint(s: G.GameState): string | null {
+export function buildChipHint(s: GState.GameState): string | null {
   // reads as a cost, not a reward, and is short enough for the ~94 pt chip at 9 pt (D402)
-  return G.bidAvailable(s) ? 'uses bid cash' : null;
+  return GPurchases.bidAvailable(s) ? 'uses bid cash' : null;
 }
 
 /**
@@ -402,7 +405,7 @@ export const amountLabel = (a: BuyAmount): string => (a === 'max' ? 'MAX' : `×$
  * Null leaves the card as it is: ×1, the Expand buy, a locked or maxed station, and every single buy.
  */
 export function amountCard(
-  s: G.GameState,
+  s: GState.GameState,
   id: NeighborhoodId,
   v: Pick<StationView, 'what' | 'expand'>,
   amount: BuyAmount,

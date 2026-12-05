@@ -8,7 +8,9 @@ import { buyMany, buyPlan, isLevelUpgrade } from '../../engine/buy-many';
 import { canFranchise, franchise as franchiseCity } from '../../engine/features/franchise';
 import { claimFreeGift } from '../../engine/features/free-gift';
 import { buyRenoDecor as buyDecorReno, nextRenoCost, renoDecorPrice, renovate as renovateShopEngine } from '../../engine/features/renovation';
-import * as G from '../../engine/game';
+import * as G from '../../engine/economy';
+import * as GPurchases from '../../engine/purchases';
+import * as GState from '../../engine/state';
 import * as N from '../../engine/night-oven';
 import * as R from '../../engine/rewards';
 import { buyCosmetic as buyVanity } from '../../engine/vanity';
@@ -55,7 +57,7 @@ const STAGE_UPGRADE: Record<G.Stage, string> = { prep: 'prep', ovens: 'ovens', c
 
 export const shop = (set: SetStore, get: GetStore, h: Helpers): Pick<Store, ShopKeys> => {
   /** A station or hire purchase for the active shop (one level, or several at once): the toast on a refusal, the sound, one save. */
-  const purchase = (what: G.Upgrade, result: G.BuyResult, cost: number | null) => {
+  const purchase = (what: G.Upgrade, result: GPurchases.BuyResult, cost: number | null) => {
     const g = get().game;
     // when the tapped station isn't what's holding the shop back, the toast says so
     const sh = g.shops[g.active];
@@ -63,7 +65,7 @@ export const shop = (set: SetStore, get: GetStore, h: Helpers): Pick<Store, Shop
     const neck = STAGE_UPGRADE[G.bottleneck(sh, g.vehicle, fit)];
     const hint = isLevelUpgrade(what) && what !== neck ? ` · ${UPGRADE_NAMES[neck]} is the bottleneck` : '';
     // a station level crossing 25/50/100 gets the milestone stinger; a fixed bottleneck gets its own (AU14)
-    const sound = (next: G.GameState): AudioEvent => {
+    const sound = (next: GState.GameState): AudioEvent => {
       const after = next.shops[g.active];
       const level = G.stationKeyOf(what);
       const kind: Purchase = G.isHeadUpgrade(what) ? 'head' : what;
@@ -86,7 +88,7 @@ export const shop = (set: SetStore, get: GetStore, h: Helpers): Pick<Store, Shop
 
     buy: (what) => {
       const g = get().game;
-      return purchase(what, G.buyUpgrade(g, g.active, what), G.upgradeCostOf(g, g.active, what));
+      return purchase(what, GPurchases.buyUpgrade(g, g.active, what), G.upgradeCostOf(g, g.active, what));
     },
 
     buyStation: (what) => {
@@ -98,7 +100,7 @@ export const shop = (set: SetStore, get: GetStore, h: Helpers): Pick<Store, Shop
     },
 
     buyFleet: () =>
-      h.commit(G.buyVehicle(get().game), undefined, (next) => ({
+      h.commit(GPurchases.buyVehicle(get().game), undefined, (next) => ({
         type: 'buy',
         what: 'fleet',
         vehicle: next.vehicle,
@@ -107,8 +109,8 @@ export const shop = (set: SetStore, get: GetStore, h: Helpers): Pick<Store, Shop
 
     buyDecor: (kind) =>
       h.commit(
-        G.buyDecor(get().game, get().game.active, kind),
-        { name: kind[0].toUpperCase() + kind.slice(1), cost: G.decorCost(get().game, get().game.active, kind) },
+        GPurchases.buyDecor(get().game, get().game.active, kind),
+        { name: kind[0].toUpperCase() + kind.slice(1), cost: GPurchases.decorCost(get().game, get().game.active, kind) },
         h.plain('decor'),
       ),
 
@@ -120,7 +122,7 @@ export const shop = (set: SetStore, get: GetStore, h: Helpers): Pick<Store, Shop
 
     build: (id) => {
       const ok = h.commit(
-        G.buildShop(get().game, id),
+        GPurchases.buildShop(get().game, id),
         { name: `Build ${G.def(id, cityOf(get().game)).name}`, cost: G.def(id, cityOf(get().game)).buildCost },
         () => ({ type: 'buy', what: 'build', sting: 'build', hood: id }),
       );
@@ -130,7 +132,11 @@ export const shop = (set: SetStore, get: GetStore, h: Helpers): Pick<Store, Shop
 
     placeBid: () => {
       const g = get().game;
-      return h.commit(G.placeBid(g), { name: t('bid.toast', { bid: cityOf(g).bid?.name ?? '' }, cityOf(g).id), cost: G.bidPrice(g) }, h.plain('bid'));
+      return h.commit(
+        GPurchases.placeBid(g),
+        { name: t('bid.toast', { bid: cityOf(g).bid?.name ?? '' }, cityOf(g).id), cost: GPurchases.bidPrice(g) },
+        h.plain('bid'),
+      );
     },
 
     franchise: () => {

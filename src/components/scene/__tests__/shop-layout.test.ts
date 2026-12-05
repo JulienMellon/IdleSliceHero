@@ -5,7 +5,7 @@ import { CITIES, cityOf, findHood } from '../../../content/cities';
 import { TEST_CITY, TEST_IDS } from '../../../content/cities/__fixtures__/test-city';
 import type { CityDef } from '../../../content/cities/types';
 import { isMirrored } from '../../../content/shop-layout';
-import * as G from '../../../engine/game';
+import * as G from '../../../engine/state';
 import { ovenSpot, wrenchSpot } from '../../layers/shifts/jam-model';
 import { layout } from '../layout';
 import { toDrawSpace } from '../layout-space';

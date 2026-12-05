@@ -19,7 +19,11 @@ import { HEAD_KINDS } from '../src/content/tuning';
 import { FRANCHISE, cityNumbers, type CityNumbers } from '../src/content/franchise';
 import { canFranchise, franchise, franchiseGain } from '../src/engine/features/franchise';
 import { COUNTERATTACK } from '../src/content/endgame';
-import * as G from '../src/engine/game';
+import * as G from '../src/engine/economy';
+import * as GHints from '../src/engine/hints';
+import * as GOffline from '../src/engine/offline';
+import * as GPurchases from '../src/engine/purchases';
+import * as GState from '../src/engine/state';
 import { getFeature } from '../src/engine/features';
 import { ackAttack, counterattack, attackView, startChallenge } from '../src/engine/features/counterattack';
 import { masteryStars, masteryTotal } from '../src/engine/features/mastery';
@@ -193,7 +197,7 @@ export interface Session1Result {
 export function session1(c: Cfg = {}): Session1Result {
   applyCfg({ ...c, rewards: c.rewards ?? true });
   const sec: Record<keyof LayerFirsts, number | undefined> = { gameDay: undefined, boats: undefined, rival: undefined, cameo: undefined };
-  const city = hoodIds(cityOf(G.newGame(0)));
+  const city = hoodIds(cityOf(GState.newGame(0)));
   const r = run('continuous', 0, 0, undefined, {
     atScene: 'suburbs-4',
     maxWall: 4 * 3600,
@@ -542,7 +546,7 @@ const TOP_FOOTPRINT = FOOTPRINTS.length - 1;
 const TOP_GRADE = OVEN_GRADES.length - 1;
 
 /** The purchases that move a mastery star one step, with the preference the check-in player gives them. */
-function starSteps(s: G.GameState): ReturnType<typeof options> {
+function starSteps(s: GState.GameState): ReturnType<typeof options> {
   const out: ReturnType<typeof options> = [];
   for (const n of NEIGHBORHOODS) {
     const shop = s.shops[n.id];
@@ -555,8 +559,8 @@ function starSteps(s: G.GameState): ReturnType<typeof options> {
     for (const what of want) {
       const cost = G.upgradeCostOf(s, n.id, what);
       if (cost === null || G.upgradeLock(s, n.id, what)) continue;
-      const gain = Math.max(G.upgradeGain(s, n.id, what) ?? 0, 0.01 * G.shopEarnings(s, n.id)) * STARK;
-      out.push({ label: `${n.id}:${what}`, cost, gain, buy: (st) => G.buyUpgrade(st, n.id, what) });
+      const gain = Math.max(GHints.upgradeGain(s, n.id, what) ?? 0, 0.01 * G.shopEarnings(s, n.id)) * STARK;
+      out.push({ label: `${n.id}:${what}`, cost, gain, buy: (st) => GPurchases.buyUpgrade(st, n.id, what) });
     }
   }
   return out;
@@ -574,7 +578,7 @@ export interface EndgameResult {
 }
 
 /** Play on from the end of the story (state `s0`, `wall0` real seconds since install) as the 5-min-every-4-h player, up to `maxDays`. */
-export function endgame(s0: G.GameState, wall0: number, maxDays = 30, minAttacks = 3): EndgameResult {
+export function endgame(s0: GState.GameState, wall0: number, maxDays = 30, minAttacks = 3): EndgameResult {
   let s = s0;
   let wall = wall0;
   const res: EndgameResult = { starDay: { 6: null, 12: null, 18: null }, attacks: 0, won: 0, lost: 0, expired: 0, days: 0, stars: 0 };
@@ -590,8 +594,8 @@ export function endgame(s0: G.GameState, wall0: number, maxDays = 30, minAttacks
         }
       }
       const a = getFeature(s, counterattack);
-      if (a.challenge && a.target) for (let t = 0; t < DEFEND_TAPS_PER_SECOND; t++) s = G.tapShop(s, a.target);
-      s = G.playTick(s, 1, now);
+      if (a.challenge && a.target) for (let t = 0; t < DEFEND_TAPS_PER_SECOND; t++) s = GPurchases.tapShop(s, a.target);
+      s = GOffline.playTick(s, 1, now);
       const st = getFeature(s, counterattack);
       if (st.open && st.seenWeek !== lastWeek) {
         res.attacks++;
@@ -621,7 +625,7 @@ export function endgame(s0: G.GameState, wall0: number, maxDays = 30, minAttacks
     wall += SESSION;
     s = { ...s, lastSavedAt: INSTALL + wall * 1000 };
     wall += AWAY;
-    s = G.applyOffline(s, INSTALL + wall * 1000).state;
+    s = GOffline.applyOffline(s, INSTALL + wall * 1000).state;
   }
   res.days = wall / 86400;
   return res;

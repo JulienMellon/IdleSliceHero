@@ -13,7 +13,7 @@ import { managersText } from '@/components/franchise/franchise-model';
 import { mapArtFor } from '@/components/franchise/map-art';
 import { rate } from '@/engine/format';
 import { rateSpoken } from '@/components/a11y-labels';
-import * as G from '@/engine/game';
+import * as G from '@/engine/economy';
 import { useGame } from '@/store/game-store';
 import { SCRAPBOOK_HEAD } from '@/components/endgame/fit-model';
 import { ScreenHeader } from '@/components/screen-header';

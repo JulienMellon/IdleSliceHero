@@ -1,5 +1,8 @@
 /// <reference types="jest" />
-import * as G from '../game';
+import * as G from '../state';
+import * as GMigrate from '../migrate';
+import * as GOffline from '../offline';
+import * as GPurchases from '../purchases';
 import * as R from '../rewards';
 import { withFeatures } from '../features';
 import { boosterFits, boosterPace, buyBooster, paidBoostLeft } from '../paid-boost';
@@ -13,7 +16,7 @@ const unlocked = (diamonds = 1000): G.GameState => {
   const g = { ...s, seenScenes: ['downtown-4'], shops: { ...s.shops, downtown: { ...s.shops.downtown, managed: true, heads: G.allHeads() } } };
   return { ...g, rewards: { ...g.rewards, diamonds, lastSeen: T } };
 };
-const ok = (r: G.BuyResult): G.GameState => {
+const ok = (r: GPurchases.BuyResult): G.GameState => {
   if (!r.ok) throw new Error(r.reason);
   return r.state;
 };
@@ -98,16 +101,16 @@ describe('boostMult with the paid slot', () => {
     withFeatures([], () => {
       const s = unlocked();
       const paid = withSlot(s, T + 600_000);
-      const plain = G.playTick(s, 60);
-      expect(G.playTick(paid, 60, T + 1000).cash).toBeCloseTo(2 * plain.cash);
-      expect(G.playTick(paid, 60, T + 700_000).cash).toBeCloseTo(plain.cash);
+      const plain = GOffline.playTick(s, 60);
+      expect(GOffline.playTick(paid, 60, T + 1000).cash).toBeCloseTo(2 * plain.cash);
+      expect(GOffline.playTick(paid, 60, T + 700_000).cash).toBeCloseTo(plain.cash);
     }));
   test('offline earnings pay the slot for the time it still covers (v5.25, card E9; the kinds are in offline-boosts.test.ts)', () => {
     const base = { ...unlocked(), lastSavedAt: T };
     const paid = withSlot(base, T + 10 * HOUR);
-    expect(G.applyOffline(paid, T + HOUR).earned).toBeGreaterThan(0);
+    expect(GOffline.applyOffline(paid, T + HOUR).earned).toBeGreaterThan(0);
     // the slot covers the whole hour away: 2x
-    expect(G.applyOffline(paid, T + HOUR).earned).toBeCloseTo(2 * G.applyOffline(base, T + HOUR).earned, 6);
+    expect(GOffline.applyOffline(paid, T + HOUR).earned).toBeCloseTo(2 * GOffline.applyOffline(base, T + HOUR).earned, 6);
   });
   test('cash rewards ignore the slot', () => {
     const s = unlocked();
@@ -130,15 +133,15 @@ describe('selectors and save', () => {
     const old = JSON.parse(JSON.stringify(G.newGame(0)));
     old.saveVersion = 8;
     delete old.rewards.paidUntil;
-    expect(G.migrate(old, T).rewards.paidUntil).toBe(0);
+    expect(GMigrate.migrate(old, T).rewards.paidUntil).toBe(0);
     expect(G.SAVE_VERSION).toBe(10);
     const s = ok(buyBooster(unlocked(), 'rush-hour', T));
-    const back = G.migrate(JSON.parse(JSON.stringify(s)), T);
+    const back = GMigrate.migrate(JSON.parse(JSON.stringify(s)), T);
     expect(back.rewards.paidUntil).toBe(T + HOUR);
     const bad = JSON.parse(JSON.stringify(s));
     bad.rewards.paidUntil = T + 400 * 86400_000;
-    expect(G.migrate(bad, T).rewards.paidUntil).toBe(T + PAID_SLOT_CAP * 1000);
+    expect(GMigrate.migrate(bad, T).rewards.paidUntil).toBe(T + PAID_SLOT_CAP * 1000);
     bad.rewards.paidUntil = 'soon';
-    expect(G.migrate(bad, T).rewards.paidUntil).toBe(0);
+    expect(GMigrate.migrate(bad, T).rewards.paidUntil).toBe(0);
   });
 });

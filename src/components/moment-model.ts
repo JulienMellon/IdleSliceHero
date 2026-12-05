@@ -8,7 +8,7 @@ import type { HeadKind } from '../content/tuning';
 import type { NeighborhoodId } from '../content/types';
 import { money } from '../engine/format';
 import { clamp01 } from '../lib/math';
-import { firstHood, type GameState } from '../engine/game';
+import { firstHood, type GameState } from '../engine/state';
 import { countUpValue } from './offline-model';
 import { hoodName } from './reno-model';
 

@@ -3,7 +3,7 @@
 // what they say and when, and where everything goes, so the budget is tested in node. storefront.tsx draws it.
 import { CAMEO, CAMEO_NONNA_LINES } from '../../content/heads';
 import { VISITOR_LINES, VISITOR_NAMES, VISITORS } from '../../content/rewards';
-import type { Boost, GameState } from '../../engine/game';
+import type { Boost, GameState } from '../../engine/state';
 import { compactSpan } from '../../engine/format';
 import { cameoOpen } from '../../engine/features/layers/gates';
 import type { Layout } from './layout';

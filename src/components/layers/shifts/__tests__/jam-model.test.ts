@@ -2,7 +2,7 @@
 import { JAMS } from '../../../../content/layers';
 import { getFeature, withFeatures } from '../../../../engine/features';
 import { fixJam, shiftsLayer, jamView, type ShiftsState } from '../../../../engine/features/layers/shifts';
-import { allHeads, newGame, type GameState } from '../../../../engine/game';
+import { allHeads, newGame, type GameState } from '../../../../engine/state';
 import { layout } from '../../../scene/layout';
 import { D, P, SCENE_H, SCENE_W } from '../../../scene/projection';
 import { TAP } from '../../../tap-targets';

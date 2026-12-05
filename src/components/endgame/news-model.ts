@@ -4,7 +4,7 @@
 import { MASTERY } from '../../content/endgame';
 import type { NeighborhoodId } from '../../content/types';
 import type { EventBannerView } from './event-model';
-import type { GameState } from '../../engine/game';
+import type { GameState } from '../../engine/state';
 import { KEY as MASTERY_KEY, type MasteryState } from '../../engine/features/mastery';
 import { KEY as RECIPES_KEY, type RecipesState } from '../../engine/features/recipes';
 import { copy, recipeLine, recipeName, speakerOf } from './copy-text';

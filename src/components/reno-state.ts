@@ -5,7 +5,7 @@ import { create } from 'zustand';
 import type { NeighborhoodId } from '../content/types';
 import { renoLevel } from '../engine/features/renovation';
 import { freeGiftCount } from '../engine/features/free-gift';
-import type { GameState } from '../engine/game';
+import type { GameState } from '../engine/state';
 import { useGame } from '../store/game-store';
 import { renoPlan, type RenoPlan } from './moment-model';
 

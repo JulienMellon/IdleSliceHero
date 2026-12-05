@@ -2,7 +2,11 @@
  * @jest-environment <rootDir>/src/engine/__tests__/tz-env.js
  */
 /// <reference types="jest" />
-import * as G from '../game';
+import * as G from '../state';
+import * as GEconomy from '../economy';
+import * as GMigrate from '../migrate';
+import * as GOffline from '../offline';
+import * as GPurchases from '../purchases';
 import * as R from '../rewards';
 import { withFeatures } from '../features';
 import { advanceLine, emptyLine, AUTOMATIC } from '../pipeline';
@@ -44,7 +48,7 @@ const unlocked = (): G.GameState => {
   return { ...s, seenScenes: ['downtown-4'], shops: { ...s.shops, downtown: { ...s.shops.downtown, managed: true, heads: G.allHeads() } } };
 };
 const ready = (now = T) => R.refreshRewards(unlocked(), now);
-const ok = (r: G.BuyResult): G.GameState => {
+const ok = (r: GPurchases.BuyResult): G.GameState => {
   if (!r.ok) throw new Error(r.reason);
   return r.state;
 };
@@ -141,7 +145,7 @@ describe('unlock and refresh', () => {
     // a rich shop so the 2-figure rounding is visible; walk across many days to meet an earn task
     let s = unlocked();
     s = { ...s, shops: { ...s.shops, downtown: { ...s.shops.downtown, prep: 60, ovens: 60, counter: 60, drivers: 60, tables: 60, footprint: 3 } } };
-    const eps = G.earningsPerSecond(s);
+    const eps = GEconomy.earningsPerSecond(s);
     const earn = Array.from({ length: 30 }, (_, i) => R.refreshRewards(s, at(2026, 11, 2 + i)).rewards.daily.find((t) => t.kind === 'earn')).find(Boolean)!;
     expect(earn.target).toBe(Number((eps * 1200).toPrecision(2)));
   });
@@ -209,27 +213,27 @@ describe('unlock and refresh', () => {
 describe('progress counters', () => {
   test('buying bumps the counters', () => {
     let s = { ...G.newGame(T), cash: 1e12 };
-    s = ok(G.buyUpgrade(s, 'downtown', 'prep'));
-    s = ok(G.buyUpgrade(s, 'downtown', 'ovens'));
-    s = ok(G.buyUpgrade(s, 'downtown', 'grade'));
+    s = ok(GPurchases.buyUpgrade(s, 'downtown', 'prep'));
+    s = ok(GPurchases.buyUpgrade(s, 'downtown', 'ovens'));
+    s = ok(GPurchases.buyUpgrade(s, 'downtown', 'grade'));
     expect(s.stats).toMatchObject({ upgrades: 3, ovens: 2, hires: 0 });
-    s = ok(G.buyUpgrade(s, 'downtown', 'headPrep'));
+    s = ok(GPurchases.buyUpgrade(s, 'downtown', 'headPrep'));
     expect(s.stats).toMatchObject({ upgrades: 4, hires: 1 });
-    s = ok(G.buildShop({ ...s, seenScenes: ['downtown-4'] }, 'suburbs'));
-    for (const h of ['headPrep', 'headOven', 'headCounter'] as const) s = ok(G.buyUpgrade(s, 'suburbs', h));
-    s = ok(G.buyUpgrade(s, 'suburbs', 'manager'));
+    s = ok(GPurchases.buildShop({ ...s, seenScenes: ['downtown-4'] }, 'suburbs'));
+    for (const h of ['headPrep', 'headOven', 'headCounter'] as const) s = ok(GPurchases.buyUpgrade(s, 'suburbs', h));
+    s = ok(GPurchases.buyUpgrade(s, 'suburbs', 'manager'));
     expect(s.stats.hires).toBe(5);
-    s = ok(G.buyVehicle(s));
-    s = ok(G.buyDecor(s, 'downtown', 'plants'));
+    s = ok(GPurchases.buyVehicle(s));
+    s = ok(GPurchases.buyDecor(s, 'downtown', 'plants'));
     expect(s.stats).toMatchObject({ builds: 1, fleet: 1, decor: 1 });
   });
   test('a refused purchase counts nothing', () => {
     const s = G.newGame(T);
-    expect(G.buyUpgrade(s, 'downtown', 'prep').ok).toBe(false);
+    expect(GPurchases.buyUpgrade(s, 'downtown', 'prep').ok).toBe(false);
     expect(s.stats.upgrades).toBe(0);
   });
   test('the line reports walk-ins, deliveries and pies out of the oven', () => {
-    const rates = G.lineRates(
+    const rates = GEconomy.lineRates(
       'downtown',
       { ...G.newShop(true), managed: true, prep: 60, ovens: 60, counter: 60, footprint: 4, grade: 4, tables: 5, drivers: 3 },
       0,
@@ -254,11 +258,11 @@ describe('progress counters', () => {
   });
   test('lineTick and offlineTick feed the walk-in, delivery and bake counters', () => {
     let s = unlocked();
-    s = G.lineTick(s, 60);
-    s = G.lineTick(s, 60);
+    s = GOffline.lineTick(s, 60);
+    s = GOffline.lineTick(s, 60);
     expect(s.stats.baked).toBeGreaterThan(0);
     expect(s.stats.walkins + s.stats.deliveries).toBe(s.shops.downtown.sold);
-    const o = G.offlineTick(unlocked(), 3600).state;
+    const o = GOffline.offlineTick(unlocked(), 3600).state;
     expect(o.stats.baked).toBe(o.shops.downtown.sold);
     expect(o.stats.walkins + o.stats.deliveries).toBe(o.shops.downtown.sold);
   });
@@ -434,22 +438,22 @@ describe('claims', () => {
 describe('boosts in the economy', () => {
   test('a boost raises the price of every pie', () => {
     const shop = unlocked().shops.downtown;
-    expect(G.lineRates('downtown', shop, 0, 3).price).toBeCloseTo(3 * G.lineRates('downtown', shop, 0).price);
+    expect(GEconomy.lineRates('downtown', shop, 0, 3).price).toBeCloseTo(3 * GEconomy.lineRates('downtown', shop, 0).price);
   });
   // no features (C117): the service tip moves with the clock, and this test is about the boost alone
   test('playTick pays boosted cash only while the boost runs, and old call signatures still work', () =>
     withFeatures([], () => {
       let s = ready();
       s = { ...s, rewards: { ...s.rewards, boosts: [{ mult: 2, until: T + 600_000, source: 'x' }] } };
-      const plain = G.playTick(G.playTick(s, 60), 60);
-      const boosted = G.playTick(G.playTick(s, 60, T + 1000), 60, T + 61_000);
-      const after = G.playTick(G.playTick(s, 60, T + 700_000), 60, T + 760_000);
+      const plain = GOffline.playTick(GOffline.playTick(s, 60), 60);
+      const boosted = GOffline.playTick(GOffline.playTick(s, 60, T + 1000), 60, T + 61_000);
+      const after = GOffline.playTick(GOffline.playTick(s, 60, T + 700_000), 60, T + 760_000);
       expect(boosted.cash).toBeCloseTo(2 * plain.cash);
       expect(after.cash).toBeCloseTo(plain.cash);
     }));
   test('offline: each boost pays (mult − 1) over the share of the window it covers', () => {
     const base = { ...unlocked(), lastSavedAt: T };
-    const away = (s: G.GameState, hours = 1) => G.applyOffline(s, T + hours * HOUR);
+    const away = (s: G.GameState, hours = 1) => GOffline.applyOffline(s, T + hours * HOUR);
     const plain = away(base).earned;
     expect(plain).toBeGreaterThan(0);
     const boostOf = (...b: [number, number][]) => ({
@@ -614,7 +618,7 @@ describe('save v5', () => {
     v4.saveVersion = 4;
     delete v4.rewards;
     delete v4.stats;
-    const m = G.migrate(v4, 5);
+    const m = GMigrate.migrate(v4, 5);
     expect(G.SAVE_VERSION).toBe(10);
     expect(m.saveVersion).toBe(10);
     expect(m.rewards).toEqual(G.newRewards());
@@ -625,7 +629,7 @@ describe('save v5', () => {
     s = ok(R.claimGift(s, T));
     s = finishDaily(s, 0);
     s = ok(R.claimDaily(s, 0, T));
-    expect(G.migrate(JSON.parse(JSON.stringify(s)), T)).toEqual(s);
+    expect(GMigrate.migrate(JSON.parse(JSON.stringify(s)), T)).toEqual(s);
   });
   test('corrupt reward fields are clamped or dropped', () => {
     const raw = JSON.parse(JSON.stringify(G.newGame(0)));
@@ -645,7 +649,7 @@ describe('save v5', () => {
       lastSeen: 1e30,
     };
     raw.stats = { upgrades: -5, ovens: 'a', hires: 3.9, days: null };
-    const m = G.migrate(raw, 1000);
+    const m = GMigrate.migrate(raw, 1000);
     expect(m.rewards.day).toBe('');
     expect(m.rewards.daily).toEqual([]);
     expect(m.rewards.points).toBe(0);
@@ -669,7 +673,7 @@ describe('save v5', () => {
   });
   test('garbage rewards or stats fall back to empty', () => {
     for (const bad of [null, 5, 'x', [], { daily: {} }]) {
-      const m = G.migrate({ ...JSON.parse(JSON.stringify(G.newGame(0))), rewards: bad, stats: bad }, 0);
+      const m = GMigrate.migrate({ ...JSON.parse(JSON.stringify(G.newGame(0))), rewards: bad, stats: bad }, 0);
       expect(m.stats).toEqual(G.newStats());
       expect(m.rewards.daily).toEqual([]);
       expect(m.rewards.chests).toHaveLength(DAILY_CHESTS.length);
@@ -813,8 +817,8 @@ describe('U4 lastSeen granularity', () => {
 
 describe('C96 limits', () => {
   test('a boost end is capped to 30 days ahead on load', () => {
-    const base = G.migrate({}, T);
-    const m = G.migrate({ ...base, rewards: { ...base.rewards, boosts: [{ mult: 2, until: T + 400 * 86400_000, source: 'x' }] } }, T);
+    const base = GMigrate.migrate({}, T);
+    const m = GMigrate.migrate({ ...base, rewards: { ...base.rewards, boosts: [{ mult: 2, until: T + 400 * 86400_000, source: 'x' }] } }, T);
     expect(m.rewards.boosts[0].until).toBe(T + BOOST_MAX_AHEAD_MS);
   });
   test('booster inventory is capped where granted', () => {

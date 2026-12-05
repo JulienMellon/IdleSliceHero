@@ -15,7 +15,9 @@ import { F } from '../theme';
 import { cityOf, hoodIds, layerOf, sceneHood } from '../content/cities';
 import { LOOKS } from './scene/identity';
 import type { NeighborhoodId } from '../content/types';
-import * as Game from '../engine/game';
+import * as Game from '../engine/economy';
+import * as GamePurchases from '../engine/purchases';
+import * as GameState from '../engine/state';
 import { dressFor } from '../engine/vanity';
 import { useGame } from '../store/game-store';
 import { emitAudio } from '../audio/bus';
@@ -164,7 +166,7 @@ interface Props {
 }
 
 /** Everything the still picture depends on: when this changes, the scene re-renders even while paused. */
-function sceneKey(g: Game.GameState, id: NeighborhoodId) {
+function sceneKey(g: GameState.GameState, id: NeighborhoodId) {
   const s = g.shops[id];
   const d = s.decor;
   return `${s.footprint}|${s.prep}|${s.ovens}|${s.counter}|${s.drivers}|${s.tables}|${s.grade}|${s.managed ? 1 : 0}|${d.tables}${d.plants}${d.flooring}${d.walls}${d.signage}|${g.vehicle}|${g.rewards.worn.join(',')}`;
@@ -673,7 +675,7 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
           levels: { prep: shop.prep, oven: shop.ovens, counter: shop.counter, drivers: shop.drivers },
           hired: shop.heads,
           headNames: city.heads[id],
-          founder: id === Game.firstHood(city) ? (city.founder?.name ?? null) : null,
+          founder: id === GameState.firstHood(city) ? (city.founder?.name ?? null) : null,
         },
         clock,
       );
@@ -758,7 +760,7 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
   const since = paused ? 0 : Math.max(0, (nowMs - useGame.getState().tickAt) / 1000);
   const leftNow = (left: number) => Math.max(0, left - since);
   const auto = Game.automationOf(shop);
-  const next = shop.managed ? null : Game.nextStation(shop);
+  const next = shop.managed ? null : GamePurchases.nextStation(shop);
   // the rush pill (GM shops): decided on a 200 ms bucket of the wall clock and the shop's levels, not rebuilt on every 15 fps frame
   const rushBucket = Math.floor(nowMs / 200);
   const rushModel = useMemo(
@@ -1064,7 +1066,7 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
                 x0={lay.mirrored ? bxs.counter - BADGE_R - 40 : bxs.prep - BADGE_R - 8}
                 x1={lay.mirrored ? bxs.prep + BADGE_R + 8 : bxs.counter + BADGE_R + 40}
                 y={by}
-                gm={shop.managed ? (id === Game.firstHood(city) && city.founder ? 'nonna' : city.managers[id].id) : null}
+                gm={shop.managed ? (id === GameState.firstHood(city) && city.founder ? 'nonna' : city.managers[id].id) : null}
               />
               {/* D523: while a coach step is lit its own hand points; the dial's "tap me" hand and pulse wait */}
               {badges.map((b) => (

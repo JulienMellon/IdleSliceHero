@@ -2,7 +2,7 @@
 // references between scenes, and the order the Todd name tag climbs down. Pure data checks: nothing here plays the game.
 import { HOME_SCENES } from '../../content/scenes/home';
 import type { Scene } from '../../content/types';
-import { prerequisites } from '../game';
+import { prerequisites } from '../story';
 
 import { MANAGERS, NEIGHBORHOODS } from '../../content/cities/home/data';
 const byId = new Map(HOME_SCENES.map((s) => [s.id, s]));

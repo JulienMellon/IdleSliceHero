@@ -1,7 +1,7 @@
 // T83: the economy tables stay proportional (D434, D435). Prices are readable, and a pizzeria's prices scale with what it pays.
-import * as G from '../../engine/game';
+import * as G from '../../engine/state';
 import { costLadder } from '../../engine/buy-many';
-import { stationCost } from '../../engine/game';
+import { stationCost } from '../../engine/economy';
 import { money } from '../../engine/format';
 import { DECOR_TIER_COST, STATIONS, TUNING } from '../tuning';
 import { FOOTPRINTS, HEAD_COST_DOWNTOWN, OVEN_GRADES, VEHICLES } from '../cities/home/fit';

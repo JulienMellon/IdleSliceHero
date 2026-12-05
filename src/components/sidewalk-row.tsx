@@ -8,7 +8,9 @@ import { Pressable, type StyleProp, StyleSheet, Text, useWindowDimensions, View,
 import { cityOf } from '../content/cities';
 import type { NeighborhoodId } from '../content/types';
 import { money } from '../engine/format';
-import * as G from '../engine/game';
+import * as G from '../engine/economy';
+import * as GPurchases from '../engine/purchases';
+import * as GState from '../engine/state';
 import { rewardsUnlocked } from '../engine/rewards';
 import { useGame } from '../store/game-store';
 import { C, F } from '../theme';
@@ -80,7 +82,7 @@ export function SidewalkRow({
   onOpen,
   quiet = false,
 }: {
-  game: G.GameState;
+  game: GState.GameState;
   id: NeighborhoodId;
   /** The hire stack replaces the framed cards: `hireOnSidewalk` (sidewalk-model.ts). */ idleShop: boolean;
   bottom: number;
@@ -204,7 +206,7 @@ export function SidewalkRow({
               )}
               sub={hireLabel}
               label={money(hireCost ?? 0)}
-              enabled={hireCost !== null && !G.upgradeLock(game, id, hire) && G.canAfford(game, hireCost)}
+              enabled={hireCost !== null && !G.upgradeLock(game, id, hire) && GPurchases.canAfford(game, hireCost)}
               onPress={() => onBuy(hire)}
             />
           </View>

@@ -1,6 +1,6 @@
 // R9b: the shared feature slot and layer-shop helpers.
 import { CITIES } from '../../../content/cities';
-import { newGame, type GameState } from '../../game';
+import { newGame, type GameState } from '../../state';
 import { layerShop, slot } from '../slot';
 
 describe('slot', () => {

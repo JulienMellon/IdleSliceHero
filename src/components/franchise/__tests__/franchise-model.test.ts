@@ -2,7 +2,8 @@
 // v5.18 (T2): the franchise sheet's numbers are the engine's, the two confirmations come before the franchise, the map lot and the city list
 // say the right things, and a Boston game with its finale seen has no franchise to offer (no Chicago pack yet).
 import { HOME_CITY } from '../../../content/cities/home';
-import { finaleId, newGame, TUTORIAL_DONE, type GameState } from '../../../engine/game';
+import { finaleId } from '../../../engine/economy';
+import { newGame, TUTORIAL_DONE, type GameState } from '../../../engine/state';
 import { franchise, franchiseGain } from '../../../engine/features/franchise';
 import { advance, cityRows, confettiPieces, countUp, managersText, lotLabel, momentView, retreat, sheetView, starsSummary, times } from '../franchise-model';
 import { seenCount } from '../scrapbook-view';

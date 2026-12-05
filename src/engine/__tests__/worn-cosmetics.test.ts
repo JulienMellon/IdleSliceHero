@@ -1,11 +1,13 @@
 // Worn cosmetics (v5.15): a new cosmetic is worn at once, one per part, wear/unwear, and the safe default for old saves.
 import { cosmeticPart } from '../../content/endgame';
-import * as G from '../game';
+import * as G from '../state';
+import * as GMigrate from '../migrate';
+import * as GPurchases from '../purchases';
 import * as R from '../rewards';
 
 import { NONNA_TAKEOVER } from '../../content/cities/home/fit';
 const T0 = 1_700_000_000_000;
-const ok = (r: G.BuyResult): G.GameState => {
+const ok = (r: GPurchases.BuyResult): G.GameState => {
   if (!r.ok) throw new Error(r.reason);
   return r.state;
 };
@@ -104,17 +106,17 @@ describe('saves', () => {
     const raw = JSON.parse(JSON.stringify(G.newGame(T0)));
     raw.rewards.cosmetics = ['oven-woodfired', 'scooter-mint', 'oven-gold'];
     delete raw.rewards.worn;
-    expect(G.migrate(raw, T0).rewards.worn).toEqual(['scooter-mint', 'oven-gold']);
+    expect(GMigrate.migrate(raw, T0).rewards.worn).toEqual(['scooter-mint', 'oven-gold']);
   });
 
   it('a saved worn list is kept, filtered to what is owned and one per part', () => {
     const raw = JSON.parse(JSON.stringify(G.newGame(T0)));
     raw.rewards.cosmetics = ['oven-woodfired', 'oven-gold', 'awning-gold'];
     raw.rewards.worn = ['awning-gold', 'oven-woodfired', 'oven-gold', 'ghost', 7];
-    expect(G.migrate(raw, T0).rewards.worn).toEqual(['awning-gold', 'oven-gold']);
+    expect(GMigrate.migrate(raw, T0).rewards.worn).toEqual(['awning-gold', 'oven-gold']);
     raw.rewards.worn = [];
-    expect(G.migrate(raw, T0).rewards.worn).toEqual([]);
+    expect(GMigrate.migrate(raw, T0).rewards.worn).toEqual([]);
     raw.rewards.worn = 'junk';
-    expect(G.migrate(raw, T0).rewards.worn).toEqual(['oven-gold', 'awning-gold']);
+    expect(GMigrate.migrate(raw, T0).rewards.worn).toEqual(['oven-gold', 'awning-gold']);
   });
 });

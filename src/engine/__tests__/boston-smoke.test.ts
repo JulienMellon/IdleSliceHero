@@ -1,7 +1,9 @@
 // T106: a Boston game never throws from the surfaces that used to read the home city (K2 night oven, K3 drawer and reroll pool, K4 mastery toast and goal),
 // and the founder and the scene heading name Boston's own neighbourhoods.
 import '../features';
-import * as G from '../game';
+import * as G from '../economy';
+import * as GOffline from '../offline';
+import * as GState from '../state';
 import { cityOf, hoodIds } from '../../content/cities';
 import { nightOvenLock, nightOvenView } from '../night-oven';
 import { nextSceneTeaser } from '../teaser';
@@ -15,13 +17,13 @@ import { rerollTask } from '../../components/monetization/ad-model';
 const NOW = new Date(2026, 10, 11, 12, 0, 0).getTime();
 const BOSTON = hoodIds(cityOf({ city: 'boston' }));
 
-function boston(built: number): G.GameState {
-  const g = G.newGame(NOW, 'boston');
+function boston(built: number): GState.GameState {
+  const g = GState.newGame(NOW, 'boston');
   const shops = { ...g.shops };
   BOSTON.slice(0, built).forEach(
-    (id) => (shops[id] = { ...shops[id], built: true, managed: true, heads: G.allHeads(), prep: 5, ovens: 5, counter: 5, drivers: 4, tables: 4 }),
+    (id) => (shops[id] = { ...shops[id], built: true, managed: true, heads: GState.allHeads(), prep: 5, ovens: 5, counter: 5, drivers: 4, tables: 4 }),
   );
-  return { ...g, shops, cash: 1e12, active: BOSTON[0], tutorial: G.TUTORIAL_DONE, seenScenes: [...g.seenScenes, cityOf(g).fit.takeover.sceneId] };
+  return { ...g, shops, cash: 1e12, active: BOSTON[0], tutorial: GState.TUTORIAL_DONE, seenScenes: [...g.seenScenes, cityOf(g).fit.takeover.sceneId] };
 }
 
 describe('a Boston game never reads a home id', () => {
@@ -42,9 +44,9 @@ describe('a Boston game never reads a home id', () => {
       expect(() => masteryGoal({ ...g, seenScenes: [...g.seenScenes, G.finaleId(BOSTON[BOSTON.length - 1])] })).not.toThrow();
       expect(() => rerollTask(g, 0)).not.toThrow();
       let s = g;
-      for (let i = 0; i < 20; i++) s = G.playTick(s, 1, NOW + i * 1000);
+      for (let i = 0; i < 20; i++) s = GOffline.playTick(s, 1, NOW + i * 1000);
       expect(Number.isFinite(s.cash)).toBe(true);
-      expect(() => G.applyOffline({ ...s, lastSavedAt: NOW }, NOW + 3 * 3600_000)).not.toThrow();
+      expect(() => GOffline.applyOffline({ ...s, lastSavedAt: NOW }, NOW + 3 * 3600_000)).not.toThrow();
     });
     test(`${n} shops: the drawer for every built shop`, () => {
       for (const id of BOSTON.slice(0, n)) {

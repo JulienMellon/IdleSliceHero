@@ -14,7 +14,7 @@ jest.mock('@react-native-async-storage/async-storage', () => {
 jest.useFakeTimers();
 
 import '../../engine/features';
-import * as G from '../../engine/game';
+import * as G from '../../engine/state';
 import { gameNow } from '../../engine/clock';
 import { useGame } from '../../store/game-store';
 import { GIFT_HINT_MS, resetGiftHint, showGiftHintOnce } from '../gift-hint';

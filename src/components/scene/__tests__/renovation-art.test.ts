@@ -8,7 +8,7 @@ import * as path from 'path';
 
 import { CITIES, hoodIds } from '../../../content/cities';
 import { RENO_ITEMS, RENO_SHOPS, type RenoShop } from '../../../content/renovation';
-import * as G from '../../../engine/game';
+import * as G from '../../../engine/state';
 import { badgeBand, doorRect, fixedPeople, hits, matRect } from '../ladder';
 import { plaqueRect } from '../cosmetics';
 import { COVER_MAX, coveredShare } from '../protected';

@@ -3,7 +3,8 @@
 import { RECIPE_DROPS } from '../../content/endgame';
 import { cityOf } from '../../content/cities';
 import type { NeighborhoodId } from '../../content/types';
-import { def, type GameState } from '../../engine/game';
+import { def } from '../../engine/economy';
+import { type GameState } from '../../engine/state';
 import { collectionView, type Collection } from '../../engine/features/recipes';
 import { recipeLine, recipeName } from './copy-text';
 

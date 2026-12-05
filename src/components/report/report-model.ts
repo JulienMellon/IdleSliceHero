@@ -8,7 +8,7 @@ import { t } from '../../content/copy';
 import type { NeighborhoodId } from '../../content/types';
 import type { CoachTargetId } from '../../engine/coach-types';
 import { count, duration } from '../../engine/format';
-import type { GameState } from '../../engine/game';
+import type { GameState } from '../../engine/state';
 import { reportActive, reportView, type K3, type ReportView } from '../../engine/features/service';
 import { FIT_EM } from '../endgame/fit-model';
 import { STACK } from '../endgame/stack-model';

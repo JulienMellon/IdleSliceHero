@@ -1,6 +1,6 @@
 /// <reference types="jest" />
 import { DAILY_CHESTS, DAILY_TASK_REWARD, GIFT_DAYS, GIFT_MILESTONES, VISITOR_LINES, WEEKLY_FALLBACK, WEEKLY_TASK_REWARD } from '../../content/rewards';
-import * as G from '../../engine/game';
+import * as G from '../../engine/state';
 import { dayKey, refreshRewards, taskDone } from '../../engine/rewards';
 import {
   BOOST_STRIP,

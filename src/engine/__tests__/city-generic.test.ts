@@ -5,7 +5,9 @@
 import '../features';
 import * as fs from 'fs';
 import * as path from 'path';
-import * as G from '../game';
+import * as G from '../state';
+import * as GEconomy from '../economy';
+import * as GMigrate from '../migrate';
 import { CITIES, findHood, hoodIds } from '../../content/cities';
 import { HOME_CITY } from '../../content/cities/home';
 import { HOME_BARKS, HOME_ORDER_CAST } from '../../content/cities/home/voice';
@@ -28,7 +30,7 @@ const saves = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/saves-v5
 describe('a save from v5.18 migrates to the state it always did', () => {
   test.each(['home', 'boston'])('%s', (name) => {
     const { save, migrated } = saves[name];
-    const now = JSON.parse(JSON.stringify(G.migrate(JSON.parse(JSON.stringify(save)), LATER)));
+    const now = JSON.parse(JSON.stringify(GMigrate.migrate(JSON.parse(JSON.stringify(save)), LATER)));
     expect(now).toEqual(migrated);
   });
 
@@ -49,10 +51,10 @@ describe('the neighbourhood lookup', () => {
   });
 
   test('def throws on an unknown id, with or without a city, and answers every id a city has', () => {
-    expect(() => G.def('atlantis')).toThrow(/atlantis/);
-    expect(() => G.def('atlantis', HOME_CITY)).toThrow(/atlantis/);
-    expect(() => G.def(hoodIds(BOSTON_CITY)[0], HOME_CITY)).toThrow();
-    for (const city of Object.values(CITIES)) for (const id of hoodIds(city)) expect(G.def(id).id).toBe(id);
+    expect(() => GEconomy.def('atlantis')).toThrow(/atlantis/);
+    expect(() => GEconomy.def('atlantis', HOME_CITY)).toThrow(/atlantis/);
+    expect(() => GEconomy.def(hoodIds(BOSTON_CITY)[0], HOME_CITY)).toThrow();
+    for (const city of Object.values(CITIES)) for (const id of hoodIds(city)) expect(GEconomy.def(id).id).toBe(id);
   });
 });
 
@@ -77,7 +79,7 @@ describe('a city with no voice is silent or generic, never the home city', () =>
     const built = {
       ...g,
       shops: Object.fromEntries(Object.entries(g.shops).map(([id, s]) => [id, { ...s, built: true }])),
-      seenScenes: hoodIds(BOSTON_CITY).map((id) => G.sceneId(id, 1)),
+      seenScenes: hoodIds(BOSTON_CITY).map((id) => GEconomy.sceneId(id, 1)),
     };
     expect(metHoods(built)).toEqual([]);
   });
@@ -101,8 +103,8 @@ describe('a city with no voice is silent or generic, never the home city', () =>
   });
 
   test("the founder: the city's own, else its first manager", () => {
-    expect(G.founderName(G.newGame(NOW))).toBe('Nonna');
-    expect(G.founderName(G.newGame(NOW, BOSTON_CITY.id))).toBe(BOSTON_CITY.managers[G.firstHood(BOSTON_CITY)].name);
+    expect(GEconomy.founderName(G.newGame(NOW))).toBe('Nonna');
+    expect(GEconomy.founderName(G.newGame(NOW, BOSTON_CITY.id))).toBe(BOSTON_CITY.managers[G.firstHood(BOSTON_CITY)].name);
   });
 });
 

@@ -4,7 +4,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { gameClockOffset, gameSpeed, setGameClockOffset, setGameSpeed } from '../engine/clock';
-import { freeBuysOn, setFreeBuys } from '../engine/game';
+import { freeBuysOn, setFreeBuys } from '../engine/purchases';
 import { setTestBuyAnswer, testBuyAnswerOn } from '../services';
 
 export const CHEATS_KEY = 'slice-empire/store/test-cheats-v1';

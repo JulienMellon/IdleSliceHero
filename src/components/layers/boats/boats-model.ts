@@ -4,7 +4,8 @@
 import { AUCTION, BOATS, LAYER_KEYS, auctionMult } from '../../../content/layers';
 import { cityOf } from '../../../content/cities';
 import { money } from '../../../engine/format';
-import { canAfford, bidAvailable, bidPrice, type GameState } from '../../../engine/game';
+import { canAfford, bidAvailable, bidPrice } from '../../../engine/purchases';
+import { type GameState } from '../../../engine/state';
 import type { BoatsView } from '../../../engine/features/layers/boats';
 import { mmss } from '../layer-model';
 import { smoothstep } from '../../../lib/math';

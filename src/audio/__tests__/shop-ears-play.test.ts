@@ -2,7 +2,8 @@
 // it returns goes through a real mixer to a recording output: each moment must reach `play` once, from an effect that is already created, and none
 // may repeat inside 8 s.
 import { NONNA_TAKEOVER } from '../../content/cities/home/fit';
-import * as G from '../../engine/game';
+import * as G from '../../engine/state';
+import * as GOffline from '../../engine/offline';
 import { withFeatures } from '../../engine/features';
 import { reportView, service } from '../../engine/features/service';
 import { COMMON_SFX, createMixer, launchPlan, type Catalog } from '../mixer';
@@ -59,7 +60,7 @@ function listen(g: G.GameState, seconds: number) {
   jest.advanceTimersByTime(5000); // the effects are created after the first frame
   const ears = new ShopEars();
   for (let i = 1; i <= seconds; i++) {
-    g = G.playTick(g, 1, T0 + i * 1000);
+    g = GOffline.playTick(g, 1, T0 + i * 1000);
     jest.setSystemTime(1_000_000 + i * 1000);
     const view = reportView(g, 'downtown', T0 + i * 1000);
     const shop = g.shops.downtown;

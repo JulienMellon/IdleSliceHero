@@ -3,7 +3,7 @@
 // "Nonna's Plus" is a product name (the store's own table) and the home city's day-30 visitor is Nonna Rosa: neither is checked here.
 import { cityOf } from '../../content/cities';
 import { claimDelta } from '../../engine/offers';
-import * as G from '../../engine/game';
+import * as G from '../../engine/state';
 import { money } from '../../engine/format';
 import { deltaText, doubleLabel } from '../monetization/ad-model';
 import { lotView, piesToGo } from '../city-model';

@@ -1,7 +1,11 @@
 /// <reference types="jest" />
 import { ORDER, ORDER_FAIL_LINE } from '../../content/hooks';
 import type { NeighborhoodId } from '../../content/types';
-import * as G from '../game';
+import * as G from '../state';
+import * as GEconomy from '../economy';
+import * as GMigrate from '../migrate';
+import * as GOffline from '../offline';
+import * as GPurchases from '../purchases';
 import * as O from '../orders';
 import * as R from '../rewards';
 
@@ -196,7 +200,7 @@ describe('how big an order is', () => {
       return {
         t,
         target: O.orderTarget(t, 'suburbs'),
-        pps: G.shopRate(t.shops.suburbs, t.vehicle, HOME_FIT),
+        pps: GEconomy.shopRate(t.shops.suburbs, t.vehicle, HOME_FIT),
         rushed: O.rushedRate(t.shops.suburbs, t.vehicle, HOME_FIT),
       };
     };
@@ -217,7 +221,7 @@ describe('how big an order is', () => {
   test('a shop with three heads and no GM has no rush: its target is the plain rate’s', () => {
     const s = ready();
     const heads = { ...s, shops: { ...s.shops, suburbs: { ...s.shops.suburbs, managed: false } } };
-    const rate = G.shopRate(heads.shops.suburbs, heads.vehicle, HOME_FIT);
+    const rate = GEconomy.shopRate(heads.shops.suburbs, heads.vehicle, HOME_FIT);
     expect(O.rushedRate(heads.shops.suburbs, heads.vehicle, HOME_FIT)).toBe(rate);
     expect(O.orderTarget(heads, 'suburbs')).toBe(O.friendlyTarget(rate * ORDER.windowSeconds * ORDER.targetMargin));
   });
@@ -242,8 +246,8 @@ describe('an order can be won by playing (v5.16)', () => {
     let owed = 0;
     for (let t = 0; t < ORDER.windowSeconds + 1 && s.order.active; t += dt) {
       owed += tapsPerSecond * dt;
-      for (; owed >= 1; owed -= 1) s = G.tapShop(s, 'suburbs');
-      s = G.lineTick(s, dt);
+      for (; owed >= 1; owed -= 1) s = GPurchases.tapShop(s, 'suburbs');
+      s = GOffline.lineTick(s, dt);
       s = step(s, dt);
     }
     return { won: s.stats.ordersDone === 1, target, sold: s.shops.suburbs.sold - shop.sold, shop };
@@ -268,8 +272,8 @@ describe('an order can be won by playing (v5.16)', () => {
   test('the demand-limited shops are limited by demand, the kitchen-limited ones by the kitchen', () => {
     for (const [name, lv, drivers, tables] of SHOPS) {
       const sh = { ...ready().shops.suburbs, prep: lv, ovens: lv, counter: lv, drivers, tables, footprint: 3 };
-      const kitchen = Math.min(G.prepRate(sh), G.ovenRate(sh, HOME_FIT), G.counterRate(sh));
-      expect([name, G.demandRate(sh, 0, HOME_FIT) < kitchen]).toEqual([name, name.startsWith('demand')]);
+      const kitchen = Math.min(GEconomy.prepRate(sh), GEconomy.ovenRate(sh, HOME_FIT), GEconomy.counterRate(sh));
+      expect([name, GEconomy.demandRate(sh, 0, HOME_FIT) < kitchen]).toEqual([name, name.startsWith('demand')]);
     }
   });
 });
@@ -395,20 +399,20 @@ describe('leaving mid-order', () => {
 
   test('the order survives a save and load; a new session waits a minute for the next offer', () => {
     const s = run(accepted(), 20);
-    const back = G.migrate(JSON.parse(JSON.stringify({ ...s, lastSavedAt: T0 })), T0);
+    const back = GMigrate.migrate(JSON.parse(JSON.stringify({ ...s, lastSavedAt: T0 })), T0);
     expect(back.order.active).toEqual(s.order.active);
     expect(back.order.offer).toBeNull();
     expect(back.order.result).toBeNull();
     expect(back.order.made).toBe(s.order.made);
     // an offer on the table at save time comes back too, still waiting
     const offered = untilOffer(ready());
-    const again = G.migrate(JSON.parse(JSON.stringify(offered)), T0);
+    const again = GMigrate.migrate(JSON.parse(JSON.stringify(offered)), T0);
     expect(again.order.offer).toEqual(offered.order.offer);
     // next-offer time is never sooner than 60 s into the new session
-    const soon = G.migrate(JSON.parse(JSON.stringify({ ...ready(), playSeconds: 1000, order: { ...ready().order, nextAt: 10 } })), T0);
+    const soon = GMigrate.migrate(JSON.parse(JSON.stringify({ ...ready(), playSeconds: 1000, order: { ...ready().order, nextAt: 10 } })), T0);
     expect(soon.order.nextAt).toBe(1000 + ORDER.firstOfferAtPlay);
     // …nor absurdly far out
-    const far = G.migrate(JSON.parse(JSON.stringify({ ...ready(), playSeconds: 1000, order: { ...ready().order, nextAt: 9e9 } })), T0);
+    const far = GMigrate.migrate(JSON.parse(JSON.stringify({ ...ready(), playSeconds: 1000, order: { ...ready().order, nextAt: 9e9 } })), T0);
     expect(far.order.nextAt).toBe(1000 + ORDER.gapSeconds);
   });
 });

@@ -3,7 +3,11 @@ import { AUCTION, BOATS, auctionMult } from '../../../../content/layers';
 import { HOME_CITY } from '../../../../content/cities/home';
 import { layerHood } from '../../../../content/cities';
 import { getFeature, withFeatures } from '../../index';
-import * as G from '../../../game';
+import * as G from '../../../state';
+import * as GEconomy from '../../../economy';
+import * as GMigrate from '../../../migrate';
+import * as GOffline from '../../../offline';
+import * as GPurchases from '../../../purchases';
 import { freshTimed, gapOf, stepTimed, type Timed } from '../game-day';
 import { boatsView, buyRack, pier9AuctionMult, rackCapacity, rackLock, rackPrice, boatsLayer } from '../boats';
 
@@ -17,7 +21,7 @@ const run = <T>(fn: () => T): T => withFeatures([boatsLayer], fn);
 const state = (g: G.GameState) => getFeature(g, boatsLayer);
 const withState = (g: G.GameState, p: object): G.GameState => ({ ...g, x: { ...g.x, [boatsLayer.key]: { ...state(g), ...p } } });
 function play(g: G.GameState, seconds: number, now = NOW): G.GameState {
-  for (let i = 0; i < seconds; i++) g = G.playTick(g, 1, now);
+  for (let i = 0; i < seconds; i++) g = GOffline.playTick(g, 1, now);
   return g;
 }
 
@@ -30,16 +34,16 @@ function dock(tier = 0): G.GameState {
   for (let prep = 1; prep <= 60; prep++) {
     for (let tables = 1; tables <= 60; tables++) {
       const shop = { ...g.shops[HOOD], prep, tables };
-      const ratio = G.prepRate(shop) / G.demandRate(shop, g.vehicle, HOME_FIT);
+      const ratio = GEconomy.prepRate(shop) / GEconomy.demandRate(shop, g.vehicle, HOME_FIT);
       if (ratio > 1.5 && ratio < 2.5) return withState(patch(g, { prep, tables }), { tier });
     }
   }
   throw new Error('no levels fit the fixture');
 }
 const rates = (g: G.GameState) => ({
-  sold: G.shopRate(g.shops[HOOD], g.vehicle, HOME_FIT),
-  demand: G.demandRate(g.shops[HOOD], g.vehicle, HOME_FIT),
-  kitchen: G.prepRate(g.shops[HOOD]),
+  sold: GEconomy.shopRate(g.shops[HOOD], g.vehicle, HOME_FIT),
+  demand: GEconomy.demandRate(g.shops[HOOD], g.vehicle, HOME_FIT),
+  kitchen: GEconomy.prepRate(g.shops[HOOD]),
 });
 /** Put a boat at the dock now. */
 const boatIn = (g: G.GameState, left = BOATS.rushSeconds): G.GameState => withState(g, { nextAt: g.playSeconds + 1000, until: g.playSeconds + left, at: NOW });
@@ -118,9 +122,9 @@ describe('the schedule', () => {
       let g = play(dock(), 1);
       g = play({ ...g, playSeconds: state(g).nextAt - 1 }, 2);
       expect(boatsView(g, NOW)).toMatchObject({ active: true, boat: true });
-      expect(G.featureMults(g, HOOD, NOW).demand).toBe(BOATS.demandMult);
-      expect(G.featureMults(g, HOOD, NOW + 3600_000).demand).toBe(1);
-      expect(G.featureMults(g, 'downtown', NOW).demand).toBe(1);
+      expect(GEconomy.featureMults(g, HOOD, NOW).demand).toBe(BOATS.demandMult);
+      expect(GEconomy.featureMults(g, HOOD, NOW + 3600_000).demand).toBe(1);
+      expect(GEconomy.featureMults(g, 'downtown', NOW).demand).toBe(1);
       expect(boatsView(play(g, BOATS.rushSeconds + 1), NOW).boat).toBe(false);
     });
   });
@@ -130,7 +134,7 @@ describe('the schedule', () => {
       const steady = play(dock(), 600);
       let jumpy = dock();
       const clocks = [NOW, NOW - 4 * 86_400_000, NOW + 40 * 86_400_000];
-      for (let i = 0; i < 600; i++) jumpy = G.playTick(jumpy, 1, clocks[i % 3]);
+      for (let i = 0; i < 600; i++) jumpy = GOffline.playTick(jumpy, 1, clocks[i % 3]);
       expect({ n: state(jumpy).n, nextAt: state(jumpy).nextAt }).toEqual({ n: state(steady).n, nextAt: state(steady).nextAt });
     });
   });
@@ -140,7 +144,7 @@ describe('the warming rack', () => {
   it('has four tiers of 20 / 40 / 80 / 160 pies, priced 5 / 15 / 45 / 120 minutes of the shop’s income', () => {
     run(() => {
       let g = { ...dock(), cash: 1e15 };
-      const income = G.shopRevenue(HOOD, g.shops[HOOD], g.vehicle);
+      const income = GEconomy.shopRevenue(HOOD, g.shops[HOOD], g.vehicle);
       expect([1, 2, 3, 4].map(rackCapacity)).toEqual([20, 40, 80, 160]);
       for (const [i, minutes] of [5, 15, 45, 120].entries()) {
         expect(rackPrice(g)).toBe(Math.ceil(minutes * 60 * income));
@@ -162,7 +166,7 @@ describe('the warming rack', () => {
       const g = { ...dock(), cash: 0 };
       expect(buyRack(g)).toEqual({ ok: false, reason: 'Not enough cash' });
       const richer = patch(g, { tables: 30, drivers: 30 });
-      expect(G.shopRevenue(HOOD, richer.shops[HOOD], g.vehicle)).toBeGreaterThan(G.shopRevenue(HOOD, g.shops[HOOD], g.vehicle));
+      expect(GEconomy.shopRevenue(HOOD, richer.shops[HOOD], g.vehicle)).toBeGreaterThan(GEconomy.shopRevenue(HOOD, g.shops[HOOD], g.vehicle));
       expect(rackPrice(richer)!).toBeGreaterThan(rackPrice(g)!);
     });
   });
@@ -185,9 +189,9 @@ describe('the warming rack', () => {
   it('empties into the boat’s rush: whole pies sold, paid and counted', () => {
     run(() => {
       const g0 = boatIn(withState(dock(4), { rack: 100, nextAt: 1e9 }));
-      const g = G.playTick(g0, 1, NOW);
-      const fx = G.featureMults(g0, HOOD, NOW);
-      const unmet = G.demandRate(g0.shops[HOOD], g0.vehicle, HOME_FIT, fx) - G.shopRate(g0.shops[HOOD], g0.vehicle, HOME_FIT, fx);
+      const g = GOffline.playTick(g0, 1, NOW);
+      const fx = GEconomy.featureMults(g0, HOOD, NOW);
+      const unmet = GEconomy.demandRate(g0.shops[HOOD], g0.vehicle, HOME_FIT, fx) - GEconomy.shopRate(g0.shops[HOOD], g0.vehicle, HOME_FIT, fx);
       expect(unmet).toBeGreaterThan(0);
       expect(100 - state(g).rack - state(g).carry).toBeGreaterThan(0);
       const drained = 100 - state(g).rack;
@@ -216,7 +220,7 @@ describe('the warming rack', () => {
   it('does not fill or drain while the app is closed (play time only)', () => {
     run(() => {
       const g = withState(dock(3), { rack: 30, nextAt: 1e9 });
-      const r = G.applyOffline({ ...g, lastSavedAt: NOW }, NOW + 3600_000);
+      const r = GOffline.applyOffline({ ...g, lastSavedAt: NOW }, NOW + 3600_000);
       expect(state(r.state).rack).toBe(30);
     });
   });
@@ -242,25 +246,25 @@ describe('the Pier 9 live auction', () => {
   it('opens when the bid does, runs on play seconds, and the bid price follows it', () => {
     run(() => {
       let g = bidding();
-      expect(G.bidAvailable(g)).toBe(true);
+      expect(GPurchases.bidAvailable(g)).toBe(true);
       expect(pier9AuctionMult(g)).toBe(1);
-      expect(G.bidPrice(g)).toBe(PIER9_BID.cost);
+      expect(GPurchases.bidPrice(g)).toBe(PIER9_BID.cost);
       g = play(g, 1);
       expect(state(g).openedAt).toBe(g.playSeconds);
       // the clock changing changes nothing
-      g = G.playTick(g, 1, NOW + 9 * 86_400_000);
+      g = GOffline.playTick(g, 1, NOW + 9 * 86_400_000);
       expect(pier9AuctionMult(g)).toBe(1);
       g = { ...g, playSeconds: g.playSeconds + 300 };
       expect(pier9AuctionMult(g)).toBeCloseTo(1.1, 10);
-      expect(G.bidPrice(g)).toBe(Math.ceil(PIER9_BID.cost * 1.1));
-      const paid = G.placeBid(g);
+      expect(GPurchases.bidPrice(g)).toBe(Math.ceil(PIER9_BID.cost * 1.1));
+      const paid = GPurchases.placeBid(g);
       if (!paid.ok) throw new Error(paid.reason);
       expect(g.cash - paid.state.cash).toBe(Math.ceil(PIER9_BID.cost * 1.1));
       expect(paid.state.shops[HOOD].perk).toBe(true);
       // capped at +50%, and the bid needs the raised price
       const late = { ...g, playSeconds: g.playSeconds + 10_000 };
-      expect(G.bidPrice(late)).toBe(Math.ceil(PIER9_BID.cost * 1.5));
-      expect(G.placeBid({ ...late, cash: PIER9_BID.cost * 1.2 }).ok).toBe(false);
+      expect(GPurchases.bidPrice(late)).toBe(Math.ceil(PIER9_BID.cost * 1.5));
+      expect(GPurchases.placeBid({ ...late, cash: PIER9_BID.cost * 1.2 }).ok).toBe(false);
     });
   });
 
@@ -268,10 +272,10 @@ describe('the Pier 9 live auction', () => {
     run(() => {
       const g = play(patch(G.newGame(NOW), { built: true, sold: 10 }), 3000);
       expect(state(g).openedAt).toBe(-1);
-      expect(G.bidPrice(g)).toBe(PIER9_BID.cost);
+      expect(GPurchases.bidPrice(g)).toBe(PIER9_BID.cost);
     });
     // no feature registered at all: the plain bid
-    withFeatures([], () => expect(G.bidPrice(bidding())).toBe(PIER9_BID.cost));
+    withFeatures([], () => expect(GPurchases.bidPrice(bidding())).toBe(PIER9_BID.cost));
   });
 });
 
@@ -282,10 +286,10 @@ describe('old saves', () => {
     saved.seenScenes = ['waterfront-3', 'waterfront-3b'];
     saved.playSeconds = 7000;
     run(() => {
-      const g = G.migrate(saved, NOW);
+      const g = GMigrate.migrate(saved, NOW);
       expect(state(g)).toMatchObject({ tier: 0, rack: 0, nextAt: -1, until: 0, openedAt: -1 });
       expect(pier9AuctionMult(g)).toBe(1);
-      const t = G.playTick(g, 1, NOW);
+      const t = GOffline.playTick(g, 1, NOW);
       expect(state(t).nextAt).toBeCloseTo(7001 + gapOf(state(t), 0, BOATS), 5);
       // a bid already open starts its auction now, not at some earlier time
       expect(state(t).openedAt).toBe(7001);

@@ -2,7 +2,11 @@
 // after the tutorial, takes part. One second of play per tick, with the wall clock moving the same second.
 import { COPY, MANAGER_COPY_KEY, SERVICE } from '../../../content/service';
 import type { NeighborhoodId } from '../../../content/types';
-import * as G from '../../game';
+import * as G from '../../state';
+import * as GEconomy from '../../economy';
+import * as GHints from '../../hints';
+import * as GOffline from '../../offline';
+import * as GPurchases from '../../purchases';
 import { getFeature, withFeatures } from '..';
 import { capacityAfter, missedOf, onServicePulse, quantise, reportActive, reportView, service, symptomAsks, type ServicePulse } from '../service';
 import { HEAD_BARKS } from '../../../content/heads';
@@ -30,7 +34,7 @@ function play(g: G.GameState, seconds: number, from = T0): { g: G.GameState; now
   let now = from;
   for (let i = 0; i < seconds; i++) {
     now += 1000;
-    g = G.playTick(g, 1, now);
+    g = GOffline.playTick(g, 1, now);
   }
   return { g, now };
 }
@@ -99,7 +103,7 @@ describe('the cost of the hook (U17)', () => {
     const counting = { key: 'cnt', init: () => 0, migrate: () => 0, shopDemandMult: () => (calls++, 1) };
     withFeatures([counting, service], () => {
       const g = TIPPING();
-      const fx = G.featureMults(g, 'downtown', T0 + 1000);
+      const fx = GEconomy.featureMults(g, 'downtown', T0 + 1000);
       expect(calls).toBe(1);
       expect(fx.value).toBe(view(g).state === 'tipping' ? SERVICE.tipMult : 1);
     });
@@ -112,7 +116,7 @@ describe('who takes part', () => {
       expect(view(shop(5, 10, 1, { managed: false })).state).toBe('inactive');
       const tutorial = { ...SLOW(), seenScenes: [] };
       expect(view(tutorial).state).toBe('inactive');
-      expect(G.shopEarnings(tutorial, 'downtown', T0)).toBeCloseTo(G.shopEarnings(withShop(tutorial, 'downtown', {}), 'downtown', T0), 9);
+      expect(GEconomy.shopEarnings(tutorial, 'downtown', T0)).toBeCloseTo(GEconomy.shopEarnings(withShop(tutorial, 'downtown', {}), 'downtown', T0), 9);
     });
   });
   test('three heads and no manager is a shop that runs itself', () => {
@@ -125,12 +129,12 @@ describe('tips', () => {
     only(() => {
       let { g, now } = play(TIPPING(), 3);
       expect(view(g, now).state).toBe('tipping');
-      const tipped = G.shopEarnings(g, 'downtown', now);
-      const plain = G.shopEarnings(shop(10, 10, 1), 'downtown', T0); // never ticked: no stamp, no tip
+      const tipped = GEconomy.shopEarnings(g, 'downtown', now);
+      const plain = GEconomy.shopEarnings(shop(10, 10, 1), 'downtown', T0); // never ticked: no stamp, no tip
       expect(tipped / plain).toBeCloseTo(SERVICE.tipMult, 9);
       // an unticked game, or a clock far past the stamp, has none
       expect(view(TIPPING(), T0).state).toBe('normal');
-      expect(G.shopEarnings(g, 'downtown', now + 60_000) / plain).toBeCloseTo(1, 9);
+      expect(GEconomy.shopEarnings(g, 'downtown', now + 60_000) / plain).toBeCloseTo(1, 9);
       ({ g, now } = play(SLOW(), 3));
       expect(view(g, now).state).toBe('normal');
     });
@@ -141,8 +145,8 @@ describe('tips', () => {
       // ovens 6 -> 7: the kitchen goes from 2.45 to 2.8 against 2.8 wanted, service from 85% to 100%: the tip comes with it
       const { g, now } = play(shop(10, 10, 1, { ovens: 6 }), 3);
       expect(view(g, now).state).toBe('normal');
-      const gain = G.upgradeGain({ ...g, lastSavedAt: now }, 'downtown', 'ovens')!;
-      const plain = withFeatures([], () => G.upgradeGain(shop(10, 10, 1, { ovens: 6 }), 'downtown', 'ovens')!);
+      const gain = GHints.upgradeGain({ ...g, lastSavedAt: now }, 'downtown', 'ovens')!;
+      const plain = withFeatures([], () => GHints.upgradeGain(shop(10, 10, 1, { ovens: 6 }), 'downtown', 'ovens')!);
       expect(gain / plain).toBeCloseTo((2.8 * SERVICE.tipMult - 2.45) / (2.8 - 2.45), 6);
     });
   });
@@ -159,8 +163,8 @@ describe('the cold line', () => {
       const v = view(g, now);
       expect(v.state).toBe('cold');
       expect(v.queueShare).toBe(SERVICE.coldQueueShare);
-      const cold = G.shopEarnings(g, 'downtown', now);
-      const calm = G.shopEarnings(withShop(g, 'downtown', {}), 'downtown', now + 60_000); // a stale stamp: no penalty
+      const cold = GEconomy.shopEarnings(g, 'downtown', now);
+      const calm = GEconomy.shopEarnings(withShop(g, 'downtown', {}), 'downtown', now + 60_000); // a stale stamp: no penalty
       expect(cold / calm).toBeCloseTo(SERVICE.coldMult, 9);
     });
   });
@@ -199,7 +203,7 @@ describe('the cold line', () => {
       expect(view(g, now).state).toBe('cold');
       const bigger = withShop(g, 'downtown', { prep: 8, ovens: 8, counter: 8 });
       // the hook ends the penalty at once for a state whose service is back at 60%
-      expect(G.shopEarnings(bigger, 'downtown', now)).toBeGreaterThan(G.shopEarnings(g, 'downtown', now) * 1.1);
+      expect(GEconomy.shopEarnings(bigger, 'downtown', now)).toBeGreaterThan(GEconomy.shopEarnings(g, 'downtown', now) * 1.1);
     });
   });
 });
@@ -209,17 +213,17 @@ describe('away time', () => {
     only(() => {
       let { g, now } = play(COLD(), 70);
       expect(view(g, now).state).toBe('cold');
-      const back = G.applyOffline({ ...g, lastSavedAt: now }, now + 3_600_000).state;
+      const back = GOffline.applyOffline({ ...g, lastSavedAt: now }, now + 3_600_000).state;
       expect(getFeature(back, service).shops.downtown).toEqual(service.init(0, HOME_CITY).shops.downtown);
       // what the shop earns while away is plain: the same as with no feature at all
-      const away = G.offlineTick({ ...g, lastSavedAt: now }, 600, 1, now + 3_600_000).state.cash - g.cash;
-      const plain = withFeatures([], () => G.offlineTick({ ...g, lastSavedAt: now }, 600, 1, now + 3_600_000).state.cash - g.cash);
+      const away = GOffline.offlineTick({ ...g, lastSavedAt: now }, 600, 1, now + 3_600_000).state.cash - g.cash;
+      const plain = withFeatures([], () => GOffline.offlineTick({ ...g, lastSavedAt: now }, 600, 1, now + 3_600_000).state.cash - g.cash);
       expect(away).toBeCloseTo(plain, 6);
     });
     only(() => {
       const { g, now } = play(TIPPING(), 3);
-      const away = G.offlineTick({ ...g, lastSavedAt: now }, 600, 1, now + 3_600_000).state.cash - g.cash;
-      const plain = withFeatures([], () => G.offlineTick({ ...g, lastSavedAt: now }, 600, 1, now + 3_600_000).state.cash - g.cash);
+      const away = GOffline.offlineTick({ ...g, lastSavedAt: now }, 600, 1, now + 3_600_000).state.cash - g.cash;
+      const plain = withFeatures([], () => GOffline.offlineTick({ ...g, lastSavedAt: now }, 600, 1, now + 3_600_000).state.cash - g.cash);
       expect(away).toBeCloseTo(plain, 6);
     });
   });
@@ -228,7 +232,7 @@ describe('away time', () => {
     only(() => {
       let { g, now } = play(COLD(), 51);
       expect(getFeature(g, service).shops.downtown.below).toBe(50);
-      g = G.playTick(g, 1, now + 120_000);
+      g = GOffline.playTick(g, 1, now + 120_000);
       expect(getFeature(g, service).shops.downtown.below).toBe(0);
     });
   });
@@ -303,8 +307,8 @@ describe('the report is live from the first head (v5.22)', () => {
       const { g, now } = play(one, 5);
       expect(view(g, now).state).toBe('inactive');
       expect(getFeature(g, service).shops.downtown.tip).toBe(false);
-      expect(G.shopEarnings(g, 'downtown', now)).toBeCloseTo(
-        withFeatures([], () => G.shopEarnings(g, 'downtown', now)),
+      expect(GEconomy.shopEarnings(g, 'downtown', now)).toBeCloseTo(
+        withFeatures([], () => GEconomy.shopEarnings(g, 'downtown', now)),
         9,
       );
     });
@@ -324,10 +328,10 @@ describe('the report is live from the first head (v5.22)', () => {
       let g = g0;
       let now = T0;
       for (let i = 0; i < 60; i++) {
-        const r = G.tapStation(g, 'downtown', 'prep');
+        const r = GPurchases.tapStation(g, 'downtown', 'prep');
         if (r.ok) g = r.state;
         now += 1000;
-        g = G.playTick(g, 1, now);
+        g = GOffline.playTick(g, 1, now);
       }
       const v = view(g, now);
       expect(v.capacity.prep).toBeGreaterThan(0);
@@ -368,16 +372,16 @@ describe('capacity, wanted, served and missed (v5.22)', () => {
       const g = kitchen({ prep: 5, ovens: 5, counter: 5 });
       const now = T0 + 1000;
       const before = view(g, now).capacity;
-      const more = (k: 'prep' | 'ovens' | 'counter') => G.buyUpgrade({ ...g, cash: 1e15 }, 'downtown', k);
+      const more = (k: 'prep' | 'ovens' | 'counter') => GPurchases.buyUpgrade({ ...g, cash: 1e15 }, 'downtown', k);
       for (const k of ['prep', 'ovens', 'counter'] as const) {
         const r = more(k);
         expect(r.ok).toBe(true);
         if (r.ok) expect(capacityAfter(g, 'downtown', k, now)).toBeCloseTo(view(r.state, now).capacity[k], 9);
         expect(capacityAfter(g, 'downtown', k, now)).toBeGreaterThan(before[k]);
       }
-      const d = G.buyUpgrade({ ...g, cash: 1e15 }, 'downtown', 'drivers');
+      const d = GPurchases.buyUpgrade({ ...g, cash: 1e15 }, 'downtown', 'drivers');
       if (d.ok) expect(capacityAfter(g, 'downtown', 'drivers', now)).toBeCloseTo(view(d.state, now).capacity.drivers, 9);
-      const capped = withShop(g, 'downtown', { prep: G.levelCap(g.shops.downtown) });
+      const capped = withShop(g, 'downtown', { prep: GEconomy.levelCap(g.shops.downtown) });
       expect(capacityAfter(capped, 'downtown', 'prep', now)).toBeCloseTo(view(capped, now).capacity.prep, 9);
     });
   });
@@ -434,7 +438,7 @@ describe('symptoms (v5.22)', () => {
       let now = T0;
       for (let i = 0; i < 20; i++) {
         now += 1000;
-        g = G.playTick(stuck(g), 1, now);
+        g = GOffline.playTick(stuck(g), 1, now);
       }
       const v = view(g, now);
       expect(v.symptoms.counter).toBe('piling');
@@ -456,7 +460,7 @@ describe('symptoms (v5.22)', () => {
     only(() => {
       const { g, now } = play(OVENS_SHORT(), 60);
       expect(view(g, now).symptoms.prep).toBe('piling');
-      const back = G.applyOffline({ ...g, lastSavedAt: now }, now + 3_600_000).state;
+      const back = GOffline.applyOffline({ ...g, lastSavedAt: now }, now + 3_600_000).state;
       expect(view(back, now + 3_600_000).symptoms).toEqual({ prep: null, ovens: null, counter: null, drivers: null, floor: null });
     });
   });
@@ -533,7 +537,7 @@ describe('a settled shop (M75, U45)', () => {
       // one head, at the counter; prep and the ovens wait for the player's hands, so no pie moves and the averages ease to rest (and snap there)
       const { g, now } = play(kitchen({ prep: 5, ovens: 5, counter: 5 }, { counter: true }), 300);
       const row = (x: G.GameState) => (x.x.service as { shops: Record<string, unknown> }).shops.downtown;
-      const next = G.playTick(g, 1, now + 1000);
+      const next = GOffline.playTick(g, 1, now + 1000);
       expect(row(next)).toBe(row(g));
     });
   });

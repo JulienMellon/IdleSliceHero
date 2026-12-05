@@ -1,7 +1,7 @@
 /// <reference types="jest" />
 import { BONUS, BONUS_VIEW, LUCKY_MULT } from '../../content/hooks';
 import * as B from '../bonus';
-import * as G from '../game';
+import * as G from '../state';
 import * as R from '../rewards';
 
 const T0 = 1_700_000_000_000;

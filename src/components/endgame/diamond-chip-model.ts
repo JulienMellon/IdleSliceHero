@@ -2,7 +2,7 @@
 // (tutorial step 16, where the Starter Pack is first offered), or once the Starter Pack has been offered (`prefs.starterOffered`, a save that saw
 // the old pop-up), or once rewards unlock (Nonna's takeover), whichever comes first, and then stays for good.
 import { count } from '../../engine/format';
-import { STORE_INTRO_START, starterOwned, type GameState } from '../../engine/game';
+import { STORE_INTRO_START, starterOwned, type GameState } from '../../engine/state';
 import { rewardsUnlocked } from '../../engine/rewards';
 import { EVENTS } from '../../services/events';
 

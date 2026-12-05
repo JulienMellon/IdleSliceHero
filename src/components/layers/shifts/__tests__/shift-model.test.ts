@@ -2,7 +2,7 @@
 import { SHIFTS } from '../../../../content/layers';
 import { getFeature, withFeatures } from '../../../../engine/features';
 import { shiftsLayer, shiftView, type ShiftsState } from '../../../../engine/features/layers/shifts';
-import { newGame, type GameState } from '../../../../engine/game';
+import { newGame, type GameState } from '../../../../engine/state';
 import { chipPillWidth } from '../../menu/layer-model';
 import { layout } from '../../../scene/layout';
 import { FRONT_TOP, P, sceneFrame } from '../../../scene/projection';

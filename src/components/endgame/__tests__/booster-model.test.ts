@@ -4,7 +4,7 @@ import * as path from 'path';
 
 import { LOOKS } from '../../../content/catalog';
 import { PAID_BOOSTERS, PAID_SLOT_CAP } from '../../../content/rewards';
-import * as G from '../../../engine/game';
+import * as G from '../../../engine/state';
 import { buyBooster } from '../../../engine/paid-boost';
 import { BOOSTER_LINES, BOOSTER_WORDS, boosterKey, boosterSection } from '../booster-model';
 import { lookView } from '../shop-model';

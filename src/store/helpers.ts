@@ -10,7 +10,8 @@ import { HEAD_BARKS } from '../content/heads';
 import { gameNow } from '../engine/clock';
 import { pickScene } from '../engine/cutscene-input';
 import { money } from '../engine/format';
-import * as G from '../engine/game';
+import * as G from '../engine/state';
+import * as GPurchases from '../engine/purchases';
 import { activePrefsKey } from '../engine/monetization';
 import { applyGrant } from '../engine/offers';
 import { anyAmbientSeen, dueAmbient, markAmbientPlayed } from '../engine/story';
@@ -151,7 +152,7 @@ export function makeHelpers(set: SetStore, get: GetStore) {
   };
 
   /** `sound` describes a successful purchase for the audio director (docs/AUDIO.md); a refusal always bonks. */
-  const commit = (result: G.BuyResult, item?: { name: string; cost: number | null; hint?: string }, sound?: (next: G.GameState) => AudioEvent) => {
+  const commit = (result: GPurchases.BuyResult, item?: { name: string; cost: number | null; hint?: string }, sound?: (next: G.GameState) => AudioEvent) => {
     if (!result.ok) {
       emitAudio({ type: 'refused' });
       // name what the player tapped
@@ -185,7 +186,7 @@ export function makeHelpers(set: SetStore, get: GetStore) {
     if (get()[key] !== value) set({ [key]: value } as Pick<Store, K>);
   };
   /** A claim from the rewards: the toast on a refusal, a collect or a click, one save. */
-  const claim = (run: (g: G.GameState, now: number) => G.BuyResult) => {
+  const claim = (run: (g: G.GameState, now: number) => GPurchases.BuyResult) => {
     const g = get().game;
     return commit(run(g, gameNow()), undefined, claimSound(g));
   };
