@@ -12,12 +12,14 @@
 import { memo, type ComponentType } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
-import { offlineCapOf } from '../engine/game';
+import { offlineCapOf } from '../engine/offline';
+import { createBus } from '../lib/bus';
 import { cityOf } from '../content/cities';
 import { hoursText } from '../engine/night-oven';
 import { rewardsUnlocked } from '../engine/rewards';
 import { useGame } from '../store/game-store';
 import { F } from '../theme';
+import { TAP } from './tap-targets';
 import { BannerStack } from './endgame/banner-stack';
 import { DiamondChip } from './endgame/diamond-chip';
 import { EventChip } from './endgame/event-chip';
@@ -26,7 +28,7 @@ import { RecipeReveal } from './endgame/recipe-reveal';
 import { MoonIcon } from './game-ui';
 import { AuctionCardSlot, RackCardSlot } from './layers/drawer-cards';
 import { GameDayChip, HarbourChip, RivalTag } from './layers/layer-hud';
-import { LayerSheet } from './layers/layer-sheet';
+import { LayerInfoSheet } from './layers/layer-sheet';
 import { LayerStack } from './layers/layer-stack';
 import { RivalScene } from './layers/rival/rival-scene';
 import { GameDayScene } from './layers/game-day/gameday-scene';
@@ -38,7 +40,6 @@ import { CriticScene } from './layers/stars/critic-scene';
 import { ShiftsSheet } from './layers/shifts/shifts-sheet';
 import { IngredientsCard } from './layers/stars/ingredients-card';
 import { JamOverlay } from './layers/shifts/jam-overlay';
-import { JamPulses } from './layers/shifts/jam-pulses';
 import { NightTint } from './layers/shifts/night-tint';
 import { ShiftBanner } from './layers/shifts/shift-banner';
 import { ShiftChip } from './layers/shifts/shift-chip';
@@ -50,7 +51,7 @@ import { MenuChip } from './layers/menu/menu-chip';
 import { MenuSheet } from './layers/menu/menu-sheet';
 import { ReportSheet } from './report/report-sheet';
 import { ReportStrip } from './report/report-strip';
-import { ClaimSheet } from './store/claim-sheet';
+import { ClaimSheet } from './monetization/claim-sheet';
 
 /** The slot kinds with no props: each component reads its own state. */
 export type SlotProps = Readonly<Record<never, never>>;
@@ -74,18 +75,11 @@ export interface SlotEntry<P = SlotProps> {
 }
 
 // ---- a tiny bus, so a slot component can ask the screen to open one of its sheets without props ----
-const ovenAsks = new Set<() => void>();
+const ovenAsks = createBus();
 /** The screen listens here; returns the unsubscribe. */
-export function onOvenAsk(fn: () => void) {
-  ovenAsks.add(fn);
-  return () => {
-    ovenAsks.delete(fn);
-  };
-}
+export const onOvenAsk = ovenAsks.on;
 /** Ask the screen to open Nonna's night-oven sheet (it also closes the drawer, tasks and calendar). */
-export function askOven() {
-  ovenAsks.forEach((fn) => fn());
-}
+export const askOven = () => ovenAsks.emit();
 
 // v5.18 (V2): a tap on a lamp of the shop report scrolls a wide shop to that station (`askScroll('ovens')`); the scene listens (scroll-cues-model.ts)
 export { askScroll, onScrollAsk } from './scroll-cues-model';
@@ -172,9 +166,8 @@ export const BANNERS: SlotEntry[] = [
   { id: 'recipe-reveal', order: 20, Component: RecipeReveal },
   // v5.16 (S2a): the layers' notices and the rival's card, a column under the endgame stack
   { id: 'layer-stack', order: 30, Component: LayerStack },
-  // v5.16 (S2b): the factory whistle, the jam pulses for the audio lane (draws nothing), and the critic's arrival and verdict
+  // v5.16 (S2b): the factory whistle, and the critic's arrival and verdict
   { id: 'shift-banner', order: 40, Component: ShiftBanner },
-  { id: 'jam-pulses', order: 41, Component: JamPulses },
   { id: 'critic-banner', order: 42, Component: CriticBanner },
 ];
 // v5.15 (U1): "Coming soon" with the next city's teaser, once, after the last finale
@@ -183,7 +176,7 @@ export const SHEETS: SlotEntry[] = [
   // v5.16 (P1): the shop report's sheet, opened by a tap on its strip
   { id: 'shop-report', order: 20, Component: ReportSheet },
   // v5.16 (S2a): the layers' info sheets, opened from their HUD chips
-  { id: 'layer-sheet', order: 30, Component: LayerSheet },
+  { id: 'layer-sheet', order: 30, Component: LayerInfoSheet },
   // v5.16 (S2b): University's menu and zones, Industrial's shifts and jams, Uptown's stars and critic
   { id: 'university-sheet', order: 40, Component: MenuSheet },
   { id: 'industrial-sheet', order: 50, Component: ShiftsSheet },
@@ -218,6 +211,13 @@ export const SCENE_OVERLAYS: SlotEntry<SceneSlotProps>[] = [
 ];
 
 const styles = StyleSheet.create({
-  ovenChip: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' },
+  ovenChip: {
+    width: TAP.min,
+    height: TAP.min,
+    borderRadius: TAP.min / 2,
+    backgroundColor: 'rgba(255,255,255,0.22)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   ovenPillText: { fontFamily: F.bold, fontSize: 10, lineHeight: 12, color: '#fff' },
 });

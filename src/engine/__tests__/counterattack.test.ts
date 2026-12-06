@@ -8,7 +8,11 @@ import type { NeighborhoodId } from '../../content/types';
 import { getFeature } from '../features';
 import { ackAttack, attackView, challengeTarget, counterattack, pickTarget, startChallenge, weekNumber } from '../features/counterattack';
 import { recipes } from '../features/recipes';
-import * as G from '../game';
+import * as G from '../state';
+import * as GEconomy from '../economy';
+import * as GMigrate from '../migrate';
+import * as GOffline from '../offline';
+import * as GPurchases from '../purchases';
 
 import { HOME_FIT } from '../../content/cities/home/fit';
 import { NEIGHBORHOODS } from '../../content/cities/home/data';
@@ -19,7 +23,7 @@ const withShop = (g: G.GameState, id: NeighborhoodId, patch: Partial<G.Shop>): G
   ...g,
   shops: { ...g.shops, [id]: { ...g.shops[id], ...patch } },
 });
-const ok = (r: G.BuyResult): G.GameState => {
+const ok = (r: GPurchases.BuyResult): G.GameState => {
   if (!r.ok) throw new Error(r.reason);
   return r.state;
 };
@@ -47,7 +51,7 @@ function city(finale = true): G.GameState {
   for (const id of IDS) g = withShop(g, id, { built: true, managed: true, heads: G.allHeads(), prep: 10, ovens: 10, counter: 10, tables: 10, drivers: 5 });
   return finale ? { ...g, seenScenes: ['uptown-4'] } : g;
 }
-const tick = (g: G.GameState, now: number, dt = 1) => G.playTick(g, dt, now);
+const tick = (g: G.GameState, now: number, dt = 1) => GOffline.playTick(g, dt, now);
 /** An attack that is open this week. */
 const attacked = (): G.GameState => tick(tick(city(), WED), MON);
 
@@ -80,7 +84,7 @@ describe('when it starts', () => {
   it('a save from v5.14 (no feature state, finale already seen) arms on the first tick', () => {
     const raw = JSON.parse(JSON.stringify(city()));
     delete raw.x;
-    const g = G.migrate(raw, WED);
+    const g = GMigrate.migrate(raw, WED);
     expect(state(g)).toMatchObject({ armedWeek: 0, open: false, defended: [] });
     const a = tick(g, WED);
     expect(state(a).armedWeek).toBe(weekNumber(MON));
@@ -124,7 +128,7 @@ describe('the week roll', () => {
     const later = tick(a, MON + 5 * WEEK + 3_600_000);
     expect(state(later).seenWeek).toBe(weekNumber(MON) + 5);
     expect(state(later).open).toBe(true);
-    expect(state(G.applyOffline({ ...a, lastSavedAt: MON }, MON + 8 * WEEK).state).seenWeek).toBe(weekNumber(MON) + 8);
+    expect(state(GOffline.applyOffline({ ...a, lastSavedAt: MON }, MON + 8 * WEEK).state).seenWeek).toBe(weekNumber(MON) + 8);
   });
 });
 
@@ -167,8 +171,8 @@ describe('while it is open', () => {
     const t = state(a).target!;
     const calm = { ...a, x: { ...a.x, counterattack: { ...state(a), open: false } } };
     const other = IDS.find((id) => id !== t)!;
-    expect(G.shopEarnings(a, t, MON) / G.shopEarnings(calm, t, MON)).toBeCloseTo(COUNTERATTACK.valueMult, 9);
-    expect(G.shopEarnings(a, other, MON)).toBe(G.shopEarnings(calm, other, MON));
+    expect(GEconomy.shopEarnings(a, t, MON) / GEconomy.shopEarnings(calm, t, MON)).toBeCloseTo(COUNTERATTACK.valueMult, 9);
+    expect(GEconomy.shopEarnings(a, other, MON)).toBe(GEconomy.shopEarnings(calm, other, MON));
   });
 });
 
@@ -176,7 +180,7 @@ describe('the challenge', () => {
   it('asks for ceil(5 min x the shop rate x 1.25) pies', () => {
     const a = attacked();
     const t = state(a).target!;
-    const rate = G.shopRate(a.shops[t], a.vehicle, HOME_FIT);
+    const rate = GEconomy.shopRate(a.shops[t], a.vehicle, HOME_FIT);
     expect(challengeTarget(a, t, MON)).toBe(Math.ceil(300 * rate * 1.25));
     const started = ok(startChallenge(a, MON));
     expect(state(started).challenge).toMatchObject({ target: Math.ceil(300 * rate * 1.25), left: 300, startSold: a.shops[t].sold });
@@ -201,7 +205,7 @@ describe('the challenge', () => {
     // a boost running now must not inflate the reward
     g = { ...g, rewards: { ...g.rewards, boosts: [{ mult: 2, until: MON + 3_600_000, source: 't' }], lastSeen: MON } };
     const calm = { ...g, x: { ...g.x, counterattack: { ...state(g), open: false } } };
-    const expected = Math.floor(G.earningsPerSecond(calm) * 60 * COUNTERATTACK.rewardMinutes);
+    const expected = Math.floor(GEconomy.earningsPerSecond(calm) * 60 * COUNTERATTACK.rewardMinutes);
     const cash = g.cash;
     const won = tick(g, MON + 1000);
     expect(state(won)).toMatchObject({ open: false, challenge: null, defended: [t] });
@@ -212,7 +216,7 @@ describe('the challenge', () => {
     expect(attackView(won, MON + 1000).phase).toBe('none');
     expect(state(ackAttack(won)).news).toBeNull();
     // the shop is back to full value: nothing of the attack is left in its multiplier (the cards, the service tip and the layers are the same without it)
-    expect(G.featureMults(won, t, MON + 1000).value).toBeGreaterThanOrEqual(G.featureMults(calm, t, MON + 1000).value - 1e-9);
+    expect(GEconomy.featureMults(won, t, MON + 1000).value).toBeGreaterThanOrEqual(GEconomy.featureMults(calm, t, MON + 1000).value - 1e-9);
   });
 
   it('a win while an event runs is not inflated by it', () => {
@@ -250,14 +254,14 @@ describe('the challenge', () => {
     const g = ok(startChallenge(attacked(), MON));
     const t = state(g).target!;
     const a0 = state(g).challenge!;
-    const away = G.applyOffline({ ...g, lastSavedAt: MON }, MON + 3_000).state;
+    const away = GOffline.applyOffline({ ...g, lastSavedAt: MON }, MON + 3_000).state;
     const c = state(away).challenge!;
     expect(c).not.toBeNull();
     expect(c.left).toBe(a0.left - 3);
     expect(c.target).toBe(a0.target);
     const sold = away.shops[t].sold - g.shops[t].sold;
     expect(c.startSold).toBe(a0.startSold + sold);
-    expect(G.playTick(away, 0, MON + 3_000).shops[t].sold - c.startSold).toBe(0); // nothing counts yet
+    expect(GOffline.playTick(away, 0, MON + 3_000).shops[t].sold - c.startSold).toBe(0); // nothing counts yet
     expect(state(away).retryAt).toBe(0);
     expect(state(away).open).toBe(true);
   });
@@ -265,7 +269,7 @@ describe('the challenge', () => {
   it('T85 an absence longer than the clock lapses the challenge, with no cooldown and no loss', () => {
     const g = ok(startChallenge(attacked(), MON));
     const t = state(g).target!;
-    const away = G.applyOffline({ ...g, lastSavedAt: MON }, MON + 2 * 3_600_000).state;
+    const away = GOffline.applyOffline({ ...g, lastSavedAt: MON }, MON + 2 * 3_600_000).state;
     expect(state(away).challenge).toBeNull();
     expect(state(away).open).toBe(true);
     expect(state(away).retryAt).toBe(0); // no penalty: the player wasn't there
@@ -276,8 +280,8 @@ describe('the challenge', () => {
 
   it('an absence exactly as long as the clock lapses it', () => {
     const g = ok(startChallenge(attacked(), MON));
-    expect(state(G.applyOffline({ ...g, lastSavedAt: MON }, MON + 300_000).state).challenge).toBeNull();
-    expect(state(G.applyOffline({ ...g, lastSavedAt: MON }, MON + 299_000).state).challenge).not.toBeNull();
+    expect(state(GOffline.applyOffline({ ...g, lastSavedAt: MON }, MON + 300_000).state).challenge).toBeNull();
+    expect(state(GOffline.applyOffline({ ...g, lastSavedAt: MON }, MON + 299_000).state).challenge).not.toBeNull();
   });
 });
 
@@ -304,7 +308,7 @@ describe("the week's end", () => {
 describe('saving', () => {
   it('state survives a JSON round trip; a running challenge keeps its clock', () => {
     const g = tick(ok(startChallenge(attacked(), MON)), MON + 1000, 5);
-    const back = G.migrate(JSON.parse(JSON.stringify(g)), MON + 2000);
+    const back = GMigrate.migrate(JSON.parse(JSON.stringify(g)), MON + 2000);
     expect(state(back)).toEqual({ ...state(g), news: null });
   });
 

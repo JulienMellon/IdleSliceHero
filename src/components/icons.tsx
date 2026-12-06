@@ -129,19 +129,6 @@ export function ScooterIcon({ size = 20 }: { size?: number }) {
   );
 }
 
-/** Manager with a clipboard. */
-export function ManagerIcon({ size = 20 }: { size?: number }) {
-  return (
-    <Svg accessibilityElementsHidden importantForAccessibility="no-hide-descendants" width={size} height={size} viewBox="0 0 20 20">
-      <Path d="M3 19 Q3.5 12.5 10 12.5 Q16.5 12.5 17 19 Z" fill="#3F7FB0" stroke={INK} strokeWidth={1.1} />
-      <Path d="M8.5 12.7 L10 16 L11.5 12.7" fill="#fff" stroke={INK} strokeWidth={0.7} />
-      <Circle cx={10} cy={7.5} r={4.5} fill="#F2C9A0" stroke={INK} strokeWidth={1.1} />
-      <Path d="M5.5 7 Q5.5 2.5 10 2.5 Q14.5 2.5 14.5 7 Q12 5 7 6 Z" fill="#4A2C1D" />
-      <Rect x={12.5} y={13} width={5} height={6} rx={0.8} fill="#F6E7C1" stroke={INK} strokeWidth={0.9} />
-    </Svg>
-  );
-}
-
 /** Decor icons. */
 export function DecorIcon({ kind, size = 20 }: { kind: 'plants' | 'flooring' | 'tables' | 'walls' | 'signage'; size?: number }) {
   return (
@@ -293,15 +280,6 @@ export function StarIcon({ size = 20 }: { size?: number }) {
         strokeWidth={1.2}
         strokeLinejoin="round"
       />
-    </Svg>
-  );
-}
-
-/** Speed lines (offline popup). */
-export function WhooshIcon({ size = 30 }: { size?: number }) {
-  return (
-    <Svg accessibilityElementsHidden importantForAccessibility="no-hide-descendants" width={size} height={size} viewBox="0 0 30 30">
-      <Path d="M4 10 H22 M2 15 H26 M6 20 H20" stroke="#9BC8E6" strokeWidth={3} strokeLinecap="round" />
     </Svg>
   );
 }

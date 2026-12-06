@@ -1,6 +1,6 @@
 /// <reference types="jest" />
 import { RECIPE_DROPS, recipeId } from '../../../content/endgame';
-import * as G from '../../../engine/game';
+import * as G from '../../../engine/state';
 import { collectionLine, recipeGroups } from '../recipes-model';
 
 import { NEIGHBORHOODS } from '../../../content/cities/home/data';

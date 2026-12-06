@@ -3,7 +3,10 @@ import { RECIPE, recipeId } from '../../content/endgame';
 import type { NeighborhoodId } from '../../content/types';
 import { getFeature } from '../features';
 import { ackRecipes, cardEarned, collectionView, ownedIn, recipes } from '../features/recipes';
-import * as G from '../game';
+import * as G from '../state';
+import * as GEconomy from '../economy';
+import * as GMigrate from '../migrate';
+import * as GOffline from '../offline';
 import { sameSlices } from './chapter-helpers';
 
 import { NEIGHBORHOODS } from '../../content/cities/home/data';
@@ -14,7 +17,7 @@ const withShop = (g: G.GameState, id: NeighborhoodId, patch: Partial<G.Shop>): G
   shops: { ...g.shops, [id]: { ...g.shops[id], ...patch } },
 });
 const built = (): G.GameState => IDS.reduce((g, id) => withShop(g, id, { built: true }), G.newGame(T0));
-const tick = (g: G.GameState) => G.playTick(g, 1, T0);
+const tick = (g: G.GameState) => GOffline.playTick(g, 1, T0);
 const state = (g: G.GameState) => getFeature(g, recipes);
 /** A game that has had its silent first tick: from here on a card is a drop. */
 const synced = (): G.GameState => tick(built());
@@ -79,28 +82,28 @@ describe('the cards', () => {
 describe('the 1.01 multiplier', () => {
   it("each owned card multiplies that shop's value by 1.01, and only that shop", () => {
     const g0 = synced();
-    const none = (id: NeighborhoodId) => G.featureMults(g0, id, T0).value;
+    const none = (id: NeighborhoodId) => GEconomy.featureMults(g0, id, T0).value;
     expect(none('suburbs')).toBe(1);
     let g = tick(withShop(g0, 'suburbs', { prep: 50, managed: true, heads: G.allHeads() }));
     expect(ownedIn(g, 'suburbs')).toBe(2);
-    expect(G.featureMults(g, 'suburbs', T0).value).toBeCloseTo(1.01 ** 2, 12);
-    expect(G.featureMults(g, 'downtown', T0).value).toBe(1);
+    expect(GEconomy.featureMults(g, 'suburbs', T0).value).toBeCloseTo(1.01 ** 2, 12);
+    expect(GEconomy.featureMults(g, 'downtown', T0).value).toBe(1);
     g = tick({ ...g, seenScenes: ['suburbs-4'] });
-    expect(G.featureMults(g, 'suburbs', T0).value).toBeCloseTo(RECIPE.valueMult ** 3, 12);
+    expect(GEconomy.featureMults(g, 'suburbs', T0).value).toBeCloseTo(RECIPE.valueMult ** 3, 12);
   });
 
   it('reaches earnings and the price per pizza', () => {
     const g0 = withShop(synced(), 'suburbs', { prep: 40, ovens: 40, counter: 40, footprint: 3, tables: 5 });
     const g = tick({ ...g0, seenScenes: ['suburbs-4'] });
-    expect(G.shopEarnings(g, 'suburbs') / G.shopEarnings(g0, 'suburbs')).toBeCloseTo(1.01, 9);
+    expect(GEconomy.shopEarnings(g, 'suburbs') / GEconomy.shopEarnings(g0, 'suburbs')).toBeCloseTo(1.01, 9);
     // a shop's perk (granted by the finale at migrate, not by this test's scene list) is separate: this checks only the card
-    expect(G.shopEarnings(g, 'downtown')).toBe(G.shopEarnings(g0, 'downtown'));
+    expect(GEconomy.shopEarnings(g, 'downtown')).toBe(GEconomy.shopEarnings(g0, 'downtown'));
   });
 
   it('works offline too (a card is a permanent value)', () => {
     let g = withShop(synced(), 'downtown', { managed: true, heads: G.allHeads(), prep: 30, ovens: 30, counter: 30, footprint: 2 });
     g = tick(g);
-    const away = (s: G.GameState) => G.applyOffline({ ...s, lastSavedAt: T0 }, T0 + 3_600_000).earned;
+    const away = (s: G.GameState) => GOffline.applyOffline({ ...s, lastSavedAt: T0 }, T0 + 3_600_000).earned;
     const without = { ...g, x: { ...g.x, recipes: { ...state(g), owned: [] } } };
     expect(away(g) / away(without)).toBeCloseTo(1.01, 6);
   });
@@ -118,7 +121,7 @@ describe('a v5.14 save', () => {
   };
 
   it('gets every card whose condition is already met, with one summary and no toast flood', () => {
-    const g = G.migrate(old(), T0);
+    const g = GMigrate.migrate(old(), T0);
     expect(state(g)).toEqual({ owned: [], fresh: [], synced: false, summary: null });
     const a = tick(g);
     // downtown 1, 2; uptown 2, 3 (downtown's finale is not a card-3 flood: downtown-4 is seen, so downtown 3 too); the others have a GM only if set.
@@ -134,10 +137,10 @@ describe('a v5.14 save', () => {
   });
 
   it('applies the multiplier from the first tick', () => {
-    const a = tick(G.migrate(old(), T0));
+    const a = tick(GMigrate.migrate(old(), T0));
     // the cards alone: the same game with none owned is the baseline (the service tip and the other layers are in both)
     const bare = { ...a, x: { ...a.x, recipes: { ...state(a), owned: [] } } };
-    expect(G.featureMults(a, 'downtown', T0).value / G.featureMults(bare, 'downtown', T0).value).toBeCloseTo(1.01 ** 3, 12);
+    expect(GEconomy.featureMults(a, 'downtown', T0).value / GEconomy.featureMults(bare, 'downtown', T0).value).toBeCloseTo(1.01 ** 3, 12);
   });
 
   it('migrate tolerates junk and unknown ids', () => {
@@ -147,7 +150,7 @@ describe('a v5.14 save', () => {
 
   it('survives a save and load', () => {
     const a = tick(withShop(synced(), 'suburbs', { prep: 50 }));
-    const back = G.migrate(JSON.parse(JSON.stringify(a)), T0);
+    const back = GMigrate.migrate(JSON.parse(JSON.stringify(a)), T0);
     expect(state(back).owned).toEqual(['recipe.suburbs.1']);
     expect(tick(back).x.recipes).toBe(back.x.recipes);
   });

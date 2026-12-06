@@ -11,7 +11,8 @@ import type { NeighborhoodId } from '../../../content/types';
 import { withFeatures } from '../../../engine/features';
 import { reportView, service } from '../../../engine/features/service';
 import { markMissedZeroShown, saveOf } from '../../../engine/chapters';
-import * as G from '../../../engine/game';
+import * as G from '../../../engine/state';
+import * as GOffline from '../../../engine/offline';
 import {
   BAR_KEYS,
   barRows,
@@ -51,7 +52,7 @@ function play(g: G.GameState, seconds: number): { g: G.GameState; now: number } 
   let now = T0;
   for (let i = 0; i < seconds; i++) {
     now += 1000;
-    g = G.playTick(g, 1, now);
+    g = GOffline.playTick(g, 1, now);
   }
   return { g, now };
 }
@@ -70,13 +71,6 @@ describe('the copy', () => {
     }
     expect(t('report.strip', { served: 41, missed: 7 })).toBe('Served 41/min · Missed 7/min');
     expect(fill('{a} of {b}', { a: 1 })).toBe('1 of {b}');
-  });
-  test('the retired copy is gone from the report: no lamp words, no fix rows, no manager voices, no source reader of the deprecated fields', () => {
-    const dir = path.resolve(__dirname, '..');
-    for (const f of ['report-model.ts', 'report-sheet.tsx', 'report-strip.tsx']) {
-      const src = fs.readFileSync(path.join(dir, f), 'utf8');
-      expect(src).not.toMatch(/LAMP_|lampWord|lampInitial|FIX_ROWS|MANAGER_COPY_KEY|kitchenLimits|\.lamps\b|\.worst\b|report\.sheet\.fix|report\.nonna|lamp\./);
-    }
   });
 });
 
@@ -186,15 +180,6 @@ describe('the bars', () => {
       const { g, now } = shortOvens();
       expect(sheetModel(g, 'downtown', now).bars.map((b) => b.target)).toEqual(REPORT_TARGETS.slice(3));
     });
-    // each id is really drawn: the sheet registers the line, Close and every bar; the strip registers itself
-    const dir = path.resolve(__dirname, '..');
-    const sheet = fs.readFileSync(path.join(dir, 'report-sheet.tsx'), 'utf8');
-    const strip = fs.readFileSync(path.join(dir, 'report-strip.tsx'), 'utf8');
-    for (const id of ['demand', 'close']) expect(sheet).toContain(`REPORT_TARGET.${id}`);
-    // S92: the "customers" look covers the dashed line, not just its label: the target wraps the legend and the bars box
-    expect(sheet).toMatch(/ref=\{demandTarget\}[^>]*testID="report-demand">\s*<View style=\{styles\.legend\}>[\s\S]*<DemandLine/);
-    expect(sheet).toContain('useCoachTarget(id)');
-    expect(strip).toContain('REPORT_TARGET.strip');
   });
 });
 

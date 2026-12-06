@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { GameState } from '../../engine/game';
+import type { GameState } from '../../engine/state';
 import { C, F } from '../../theme';
 import { TAP } from '../tap-targets';
 import { cityRows, starsSummary } from './franchise-model';

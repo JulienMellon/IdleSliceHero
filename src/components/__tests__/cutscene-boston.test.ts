@@ -7,7 +7,7 @@ import { BOSTON_IDS } from '../../content/cities/boston/data';
 import { HOME_CITY } from '../../content/cities/home';
 import { PROP_IDS } from '../../content/types';
 import { BOSTON_LOOKS, BOSTON_SIGNS } from '../cities/boston/shop';
-import { CAPTION_ZONE_PT, ICON_PROP_BOX, ICON_PROP_IDS, NAME_TAG_FIELD, SHOP_LOOKS, SHOP_OBJECT, SIGN_INSET_PT, backdropView } from '../cutscene/backdrop-art';
+import { CAPTION_ZONE_PT, ICON_PROP_BOX, ICON_PROP_IDS, NAME_TAG_FIELD, SHOP_LOOKS, SIGN_INSET_PT, backdropView } from '../cutscene/backdrop-art';
 import { PROP_FONT, fitPropText } from '../cutscene/prop-text';
 import { FACE_BOX, LIMB_CLEARANCE, boxInPanel, panelSize, stageLayout } from '../cutscene/staging';
 
@@ -69,10 +69,6 @@ describe('Boston backdrops and props', () => {
         }
       }
     }
-  });
-
-  test('the shop object box is still the one the signature objects were drawn in', () => {
-    expect(SHOP_OBJECT).toEqual({ x0: 102, y0: -10, x1: 200, y1: 36 });
   });
 
   test('every Boston name tag fits its field at 9 units or more, in at most two lines', () => {

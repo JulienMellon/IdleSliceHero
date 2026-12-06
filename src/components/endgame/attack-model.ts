@@ -5,7 +5,7 @@ import { COUNTERATTACK } from '../../content/endgame';
 import type { CharacterId, NeighborhoodId } from '../../content/types';
 import { challengeProgress, KEY as ATTACK_KEY, type AttackState, type AttackView } from '../../engine/features/counterattack';
 import type { CityDef } from '../../content/cities';
-import type { GameState } from '../../engine/game';
+import type { GameState } from '../../engine/state';
 import { castOf } from '../../engine/orders';
 import { behindPace, clockText, progressText, URGENT_SECONDS } from '../order-model';
 import { copy, copyOr, speakerOf } from './copy-text';

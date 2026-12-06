@@ -10,7 +10,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { cityOf } from '../../content/cities';
 import { t } from '../../content/copy';
 import type { NeighborhoodId } from '../../content/types';
-import { firstHood } from '../../engine/game';
+import { firstHood } from '../../engine/state';
 import { useGame } from '../../store/game-store';
 import { C, F } from '../../theme';
 import { useCoachTarget } from '../coach/targets';

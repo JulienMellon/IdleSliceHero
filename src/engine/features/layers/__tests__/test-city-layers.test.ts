@@ -5,7 +5,8 @@ import { LAYER_KINDS, type LayerKind } from '../../../../content/cities/types';
 import { TEST_CITY, TEST_IDS } from '../../../../content/cities/__fixtures__/test-city';
 import { LAYER_KEYS } from '../../../../content/layers';
 import { withFeatures } from '../../index';
-import * as G from '../../../game';
+import * as G from '../../../state';
+import * as GOffline from '../../../offline';
 import { boatsView, boatsLayer } from '../boats';
 import { gameDayLayer, gameDayView } from '../game-day';
 import { menuLayer, menuView, mixOf, setMenu, zonesView } from '../menu';
@@ -71,7 +72,7 @@ describe('each layer runs on the hood layerHood gives it', () => {
   test('ticking: each layer schedules its own state on its own key', () => {
     run(() => {
       let g = game(LAYER_KINDS);
-      for (let i = 0; i < 5; i++) g = G.playTick(g, 1, NOW + i * 1000);
+      for (let i = 0; i < 5; i++) g = GOffline.playTick(g, 1, NOW + i * 1000);
       for (const k of ['gameDay', 'boats', 'stars'] as const) expect((g.x[LAYER_KEYS[k]] as { nextAt: number }).nextAt).toBeGreaterThanOrEqual(0);
       expect((g.x[LAYER_KEYS.shifts] as { startAt: number }).startAt).toBeGreaterThanOrEqual(0);
     });

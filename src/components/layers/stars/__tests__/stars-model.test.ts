@@ -2,7 +2,8 @@
 import { STARS } from '../../../../content/layers';
 import { getFeature, withFeatures } from '../../../../engine/features';
 import { buyIngredients, ingredientsPrice, starsView, starsLayer, type StarsState } from '../../../../engine/features/layers/stars';
-import { newGame, shopRevenue, type GameState, type Shop } from '../../../../engine/game';
+import { newGame, type GameState, type Shop } from '../../../../engine/state';
+import { shopRevenue } from '../../../../engine/economy';
 import { chipPillWidth, twoRows } from '../../menu/layer-model';
 import { TAP } from '../../../tap-targets';
 import { BUTTON_H } from '../../menu/layer-model';

@@ -78,7 +78,6 @@ export const COPY = {
   'shop.item.plaque-master.desc': 'Polished brass by the door. Everyone reads it.',
   'shop.vanity.title': 'Shop Style',
   'shop.boosters.title': 'Booster Shelf',
-  'shop.boosters.empty': 'Shelf’s empty. Check back later!',
 } as const;
 
 export type CopyKey = keyof typeof COPY;

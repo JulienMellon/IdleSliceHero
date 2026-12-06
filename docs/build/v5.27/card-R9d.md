@@ -27,26 +27,26 @@ Pixel-identical.
 - Do not touch: the sheet-state and bus files (R9a runs beside you); `src/lib/**` except to import.
 
 ## Steps
-- [ ] **1. Sheet shell.**
+- [x] **1. Sheet shell.**
   - Move `LayerSheet` (scrim, card, title, scrolling body, 44 pt Close) from `layers/menu/layer-ui.tsx` to `components/sheet-shell.tsx` as `SheetShell`.
   - `report/report-sheet.tsx` and `layers/layer-sheet.tsx` render through it.
   - Their `overlay`, `card` and `close` styles are identical today. If any value differs, keep it as a prop, don't change it.
-- [ ] **2. Scrim.** `rgba(30,14,8,0.6)` becomes a theme token. `moment-ui.tsx` already exports `scrimStyle`, so reuse it or move it into the theme.
-- [ ] **3. Names.**
+- [x] **2. Scrim.** `rgba(30,14,8,0.6)` becomes a theme token. `moment-ui.tsx` already exports `scrimStyle`, so reuse it or move it into the theme.
+- [x] **3. Names.**
   - The two components both called `LayerSheet` and the two both called `LayerChip` get names that say what they are.
   - Exported names other files import change only together with every importer.
-- [ ] **4. Hood-id chains as tables.**
+- [x] **4. Hood-id chains as tables.**
   - `scene/room.tsx` (16 `id === '<hood>' &&` branches) and `cutscene/backdrops/shop.tsx` (two parallel `if/else` chains) each become a `Record<NeighborhoodId, Component>` with a fallback that draws what an unknown id draws today (nothing).
   - Home pixels stay identical. Boston keeps the fallback.
-- [ ] **5. The scene's helper copies.**
+- [x] **5. The scene's helper copies.**
   - `scene/looks.ts` `hash32` uses `engine/hash.ts` `mix32`.
   - The 31-multiply string hashes in `head-face.tsx:14` and `storefront.tsx:198` become one shared function. Put it in `engine/hash.ts` if R9b left room, otherwise in `scene/`.
   - `cameo.ts` `visitTag` uses `engine/format.ts` `compactSpan` with its round-up flag.
   - Bit-identical: add golden tests first, as R9b did.
-- [ ] **6. Lazy `!`.**
+- [x] **6. Lazy `!`.**
   - `ladder.ts:281,416`: replace `STEPS.find(...)!` with a `STEP_BY_ID` record.
   - `piles.ts:167`: bind a local instead of `plain[kind]!`.
-- [ ] **7. Checks.**
+- [x] **7. Checks.**
   - `npx tsc --noEmit 2>&1 | tail -3`
   - `npx expo lint 2>&1 | tail -2`
   - `npm test 2>&1 | tail -6`

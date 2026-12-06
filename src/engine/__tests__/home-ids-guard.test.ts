@@ -62,7 +62,7 @@ describe('no home-city constants in the engine, the store or the components', ()
       'components/drawer-model.ts',
       'components/goal-model.ts',
       'components/city-model.ts',
-      'components/store/ad-model.ts',
+      'components/monetization/ad-model.ts',
       'components/endgame/mastery-model.ts',
     ])
       expect(rels).toContain(m);

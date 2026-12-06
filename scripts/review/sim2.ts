@@ -13,7 +13,12 @@ import { ORDER } from '../../src/content/hooks';
 import type { NeighborhoodId } from '../../src/content/types';
 import { markReportOpened, openChapters, taskProgress } from '../../src/engine/chapters';
 import { pickScene, scenePacesGap } from '../../src/engine/cutscene-input';
-import * as G from '../../src/engine/game';
+import * as G from '../../src/engine/economy';
+import * as GHints from '../../src/engine/hints';
+import * as GOffline from '../../src/engine/offline';
+import * as GPurchases from '../../src/engine/purchases';
+import * as GState from '../../src/engine/state';
+import * as GStory from '../../src/engine/story';
 import { buyRack, rackLock, rackPrice } from '../../src/engine/features/layers/boats';
 import { rivalView, startRivalChallenge } from '../../src/engine/features/layers/rival';
 import { bestMix, mixOf, setMenu } from '../../src/engine/features/layers/menu';
@@ -36,26 +41,26 @@ if (!process.env.TZ) process.env.TZ = 'America/New_York';
 /** The install moment of every simulated player: a Monday morning, local time. The wall clock of a run is this plus the seconds since install. */
 export const INSTALL = new Date(2026, 10, 9, 9, 0, 0).getTime();
 
-type Option = { label: string; cost: number; gain: number; buy: (s: G.GameState) => G.BuyResult };
+type Option = { label: string; cost: number; gain: number; buy: (s: GState.GameState) => GPurchases.BuyResult };
 /**
  * v5.25 (card E10): the shops whose open chapter has a "no missed orders" task still to do. A player who reads the task keeps the room ahead of the
  * customers there: no more drivers, seats or fleet until the kitchen is past the demand (the greedy rule alone ends every purchase with the demand a hair
  * over the kitchen, and a 30 or 120 second calm never comes).
  */
-function calmShops(s: G.GameState): Set<string> {
+function calmShops(s: GState.GameState): Set<string> {
   const out = new Set<string>();
   for (const ch of openChapters(s)) for (const t of ch.tasks) if (t.kind === 'noMissed' && t.target >= 30 && !taskProgress(s, t).done) out.add(t.shop);
   return out;
 }
 
-export function options(s: G.GameState): Option[] {
+export function options(s: GState.GameState): Option[] {
   const out: Option[] = [];
   const calm = cfg.renovate ? calmShops(s) : new Set<string>();
   for (const n of NEIGHBORHOODS) {
     const shop = s.shops[n.id];
     if (!shop.built) continue;
     for (const what of ['prep', 'ovens', 'counter', 'drivers', 'tables', 'grade', 'headPrep', 'headOven', 'headCounter', 'manager'] as G.Upgrade[]) {
-      const gain = G.upgradeGain(s, n.id, what);
+      const gain = GHints.upgradeGain(s, n.id, what);
       const cost = G.upgradeCostOf(s, n.id, what);
       // an upgrade that is locked (Downtown's manager before Nonna, a manager before the heads) cannot be bought: a player buys something else
       if (gain === null || cost === null || G.upgradeLock(s, n.id, what)) continue;
@@ -69,13 +74,14 @@ export function options(s: G.GameState): Option[] {
         label: `${n.id}:${what}`,
         cost,
         gain: calmHere && kitchen ? Math.max(g, 1e-3 * G.shopEarnings(s, n.id)) : g,
-        buy: (st) => G.buyUpgrade(st, n.id, what),
+        buy: (st) => GPurchases.buyUpgrade(st, n.id, what),
       });
     }
     for (const kind of DECOR_KINDS) {
-      const gain = G.decorGain(s, n.id, kind);
-      const cost = G.decorCost(s, n.id, kind);
-      if (gain !== null && cost !== null && shop.managed) out.push({ label: `${n.id}:decor-${kind}`, cost, gain, buy: (st) => G.buyDecor(st, n.id, kind) });
+      const gain = GHints.decorGain(s, n.id, kind);
+      const cost = GPurchases.decorCost(s, n.id, kind);
+      if (gain !== null && cost !== null && shop.managed)
+        out.push({ label: `${n.id}:decor-${kind}`, cost, gain, buy: (st) => GPurchases.buyDecor(st, n.id, kind) });
     }
     // v5.25 (card E10): the renovation's decor items, bought like decor tiers
     if (shop.managed)
@@ -100,7 +106,7 @@ export function options(s: G.GameState): Option[] {
       let cost = 0;
       for (const w of steps) {
         cost += G.upgradeCostOf(after, n.id, w) ?? 0;
-        const r = G.buyUpgrade(after, n.id, w);
+        const r = GPurchases.buyUpgrade(after, n.id, w);
         if (r.ok) after = r.state;
       }
       const gain = G.shopEarnings(after, n.id) - G.shopEarnings(s, n.id);
@@ -112,7 +118,7 @@ export function options(s: G.GameState): Option[] {
           buy: (st) => {
             let cur = st;
             for (const w of steps) {
-              const r = G.buyUpgrade(cur, n.id, w);
+              const r = GPurchases.buyUpgrade(cur, n.id, w);
               if (!r.ok) return r;
               cur = r.state;
             }
@@ -120,7 +126,7 @@ export function options(s: G.GameState): Option[] {
           },
         });
     }
-    const b = G.bottleneckBundle(s, n.id);
+    const b = GHints.bottleneckBundle(s, n.id);
     if (b && !(calm.has(n.id) && b.steps.some((w) => w === 'drivers' || w === 'tables')))
       out.push({
         label: `${n.id}:bundle(${b.steps.join('+')})`,
@@ -129,7 +135,7 @@ export function options(s: G.GameState): Option[] {
         buy: (st) => {
           let cur = st;
           for (const w of b.steps) {
-            const r = G.buyUpgrade(cur, n.id, w);
+            const r = GPurchases.buyUpgrade(cur, n.id, w);
             if (!r.ok) return r;
             cur = r.state;
           }
@@ -142,13 +148,13 @@ export function options(s: G.GameState): Option[] {
       // the shop with a calm task to do also expands when its kitchen is at the cap, whatever the bottleneck says (the room is what the calm needs)
       const capped = calm.has(n.id) && Math.min(shop.prep, shop.counter) >= G.levelCap(shop);
       if (G.upgradeLock(s, n.id, what) || capped) {
-        const after = G.buyUpgrade({ ...s, cash: 1e300 }, n.id, 'expand');
+        const after = GPurchases.buyUpgrade({ ...s, cash: 1e300 }, n.id, 'expand');
         if (after.ok)
           out.push({
             label: `${n.id}:expand`,
             cost: G.upgradeCostOf(s, n.id, 'expand')!,
-            gain: Math.max(G.upgradeGain(after.state, n.id, what) ?? 0, capped ? 1e-3 * G.shopEarnings(s, n.id) : 0),
-            buy: (st) => G.buyUpgrade(st, n.id, 'expand'),
+            gain: Math.max(GHints.upgradeGain(after.state, n.id, what) ?? 0, capped ? 1e-3 * G.shopEarnings(s, n.id) : 0),
+            buy: (st) => GPurchases.buyUpgrade(st, n.id, 'expand'),
           });
       }
     }
@@ -169,12 +175,12 @@ export function options(s: G.GameState): Option[] {
     const gainAll = G.shopEarnings(all, 'uptown') - G.shopEarnings(s, 'uptown');
     if (total > 0) out.push({ label: 'uptown:ingredients', cost: price, gain: (gainAll * price) / total, buy: buyIngredients });
   }
-  const next = G.nextToBuild(s);
+  const next = GPurchases.nextToBuild(s);
   // a build that is locked (Nonna has not taken over, the last finale has not played) cannot be bought: a player does not save for it, they buy something else
-  if (next && !G.buildLock(s, next.id))
-    out.push({ label: `build:${next.id}`, cost: next.buildCost, gain: G.buildGain(s, next.id) / 2, buy: (st) => G.buildShop(st, next.id) });
-  const vg = G.vehicleGain(s);
-  if (vg !== null && calm.size === 0) out.push({ label: 'fleet', cost: VEHICLES[s.vehicle + 1].cost, gain: vg, buy: G.buyVehicle });
+  if (next && !GPurchases.buildLock(s, next.id))
+    out.push({ label: `build:${next.id}`, cost: next.buildCost, gain: GHints.buildGain(s, next.id) / 2, buy: (st) => GPurchases.buildShop(st, next.id) });
+  const vg = GHints.vehicleGain(s);
+  if (vg !== null && calm.size === 0) out.push({ label: 'fleet', cost: VEHICLES[s.vehicle + 1].cost, gain: vg, buy: GPurchases.buyVehicle });
   return out.filter((o) => o.gain > 1e-9);
 }
 
@@ -182,7 +188,7 @@ export function options(s: G.GameState): Option[] {
 const STATION_KEYS = ['prep', 'ovens', 'counter', 'drivers', 'tables'] as const;
 
 /** How many levels (cheapest next level first, across the five stations) `cash` buys in a pizzeria right now. Ignores the level cap. */
-export function levelsAffordable(s: G.GameState, id: NeighborhoodId, cash: number) {
+export function levelsAffordable(s: GState.GameState, id: NeighborhoodId, cash: number) {
   const shop = s.shops[id];
   const next = STATION_KEYS.map((k) => ({ k, lv: shop[k] }));
   let left = cash;
@@ -240,13 +246,13 @@ export function run(
     atScene?: string;
     maxWall?: number;
     /** Called after every simulated second of play with the state and the wall clock (the fitters sample curves with it). */ onSecond?: (
-      s: G.GameState,
+      s: GState.GameState,
       wall: number,
     ) => void;
     /** Keep playing after the city is complete (to see what is bought after the story, up to `maxWall`). */ keepGoing?: boolean;
   } = {},
 ) {
-  let s = G.newGame(INSTALL);
+  let s = GState.newGame(INSTALL);
   let lastSceneEnd: number | null = null;
   let wall = 0; // real seconds since install
   const buys: { t: number; wall: number; label: string; cost: number; session: number; cashBefore: number }[] = [];
@@ -281,7 +287,7 @@ export function run(
     timeline[id] = { ...timeline[id], ...patch };
   };
   /** Take a claim's result: the cash it paid is what the state gained. */
-  const take = (kind: RewardKind, r: G.BuyResult) => {
+  const take = (kind: RewardKind, r: GPurchases.BuyResult) => {
     if (!r.ok) return;
     claims.push({ wall, kind, cash: r.state.cash - s.cash });
     s = r.state;
@@ -313,7 +319,7 @@ export function run(
     }
     if (s.order.offer) s = O.acceptOrder(s);
     const a = s.order.active;
-    if (a && s.shops[a.hood].managed) for (let i = 0; i < ORDER.rushTapsPerSecond; i++) s = G.tapShop(s, a.hood);
+    if (a && s.shops[a.hood].managed) for (let i = 0; i < ORDER.rushTapsPerSecond; i++) s = GPurchases.tapShop(s, a.hood);
     // tasks and chests, when something is ready
     if (R.claimableCount(s, at) > 0) {
       s.rewards.daily.forEach((tk, i) => {
@@ -367,7 +373,7 @@ export function run(
       const v = rivalView(s, rival.running, at);
       // the player rushes the shop all through the challenge, as for an order (a managed shop's tap is a rush)
       if (v.phase === 'running') {
-        if (s.shops[rival.running].managed) for (let i = 0; i < ORDER.rushTapsPerSecond; i++) s = G.tapShop(s, rival.running);
+        if (s.shops[rival.running].managed) for (let i = 0; i < ORDER.rushTapsPerSecond; i++) s = GPurchases.tapShop(s, rival.running);
         return;
       }
       if (v.won) rival.won++;
@@ -375,7 +381,7 @@ export function run(
     }
     for (const n of NEIGHBORHOODS) {
       const sh = s.shops[n.id];
-      if (!sh.built || !G.runsItself(sh) || !G.challengeOffered(s, n.id) || rivalView(s, n.id, at).phase !== 'available') continue; // v5.16 (card T1a): the finale wait gates the offer
+      if (!sh.built || !G.runsItself(sh) || !GStory.challengeOffered(s, n.id) || rivalView(s, n.id, at).phase !== 'available') continue; // v5.16 (card T1a): the finale wait gates the offer
       const r = startRivalChallenge(s, n.id, at);
       if (r.ok) {
         s = r.state;
@@ -433,9 +439,9 @@ export function run(
    * more (the story's pace), and a player who bought nothing for that long would not be playing; until it is close the levels, the stars and the renovations go on.
    */
   const savingForBid = (): boolean => {
-    if (!G.bidAvailable(s)) return false;
+    if (!GPurchases.bidAvailable(s)) return false;
     const eps = G.earningsPerSecond(s);
-    return eps > 0 && (G.bidPrice(s) - s.cash) / eps < 3600;
+    return eps > 0 && (GPurchases.bidPrice(s) - s.cash) / eps < 3600;
   };
   const renovateSecond = () => {
     // the player who is about to bid does not send a shop back to level 1
@@ -472,7 +478,7 @@ export function run(
         const cost = G.upgradeCostOf(s, n.id, what);
         if (cost === null || G.upgradeLock(s, n.id, what) || cost > s.cash / 3) continue;
         const before = s.cash;
-        const r = G.buyUpgrade(s, n.id, what);
+        const r = GPurchases.buyUpgrade(s, n.id, what);
         if (!r.ok) continue;
         s = r.state;
         waitCash = 0;
@@ -487,16 +493,16 @@ export function run(
       const newest = [...NEIGHBORHOODS].reverse().find((n) => s.shops[n.id].built)!.id as NeighborhoodId;
       for (const id of (cfg.notap ? ['downtown'] : [newest, 'downtown']) as NeighborhoodId[])
         for (let j = 0; j < 3 && !s.shops[id].managed; j++) {
-          const st = G.nextStation(s.shops[id]);
+          const st = GPurchases.nextStation(s.shops[id]);
           if (!st) break;
-          const r = G.tapStation(s, id, st);
+          const r = GPurchases.tapStation(s, id, st);
           if (!r.ok) break;
           s = r.state;
         }
-      s = G.playTick(s, 1);
+      s = GOffline.playTick(s, 1);
       wall += 1;
       for (let sc = pickScene(s, HOME_SCENES, 1e15, 0, false, lastSceneEnd); sc; sc = pickScene(s, HOME_SCENES, 1e15, 0, false, lastSceneEnd)) {
-        s = G.markSceneSeen(s, sc);
+        s = GStory.markSceneSeen(s, sc);
         if (scenePacesGap(sc)) lastSceneEnd = s.playSeconds;
         scenes.push({ t: s.playSeconds, wall, id: sc.id });
         dump(`at-${sc.id}`);
@@ -504,14 +510,14 @@ export function run(
       }
       if (cfg.rewards) rewardSecond();
       stop.onSecond?.(s, wall);
-      if (!pier9Open && G.bidAvailable(s)) {
+      if (!pier9Open && GPurchases.bidAvailable(s)) {
         const eps = G.earningsPerSecond(s);
         pier9Open = { wall, eps, minutes: PIER9_BID.cost / eps / 60 };
       }
       // the bid is a live auction (card E2a): the price is the base times the auction's multiplier
-      if (G.bidAvailable(s) && s.cash >= G.bidPrice(s)) {
+      if (GPurchases.bidAvailable(s) && s.cash >= GPurchases.bidPrice(s)) {
         const before = s.cash;
-        const r = G.placeBid(s);
+        const r = GPurchases.placeBid(s);
         if (r.ok) {
           s = r.state;
           buys.push({ t: s.playSeconds, wall, label: 'pier9', cost: before - s.cash, session: sessions, cashBefore: before });
@@ -529,10 +535,10 @@ export function run(
         if (!stop.keepGoing) break outer;
       }
       // EAGER=1: a human who builds the next neighbourhood the moment they can afford it (the default greedy waits until the build also beats every upgrade per dollar)
-      if (cfg.eager && !G.bidAvailable(s)) {
-        const nb = G.nextToBuild(s);
-        if (nb && !G.buildLock(s, nb.id) && s.cash >= nb.buildCost) {
-          const r = G.buildShop(s, nb.id);
+      if (cfg.eager && !GPurchases.bidAvailable(s)) {
+        const nb = GPurchases.nextToBuild(s);
+        if (nb && !GPurchases.buildLock(s, nb.id) && s.cash >= nb.buildCost) {
+          const r = GPurchases.buildShop(s, nb.id);
           if (r.ok) {
             const before = s.cash;
             s = r.state;
@@ -613,9 +619,9 @@ export function run(
     }
     // away
     const before = s;
-    const cap = Math.max(cfg.cap, G.offlineCapOf(s));
+    const cap = Math.max(cfg.cap, GOffline.offlineCapOf(s));
     // the time away is settled at the moment the player comes back (Industrial pays it at the night rate: the foreground stamp is stale by then)
-    s = G.offlineTick(s, Math.min(away, cap) * cfg.eff, 1, INSTALL + (wall + away) * 1000).state;
+    s = GOffline.offlineTick(s, Math.min(away, cap) * cfg.eff, 1, INSTALL + (wall + away) * 1000).state;
     if (cfg.rewards) s = B.bonusAway(O.returnFromAway(before, s, away), away);
     wall += away;
     if (sessions > 400 || wall > (stop.maxWall ?? Infinity)) break;

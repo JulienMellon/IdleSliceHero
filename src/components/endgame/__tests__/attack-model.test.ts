@@ -2,7 +2,8 @@
 import { COUNTERATTACK } from '../../../content/endgame';
 import type { NeighborhoodId } from '../../../content/types';
 import '../../../engine/features'; // registers the features (A31)
-import * as G from '../../../engine/game';
+import * as G from '../../../engine/state';
+import * as GOffline from '../../../engine/offline';
 import { attackView, startChallenge } from '../../../engine/features/counterattack';
 import { behindPace } from '../../order-model';
 import {
@@ -34,7 +35,7 @@ function city(): G.GameState {
   for (const id of IDS) g = withShop(g, id, { built: true, managed: true, heads: G.allHeads(), prep: 10, ovens: 10, counter: 10, tables: 10, drivers: 5 });
   return { ...g, seenScenes: ['uptown-4'] };
 }
-const tick = (g: G.GameState, now: number, dt = 1) => G.playTick(g, dt, now);
+const tick = (g: G.GameState, now: number, dt = 1) => GOffline.playTick(g, dt, now);
 const attacked = (): G.GameState => tick(tick(city(), WED), MON);
 const defending = (g = attacked()): G.GameState => {
   const r = startChallenge(g, MON);

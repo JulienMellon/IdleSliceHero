@@ -18,7 +18,7 @@ import { haptic } from './game-ui';
 import { emitCheer, emitCoin, emitPayout } from './pulse-bus';
 import { chipPhase, chipView, RUSH_HINT } from './order-model';
 import { Portrait } from './portrait/index';
-import { TAP } from './tap-targets';
+import { CHIP_COIN_X, CHIP_FACE, TAP } from './tap-targets';
 import { gameNow } from '../engine/clock';
 
 const FLASH_MS = 260;
@@ -46,7 +46,7 @@ export const OrderChip = memo(function OrderChip({ top, onShop }: { top: number;
     run.start();
     // D436: the reward is paid, so the coins leave the portrait for the cash counter, the counter kicks and the cooks cheer
     root.current?.measureInWindow((x: number, y: number, _w: number, h: number) => {
-      for (let i = 0; i < ORDER_VIEW.coins; i++) emitCoin({ x: x + 30, y: y + h / 2, ms: 420 + i * 90 });
+      for (let i = 0; i < ORDER_VIEW.coins; i++) emitCoin({ x: x + CHIP_COIN_X, y: y + h / 2, ms: 420 + i * 90 });
       emitPayout();
       emitCheer();
     });
@@ -58,7 +58,7 @@ export const OrderChip = memo(function OrderChip({ top, onShop }: { top: number;
   const face = (
     <>
       <Animated.View style={{ transform: [{ scale: bounce }] }}>
-        <Portrait id={view.who} mood={view.phase === 'failed' ? 'sad' : 'happy'} size={40} />
+        <Portrait id={view.who} mood={view.phase === 'failed' ? 'sad' : 'happy'} size={CHIP_FACE.portrait} />
       </Animated.View>
       {view.phase === 'active' ? (
         <>
@@ -169,10 +169,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFF4DC',
-    borderWidth: 2,
+    borderWidth: CHIP_FACE.border,
     borderColor: '#5A2E1A',
     borderRadius: 16,
-    paddingLeft: 8,
+    paddingLeft: CHIP_FACE.padLeft,
     paddingRight: 4,
     gap: 4,
     overflow: 'hidden',

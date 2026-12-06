@@ -1,6 +1,7 @@
 import { CITIES, hoodIds, type CityDef } from '../../content/cities';
 import type { NeighborhoodId } from '../../content/types';
-import type { GameState, StationMults } from '../game';
+import type { GameState } from '../state';
+import type { StationMults } from '../economy';
 
 /**
  * A gameplay feature as one file: its own saved state under `GameState.x[key]` plus optional hooks into the

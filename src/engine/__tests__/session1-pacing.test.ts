@@ -4,7 +4,8 @@
 // scripts/pacing-fit.ts (SESSION1): card E2b's refit changes numbers there, not here. Check it with `npx tsx scripts/pacing-fit.ts session1`.
 import { GAME_DAY } from '../../content/layers';
 import { HOME_SCENES } from '../../content/scenes/home';
-import * as G from '../game';
+import * as G from '../purchases';
+import * as GState from '../state';
 import { LAYER_SESSIONS, SESSION1, SESSION1_MISSES, layerSessions, session1 } from '../../../scripts/pacing-fit';
 
 import { HEAD_COST_DOWNTOWN, NONNA_TAKEOVER } from '../../content/cities/home/fit';
@@ -39,7 +40,7 @@ describe('session 1: the first 33 minutes (rewards on)', () => {
     expect(m.bought).toEqual({ expand: true, stone: true, decor: true }));
 
   it('Suburbs stays locked until Nonna takes over, and is built only after', () => {
-    expect(G.buildLock(G.newGame(0), 'suburbs')).not.toBeNull();
+    expect(G.buildLock(GState.newGame(0), 'suburbs')).not.toBeNull();
     expect(m.suburbsLocked).toBe(true);
     expect(m.opens).toBeGreaterThanOrEqual(m.takeover);
   });

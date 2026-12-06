@@ -13,7 +13,10 @@ import { DECOR_BOOST } from '../../../content/tuning';
 import { RENO_IDS, RENO_ITEMS, RENO_MAX, RENO_MULT, RENO_SHOPS, migrateRenovation, renoCost, renoDecorCost, renoItems } from '../../../content/renovation';
 import { STARS } from '../../../content/layers';
 import '../index';
-import * as G from '../../game';
+import * as G from '../../economy';
+import * as GHints from '../../hints';
+import * as GMigrate from '../../migrate';
+import * as GState from '../../state';
 import { canFranchise, franchise, RESET_FIELDS } from '../franchise';
 import { pointsOf } from '../layers/stars';
 import { masteryStars, shopStars } from '../mastery';
@@ -35,8 +38,8 @@ const HOME = hoodIds(HOME_CITY);
 const RICH = 1e30;
 
 /** A home game with every shop built; `n` shops (city order) have all three stars; cash is plentiful. */
-function game(n: number, cash = RICH): G.GameState {
-  let g = G.newGame(T0);
+function game(n: number, cash = RICH): GState.GameState {
+  let g = GState.newGame(T0);
   for (const [i, id] of HOME.entries())
     g = {
       ...g,
@@ -51,7 +54,7 @@ function game(n: number, cash = RICH): G.GameState {
           counter: 40,
           drivers: 40,
           tables: 40,
-          ...(i < n ? { heads: G.allHeads(), footprint: FOOTPRINTS.length - 1, grade: OVEN_GRADES.length - 1 } : {}),
+          ...(i < n ? { heads: GState.allHeads(), footprint: FOOTPRINTS.length - 1, grade: OVEN_GRADES.length - 1 } : {}),
         },
       },
     };
@@ -149,9 +152,9 @@ describe('what renovating does', () => {
   });
   it('a readout key changes with the level and the decor, so price ladders refresh', () => {
     const g = game(1);
-    const a = G.shopLevelKey(g, 'downtown');
+    const a = GHints.shopLevelKey(g, 'downtown');
     const b = ok(renovate(g, 'downtown')).state;
-    expect(G.shopLevelKey(b, 'downtown')).not.toBe(a);
+    expect(GHints.shopLevelKey(b, 'downtown')).not.toBe(a);
   });
 });
 
@@ -186,7 +189,7 @@ describe('decor', () => {
     }
   });
   it('each item adds a decor tier to Uptown’s rating', () => {
-    const shop = G.newShop(true);
+    const shop = GState.newShop(true);
     expect(pointsOf(shop, 0).decor).toBe(0);
     const need = STARS.decorTiersForPoint[0];
     expect(pointsOf(shop, 0, need - 1).decor).toBe(0);
@@ -215,7 +218,7 @@ describe('franchise and the save', () => {
     g = ok(buyRenoDecor(g, 'downtown', RENO_ITEMS.downtown[0].decor[1])).state;
     g = ok(buyRenoDecor(g, 'downtown', RENO_ITEMS.downtown[1].decor[2])).state;
     g = ok(renovate(g, 'suburbs')).state;
-    const back = G.migrate(JSON.parse(JSON.stringify(g)), T0);
+    const back = GMigrate.migrate(JSON.parse(JSON.stringify(g)), T0);
     expect(back.renovation).toEqual(g.renovation);
     expect(back.renovation.downtown).toEqual({ level: 2, decor: [RENO_ITEMS.downtown[0].decor[1], RENO_ITEMS.downtown[1].decor[2]] });
     expect(G.shopEarnings(back, 'downtown', T0)).toBeCloseTo(G.shopEarnings(g, 'downtown', T0), 6);
@@ -223,7 +226,7 @@ describe('franchise and the save', () => {
   it('an old save has none, and a corrupt one is cleaned', () => {
     const g = game(1);
     const { renovation: _gone, ...old } = JSON.parse(JSON.stringify(g)) as Record<string, unknown>;
-    const back = G.migrate(old, T0);
+    const back = GMigrate.migrate(old, T0);
     for (const id of HOME) expect(back.renovation[id]).toEqual({ level: 0, decor: [] });
     const bad = migrateRenovation(
       {

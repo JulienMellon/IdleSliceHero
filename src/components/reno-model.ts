@@ -7,7 +7,8 @@ import { RENO_MAX, RENO_MULT, renoItems, renoShopOf, type RenoShop } from '../co
 import type { NeighborhoodId } from '../content/types';
 import { canRenovate, nextRenoCost, renovate, renoDecorOffer, renoDecorPrice, renoLevel, renovateLock } from '../engine/features/renovation';
 import { money, rate } from '../engine/format';
-import { perkOf, shopEarnings, type GameState } from '../engine/game';
+import { perkOf, shopEarnings } from '../engine/economy';
+import { type GameState } from '../engine/state';
 import { DECOR_BOOST } from '../content/tuning';
 import { showPips } from './endgame/mastery-model';
 

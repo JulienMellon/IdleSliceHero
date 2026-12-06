@@ -1,7 +1,8 @@
 // What an oven upgrade is worth, on the oven (v5.20, D522): while the tutorial's "look at the ovens" step is up (its target is `ovens:all`) the oven wears a plaque with its
 // level and how much faster it bakes than a level ago, so the player sees the gain the step names. Pure: the storefront draws it.
 import type { CityFit } from '../../content/cities';
-import { ovenRate, type Shop } from '../../engine/game';
+import { ovenRate } from '../../engine/economy';
+import { type Shop } from '../../engine/state';
 import type { Layout } from './layout';
 import { D, P } from './projection';
 

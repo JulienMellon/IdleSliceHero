@@ -31,17 +31,17 @@ Same words, same order, same pixels.
 - Do not touch: `src/store/**` (R3 is done; read its selectors), `goal-model.ts` beyond imports.
 
 ## Steps
-- [ ] **1. Golden first.** Pin today's subtitle for about 10 seeded saves (fixture saves in `scripts/fixtures`, or the review sims): home early, mid and late game, Boston, a boost running, a coach step up.
-- [ ] **2. `hudSubtitle(game, shop, eps, mult, …)`** in `hud-model.ts` replaces the `index.tsx` chain. The golden test passes unchanged.
-- [ ] **3. Split `game-ui.tsx`.**
+- [x] **1. Golden first.** Pin today's subtitle for about 10 seeded saves (fixture saves in `scripts/fixtures`, or the review sims): home early, mid and late game, Boston, a boost running, a coach step up.
+- [x] **2. `hudSubtitle(game, shop, eps, mult, …)`** in `hud-model.ts` replaces the `index.tsx` chain. The golden test passes unchanged.
+- [x] **3. Split `game-ui.tsx`.**
   - Move the code verbatim into the five files.
   - `game-ui.tsx` re-exports them, so no importer changes in this card. R2b doesn't cover this re-export, so leave it, and write it in WAVE-NOTES.
-- [ ] **4. Subscription.**
+- [x] **4. Subscription.**
   - `GameScreen` selects what it renders: the active id, a cash bucket, the keys it memoises on, and the fields the goal and HUD read. It does not select the whole `game`.
   - Measure renders per 10 s of idle play with `usePerfMarks('GameScreen')` before and after.
   - If a narrower selector would change what is drawn, keep the field and say so.
-- [ ] **5. U19.** `layer-stack.tsx` selects `rivalOpen` plus the challenge fields only.
-- [ ] **6. Checks.**
+- [x] **5. U19.** `layer-stack.tsx` selects `rivalOpen` plus the challenge fields only.
+- [x] **6. Checks.**
   - `npx tsc --noEmit 2>&1 | tail -3`
   - `npx expo lint 2>&1 | tail -2`
   - `npm test 2>&1 | tail -6`

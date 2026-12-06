@@ -3,7 +3,8 @@
 // Pure: unit-tested in node.
 import { BONUS_VIEW, ORDER_VIEW } from '../../content/hooks';
 import { bonusUnlocked } from '../../engine/bonus';
-import type { GameState } from '../../engine/game';
+import { offerWaits as engineOfferWaits } from '../../engine/monetization';
+import type { GameState } from '../../engine/state';
 import { chipPhase } from '../order-model';
 import { attackLite } from './attack-model';
 import { eventViewNow } from './event-model';
@@ -95,11 +96,8 @@ export function holdsBonus(g: GameState, bannerOpen = false, now: number = gameN
   return first !== null && first !== 'golden';
 }
 
-/** An order offer is on the table but something ahead of it shows: its 45 s wait must not run down unseen. */
-export const offerWaits = (g: GameState, bannerOpen = false, now: number = gameNow()): boolean => {
-  const p = skyPresence(g, bannerOpen, now);
-  return p.offer && skyFirst(p) !== 'offer';
-};
+/** An order offer is on the table but something ahead of it shows: its 45 s wait must not run down unseen. The rule is engine/monetization.ts (the store calls it). */
+export const offerWaits = (g: GameState, bannerOpen = false): boolean => engineOfferWaits(g, bannerOpen);
 
 /**
  * D489 (v5.17 step 4): the golden box and the bubble over it stay fully inside the screen. The box's left edge flies from `from` to `to`

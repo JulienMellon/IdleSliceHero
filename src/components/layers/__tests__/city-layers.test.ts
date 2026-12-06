@@ -1,5 +1,5 @@
 /// <reference types="jest" />
-import { newGame } from '../../../engine/game';
+import { newGame } from '../../../engine/state';
 import { BOSTON_LAYER_COPY } from '../../../content/cities/boston/copy';
 import { BOSTON_CITY } from '../../../content/cities/boston';
 import * as cities from '../../../content/cities';

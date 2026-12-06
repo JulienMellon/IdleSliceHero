@@ -1,4 +1,4 @@
-import { newGame } from '../../../engine/game';
+import { newGame } from '../../../engine/state';
 import { type CoachStep, tutorialNote } from '../../../engine/tutorial';
 import { Z } from '../../z-order';
 import { coachView, DRAWER_STEP, fallbackStep, LAST_STEP, STARTER_STEP, STORE_STEP, TASKS_STEP } from '../coach-view';

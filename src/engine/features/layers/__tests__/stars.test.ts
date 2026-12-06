@@ -4,7 +4,10 @@ import { HOME_CITY } from '../../../../content/cities/home';
 import { layerHood } from '../../../../content/cities';
 import { DECOR_KINDS } from '../../../../content/tuning';
 import { getFeature, withFeatures } from '../../index';
-import * as G from '../../../game';
+import * as G from '../../../state';
+import * as GEconomy from '../../../economy';
+import * as GMigrate from '../../../migrate';
+import * as GOffline from '../../../offline';
 import * as R from '../../../rewards';
 import {
   ackCritic,
@@ -66,7 +69,7 @@ describe('the rating', () => {
   it('under 3 stars pays 50%, 3 and 4 pay 100%, 5 pays 200%', () => {
     expect([1, 2, 3, 4, 5].map(payMult)).toEqual([0.5, 0.5, 1, 1, 2]);
     run(() => {
-      const mult = (g: G.GameState) => G.featureMults(g, HOOD, NOW).value;
+      const mult = (g: G.GameState) => GEconomy.featureMults(g, HOOD, NOW).value;
       expect(mult(uptown(0, 0, 0))).toBe(0.5); // 0 points
       expect(mult(uptown(2, 0, 0))).toBe(0.5); // 1 point: 1 star
       expect(mult(uptown(3, 0, 1))).toBe(0.5); // 3 points: 2 stars
@@ -74,17 +77,17 @@ describe('the rating', () => {
       expect(mult(uptown(3, 2, 1))).toBe(1); // 5 points
       expect(mult(uptown(3, 2, 2))).toBe(1); // 6 points: 4 stars
       expect(mult(uptown(3, 3, 3))).toBe(2); // 7 points: 5 stars
-      expect(G.featureMults(uptown(3, 3, 3), 'downtown', NOW).value).toBe(1);
+      expect(GEconomy.featureMults(uptown(3, 3, 3), 'downtown', NOW).value).toBe(1);
     });
   });
 
   it('the pay reaches the shop’s income: the same shop, only the Ingredients differ', () => {
     run(() => {
-      const income = (tier: number) => G.shopEarnings(uptown(3, 0, tier), HOOD, NOW);
+      const income = (tier: number) => GEconomy.shopEarnings(uptown(3, 0, tier), HOOD, NOW);
       expect(income(1) / income(0)).toBe(1); // 3 points: 2 stars, 2 stars
       expect(income(2) / income(1)).toBeCloseTo(2, 12); // 4 points: 3 stars pays 100% where 2 paid 50%
       expect(income(3) / income(2)).toBe(1); // 5 points: still 3 stars
-      const rich = (tier: number) => G.shopEarnings(uptown(3, 3, tier), HOOD, NOW);
+      const rich = (tier: number) => GEconomy.shopEarnings(uptown(3, 3, tier), HOOD, NOW);
       expect(rich(3) / rich(2)).toBeCloseTo(2, 12); // 7 points: 5 stars pays 200% where 4 paid 100%
     });
   });
@@ -114,7 +117,7 @@ describe('the Ingredients track', () => {
     run(() => {
       let g = uptown();
       for (const [i, minutes] of [30, 120, 480].entries()) {
-        const income = G.shopRevenue(HOOD, g.shops[HOOD], g.vehicle);
+        const income = GEconomy.shopRevenue(HOOD, g.shops[HOOD], g.vehicle);
         expect(ingredientsPrice(g)).toBe(Math.ceil(minutes * 60 * income));
         const r = buyIngredients({ ...g, cash: 1e30 });
         expect(r.ok).toBe(true);
@@ -164,7 +167,7 @@ describe('the Ingredients track', () => {
       });
       expect(starsView(g).nextPrice).toBe(ingredientsPrice(g));
       // C123: the price is minutes of the shop's own revenue (shopRevenue, no feature multipliers), as the boats' rack is
-      expect(ingredientsPrice(g)).toBe(Math.max(1, Math.ceil(STARS.ingredients[3].minutes * 60 * G.shopRevenue(HOOD, g.shops[HOOD], g.vehicle))));
+      expect(ingredientsPrice(g)).toBe(Math.max(1, Math.ceil(STARS.ingredients[3].minutes * 60 * GEconomy.shopRevenue(HOOD, g.shops[HOOD], g.vehicle))));
       expect(starsView(uptown(0, 0, 3))).toMatchObject({ nextTierName: null, nextPrice: null });
       expect(starsView(G.newGame(NOW))).toMatchObject({ active: false, nextPrice: null });
     });
@@ -286,9 +289,9 @@ describe('old saves', () => {
     delete saved.x;
     saved.playSeconds = 5000;
     run(() => {
-      const g = G.migrate(saved, NOW + 1);
+      const g = GMigrate.migrate(saved, NOW + 1);
       expect(state(g)).toMatchObject({ n: 0, nextAt: -1, tier: 0, sign: 0, result: null });
-      const t = G.playTick(g, 1, NOW + 1);
+      const t = GOffline.playTick(g, 1, NOW + 1);
       expect(state(t).nextAt).toBeGreaterThan(5001 + CRITIC.everySeconds * 0.85);
       expect(starsNow(t)).toBe(1);
     });

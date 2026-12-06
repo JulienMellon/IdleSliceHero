@@ -7,10 +7,11 @@ import type { GameDayView } from '../../../engine/features/layers/game-day';
 import type { PersonProps } from '../../scene/looks';
 import { PATIO_SEAT, SEAT, type Layout } from '../../scene/layout';
 import { STEP_FRAMES } from '../../scene/quantise';
-import { P, frameRight, unprojectX } from '../../scene/projection';
+import { frameRight, unprojectX } from '../../scene/projection';
 import { dressed } from '../../../content/copy';
-import { fillText, LABELS, lc, lcc } from '../layer-text';
+import { fillText, lc, lcc } from '../layer-text';
 import { mmss } from '../layer-model';
+import { lerp } from '../../../lib/math';
 
 // ---------- the HUD chip and the banner ----------
 
@@ -132,8 +133,6 @@ export interface WaveFigure {
   props: Pick<PersonProps, 'kind' | 'seed' | 'step' | 'flip' | 'scale' | 'o' | 'mood'>;
 }
 
-const smooth = (a: number, b: number, k: number) => a + (b - a) * k;
-
 /**
  * Where each figure of the wave stands `t` seconds into the rush (the rush's clock, not the scene's), `free` chairs being open.
  * A family walks in a straight line from beyond the right edge to the door and fades there. Figures are listed adult then child.
@@ -151,8 +150,8 @@ export function waveFigures(lay: Pick<Layout, 'door' | 'frame'>, t: number, fami
     if (age >= walk) continue;
     const p = age / walk;
     // a straight walk at a steady pace from beyond the right edge to the door, where the family fades
-    const ax = smooth(startX, doorX, p);
-    const ay = smooth(WAVE.laneY, WAVE.doorY, p);
+    const ax = lerp(startX, doorX, p);
+    const ay = lerp(WAVE.laneY, WAVE.doorY, p);
     const o = p > WAVE.fadeFrom ? Math.max(0, 1 - (p - WAVE.fadeFrom) / (1 - WAVE.fadeFrom)) : 1;
     const walkStep = (k: number) => (((pose + k) % STEP_FRAMES) + 0.5) * ((Math.PI * 2) / STEP_FRAMES);
     out.push({ key: `w${i}a`, x: ax, y: ay, props: { kind: 'guest', seed: 7100 + i * 2, step: walkStep(i), flip: true, o, mood: 'happy' } });
@@ -198,9 +197,6 @@ export function seatedFamilies(lay: Pick<Layout, 'door' | 'frame'>, chairs: read
   }
   return out;
 }
-
-/** Screen point of a room point on the floor. */
-export const floorPt = (x: number, y: number): [number, number] => P(x, y);
 
 // ---------- the pop ----------
 

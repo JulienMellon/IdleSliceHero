@@ -1,14 +1,10 @@
 /// <reference types="jest" />
 // The renovation UI's words and numbers (v5.25, card U7): the offer, the locked hint, the confirm screen's two columns, the new decor.
 import '../../engine/features';
-import { HOME_CITY } from '../../content/cities/home';
 import { FOOTPRINTS, OVEN_GRADES } from '../../content/cities/home/fit';
-import { hoodIds } from '../../content/cities';
-import * as G from '../../engine/game';
+import * as G from '../../engine/state';
 import { renovate } from '../../engine/features/renovation';
 import { rateKey, renoConfirm, renoDecorCards, renoOffer, stationLevels } from '../reno-model';
-
-const HOME = hoodIds(HOME_CITY);
 
 /** A home game whose Downtown has three stars (and a head, so its stars show); `cash` is what the player holds. */
 function game(cash: number, stars = true): G.GameState {

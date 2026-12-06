@@ -1,5 +1,5 @@
 // The feature registry. A new gameplay feature is a new file in this folder plus one line in FEATURES.
-import type { GameState } from '../game';
+import type { GameState } from '../state';
 import { counterattack } from './counterattack';
 import { events } from './events';
 import { franchiseFeature } from './franchise';
@@ -14,7 +14,7 @@ import { starsLayer } from './layers/stars';
 import { boatsLayer } from './layers/boats';
 import { recipes } from './recipes';
 import { renovationFeature } from './renovation';
-import { FEATURES } from './registry';
+import { FEATURES, registryScope } from './registry';
 import { service } from './service';
 import type { Feature } from './types';
 
@@ -53,12 +53,13 @@ export function setFeature<S>(g: GameState, f: Feature<S>, s: S): GameState {
 
 /** Test helper: run `fn` with `list` as the registry, then put the real one back (even if `fn` throws). */
 export function withFeatures<T>(list: Feature<any>[], fn: () => T): T {
-  // eslint-disable-line @typescript-eslint/no-explicit-any
   const saved = FEATURES.slice();
   FEATURES.splice(0, FEATURES.length, ...list);
+  registryScope.depth++;
   try {
     return fn();
   } finally {
+    registryScope.depth--;
     FEATURES.splice(0, FEATURES.length, ...saved);
   }
 }

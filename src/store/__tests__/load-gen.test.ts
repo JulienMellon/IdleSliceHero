@@ -20,7 +20,7 @@ jest.mock('../../services', () => ({
   startServices: async () => {},
 }));
 
-import * as G from '../../engine/game';
+import * as G from '../../engine/state';
 import { useGame } from '../game-store';
 
 const gen = () => useGame.getState().loadGen;

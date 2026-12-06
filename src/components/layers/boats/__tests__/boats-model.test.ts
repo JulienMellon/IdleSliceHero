@@ -1,7 +1,7 @@
 /// <reference types="jest" />
 import { AUCTION, BOATS, LAYER_KEYS } from '../../../../content/layers';
 import '../../../../engine/features';
-import * as G from '../../../../engine/game';
+import * as G from '../../../../engine/state';
 import type { BoatsView } from '../../../../engine/features/layers/boats';
 import { layout } from '../../../scene/layout';
 import { toDrawSpace } from '../../../scene/layout-space';

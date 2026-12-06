@@ -2,7 +2,11 @@
 // is played the way boston-smoke.test.ts plays Boston. The first block checks the engine can play it. The second block asserts that the rates come
 // from THE CITY'S fit (`cityOf(s).fit`), which card R1 made true: a regression to the home tables fails it.
 import '../features';
-import * as G from '../game';
+import * as G from '../economy';
+import * as GMigrate from '../migrate';
+import * as GOffline from '../offline';
+import * as GPurchases from '../purchases';
+import * as GState from '../state';
 import { withFeatures } from '../features';
 import { CITIES, cityOf, hoodIds, layerHood } from '../../content/cities';
 import { LAYER_KINDS } from '../../content/cities/types';
@@ -19,16 +23,16 @@ afterAll(() => {
 const NOW = new Date(2026, 10, 11, 12, 0, 0).getTime();
 const IDS = [...TEST_IDS];
 
-type Levels = Partial<G.Shop>;
+type Levels = Partial<GState.Shop>;
 /** A game in the test city with the first `built` shops built (all running themselves), and `levels` on the shop `id`. */
-function game(built: number, id?: string, levels?: Levels): G.GameState {
-  const g = G.newGame(NOW, TEST_CITY.id);
+function game(built: number, id?: string, levels?: Levels): GState.GameState {
+  const g = GState.newGame(NOW, TEST_CITY.id);
   const shops = { ...g.shops };
   IDS.slice(0, built).forEach(
-    (h) => (shops[h] = { ...shops[h], built: true, managed: true, heads: G.allHeads(), prep: 5, ovens: 5, counter: 5, drivers: 4, tables: 4 }),
+    (h) => (shops[h] = { ...shops[h], built: true, managed: true, heads: GState.allHeads(), prep: 5, ovens: 5, counter: 5, drivers: 4, tables: 4 }),
   );
   if (id && levels) shops[id] = { ...shops[id], built: true, ...levels };
-  return { ...g, shops, cash: 1e15, active: IDS[0], tutorial: G.TUTORIAL_DONE, seenScenes: [...g.seenScenes, cityOf(g).fit.takeover.sceneId] };
+  return { ...g, shops, cash: 1e15, active: IDS[0], tutorial: GState.TUTORIAL_DONE, seenScenes: [...g.seenScenes, cityOf(g).fit.takeover.sceneId] };
 }
 
 describe('the test city is a city the engine can play', () => {
@@ -57,11 +61,11 @@ describe('the test city is a city the engine can play', () => {
       expect(g.city).toBe(TEST_CITY.id);
       expect(Object.keys(g.shops)).toEqual(IDS);
       let s = g;
-      for (let i = 0; i < 20; i++) s = G.playTick(s, 1, NOW + i * 1000);
+      for (let i = 0; i < 20; i++) s = GOffline.playTick(s, 1, NOW + i * 1000);
       expect(Number.isFinite(s.cash)).toBe(true);
       expect(s.cash).toBeGreaterThanOrEqual(g.cash);
-      expect(() => G.applyOffline({ ...s, lastSavedAt: NOW }, NOW + 3 * 3600_000)).not.toThrow();
-      const back = G.migrate(JSON.parse(JSON.stringify(s)), NOW);
+      expect(() => GOffline.applyOffline({ ...s, lastSavedAt: NOW }, NOW + 3 * 3600_000)).not.toThrow();
+      const back = GMigrate.migrate(JSON.parse(JSON.stringify(s)), NOW);
       expect(back.city).toBe(TEST_CITY.id);
       expect(Object.keys(back.shops)).toEqual(IDS);
       // prices read the city's own tables (these already do)
@@ -73,10 +77,10 @@ describe('the test city is a city the engine can play', () => {
 
   test('building the next shop, the next vehicle and the bid use the city', () => {
     const g = game(1);
-    expect(G.nextToBuild(g)?.id).toBe(IDS[1]);
-    const built = G.buildShop({ ...g, shops: { ...g.shops, [IDS[0]]: { ...g.shops[IDS[0]], managed: true } } }, IDS[1]);
+    expect(GPurchases.nextToBuild(g)?.id).toBe(IDS[1]);
+    const built = GPurchases.buildShop({ ...g, shops: { ...g.shops, [IDS[0]]: { ...g.shops[IDS[0]], managed: true } } }, IDS[1]);
     expect(built.ok).toBe(true);
-    const v = G.buyVehicle(g);
+    const v = GPurchases.buyVehicle(g);
     expect(v.ok && v.state.vehicle).toBe(1);
     expect(v.ok && g.cash - v.state.cash).toBe(TEST_FIT.vehicles[1].cost);
     // the bid opens in the bid's shop once its scene was seen and the shop sold enough
@@ -86,8 +90,8 @@ describe('the test city is a city the engine can play', () => {
       shops: { ...g.shops, [bid.hood]: { ...g.shops[bid.hood], built: true, sold: bid.unlockPizzas } },
       seenScenes: [...g.seenScenes, bid.afterScene],
     };
-    expect(G.bidAvailable(g)).toBe(false);
-    expect(G.bidAvailable(open)).toBe(true);
+    expect(GPurchases.bidAvailable(g)).toBe(false);
+    expect(GPurchases.bidAvailable(open)).toBe(true);
   });
 });
 

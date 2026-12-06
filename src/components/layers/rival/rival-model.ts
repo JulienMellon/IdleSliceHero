@@ -9,7 +9,6 @@ import { castOf } from '../../../engine/orders';
 import type { CharacterId, NeighborhoodId } from '../../../content/types';
 import type { RivalView } from '../../../engine/features/layers/rival';
 import { behindPace } from '../../order-model';
-import { CURB_Y } from '../../scene/projection';
 import { mmss, step5 } from '../layer-model';
 import { LABELS, lc, rivalLine, rivalSpeaker } from '../layer-text';
 
@@ -57,9 +56,6 @@ export const rivalRect = (at: { x: number; top: number }) => ({
   y0: at.top,
   y1: at.top + RIVAL_SHOP.h + RIVAL_SHOP.kerb,
 });
-
-/** The road's lower edge is the screen's foot; the rival must stay below the curb. */
-export const RIVAL_BELOW = CURB_Y;
 
 // ---------- the shutters ----------
 

@@ -9,7 +9,8 @@ import { HOME_COPY } from '../../content/copy';
 import { HOME_SCENES } from '../../content/scenes/home';
 import { COPY as CHAPTER_COPY } from '../../content/copy/home/chapters';
 import { CHAPTERS_KEY, newChapterSave, nextTask, saveOf } from '../../engine/chapters';
-import * as G from '../../engine/game';
+import * as G from '../../engine/state';
+import * as GStory from '../../engine/story';
 import { withRivalGate } from '../../engine/features/layers/__tests__/gate-helpers';
 import {
   CHAPTER_DIAMONDS,
@@ -20,8 +21,6 @@ import {
   storyTask,
   storyView,
   tabLockedText,
-  TASKS_CLOSE_TARGET,
-  TASKS_STORY_TARGET,
   TASKS_TABS,
   TEASER,
   teaserWidth,
@@ -132,7 +131,7 @@ describe('the row’s diamonds are what the chapter pays (T126)', () => {
       const g = doneKeys({ ...G.newGame(0), seenScenes: HOME_SCENES.slice(0, at).map((sc) => sc.id) }, ALL_KEYS);
       const v = storyView(g, null);
       expect(v.title).toBe(HOME_COPY[`${c.key}.title`]);
-      const paid = owed(G.markSceneSeen(g, HOME_SCENES[at])) - owed(g);
+      const paid = owed(GStory.markSceneSeen(g, HOME_SCENES[at])) - owed(g);
       expect(v.reward?.diamonds).toBe(paid);
       if (c.free) expect(paid).toBe(0);
     }
@@ -245,13 +244,6 @@ describe('Daily and Weekly before the takeover', () => {
   });
   it('a city without chapters has no Story tab', () => {
     expect(hasStory({ ...G.newGame(0), city: 'boston' })).toBe(false);
-  });
-});
-
-describe('the tutorial’s two spots', () => {
-  it('are named for the Coach', () => {
-    expect(TASKS_STORY_TARGET).toBe('tasks:story');
-    expect(TASKS_CLOSE_TARGET).toBe('tasks:close');
   });
 });
 

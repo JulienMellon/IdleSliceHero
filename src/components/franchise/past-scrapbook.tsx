@@ -8,7 +8,7 @@ import { useGame } from '../../store/game-store';
 import { C, F } from '../../theme';
 import { chapterScenes, tileLabel } from '../cutscene/scrapbook-model';
 import { DISPLAY_NAMES, Portrait } from '../portrait/index';
-import { TAP } from '../tap-targets';
+import { ScreenHeader } from '../screen-header';
 import { seenCount } from './scrapbook-view';
 
 export function PastScrapbook({ cityId, onClose }: { cityId: string; onClose: () => void }) {
@@ -20,13 +20,14 @@ export function PastScrapbook({ cityId, onClose }: { cityId: string; onClose: ()
   return (
     <Modal animationType="slide" statusBarTranslucent onRequestClose={onClose}>
       <View style={[styles.root, { paddingTop: insets.top }]} testID={`past-scrapbook-${cityId}`}>
-        <View style={styles.header}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Back to the City" onPress={onClose} style={styles.back} testID="past-scrapbook-back">
-            <Text style={styles.backText}>‹ Back</Text>
-          </Pressable>
-          <Text style={styles.title}>{city.name} Scrapbook</Text>
-          <Text style={styles.count}>{seenCount(seen, city.scenes)}</Text>
-        </View>
+        <ScreenHeader
+          onBack={onClose}
+          backLabel="Back to the City"
+          backTestID="past-scrapbook-back"
+          title={`${city.name} Scrapbook`}
+          titleSize={20}
+          right={<Text style={styles.count}>{seenCount(seen, city.scenes)}</Text>}
+        />
         <ScrollView contentContainerStyle={{ padding: 14, gap: 16, paddingBottom: insets.bottom + 24 }}>
           {city.neighbourhoods.map((n) => {
             const scenes = chapterScenes(n.id, city.scenes);
@@ -79,19 +80,6 @@ export function PastScrapbook({ cityId, onClose }: { cityId: string; onClose: ()
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingVertical: 4,
-    backgroundColor: C.tomato,
-    borderBottomWidth: 4,
-    borderColor: C.tomatoDark,
-  },
-  back: { width: 70, minHeight: TAP.min, justifyContent: 'center' },
-  backText: { fontFamily: F.bold, color: '#fff', fontSize: 18 },
-  title: { fontFamily: F.bold, color: '#fff', fontSize: 20 },
   count: { minWidth: 70, textAlign: 'right', fontFamily: F.semi, color: '#FFE7C2', fontSize: 14 },
   chapter: { backgroundColor: '#fff', borderRadius: 18, borderWidth: 3, borderColor: C.ink, overflow: 'hidden' },
   chapterHead: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderBottomWidth: 3, borderColor: C.ink },

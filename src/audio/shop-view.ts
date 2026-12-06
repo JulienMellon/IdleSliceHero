@@ -1,6 +1,6 @@
 // U38: the shop report is read once a second by the scene and by the shop's ears; they share one read, and the ears listen only while the game screen has focus.
 import type { NeighborhoodId } from '../content/types';
-import type { GameState } from '../engine/game';
+import type { GameState } from '../engine/state';
 import { reportView, type ReportView } from '../engine/features/service';
 
 /** One `reportView` per shop per wall-clock second (`nowMs` is the game tick's `tickAt`, which both callers pass and the view is read at). */

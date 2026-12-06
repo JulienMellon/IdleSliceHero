@@ -7,9 +7,8 @@ import type { CityArt, WindowsProps } from '../types';
 import { BOSTON_LOOKS } from './shop';
 
 /** A Boston neighbourhood's skyline: its building colours and heights (BOSTON_LOOKS), three beside the shop on each side, and its signature piece (the church steeple, the ballpark's light towers). */
-const skylineOf =
-  (id: string, Windows: ComponentType<WindowsProps>): (() => ReactElement) =>
-  () => {
+const skylineOf = (id: string, Windows: ComponentType<WindowsProps>): (() => ReactElement) => {
+  function Skyline() {
     const L = BOSTON_LOOKS[id];
     const slots: [number, number][] = [
       [-6, 36],
@@ -50,7 +49,9 @@ const skylineOf =
         })}
       </G>
     );
-  };
+  }
+  return Skyline;
+};
 
 export const BOSTON_SKYLINES: CityArt['skylines'] = ({ Windows }) => Object.fromEntries(Object.keys(BOSTON_LOOKS).map((id) => [id, skylineOf(id, Windows)]));
 

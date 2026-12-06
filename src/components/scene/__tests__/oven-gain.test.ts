@@ -1,7 +1,8 @@
 /// <reference types="jest" />
 // v5.20 D522: the oven wears its level and its gain while the tutorial looks at the ovens; the plaque stays on the oven the coach lights.
 import { HOME_CITY } from '../../../content/cities/home';
-import { newShop, ovenRate } from '../../../engine/game';
+import { newShop } from '../../../engine/state';
+import { ovenRate } from '../../../engine/economy';
 import { MIN_OVEN_W } from '../layout';
 import { shopLayout } from '../shop-layout';
 import { D, P, kAt } from '../projection';

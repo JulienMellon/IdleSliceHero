@@ -14,7 +14,8 @@ jest.mock('@react-native-async-storage/async-storage', () => {
 jest.useFakeTimers();
 
 import '../../engine/features';
-import * as G from '../../engine/game';
+import * as G from '../../engine/state';
+import { gameNow } from '../../engine/clock';
 import { useGame } from '../../store/game-store';
 import { GIFT_HINT_MS, resetGiftHint, showGiftHintOnce } from '../gift-hint';
 
@@ -29,7 +30,7 @@ describe('the gift hint retries while another toast is up (C216)', () => {
     jest.setSystemTime(1_000_000);
   });
   test('a toast in the way delays it; once that toast has cleared it shows, once', () => {
-    useGame.setState({ game: withGift(true), toast: { text: 'Another', at: Date.now() } });
+    useGame.setState({ game: withGift(true), toast: { text: 'Another', at: gameNow() } });
     expect(showGiftHintOnce()).toBe(false);
     expect(useGame.getState().toast?.text).toBe('Another');
     jest.advanceTimersByTime(GIFT_HINT_MS + 100);
@@ -39,7 +40,7 @@ describe('the gift hint retries while another toast is up (C216)', () => {
     expect(showGiftHintOnce()).toBe(false);
   });
   test('a box that is gone by then gets no hint', () => {
-    useGame.setState({ game: withGift(true), toast: { text: 'Another', at: Date.now() } });
+    useGame.setState({ game: withGift(true), toast: { text: 'Another', at: gameNow() } });
     expect(showGiftHintOnce()).toBe(false);
     useGame.setState({ game: withGift(false), toast: null });
     jest.advanceTimersByTime(GIFT_HINT_MS + 100);

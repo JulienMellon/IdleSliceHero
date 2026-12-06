@@ -2,7 +2,7 @@
 // The rules are engine/features/events.ts (`eventView`); the words are the copy table. Pure: unit-tested in node.
 import type { EventId } from '../../content/endgame';
 import { eventView, type EventView } from '../../engine/features/events';
-import type { GameState } from '../../engine/game';
+import type { GameState } from '../../engine/state';
 import { copy, speakerOf } from './copy-text';
 import { multiplierText } from '../multiplier';
 
@@ -74,6 +74,3 @@ export function eventBannerView(v: EventView | null): EventBannerView | null {
     speaker: speakerOf(`rush.${k}.start`) ?? '',
   };
 }
-
-/** The start line stays up this long (ms) before the banner shrinks to its title. */
-export const START_LINE_MS = 6000;

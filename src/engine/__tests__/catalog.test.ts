@@ -1,7 +1,9 @@
 // The looks catalog (v5.24, card E7): every look is a row, priced by its tier; wearing rules; Featured by week; a set completes once.
 import { CATALOG_TOTAL, LOOKS, PARTS, SETS, setLooks, SOLD_LOOKS, TIER_PRICE } from '../../content/catalog';
 import { cosmeticPart, partOf, VANITY_IDS, VANITY_PRICE } from '../../content/endgame';
-import * as G from '../game';
+import * as G from '../state';
+import * as GMigrate from '../migrate';
+import * as GPurchases from '../purchases';
 import { buyCosmetic, dressFor, featured, FEATURED_COUNT, setProgress, weekIndex } from '../vanity';
 import * as R from '../rewards';
 
@@ -11,7 +13,7 @@ const rich = (n = 1_000_000): G.GameState => {
   const g = G.newGame(T0);
   return { ...g, rewards: { ...g.rewards, diamonds: n } };
 };
-const ok = (r: G.BuyResult): G.GameState => {
+const ok = (r: GPurchases.BuyResult): G.GameState => {
   if (!r.ok) throw new Error(r.reason);
   return r.state;
 };
@@ -124,7 +126,7 @@ describe('wearing', () => {
     delete old.rewards.setsDone;
     old.rewards.cosmetics = ['oven-gold', 'scooter-mint', 'awning-founder', 'storefront-skin-1'];
     old.rewards.worn = ['oven-gold', 'scooter-mint', 'awning-founder', 'storefront-skin-1'];
-    const g = G.migrate(old, T0);
+    const g = GMigrate.migrate(old, T0);
     expect(g.rewards.worn).toEqual(['oven-gold', 'scooter-mint', 'awning-founder', 'storefront-skin-1']);
     expect(g.rewards.setsDone).toEqual([]);
     expect(g.saveVersion).toBe(G.SAVE_VERSION);
@@ -207,13 +209,13 @@ describe('sets', () => {
   });
 
   it('a set that is complete in an old save is not announced late; setsDone survives a save round trip and drops junk', () => {
-    const g = G.migrate(JSON.parse(JSON.stringify(buyAll(rich(), pieces('brick'), T0))), T0);
+    const g = GMigrate.migrate(JSON.parse(JSON.stringify(buyAll(rich(), pieces('brick'), T0))), T0);
     expect(g.rewards.setsDone).toEqual([{ set: 'brick', at: T0 }]);
     const raw = JSON.parse(JSON.stringify(g));
     raw.rewards.setsDone = [{ set: 'brick', at: 5 }, { set: 'brick', at: 6 }, { set: 'nope', at: 1 }, 'x', null];
-    expect(G.migrate(raw, T0).rewards.setsDone).toEqual([{ set: 'brick', at: 5 }]);
+    expect(GMigrate.migrate(raw, T0).rewards.setsDone).toEqual([{ set: 'brick', at: 5 }]);
     raw.rewards.setsDone = 'no';
-    expect(G.migrate(raw, T0).rewards.setsDone).toEqual([]);
+    expect(GMigrate.migrate(raw, T0).rewards.setsDone).toEqual([]);
   });
 });
 

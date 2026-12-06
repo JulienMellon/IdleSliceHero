@@ -13,11 +13,13 @@
 // a jam never happens while the app is closed.
 import { EVENT_FRESH_MS, EVENT_STAMP_MS } from '../../../content/endgame';
 import { JAMS, LAYER_KEYS, SHIFTS } from '../../../content/layers';
-import { type BuyResult, type GameState, type Shop } from '../../game';
+import { type BuyResult } from '../../purchases';
+import { type GameState, type Shop } from '../../state';
 import type { Feature } from '../types';
-import { cityOf, layerHood, type CityDef } from '../../../content/cities';
-import type { NeighborhoodId } from '../../../content/types';
+import { cityOf, type CityDef } from '../../../content/cities';
 import { freshTimed, gapOf, type TimedSpec } from './game-day';
+import { numAtLeast, rec } from '../../coerce';
+import { layerShop, slot } from '../slot';
 
 export interface ShiftsState {
   seed: number;
@@ -34,16 +36,10 @@ export interface ShiftsState {
 }
 
 /** C154: this city's shop for the layer, or null when it has none (the layer is then off: every tick and hook returns early). */
-const hoodOf = (g: GameState): NeighborhoodId | null => layerHood(cityOf(g), 'shifts');
-const shopOf = (g: GameState): Shop | undefined => {
-  const id = hoodOf(g);
-  return id === null ? undefined : g.shops[id];
-};
+const { hoodOf, shopOf, built } = layerShop('shifts');
 const spec: TimedSpec = { ...JAMS, rushSeconds: 0 };
 const fresh = (now: number): ShiftsState => ({ seed: freshTimed(now).seed, n: 0, nextAt: -1, jam: -1, startAt: -1, at: 0 });
-const read = (g: GameState): ShiftsState => (g.x?.[LAYER_KEYS.shifts] as ShiftsState | undefined) ?? fresh(0);
-const write = (g: GameState, s: ShiftsState): GameState => ({ ...g, x: { ...g.x, [LAYER_KEYS.shifts]: s } });
-const built = (g: GameState): boolean => !!shopOf(g)?.built;
+const { read, write } = slot<ShiftsState>(LAYER_KEYS.shifts, () => fresh(0));
 const SHIFT_SECONDS = SHIFTS.cycleSeconds / SHIFTS.shifts.length;
 const night = SHIFTS.shifts.find((s) => s.id === SHIFTS.offlineShift)!;
 
@@ -170,16 +166,15 @@ export const shiftsLayer: Feature<ShiftsState> = {
   init: fresh,
   migrate(raw, now) {
     const f = fresh(now);
-    if (!raw || typeof raw !== 'object') return f;
-    const r = raw as Record<string, unknown>;
-    const num = (v: unknown, d: number, min: number) => (typeof v === 'number' && Number.isFinite(v) && v >= min ? v : d);
+    const r = rec(raw);
+    if (!r) return f;
     return {
-      seed: Math.floor(num(r.seed, f.seed, 0)),
-      n: Math.floor(num(r.n, 0, 0)),
-      nextAt: num(r.nextAt, -1, 0),
-      jam: num(r.jam, -1, 0),
-      startAt: num(r.startAt, -1, 0),
-      at: num(r.at, 0, 0),
+      seed: Math.floor(numAtLeast(r.seed, f.seed, 0)),
+      n: Math.floor(numAtLeast(r.n, 0, 0)),
+      nextAt: numAtLeast(r.nextAt, -1, 0),
+      jam: numAtLeast(r.jam, -1, 0),
+      startAt: numAtLeast(r.startAt, -1, 0),
+      at: numAtLeast(r.at, 0, 0),
     };
   },
   tick(g, _dt, now) {

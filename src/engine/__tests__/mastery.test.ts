@@ -5,7 +5,9 @@ import type { NeighborhoodId } from '../../content/types';
 import { HOME_CITY } from '../../content/cities/home';
 import { getFeature } from '../features';
 import { ackMastery, mastery, masteryStars, masteryTotal, nextStar, shopStars } from '../features/mastery';
-import * as G from '../game';
+import * as G from '../state';
+import * as GMigrate from '../migrate';
+import * as GOffline from '../offline';
 import { sameSlices } from './chapter-helpers';
 
 import { FOOTPRINTS, OVEN_GRADES } from '../../content/cities/home/fit';
@@ -22,7 +24,7 @@ const topGrade = OVEN_GRADES.length - 1;
 /** Give `n` shops (city order) all three stars. */
 const mastered = (g: G.GameState, n: number): G.GameState =>
   IDS.slice(0, n).reduce((s, id) => withShop(s, id, { heads: G.allHeads(), footprint: topFootprint, grade: topGrade }), g);
-const tick = (g: G.GameState) => G.playTick(g, 1, T0);
+const tick = (g: G.GameState) => GOffline.playTick(g, 1, T0);
 const state = (g: G.GameState) => getFeature(g, mastery);
 
 describe('star rules', () => {
@@ -81,7 +83,7 @@ describe('one-time pay', () => {
 
   it('survives a save and load', () => {
     const a = tick(withShop(tick(allBuilt()), 'suburbs', { grade: topGrade }));
-    const back = G.migrate(JSON.parse(JSON.stringify(a)), T0);
+    const back = GMigrate.migrate(JSON.parse(JSON.stringify(a)), T0);
     expect(state(back).announced).toEqual(['suburbs:golden']);
     expect(tick(back).rewards.diamonds).toBe(a.rewards.diamonds);
   });
@@ -119,7 +121,7 @@ describe('a v5.14 save', () => {
   };
 
   it('has no stars paid yet after migrate, and the first tick grants what it earned silently, in one summary', () => {
-    const g = G.migrate(v514(2), T0);
+    const g = GMigrate.migrate(v514(2), T0);
     expect(state(g)).toMatchObject({ synced: false, announced: [], summary: null });
     const a = tick(g);
     expect(a.rewards.diamonds).toBe(6 * MASTERY.starDiamonds);
@@ -131,14 +133,14 @@ describe('a v5.14 save', () => {
   });
 
   it('the offline catch-up on load does the same, once', () => {
-    const g = G.migrate(v514(1), T0);
-    const r = G.applyOffline({ ...g, lastSavedAt: T0 - 60_000 }, T0).state;
+    const g = GMigrate.migrate(v514(1), T0);
+    const r = GOffline.applyOffline({ ...g, lastSavedAt: T0 - 60_000 }, T0).state;
     expect(r.rewards.diamonds).toBe(3 * MASTERY.starDiamonds);
     expect(tick(r).rewards.diamonds).toBe(3 * MASTERY.starDiamonds);
   });
 
   it('a save with no stars gets no summary', () => {
-    const a = tick(G.migrate(v514(0), T0));
+    const a = tick(GMigrate.migrate(v514(0), T0));
     expect(state(a).summary).toBeNull();
     expect(a.rewards.diamonds).toBe(0);
   });

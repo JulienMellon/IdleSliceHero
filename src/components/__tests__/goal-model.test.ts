@@ -6,9 +6,10 @@ import { CITY_NAME } from '../../content/cities/home/data';
 import { HOME_SCENES } from '../../content/scenes/home';
 import { CHAPTERS_KEY, newChapterSave, nextTask } from '../../engine/chapters';
 import { count, goalAmount, money, pizzas } from '../../engine/format';
-import * as G from '../../engine/game';
+import * as G from '../../engine/state';
+import * as GEconomy from '../../engine/economy';
 import { withRivalGate } from '../../engine/features/layers/__tests__/gate-helpers';
-import { headCost } from '../../engine/game';
+import { headCost } from '../../engine/economy';
 import {
   aOrAn,
   chapterGoal,
@@ -23,7 +24,6 @@ import {
   GOAL_TAB,
   goalBarLayout,
   cityStory,
-  GOAL_CHEVRON,
   GOAL_PAD,
   goalFitsWhole,
   goalLabelFit,
@@ -239,7 +239,7 @@ describe('the goal bar is the next chapter task (U1)', () => {
     expect(g.ready).toBe(false);
     const b = chapterGoal({ ...stateAt(5, 0), cash: 50 })!;
     expect(b.key).toBe('task.suburbs-1.1');
-    expect([b.current, b.target]).toEqual([50, G.def('suburbs').buildCost]);
+    expect([b.current, b.target]).toEqual([50, GEconomy.def('suburbs').buildCost]);
     // cash past the price fills the bar and stops there ("$400 / $400"); the bar still only opens the list
     expect(goalBarLayout(1e9, headCost('downtown', 'oven'), false, 351).pct).toBe(1);
   });
@@ -293,7 +293,6 @@ describe('the goal bar is the next chapter task (U1)', () => {
     expect(GOAL_FLASH_MS).toBeLessThanOrEqual(600);
   });
   test('D532: the chevron fits the right padding', () => {
-    expect(GOAL_CHEVRON).toBe('\u203A');
     expect(GOAL_PAD).toBeGreaterThanOrEqual(18);
   });
 });

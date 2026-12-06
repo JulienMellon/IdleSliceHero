@@ -1,7 +1,9 @@
 /// <reference types="jest" />
 import { NIGHT_OVEN } from '../../content/hooks';
 import { TUNING } from '../../content/tuning';
-import * as G from '../game';
+import * as G from '../state';
+import * as GMigrate from '../migrate';
+import * as GOffline from '../offline';
 import { buyNightOven, hoursText, nextTier, nightOvenChip, nightOvenLock, nightOvenPrice, nightOvenView } from '../night-oven';
 import * as R from '../rewards';
 
@@ -33,7 +35,7 @@ describe('Nonna’s night oven: the tiers', () => {
 
   test('a new game owns the base tier', () => {
     expect(G.newGame(T0).nightOven).toBe(0);
-    expect(G.offlineCapOf(G.newGame(T0))).toBe(4 * H);
+    expect(GOffline.offlineCapOf(G.newGame(T0))).toBe(4 * H);
   });
 });
 
@@ -109,7 +111,7 @@ describe('buying', () => {
 describe('the offline tick uses the owned cap', () => {
   const away = (tier: number, hours: number) => {
     const s = city(['downtown'], { nightOven: tier });
-    return G.applyOffline(s, T0 + hours * H * 1000);
+    return GOffline.applyOffline(s, T0 + hours * H * 1000);
   };
 
   test('4 h at the base tier, 8 h and 12 h once bought', () => {
@@ -133,7 +135,7 @@ describe('the offline tick uses the owned cap', () => {
   test('the summary carries pies per shop and the shops that waited', () => {
     const s = city(['downtown', 'suburbs'], { nightOven: 0 });
     const un = { ...s, shops: { ...s.shops, suburbs: { ...s.shops.suburbs, managed: false, heads: G.noHeads() } } };
-    const r = G.applyOffline(un, T0 + 2 * H * 1000);
+    const r = GOffline.applyOffline(un, T0 + 2 * H * 1000);
     expect(r.byShop[0].id).toBe('downtown');
     expect(r.byShop[0].pies).toBeGreaterThan(0);
     expect(r.idle).toEqual(['suburbs']);
@@ -145,17 +147,17 @@ describe('old saves load', () => {
     const s = city(['downtown']);
     const { nightOven: _gone, ...old } = s;
     expect('nightOven' in old).toBe(false);
-    const m = G.migrate(JSON.parse(JSON.stringify(old)), T0);
+    const m = GMigrate.migrate(JSON.parse(JSON.stringify(old)), T0);
     expect(m.nightOven).toBe(0);
-    expect(G.offlineCapOf(m)).toBe(4 * H);
+    expect(GOffline.offlineCapOf(m)).toBe(4 * H);
   });
 
   test('a saved tier survives a round trip; junk is clamped', () => {
     const s = city(['downtown'], { nightOven: 2 });
-    expect(G.migrate(JSON.parse(JSON.stringify(s)), T0).nightOven).toBe(2);
-    expect(G.migrate({ economy: G.ECONOMY, nightOven: 9 }, T0).nightOven).toBe(2);
-    expect(G.migrate({ economy: G.ECONOMY, nightOven: -3 }, T0).nightOven).toBe(0);
-    expect(G.migrate({ economy: G.ECONOMY, nightOven: 'big' }, T0).nightOven).toBe(0);
-    expect(G.migrate({ economy: G.ECONOMY, nightOven: 1.7 }, T0).nightOven).toBe(1);
+    expect(GMigrate.migrate(JSON.parse(JSON.stringify(s)), T0).nightOven).toBe(2);
+    expect(GMigrate.migrate({ economy: G.ECONOMY, nightOven: 9 }, T0).nightOven).toBe(2);
+    expect(GMigrate.migrate({ economy: G.ECONOMY, nightOven: -3 }, T0).nightOven).toBe(0);
+    expect(GMigrate.migrate({ economy: G.ECONOMY, nightOven: 'big' }, T0).nightOven).toBe(0);
+    expect(GMigrate.migrate({ economy: G.ECONOMY, nightOven: 1.7 }, T0).nightOven).toBe(1);
   });
 });

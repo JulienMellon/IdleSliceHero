@@ -1,5 +1,5 @@
 /// <reference types="jest" />
-import { newGame, type GameState } from '../../../../engine/game';
+import { newGame, type GameState } from '../../../../engine/state';
 import { chipPillWidth, twoRows } from '../layer-model';
 import { zonesView, type ZonesView } from '../../../../engine/features/layers/menu';
 import { withFeatures } from '../../../../engine/features';

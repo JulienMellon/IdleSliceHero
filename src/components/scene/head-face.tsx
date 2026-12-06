@@ -7,11 +7,11 @@ import { Circle, G, Path, Rect } from 'react-native-svg';
 
 import type { HeadKind } from '../../content/tuning';
 import { MANAGER_LOOKS, isManagerId, type ManagerLook } from './looks';
+import { hash31 } from '../../engine/hash';
 import { INK } from './projection';
 
 const SKIN = ['#F2C9A0', '#E0A877', '#C68B59', '#9C6B43', '#7A4E2D', '#FAD9BC'];
 const HAIR = ['#3B2416', '#6B3E22', '#C98B3C', '#1E1E1E', '#8A8A8A', '#B5462E'];
-const seed = (name: string) => Array.from(name).reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
 
 /** A manager's hair, over the plain skull cap every face has: Deb's curls, a bun for Noor, Dee's quiff. */
 const HAIR_TOP: Record<ManagerLook['hairStyle'], string> = {
@@ -82,7 +82,7 @@ function ManagerTop({ look }: { look: ManagerLook }) {
 }
 
 export const HeadFace = memo(function HeadFace({ kind, name, size }: { kind: HeadKind | 'gm'; name: string; size: number }) {
-  const h = seed(name);
+  const h = hash31(name);
   const fixed = kind === 'gm' && isManagerId(name) ? MANAGER_LOOKS[name] : null;
   const skin = fixed ? fixed.skin : SKIN[h % SKIN.length];
   const hair = fixed ? fixed.hair : HAIR[(h >>> 4) % HAIR.length];

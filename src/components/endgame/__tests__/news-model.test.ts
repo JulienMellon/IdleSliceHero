@@ -1,5 +1,5 @@
 /// <reference types="jest" />
-import * as G from '../../../engine/game';
+import * as G from '../../../engine/state';
 import { cosmeticTitle, eventNews, newsItems, newsKey, NEWS_MS } from '../news-model';
 
 const base = (): G.GameState => G.newGame(1_700_000_000_000);

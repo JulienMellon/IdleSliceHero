@@ -1,7 +1,7 @@
 /// <reference types="jest" />
 // The two reward moments (v5.25, card U7): a renovation (plaque, x1 to xN count, coins, bark) and a free gift opened (cash and diamonds count up, coins, bark).
 import '../../engine/features';
-import * as G from '../../engine/game';
+import * as G from '../../engine/state';
 import {
   buttonAt,
   coinAt,

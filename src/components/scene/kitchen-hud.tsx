@@ -12,6 +12,7 @@ import { HEAD_BARKS } from '../../content/heads';
 import type { HeadKind } from '../../content/tuning';
 import { INK, ONE_SCREEN } from './projection';
 import { CONFETTI, CONFETTI_FRAMES, CONFETTI_OPACITY, confettiFills } from './ladder';
+import { sayHeight } from './cameo';
 import { MILE_R, bubbleWidth, bubbleX, mileLevelSize } from './moments';
 import { CREST_R } from './set-flourish';
 
@@ -281,7 +282,7 @@ export const CameoBubble = memo(function CameoBubble({
 }) {
   const lines = text.split('\n');
   const w = Math.max(...lines.map(bubbleWidth));
-  const h = 6 + 12 * lines.length;
+  const h = sayHeight(lines);
   const px = bubbleX(tail, w, { x0: wall0, x1: wall1 }, sceneW, x0);
   return (
     <G transform={`translate(${px} ${y})`}>

@@ -3,7 +3,9 @@
 // (components/endgame/shop-model.ts) only read the same constants and the helpers below.
 import { lookOf, setLooks, showsIn, SOLD_LOOKS, type LookDef, type SetId } from '../content/catalog';
 import { partOf, SOLD_SKIN_BASE, VANITY_IDS, VANITY_PRICE } from '../content/endgame';
-import { payDiamonds, type BuyResult, type GameState } from './game';
+import { gameNow } from './clock';
+import { payDiamonds, type BuyResult } from './purchases';
+import { type GameState } from './state';
 import { dayKey, grantCosmetic } from './rewards';
 
 export { SOLD_SKIN_BASE, VANITY_IDS, VANITY_PRICE };
@@ -48,7 +50,7 @@ export function setProgress(g: Pick<GameState, 'rewards'>, set: SetId): SetProgr
  * plaque is earned. Not enough diamonds, or already owned: refused with the reason, nothing changes. When the purchase completes
  * its set, the set is pushed to `rewards.setsDone` (once).
  */
-export function buyCosmetic(g: GameState, id: string, now: number = Date.now()): BuyResult {
+export function buyCosmetic(g: GameState, id: string, now: number = gameNow()): BuyResult {
   const item = soldLook(id);
   if (!item) return { ok: false, reason: 'Not for sale' };
   const r = g.rewards;

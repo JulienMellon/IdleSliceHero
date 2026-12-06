@@ -8,7 +8,7 @@ import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ORDER_VIEW } from '../../content/hooks';
 import { cityOf } from '../../content/cities';
-import { valuePerPizza, featureMults } from '../../engine/game';
+import { valuePerPizza, featureMults } from '../../engine/economy';
 import { gameDayView } from '../../engine/features/layers/game-day';
 import { boatsView } from '../../engine/features/layers/boats';
 import { challengeWon, rivalView } from '../../engine/features/layers/rival';
@@ -22,7 +22,7 @@ import { STACK } from '../endgame/stack-model';
 import { haptic } from '../game-ui';
 import { chipPhase } from '../order-model';
 import { Portrait } from '../portrait/index';
-import { emitCheer, emitCoin, emitGameDay, emitPayout } from '../pulse-bus';
+import { emitCheer, emitCoin, emitPayout } from '../pulse-bus';
 import { TAP } from '../tap-targets';
 import { layerTop, pct5, ROWS } from './layer-model';
 import { gameDayBanner, gameDayPopText } from './game-day/gameday-model';
@@ -64,7 +64,6 @@ function useTransientNotice(): Notice | null {
     if (rush && !wasRush.current) {
       const rushHood = hoodOf(g, 'gameDay');
       if (rushHood) sold0.current = g.shops[rushHood].sold;
-      emitGameDay();
     }
     const hood = hoodOf(g, 'gameDay');
     if (!rush && wasRush.current && sold0.current !== null && hood) {
@@ -75,13 +74,11 @@ function useTransientNotice(): Notice | null {
       emitPayout();
     }
     wasRush.current = rush;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `show` only sets state
   }, [rush]);
 
   useEffect(() => {
     if (live && !wasLive.current) show({ text: lc('layer.waterfront.auction.banner'), good: false }, AUCTION_OPEN_MS);
     wasLive.current = live;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `show` only sets state
   }, [live]);
 
   useEffect(() => {
@@ -90,7 +87,6 @@ function useTransientNotice(): Notice | null {
     if (!live || before <= 0) return;
     const text = raiseNotice(before, price, useGame.getState().game.cash);
     if (text) show({ text, good: false }, NOTICE_MS);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `show` only sets state
   }, [price, live]);
 
   useEffect(

@@ -11,7 +11,9 @@ import { currentChapter, markCoachDone, nextTask, saveOf } from './chapters';
 import type { CoachMode, CoachTargetId } from './coach-types';
 import { reportActive } from './features/service';
 import { money } from './format';
-import * as G from './game';
+import { headCost, sceneId, upgradeCostOf } from './economy';
+import { canAfford } from './purchases';
+import { firstHood, starterOwned, STORE_INTRO_START, TUTORIAL_DONE as STATE_TUTORIAL_DONE, type GameState } from './state';
 
 export interface CoachStep {
   id: number;
@@ -25,10 +27,10 @@ export interface CoachStep {
   mode: CoachMode;
 }
 
-export const TUTORIAL_DONE = G.TUTORIAL_DONE;
+export const TUTORIAL_DONE = STATE_TUTORIAL_DONE;
 
 /** The neighbourhood the tutorial is played in: the city's first (card K1). */
-const first = (s: G.GameState) => G.firstHood(cityOf(s));
+const first = (s: GameState) => firstHood(cityOf(s));
 
 type Def = { targets: CoachTargetId[]; mode: CoachMode };
 /** Every step's targets and mode, by step id - 1. */
@@ -53,15 +55,15 @@ const DEFS: readonly Def[] = [
 ];
 
 /** The Store intro's two steps. A first shop that runs itself does not end them: their overlays are the HUD's and the Shop's, not the shop's. */
-export const STORE_STEP = G.STORE_INTRO_START;
+export const STORE_STEP = STORE_INTRO_START;
 export const STARTER_STEP = STORE_STEP + 1;
 
 /** Chapter 1's shop steps are over (the Store intro, 16-17, is a polite offer): what the ad consent and the scroll reporter gate on, not `TUTORIAL_DONE` (C182, C183). */
-export const shopTutorialDone = (s: Pick<G.GameState, 'tutorial'>): boolean => s.tutorial >= STORE_STEP;
+export const shopTutorialDone = (s: Pick<GameState, 'tutorial'>): boolean => s.tutorial >= STORE_STEP;
 
 /** Every step of a city's tutorial, in order (1-based ids; 0 = not started, before the opening scene ends). The hire steps name the first shop's prep head. */
 const buildSteps = (city: CityDef): readonly CoachStep[] => {
-  const marco = city.heads[G.firstHood(city)].prep;
+  const marco = city.heads[firstHood(city)].prep;
   return DEFS.map((d, i) => ({ id: i + 1, key: `tutorial.${i + 1}`, text: t(`tutorial.${i + 1}`, { marco }, city.id), targets: d.targets, mode: d.mode }));
 };
 const STEP_CACHE = new WeakMap<CityDef, readonly CoachStep[]>();
@@ -72,34 +74,34 @@ export function stepsFor(city: CityDef): readonly CoachStep[] {
 }
 
 /** The step as it stands, without its line: which step, its copy key and mode. Cheap (no copy lookup, no money text): the per-frame questions ask this. */
-function current(s: G.GameState): { step: CoachStep; key: string; mode: CoachMode; ovens: number | null } | null {
+function current(s: GameState): { step: CoachStep; key: string; mode: CoachMode; ovens: number | null } | null {
   if (s.tutorial < 1 || s.tutorial >= TUTORIAL_DONE || (s.tutorial < STORE_STEP && s.shops[first(s)].managed)) return null;
   const city = cityOf(s);
   const steps = stepsFor(city);
   let step = steps[s.tutorial - 1];
   let key = step.key;
-  const ovens = G.upgradeCostOf(s, first(s), 'ovens');
+  const ovens = upgradeCostOf(s, first(s), 'ovens');
   // D374: the Ovens cash went elsewhere (drivers, say): back to "save up" until it's there again
-  if (step.id === 10 && ovens !== null && !G.canAfford(s, ovens)) {
+  if (step.id === 10 && ovens !== null && !canAfford(s, ovens)) {
     step = steps[8];
     key = 'tutorial.alt.9';
   }
   // Marco is already affordable: Nonna says so
-  if (step.id === 13 && G.canAfford(s, G.headCost(first(s), 'prep', city))) key = 'tutorial.alt.13';
+  if (step.id === 13 && canAfford(s, headCost(first(s), 'prep', city))) key = 'tutorial.alt.13';
   // the first pizza is still on its way out: nothing to look at yet, so the cash waits with the ring breathing
   const mode = step.id === 6 && s.shops[first(s)].sold === 0 ? 'wait' : step.mode;
   return { step, key, mode, ovens };
 }
 
 /** The mode of the current step, or null when the tutorial isn't running (for the hints and the screen's "tutorial on": no line is built). */
-export const coachMode = (s: G.GameState): CoachMode | null => current(s)?.mode ?? null;
+export const coachMode = (s: GameState): CoachMode | null => current(s)?.mode ?? null;
 
 /** The spots the current step lights (none when the tutorial isn't running): the one place that knows, so no screen keeps its own step-range check (C167). */
-export const coachTargets = (s: G.GameState): readonly CoachTargetId[] => current(s)?.step.targets ?? NO_TARGETS;
+export const coachTargets = (s: GameState): readonly CoachTargetId[] => current(s)?.step.targets ?? NO_TARGETS;
 const NO_TARGETS: readonly CoachTargetId[] = [];
 
 /** The current step, or null when the tutorial isn't running (not started, done, or a GM already runs Downtown). */
-export function coachStep(s: G.GameState): CoachStep | null {
+export function coachStep(s: GameState): CoachStep | null {
   const c = current(s);
   if (!c) return null;
   const city = cityOf(s);
@@ -108,7 +110,7 @@ export function coachStep(s: G.GameState): CoachStep | null {
 }
 
 /** Whether step `id` is finished in this state (the steps that end on the screen's say-so are never finished here: see `tutorialNote`). */
-function done(s: G.GameState, id: number): boolean {
+function done(s: GameState, id: number): boolean {
   const d = s.shops[first(s)];
   const l = d.line;
   switch (id) {
@@ -123,13 +125,13 @@ function done(s: G.GameState, id: number): boolean {
     case 5:
       return !!l.counter || l.boxed > 0 || l.departures.length > 0 || d.sold > 0;
     case 9:
-      return d.ovens > 1 || G.canAfford(s, G.upgradeCostOf(s, first(s), 'ovens'));
+      return d.ovens > 1 || canAfford(s, upgradeCostOf(s, first(s), 'ovens'));
     case 10:
       return d.ovens > 1;
     // the Store intro: whoever owns the Starter Pack has nothing to be shown
     case 16:
     case 17:
-      return G.starterOwned(s);
+      return starterOwned(s);
     // Marco hired ends 12 to 14 whatever the player did with the drawer
     case 12:
     case 13:
@@ -142,11 +144,11 @@ function done(s: G.GameState, id: number): boolean {
 }
 
 /** Move past every finished step (several can finish at once). Starts once the opening scene has played. */
-export function tutorialAdvance(s: G.GameState): G.GameState {
+export function tutorialAdvance(s: GameState): GameState {
   let t = s.tutorial;
   // a first shop that runs itself has no coach (no overlay is drawn there), so a step only the overlay can end must not hold the tutorial open: it goes on to the Store intro
   if (t >= 1 && t < STORE_STEP && s.shops[first(s)].managed) t = STORE_STEP;
-  if (t === 0 && s.seenScenes.includes(G.sceneId(first(s), 1))) t = 1;
+  if (t === 0 && s.seenScenes.includes(sceneId(first(s), 1))) t = 1;
   while (t >= 1 && t < TUTORIAL_DONE && done(s, t)) t++;
   return t === s.tutorial ? s : { ...s, tutorial: t };
 }
@@ -177,7 +179,7 @@ const ENDED_BY: Readonly<Record<number, TutorialNote>> = {
 };
 
 /** The screen's say-so: ends the current step when it is the one waiting for this note, and moves on over any step that is already finished. Anything else changes nothing. */
-export function tutorialNote(s: G.GameState, note: TutorialNote): G.GameState {
+export function tutorialNote(s: GameState, note: TutorialNote): GameState {
   if (note === 'report-open' || note === 'report-look' || note === 'report-closed') return reportNote(s, note);
   // a tap outside the lit Store chip: the player does not want the Store now. The intro is over (the pack stays in the Store tab, and the chip stays on the HUD)
   if (note === 'store-skip') return s.tutorial === STORE_STEP ? { ...s, tutorial: TUTORIAL_DONE } : s;
@@ -189,7 +191,7 @@ export function tutorialNote(s: G.GameState, note: TutorialNote): G.GameState {
 }
 
 /** Story scenes wait while Nonna walks the player through the first shop (steps 1-11) and while the Starter card is lit (17: nothing may cover the Shop). Not at 16: a player who never taps the lit chip must not wait for the story (C182). */
-export const tutorialHoldsStory = (s: G.GameState) => (s.tutorial >= 1 && s.tutorial <= 11 && !s.shops[first(s)].managed) || s.tutorial === STARTER_STEP;
+export const tutorialHoldsStory = (s: GameState) => (s.tutorial >= 1 && s.tutorial <= 11 && !s.shops[first(s)].managed) || s.tutorial === STARTER_STEP;
 
 /** The small notes the screen can show besides Nonna's card: a refused tap's reason, the idle-drivers pill, the queue count, a refused buy's toast. */
 export type Hint = 'refusal' | 'waiting' | 'more' | 'toast';
@@ -200,7 +202,7 @@ export const HINTS: readonly Hint[] = ['refusal', 'waiting', 'more', 'toast'];
  * "drivers idle" pill, no queue count, no refusal toast (every purchase stays one tap away on the sidewalk row; only the words wait).
  * Outside the tutorial every hint may show. Components ask this, none keeps its own tutorial test.
  */
-export function hintsAllowed(s: G.GameState): Record<Hint, boolean> {
+export function hintsAllowed(s: GameState): Record<Hint, boolean> {
   // the free steps (9 and 14: play on) are the one place the hints show, so the player sees what is holding the shop back
   const mode = coachMode(s);
   const on = mode !== null && mode !== 'free';
@@ -211,7 +213,7 @@ export function hintsAllowed(s: G.GameState): Record<Hint, boolean> {
  * v5.17 (U4): the padlocked tabs of neighbourhoods that cannot be built yet only mean something once the player is past the first
  * hire: until a head (or a manager) is hired anywhere, the tab strip shows the shops that are built plus the next one to build.
  */
-export const showLockedTabs = (s: G.GameState): boolean => Object.values(s.shops).some((sh) => sh.managed || Object.values(sh.heads).some(Boolean));
+export const showLockedTabs = (s: GameState): boolean => Object.values(s.shops).some((sh) => sh.managed || Object.values(sh.heads).some(Boolean));
 
 // ---------- the shop report's coach (v5.22, card E4) ----------
 // A second, short sequence: the first time the chapter task "Open the shop report" is the next task, Nonna lights the strip (tap), then the Ovens bar
@@ -246,13 +248,13 @@ export interface ReportCoachScreen {
   clear: boolean;
 }
 
-const marks = (s: G.GameState) => saveOf(s).coachDone;
+const marks = (s: GameState) => saveOf(s).coachDone;
 
 /** The sequence has begun (the player tapped the lit strip) and has not ended: it ends when the sheet closes. */
-export const reportCoachLive = (s: G.GameState): boolean => marks(s).includes(REPORT_DEFS[0].mark) && !marks(s).includes(REPORT_COACH);
+export const reportCoachLive = (s: GameState): boolean => marks(s).includes(REPORT_DEFS[0].mark) && !marks(s).includes(REPORT_COACH);
 
 /** The sequence may begin: the chapter task `report` is the next task and open, Chapter 1's coach is over, the sequence never ran and the strip is there to light. */
-function reportCoachStarts(s: G.GameState): boolean {
+function reportCoachStarts(s: GameState): boolean {
   // the cheap answers first: this runs on every render of the game screen, and a save that has opened the report (nearly all of them, for good) stops here (U36, C180)
   if (saveOf(s).report || marks(s).includes(REPORT_COACH) || coachMode(s) !== null) return false;
   const row = nextTask(s);
@@ -261,7 +263,7 @@ function reportCoachStarts(s: G.GameState): boolean {
 }
 
 /** The step to show now, or null (nothing to say). Cheap: no copy is built unless a step shows. */
-export function reportCoachStep(s: G.GameState, ui: ReportCoachScreen): ReportCoachStep | null {
+export function reportCoachStep(s: GameState, ui: ReportCoachScreen): ReportCoachStep | null {
   const seen = marks(s);
   let def: Omit<ReportCoachStep, 'text'> | undefined;
   if (!ui.clear) return null;
@@ -271,7 +273,7 @@ export function reportCoachStep(s: G.GameState, ui: ReportCoachScreen): ReportCo
 }
 
 /** The sheet's notes. `report-open` is the screen's, sent only when the strip step was up; the other two are checked here. */
-function reportNote(s: G.GameState, note: 'report-open' | 'report-look' | 'report-closed'): G.GameState {
+function reportNote(s: GameState, note: 'report-open' | 'report-look' | 'report-closed'): GameState {
   const seen = marks(s);
   if (seen.includes(REPORT_COACH)) return s;
   if (note === 'report-open') {

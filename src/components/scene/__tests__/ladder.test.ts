@@ -4,7 +4,7 @@
 // Checked here from the pure modules (layout, stations, projection) only, independently of ladder.ts's own placement test.
 import { CITIES } from '../../../content/cities';
 import { TUNING } from '../../../content/tuning';
-import { levelCap } from '../../../engine/game';
+import { levelCap } from '../../../engine/economy';
 import {
   BOUNCE_SECONDS,
   BOUNCE_STEPS,

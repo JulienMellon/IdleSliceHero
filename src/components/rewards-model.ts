@@ -21,7 +21,7 @@ import {
 } from '../content/rewards';
 import { cityOf } from '../content/cities';
 import { paidBoostLeft } from '../engine/paid-boost';
-import { count, money, pizzas, rate } from '../engine/format';
+import { count, mmss, money, pizzas, rate } from '../engine/format';
 import {
   CHAPTER_DIAMONDS,
   chapterDiamonds,
@@ -33,7 +33,8 @@ import {
   taskProgress,
   visibleTasks,
 } from '../engine/chapters';
-import { def, founderName, type Booster, type GameState, type Task } from '../engine/game';
+import { def, founderName } from '../engine/economy';
+import { type Booster, type GameState, type Task } from '../engine/state';
 import { scenesById } from '../engine/story';
 import { t } from '../content/copy';
 import type { Chapter, ChapterTask } from '../content/cities/types';
@@ -66,9 +67,6 @@ export function compactSpan(seconds: number): string {
 export const countdownText = (seconds: number): string => `Resets in ${spanText(seconds)}`;
 
 const multText = (m: number): string => `${Number.isInteger(m) ? m : Math.round(m * 10) / 10}×`;
-
-/** Drawer chip for a running boost: "2× · 6 d 23 h". */
-export const boostChip = (mult: number, seconds: number): string => `${multText(mult)} · ${spanText(seconds)}`;
 
 /** HUD subtitle tail: "2× 14m". */
 export const hudBoostText = (mult: number, seconds: number): string => `${multText(mult)} ${compactSpan(seconds)}`;
@@ -399,10 +397,7 @@ export const tabLockedText = (s: GameState): string => `Opens when ${founderName
 export const hasStory = (s: GameState): boolean => chaptersOf(s).length > 0;
 
 /** "0:42", "12:05". */
-export function clockText(seconds: number): string {
-  const n = Math.max(0, Math.ceil(Number.isFinite(seconds) ? seconds : 0));
-  return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
-}
+export const clockText = mmss;
 
 export interface StoryTask {
   key: string;

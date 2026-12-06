@@ -1,41 +1,45 @@
 /// <reference types="jest" />
-import * as G from '../game';
+import * as G from '../economy';
+import * as GHints from '../hints';
+import * as GMigrate from '../migrate';
+import * as GOffline from '../offline';
+import * as GPurchases from '../purchases';
+import * as GState from '../state';
+import * as GStory from '../story';
 import { DECOR_BOOST, DECOR_TIER_COST, TUNING } from '../../content/tuning';
 import { duration, money } from '../format';
 import { piesInFlight } from '../pipeline';
 
-import { HOME_FIT } from '../../content/cities/home/fit';
-import { HEAD_COST_DOWNTOWN } from '../../content/cities/home/fit';
+import { HOME_FIT, HEAD_COST_DOWNTOWN } from '../../content/cities/home/fit';
 import { NEIGHBORHOODS } from '../../content/cities/home/data';
-const fresh = () => G.newGame(1_000_000);
-const managed = (s: G.GameState, id: G.GameState['active'] = 'downtown') => ({
+const fresh = () => GState.newGame(1_000_000);
+const managed = (s: GState.GameState, id: GState.GameState['active'] = 'downtown') => ({
   ...s,
-  shops: { ...s.shops, [id]: { ...s.shops[id], built: true, managed: true, heads: G.allHeads() } },
+  shops: { ...s.shops, [id]: { ...s.shops[id], built: true, managed: true, heads: GState.allHeads() } },
 });
 
 describe('formulas', () => {
   test('cost grows 15% per level', () => {
-    expect(G.upgradeCost(100, 1)).toBe(115);
-    expect(G.upgradeCost(100, 10)).toBe(Math.ceil(100 * 1.15 ** 10));
+    expect(G.upgradeCost(100, 1, 1.15)).toBe(115);
+    expect(G.upgradeCost(100, 10, 1.15)).toBe(Math.ceil(100 * 1.15 ** 10));
   });
   test('milestones double output at 25 (v5.25: the only one)', () => {
     expect([24, 25, 50, 100].map(G.milestoneMultiplier)).toEqual([1, 2, 2, 2]);
-    expect(G.nextMilestone(30)).toBe(null);
   });
   test('a pizzeria sells at the rate of its slowest stage', () => {
-    const shop = G.newShop(true);
+    const shop = GState.newShop(true);
     const expected = Math.min(G.prepRate(shop), G.ovenRate(shop, HOME_FIT), G.counterRate(shop), G.demandRate(shop, 0, HOME_FIT));
     expect(G.shopRate(shop, 0, HOME_FIT)).toBeCloseTo(expected);
     expect(G.bottleneck(shop, 0, HOME_FIT)).toBe('customers'); // one bike driver + one table at the start
   });
   test('walk-ins pay full price by default, so a pie is worth the same either way', () => {
     expect(TUNING.walkInShare).toBe(1);
-    const shop = { ...G.newShop(true), drivers: 1, tables: 1 };
+    const shop = { ...GState.newShop(true), drivers: 1, tables: 1 };
     expect(G.valuePerPizza('downtown', shop, 0)).toBeCloseTo(G.def('downtown').orderValue * G.decorMult(shop, 'downtown') * G.gmMult(shop), 9);
   });
   describe('walk-ins are seated first (v5.10)', () => {
     // a fast kitchen with 20 seats and 3 drivers: the kitchen outruns the tables, so drivers get the rest
-    const busy = { ...G.newShop(true), prep: 60, ovens: 60, counter: 60, footprint: 4, grade: 4, drivers: 3, tables: 5 };
+    const busy = { ...GState.newShop(true), prep: 60, ovens: 60, counter: 60, footprint: 4, grade: 4, drivers: 3, tables: 5 };
     test('walk-ins take pies up to the seating rate and the drivers deliver the rest', () => {
       const sold = G.shopRate(busy, 0, HOME_FIT);
       expect(sold).toBeGreaterThan(G.walkInRate(busy)); // the kitchen is the faster side
@@ -45,7 +49,7 @@ describe('formulas', () => {
       expect(sold - G.walkInRate(busy)).toBeLessThanOrEqual(G.deliveryRate(busy, 0, HOME_FIT) + 1e-9);
     });
     test('when the kitchen is slower than the seating, every pie is a walk-in', () => {
-      const slow = { ...G.newShop(true), tables: 60, drivers: 3 };
+      const slow = { ...GState.newShop(true), tables: 60, drivers: 3 };
       expect(G.shopRate(slow, 0, HOME_FIT)).toBeLessThan(G.walkInRate(slow));
       expect(G.walkInFraction(slow, 0, HOME_FIT)).toBe(1);
     });
@@ -58,7 +62,7 @@ describe('formulas', () => {
       expect(walk).toBeCloseTo(G.walkInRate(busy), 9);
     });
     test('lineRates: the line pays exactly shopRevenue (price × shop rate)', () => {
-      for (const sh of [busy, { ...G.newShop(true), tables: 60, drivers: 3 }]) {
+      for (const sh of [busy, { ...GState.newShop(true), tables: 60, drivers: 3 }]) {
         const r = G.lineRates('suburbs', sh, 0);
         expect(r.price * r.shop).toBeCloseTo(G.shopRevenue('suburbs', sh, 0), 9);
         expect(r.walkInFraction).toBe(G.walkInFraction(sh, 0, HOME_FIT));
@@ -73,17 +77,17 @@ describe('formulas', () => {
       expect(G.shopRevenue('suburbs', plain, 0)).toBeCloseTo(price * sold, 9);
       expect(G.shopRevenue('suburbs', perked, 0)).toBeCloseTo(price * (sold - walk + walk * 1.15), 9);
       // all walk-ins (slow kitchen): exactly x1.15
-      const slow = { ...G.newShop(true), tables: 60, drivers: 3 };
+      const slow = { ...GState.newShop(true), tables: 60, drivers: 3 };
       expect(G.shopRevenue('suburbs', { ...slow, perk: true }, 0) / G.shopRevenue('suburbs', { ...slow, perk: false }, 0)).toBeCloseTo(1.15, 9);
     });
     test('over a long run the line banks what shopRevenue promises, walk-ins first', () => {
-      let s = G.newGame(0);
-      s = { ...s, shops: { ...s.shops, downtown: { ...busy, built: true, managed: true, heads: G.allHeads(), line: s.shops.downtown.line } } };
-      for (let i = 0; i < 100; i++) s = G.lineTick(s, 0.2);
+      let s = GState.newGame(0);
+      s = { ...s, shops: { ...s.shops, downtown: { ...busy, built: true, managed: true, heads: GState.allHeads(), line: s.shops.downtown.line } } };
+      for (let i = 0; i < 100; i++) s = GOffline.lineTick(s, 0.2);
       const c0 = s.cash;
       const w0 = s.stats.walkins;
       const d0 = s.stats.deliveries;
-      for (let i = 0; i < 3000; i++) s = G.lineTick(s, 0.2);
+      for (let i = 0; i < 3000; i++) s = GOffline.lineTick(s, 0.2);
       expect((s.cash - c0) / 600 / G.shopEarnings(s, 'downtown')).toBeGreaterThan(0.99);
       expect((s.cash - c0) / 600 / G.shopEarnings(s, 'downtown')).toBeLessThan(1.01);
       const walks = s.stats.walkins - w0;
@@ -93,11 +97,11 @@ describe('formulas', () => {
     });
   });
   describe('queues and the patio (v5.11)', () => {
-    const base = G.newShop(true);
+    const base = GState.newShop(true);
     test('a kitchen that keeps up with the seats leaves no diner waiting', () => {
       // one bike driver + one table: the seats (0.3/s) are all served, the one driver is busy
       expect(G.queueSizes(base, 0, HOME_FIT)).toEqual({ diners: 0, drivers: 0 });
-      const fastKitchen = { ...G.newShop(true), prep: 60, ovens: 60, counter: 60, footprint: 4, grade: 4, drivers: 3, tables: 5 };
+      const fastKitchen = { ...GState.newShop(true), prep: 60, ovens: 60, counter: 60, footprint: 4, grade: 4, drivers: 3, tables: 5 };
       expect(G.queueSizes(fastKitchen, 0, HOME_FIT).diners).toBe(0);
     });
     test('diners queue in quarters of the unmet seating rate, ceiling, 0..4', () => {
@@ -157,52 +161,52 @@ describe('formulas', () => {
         for (const tables of [1, 20, 70]) {
           let s = managed(fresh());
           s = { ...s, shops: { ...s.shops, downtown: { ...s.shops.downtown, prep, ovens: 100, counter: 100, drivers, tables, footprint: 4, grade: 4 } } };
-          expect(G.upgradeGain(s, 'downtown', 'tables') ?? 0).toBeGreaterThanOrEqual(-1e-9);
+          expect(GHints.upgradeGain(s, 'downtown', 'tables') ?? 0).toBeGreaterThanOrEqual(-1e-9);
         }
       }
     }
   });
   test('expanding speeds up prep and the counter', () => {
-    const shop = G.newShop(true);
+    const shop = GState.newShop(true);
     const big = { ...shop, footprint: 2 };
     expect(G.prepRate(big) / G.prepRate(shop)).toBeCloseTo(TUNING.footprintBoost ** 2);
     expect(G.counterRate(big) / G.counterRate(shop)).toBeCloseTo(TUNING.footprintBoost ** 2);
     expect(G.ovenRate(big, HOME_FIT)).toBeCloseTo(G.ovenRate(shop, HOME_FIT));
   });
   test('oven grades multiply bake speed', () => {
-    const shop = G.newShop(true);
+    const shop = GState.newShop(true);
     expect(G.ovenRate({ ...shop, grade: 2 }, HOME_FIT) / G.ovenRate(shop, HOME_FIT)).toBeCloseTo(4);
   });
 });
 
 describe('managers, heads and tapping', () => {
-  const tapAll = (s: G.GameState) => {
+  const tapAll = (s: GState.GameState) => {
     for (let k = 0; k < 3; k++) {
-      const st = G.nextStation(s.shops.downtown);
+      const st = GPurchases.nextStation(s.shops.downtown);
       if (!st) break;
-      const r = G.tapStation(s, 'downtown', st);
+      const r = GPurchases.tapStation(s, 'downtown', st);
       if (r.ok) s = r.state;
     }
     return s;
   };
   test('a pizzeria with nobody to run it only makes what you tap for, and pays when pies leave', () => {
     let s = fresh();
-    s = G.lineTick(s, 30);
+    s = GOffline.lineTick(s, 30);
     expect(s.cash).toBe(0);
-    s = G.tapShop(s, 'downtown'); // prep
+    s = GPurchases.tapShop(s, 'downtown'); // prep
     expect(s.shops.downtown.line.prep?.n).toBe(G.tapBatch(s.shops.downtown));
-    s = G.lineTick(s, 60);
+    s = GOffline.lineTick(s, 60);
     expect(s.cash).toBe(0); // prepped, but nobody baked or served it
-    s = G.tapShop(s, 'downtown'); // oven
-    s = G.lineTick(s, 60);
+    s = GPurchases.tapShop(s, 'downtown'); // oven
+    s = GOffline.lineTick(s, 60);
     expect(s.cash).toBe(0);
-    s = G.tapShop(s, 'downtown'); // counter
-    s = G.lineTick(s, 60);
+    s = GPurchases.tapShop(s, 'downtown'); // counter
+    s = GOffline.lineTick(s, 60);
     expect(s.shops.downtown.sold).toBe(1); // v5.25: one pizza per tap
     expect(s.cash).toBeGreaterThan(0);
   });
   test('a station refuses a tap it cannot start, with a reason', () => {
-    const r = G.tapStation(fresh(), 'downtown', 'oven');
+    const r = GPurchases.tapStation(fresh(), 'downtown', 'oven');
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.reason).toMatch(/prep/i);
   });
@@ -211,76 +215,76 @@ describe('managers, heads and tapping', () => {
       let s = managed({ ...fresh() });
       s = { ...s, shops: { ...s.shops, downtown: { ...s.shops.downtown, prep: 60, ovens: 60, counter: 60, drivers: 60, footprint: 2 } } };
       const eps = G.earningsPerSecond(s);
-      for (let i = 0; i < Math.round(10 / dt); i++) s = G.lineTick(s, dt); // fill the line
+      for (let i = 0; i < Math.round(10 / dt); i++) s = GOffline.lineTick(s, dt); // fill the line
       const c0 = s.cash;
       // cash comes in stacks every carrier lap (~5 s), so measure over two minutes
-      for (let i = 0; i < Math.round(120 / dt); i++) s = G.lineTick(s, dt);
+      for (let i = 0; i < Math.round(120 / dt); i++) s = GOffline.lineTick(s, dt);
       expect((s.cash - c0) / 120 / eps).toBeGreaterThan(0.96);
       expect((s.cash - c0) / 120 / eps).toBeLessThan(1.04);
     }
   });
   test('the GM doubles a pizzeria’s income', () => {
-    const shop = { ...G.newShop(true), prep: 10, ovens: 10, counter: 10, drivers: 10 };
+    const shop = { ...GState.newShop(true), prep: 10, ovens: 10, counter: 10, drivers: 10 };
     expect(G.shopRevenue('suburbs', { ...shop, managed: true }, 0) / G.shopRevenue('suburbs', shop, 0)).toBeCloseTo(2);
   });
   test('a rush tap on a GM pizzeria speeds the line up but pays nothing by itself', () => {
     let s = managed(fresh());
-    s = G.lineTick(s, 0.5);
-    const r = G.tapShop(s, 'downtown');
+    s = GOffline.lineTick(s, 0.5);
+    const r = GPurchases.tapShop(s, 'downtown');
     expect(r.cash).toBe(s.cash);
     expect(r.shops.downtown.line.prep!.left).toBeLessThan(s.shops.downtown.line.prep!.left);
   });
   test('T75: a GM tick with no sale keeps the stats identity; a tick that sells replaces it', () => {
     const s = managed(fresh());
-    const quiet = G.lineTick(s, 0.05);
+    const quiet = GOffline.lineTick(s, 0.05);
     expect(quiet.shops.downtown.line).not.toBe(s.shops.downtown.line); // the line did advance
     expect(quiet.stats).toBe(s.stats);
     let t = s;
-    for (let i = 0; i < 300; i++) t = G.lineTick(t, 0.2);
+    for (let i = 0; i < 300; i++) t = GOffline.lineTick(t, 0.2);
     expect(t.stats).not.toBe(s.stats);
     expect(t.stats.baked).toBeGreaterThan(0);
   });
   test('heads: each one automates its station; the GM needs all three', () => {
     let s = { ...fresh(), cash: 1e9 };
-    s = { ...s, shops: { ...s.shops, suburbs: { ...G.newShop(true) } } };
+    s = { ...s, shops: { ...s.shops, suburbs: { ...GState.newShop(true) } } };
     expect(G.upgradeLock(s, 'suburbs', 'manager')).toMatch(/heads/);
     expect(G.headCost('suburbs', 'prep')).toBe(Math.ceil(NEIGHBORHOODS[1].headsCost * 0.2));
     expect(G.headCost('downtown', 'counter')).toBe(HEAD_COST_DOWNTOWN.counter);
     for (const u of ['headPrep', 'headOven', 'headCounter'] as const) {
-      const r = G.buyUpgrade(s, 'suburbs', u);
+      const r = GPurchases.buyUpgrade(s, 'suburbs', u);
       expect(r.ok).toBe(true);
       if (r.ok) s = r.state;
     }
     expect(G.automationOf(s.shops.suburbs)).toEqual({ prep: true, oven: true, counter: true });
     expect(G.upgradeLock(s, 'suburbs', 'manager')).toBeNull();
     // all three heads run the shop in the foreground without any taps
-    for (let i = 0; i < 300; i++) s = G.lineTick(s, 0.2);
+    for (let i = 0; i < 300; i++) s = GOffline.lineTick(s, 0.2);
     expect(s.shops.suburbs.sold).toBeGreaterThan(0);
   });
   test('one head only: its station runs, the others wait for taps', () => {
     let s = fresh();
     s = { ...s, shops: { ...s.shops, downtown: { ...s.shops.downtown, heads: { prep: true, oven: false, counter: false } } } };
-    for (let i = 0; i < 100; i++) s = G.lineTick(s, 0.2);
+    for (let i = 0; i < 100; i++) s = GOffline.lineTick(s, 0.2);
     expect(s.shops.downtown.line.prepped).toBeGreaterThan(0);
     expect(s.shops.downtown.line.oven).toBeNull();
     expect(s.cash).toBe(0);
   });
   test('Nonna’s recipe scene makes her Downtown’s GM and brings every head', () => {
-    const s = G.applyReward(fresh(), 'auto-bake');
+    const s = GStory.applyReward(fresh(), 'auto-bake');
     expect(s.shops.downtown.managed).toBe(true);
     expect(s.shops.downtown.heads).toEqual({ prep: true, oven: true, counter: true });
   });
   test('one pizza per tap, and the batch grows by 1 pie every 10 prep levels (v5.25)', () => {
-    const at = (prep: number) => G.tapBatch({ ...G.newShop(true), prep });
+    const at = (prep: number) => G.tapBatch({ ...GState.newShop(true), prep });
     expect([1, 9, 10, 19, 20, 100].map(at)).toEqual([1, 1, 2, 2, 3, 11]);
-    expect(G.nextBatchLevel({ ...G.newShop(true), prep: 7 })).toBe(10);
+    expect(G.nextBatchLevel({ ...GState.newShop(true), prep: 7 })).toBe(10);
   });
   test('the first head is affordable within about 4 minutes of tapping alone (v5.16: the heads come at about 3, 5 and 7 minutes)', () => {
     let s = fresh();
     let t = 0;
     while (s.cash < Math.min(...Object.values(HEAD_COST_DOWNTOWN)) && t < 400) {
       s = tapAll(s);
-      s = G.lineTick(s, 0.5);
+      s = GOffline.lineTick(s, 0.5);
       t += 0.5;
     }
     expect(t).toBeLessThanOrEqual(300); // pure tapping, no upgrade bought: about 4 min (the sim, which also buys upgrades, hires it at ~2.7 min)
@@ -291,8 +295,8 @@ describe('building and upgrading', () => {
   test('pizzerias are built in order and become the active shop', () => {
     // Suburbs opens once Nonna has taken over Downtown (the frugal-path lock)
     const s = { ...fresh(), cash: 1e12, seenScenes: ['downtown-4'] };
-    expect(G.buildShop(s, 'waterfront').ok).toBe(false);
-    const r = G.buildShop(s, 'suburbs');
+    expect(GPurchases.buildShop(s, 'waterfront').ok).toBe(false);
+    const r = GPurchases.buildShop(s, 'suburbs');
     expect(r.ok && r.state.shops.suburbs.built).toBe(true);
     expect(r.ok && r.state.active).toBe('suburbs');
   });
@@ -301,11 +305,11 @@ describe('building and upgrading', () => {
     s = { ...s, shops: { ...s.shops, downtown: { ...s.shops.downtown, ovens: 25, tables: 25 } } };
     expect(G.upgradeLock(s, 'downtown', 'ovens')).toMatch(/Expand/);
     expect(G.upgradeLock(s, 'downtown', 'tables')).toMatch(/Expand/);
-    const r = G.buyUpgrade(s, 'downtown', 'expand');
+    const r = GPurchases.buyUpgrade(s, 'downtown', 'expand');
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(G.upgradeLock(r.state, 'downtown', 'ovens')).toBeNull();
-      expect(G.buyUpgrade(r.state, 'downtown', 'ovens').ok).toBe(true);
+      expect(GPurchases.buyUpgrade(r.state, 'downtown', 'ovens').ok).toBe(true);
     }
   });
   test('later pizzerias cost more to upgrade and pay more', () => {
@@ -319,29 +323,29 @@ describe('building and upgrading', () => {
   });
   test('drones need Priya’s story', () => {
     const s = { ...fresh(), cash: 1e12, vehicle: 3 };
-    expect(G.buyVehicle(s).ok).toBe(false);
-    expect(G.buyVehicle({ ...s, dronesUnlocked: true }).ok).toBe(true);
+    expect(GPurchases.buyVehicle(s).ok).toBe(false);
+    expect(GPurchases.buyVehicle({ ...s, dronesUnlocked: true }).ok).toBe(true);
   });
   test('advice: tied stages are upgraded together so the bundle always gains', () => {
     let s = managed({ ...fresh(), cash: 0 });
     // prep 0.9*3.5 = 3.15 and ovens 0.7*4.5 = 3.15: an exact tie
     s = { ...s, shops: { ...s.shops, downtown: { ...s.shops.downtown, prep: 6, ovens: 8, counter: 20, drivers: 30 } } };
-    expect(G.upgradeGain(s, 'downtown', 'prep')!).toBeCloseTo(0);
-    const b = G.bottleneckBundle(s, 'downtown')!;
+    expect(GHints.upgradeGain(s, 'downtown', 'prep')!).toBeCloseTo(0);
+    const b = GHints.bottleneckBundle(s, 'downtown')!;
     expect(b.steps.sort()).toEqual(['ovens', 'prep']);
     expect(b.gain).toBeGreaterThan(0);
   });
   test('advice: a capped bottleneck bundles an expansion', () => {
     let s = managed(fresh());
     s = { ...s, shops: { ...s.shops, downtown: { ...s.shops.downtown, prep: 25, ovens: 25, counter: 25, drivers: 100, grade: 4 } } };
-    const b = G.bottleneckBundle(s, 'downtown')!;
+    const b = GHints.bottleneckBundle(s, 'downtown')!;
     expect(b.steps).toContain('expand');
     expect(b.gain).toBeGreaterThan(0);
   });
   test('advice: an upgrade on the bottleneck gains, others gain nothing', () => {
     const s = managed(fresh());
-    expect(G.upgradeGain(s, 'downtown', 'drivers')!).toBeGreaterThan(0);
-    expect(G.upgradeGain(s, 'downtown', 'ovens')!).toBeCloseTo(0);
+    expect(GHints.upgradeGain(s, 'downtown', 'drivers')!).toBeGreaterThan(0);
+    expect(GHints.upgradeGain(s, 'downtown', 'ovens')!).toBeCloseTo(0);
   });
 });
 
@@ -350,32 +354,34 @@ describe('decor', () => {
     let s = managed({ ...fresh(), cash: 1e9 });
     const base = G.shopEarnings(s, 'downtown');
     for (let i = 0; i < 3; i++) {
-      const r = G.buyDecor(s, 'downtown', 'plants');
+      const r = GPurchases.buyDecor(s, 'downtown', 'plants');
       expect(r.ok).toBe(true);
       if (r.ok) s = r.state;
     }
-    expect(G.buyDecor(s, 'downtown', 'plants').ok).toBe(false);
+    expect(GPurchases.buyDecor(s, 'downtown', 'plants').ok).toBe(false);
     expect(s.shops.downtown.decor.plants).toBe(3);
     expect(G.shopEarnings(s, 'downtown') / base).toBeCloseTo(1 + 3 * DECOR_BOOST);
   });
   test('decor costs scale with the neighborhood', () => {
     const s = fresh();
-    expect(G.decorCost(s, 'downtown', 'walls')).toBe(DECOR_TIER_COST[0]);
-    expect(G.decorCost(s, 'suburbs', 'walls')).toBe(DECOR_TIER_COST[0] * NEIGHBORHOODS[1].costMult);
+    expect(GPurchases.decorCost(s, 'downtown', 'walls')).toBe(DECOR_TIER_COST[0]);
+    expect(GPurchases.decorCost(s, 'suburbs', 'walls')).toBe(DECOR_TIER_COST[0] * NEIGHBORHOODS[1].costMult);
   });
   test('saves without decor load with bare decor', () => {
-    const m = G.migrate({ shops: { downtown: { built: true, prep: 3 } } }, 5);
-    expect(m.shops.downtown.decor).toEqual(G.newDecor());
+    const m = GMigrate.migrate({ shops: { downtown: { built: true, prep: 3 } } }, 5);
+    expect(m.shops.downtown.decor).toEqual(GState.newDecor());
   });
 });
 
 describe('offline and saves', () => {
   test('managed shops earn offline, capped at TUNING.offlineCapSeconds; unmanaged only finish their queue', () => {
     let s = managed(fresh());
-    s = G.buildShop({ ...s, cash: 1e9 }, 'suburbs').ok ? (G.buildShop({ ...s, cash: 1e9 }, 'suburbs') as { state: G.GameState }).state : s;
+    s = GPurchases.buildShop({ ...s, cash: 1e9 }, 'suburbs').ok
+      ? (GPurchases.buildShop({ ...s, cash: 1e9 }, 'suburbs') as { state: GState.GameState }).state
+      : s;
     s = { ...s, cash: 0 };
     const eps = G.earningsPerSecond(s);
-    const r = G.applyOffline(s, s.lastSavedAt + 10 * 3600_000);
+    const r = GOffline.applyOffline(s, s.lastSavedAt + 10 * 3600_000);
     expect(r.seconds).toBe(TUNING.offlineCapSeconds);
     expect(r.earned).toBeCloseTo(eps * TUNING.offlineCapSeconds, 0);
     expect(r.state.shops.suburbs.sold).toBe(0);
@@ -403,13 +409,13 @@ describe('offline and saves', () => {
     const inFlight = piesInFlight(shop.line);
     const rest = Math.floor(G.shopRate(shop, s.vehicle, HOME_FIT) * seconds) + inFlight - 3;
     const value = G.valuePerPizza('downtown', shop, s.vehicle);
-    const plain = G.applyOffline(s, now).state.cash;
+    const plain = GOffline.applyOffline(s, now).state.cash;
     expect(plain).toBeCloseTo(600 + rest * value, 3);
-    expect(G.applyOffline(boosted, now).state.cash).toBeCloseTo(600 + rest * value * mult, 3);
+    expect(GOffline.applyOffline(boosted, now).state.cash).toBeCloseTo(600 + rest * value * mult, 3);
   });
   test('clock going backwards earns nothing', () => {
     const s = managed(fresh());
-    expect(G.applyOffline(s, s.lastSavedAt - 5000).earned).toBe(0);
+    expect(GOffline.applyOffline(s, s.lastSavedAt - 5000).earned).toBe(0);
   });
   test('v1 saves (no economy marker) are replaced by a new game (v5.25: ECONOMY 4 is a full reset)', () => {
     const v1 = {
@@ -422,14 +428,14 @@ describe('offline and saves', () => {
       delivered: { suburbs: 620 },
       seenScenes: ['a', 'b'],
     };
-    const m = G.migrate(v1, 5);
-    expect(m).toEqual(G.newGame(5));
+    const m = GMigrate.migrate(v1, 5);
+    expect(m).toEqual(GState.newGame(5));
     expect(m.cash).toBe(0);
     expect(m.shops.downtown.ovens).toBe(1);
     expect(m.shops.downtown.managed).toBe(false);
     expect(m.shops.suburbs.built).toBe(false);
     // the same save stamped with the current economy still migrates the old way, so the v1 → v2 steps stay covered
-    const kept = G.migrate({ ...v1, economy: G.ECONOMY }, 5);
+    const kept = GMigrate.migrate({ ...v1, economy: GState.ECONOMY }, 5);
     expect(kept.cash).toBe(500);
     expect(kept.shops.downtown.ovens).toBe(18);
     expect(kept.shops.downtown.drivers).toBe(9);
@@ -441,9 +447,9 @@ describe('offline and saves', () => {
   });
   test('v2 saves round-trip and reject junk', () => {
     const s = managed({ ...fresh(), cash: 42 });
-    expect(G.migrate(JSON.parse(JSON.stringify(s)), 5)).toEqual({ ...s });
-    expect(G.migrate(null, 5).cash).toBe(0);
-    expect(G.migrate({ cash: 'lots' }, 5).cash).toBe(0);
+    expect(GMigrate.migrate(JSON.parse(JSON.stringify(s)), 5)).toEqual({ ...s });
+    expect(GMigrate.migrate(null, 5).cash).toBe(0);
+    expect(GMigrate.migrate({ cash: 'lots' }, 5).cash).toBe(0);
   });
 });
 

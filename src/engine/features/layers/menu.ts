@@ -13,11 +13,14 @@
 // makes the engine's demand equal the walk-ins plus the delivery rate with those trips; a slower prep is `stationMult` (the prep
 // station's own rate, A32). A faster oven (Garlic Knots) is left out on purpose: lifting it changes pacing, so the menu view shows it and
 // the shop's rate does not until the owner decides.
-import { LAYER_KEYS, MENU, ZONES } from '../../../content/layers';
-import { deliveryRate, featureMults, shopRevenue, tripSeconds, walkInRate, type BuyResult, type GameState, type Shop } from '../../game';
+import { LAYER_KEYS, MENU, RECIPES, ZONES, type Recipe } from '../../../content/layers';
+import { deliveryRate, featureMults, shopRevenue, tripSeconds, walkInRate } from '../../economy';
+import { type BuyResult } from '../../purchases';
+import { type GameState, type Shop } from '../../state';
 import type { Feature } from '../types';
-import { cityOf, layerHood, type CityFit } from '../../../content/cities';
-import type { NeighborhoodId } from '../../../content/types';
+import { cityOf, type CityFit } from '../../../content/cities';
+import { pct, rec } from '../../coerce';
+import { layerShop, slot } from '../slot';
 
 export interface MenuState {
   /** Percent of the pies that are Pepperoni, a whole number 0..100. */
@@ -27,16 +30,9 @@ export interface MenuState {
 }
 
 /** C154: this city's shop for the layer, or null when it has none (the layer is then off: every tick and hook returns early). */
-const hoodOf = (g: GameState): NeighborhoodId | null => layerHood(cityOf(g), 'menu');
-const shopOf = (g: GameState): Shop | undefined => {
-  const id = hoodOf(g);
-  return id === null ? undefined : g.shops[id];
-};
+const { hoodOf, shopOf, built } = layerShop('menu');
 const fresh = (): MenuState => ({ pepperoni: 0, knots: 0 });
-const read = (g: GameState): MenuState => (g.x?.[LAYER_KEYS.menu] as MenuState | undefined) ?? fresh();
-const write = (g: GameState, s: MenuState): GameState => ({ ...g, x: { ...g.x, [LAYER_KEYS.menu]: s } });
-const built = (g: GameState): boolean => !!shopOf(g)?.built;
-const recipe = (id: 'cheese' | 'pepperoni' | 'knots') => MENU.recipes.find((r) => r.id === id)!;
+const { read, write } = slot<MenuState>(LAYER_KEYS.menu, () => fresh());
 
 // ---------- the menu ----------
 
@@ -57,8 +53,7 @@ export interface MenuFactors {
 /** What a mix does to price and to the two stations' times. */
 export function menuFactors(m: MenuState): MenuFactors {
   const s = shares(m);
-  const mix = (pick: (r: (typeof MENU.recipes)[number]) => number) =>
-    s.cheese * pick(recipe('cheese')) + s.pepperoni * pick(recipe('pepperoni')) + s.knots * pick(recipe('knots'));
+  const mix = (pick: (r: Recipe) => number) => s.cheese * pick(RECIPES.cheese) + s.pepperoni * pick(RECIPES.pepperoni) + s.knots * pick(RECIPES.knots);
   return { value: mix((r) => r.price), prepTime: mix((r) => r.prep), bakeTime: mix((r) => r.bake) };
 }
 
@@ -95,10 +90,10 @@ export function averageDistance(shop: Pick<Shop, 'footprint'>, vehicle: number, 
 export const zoneDeliveryRate = (shop: Shop, vehicle: number, fit: CityFit): number => deliveryRate(shop, vehicle, fit) / averageDistance(shop, vehicle, fit);
 
 /**
- * The demand ratio the engine multiplies by: (walk-ins + the zones' delivery rate) / (walk-ins + the nominal delivery rate), and no more
- * than the prep rate when the mix slows prep. 1 for a mix of Cheese with drones (or the first zone only).
+ * The demand ratio the engine multiplies by: (walk-ins + the zones' delivery rate) / (walk-ins + the nominal delivery rate), at most 1.
+ * 1 for drones (or the first zone only). The mix slowing prep is `prepFactor`'s rule.
  */
-export function demandFactor(shop: Shop, vehicle: number, m: MenuState, fit: CityFit): number {
+export function demandFactor(shop: Shop, vehicle: number, fit: CityFit): number {
   const walk = walkInRate(shop);
   const total = walk + deliveryRate(shop, vehicle, fit);
   if (!(total > 0)) return 1;
@@ -234,9 +229,8 @@ export const menuLayer: Feature<MenuState> = {
   key: LAYER_KEYS.menu,
   init: fresh,
   migrate(raw) {
-    if (!raw || typeof raw !== 'object') return fresh();
-    const r = raw as Record<string, unknown>;
-    const pct = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(100, Math.max(0, Math.round(v))) : 0);
+    const r = rec(raw);
+    if (!r) return fresh();
     const pepperoni = pct(r.pepperoni);
     return { pepperoni, knots: Math.min(100 - pepperoni, pct(r.knots)) };
   },
@@ -244,7 +238,7 @@ export const menuLayer: Feature<MenuState> = {
     return id === hoodOf(g) && built(g) ? menuFactors(read(g)).value : 1;
   },
   shopDemandMult(g, id) {
-    return id === hoodOf(g) && built(g) ? demandFactor(g.shops[id], g.vehicle, read(g), cityOf(g).fit) : 1;
+    return id === hoodOf(g) && built(g) ? demandFactor(g.shops[id], g.vehicle, cityOf(g).fit) : 1;
   },
   stationMult(g, id) {
     if (id !== hoodOf(g) || !built(g)) return undefined;

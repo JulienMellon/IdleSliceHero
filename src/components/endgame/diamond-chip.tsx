@@ -14,7 +14,7 @@ import { haptic } from '../game-ui';
 import { DiamondIcon } from '../icons';
 import { HUD_BUTTON_SLOP, HUD_ICON } from '../tap-targets';
 import { BOOSTER_LINES } from './booster-model';
-import { STORE_INTRO_START } from '../../engine/game';
+import { STORE_INTRO_START } from '../../engine/state';
 import { chipDot, diamondChipText, shopHref } from './diamond-chip-model';
 import { useShopFlags } from './shop-flags';
 

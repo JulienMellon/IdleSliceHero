@@ -38,13 +38,13 @@ export interface Hit {
  */
 export const ALLOWLIST: readonly { file: string; rule: Hit['rule']; text: string; reason: string }[] = [
   {
-    file: 'components/game-ui.tsx',
+    file: 'components/buy-button.tsx',
     rule: 'amber-outside-buybutton',
     text: 'EXPAND_AMBER',
     reason: 'BuyButton itself: the one place the tone `expand` becomes amber (D407); every other file asks for the tone',
   },
   {
-    file: 'components/game-ui.tsx',
+    file: 'components/buy-button.tsx',
     rule: 'amber-outside-buybutton',
     text: '#B9780B',
     reason: "BuyButton itself: the Expand button's darker lip",
@@ -57,7 +57,7 @@ export const ALLOWLIST: readonly { file: string; rule: Hit['rule']; text: string
       "the Uptown stars sheet's ingredients buy is a plain Pressable (no BuyButton) that raises income, so it is basil, greyed by `buyOff` when it cannot be bought",
   },
   {
-    file: 'components/store/store-tab.tsx',
+    file: 'components/monetization/store-tab.tsx',
     rule: 'palette-on-buy-style',
     text: 'btnBuy',
     reason:

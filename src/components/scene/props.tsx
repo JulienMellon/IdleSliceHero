@@ -131,7 +131,7 @@ const OvenBody = memo(function OvenBody({
 }) {
   const fill = look ? `url(#ovenLook-${look})` : `url(#oven${grade})`;
   const set = OVEN_LOOKS[look];
-  const { ax, ay, bx, w, cx, k, top } = ovenFrame(o);
+  const { ax, bx, w, cx, k, top } = ovenFrame(o);
   const dark = shade(base, -0.4);
   // never a black window: an oven with no pie in it still glows with banked coals (D417)
   const fire = lit ? 'url(#ember)' : 'url(#emberDim)';
@@ -172,7 +172,7 @@ const OvenBody = memo(function OvenBody({
     );
   }
   // domed oven on a brick plinth
-  const { pTop, ry, shoulder, mw, mh, mTop } = domeGeom(o);
+  const { pTop, ry, shoulder, mw, mTop } = domeGeom(o);
   const dome = (dx: number) => `M${ax + dx} ${pTop} L${ax + dx} ${shoulder} A${w / 2} ${ry} 0 0 1 ${bx + dx} ${shoulder} L${bx + dx} ${pTop} Z`;
   return (
     <G>

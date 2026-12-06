@@ -12,7 +12,8 @@ import { DISPLAY_NAMES, Portrait } from '@/components/portrait/index';
 import { cityOf } from '@/content/cities';
 import { collectionView } from '@/engine/features/recipes';
 import { nextSceneTeaser } from '@/engine/teaser';
-import { TAP } from '@/components/tap-targets';
+import { ScreenHeader } from '@/components/screen-header';
+import { SCREEN_HEAD_PAD, TAP } from '@/components/tap-targets';
 import { useGame } from '@/store/game-store';
 import { C, F } from '@/theme';
 
@@ -48,19 +49,19 @@ export default function Scrapbook() {
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <View style={styles.header}>
-        <View style={styles.headRow}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Back to the shop" onPress={() => router.back()} style={styles.back} testID="back">
-            <Text style={styles.backText}>‹ Back</Text>
-          </Pressable>
-          <Text style={styles.title}>Scrapbook</Text>
-          <Text style={styles.count}>{seenCount(seen, city.scenes)}</Text>
-        </View>
+      <ScreenHeader
+        onBack={() => router.back()}
+        backLabel="Back to the shop"
+        backTestID="back"
+        title="Scrapbook"
+        titleSize={SCRAPBOOK_HEAD.title}
+        right={<Text style={styles.count}>{seenCount(seen, city.scenes)}</Text>}
+      >
         {/* D476: one line when it can be: the size shrinks to the header's width, never under 10 pt */}
-        <Text style={[styles.teaser, { fontSize: fitFont(teaser, width - 28, 14, MIN_FONT) }]} testID="scrapbook-teaser">
+        <Text style={[styles.teaser, { fontSize: fitFont(teaser, width - 2 * SCREEN_HEAD_PAD, 14, MIN_FONT) }]} testID="scrapbook-teaser">
           {teaser}
         </Text>
-      </View>
+      </ScreenHeader>
       <View style={styles.tabs} accessibilityRole="tablist">
         {(['story', 'recipes'] as const).map((t) => (
           <Pressable
@@ -128,13 +129,11 @@ export default function Scrapbook() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
-  header: { paddingHorizontal: 14, paddingVertical: 4, backgroundColor: C.tomato, borderBottomWidth: 4, borderColor: C.tomatoDark, gap: 4 },
-  headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   teaser: { fontFamily: F.semi, fontSize: 14, color: '#FFE7C2', textAlign: 'center' },
   tabs: { flexDirection: 'row', gap: 8, paddingHorizontal: 14, paddingTop: 10 },
   tab: {
     flex: 1,
-    minHeight: 44,
+    minHeight: TAP.min,
     borderRadius: 14,
     borderWidth: 2.5,
     borderColor: C.ink,
@@ -145,10 +144,7 @@ const styles = StyleSheet.create({
   tabOn: { backgroundColor: C.tomato, borderColor: C.tomatoDark },
   tabText: { fontFamily: F.bold, fontSize: 15, color: C.ink },
   tabTextOn: { color: '#fff' },
-  back: { width: 70, minHeight: TAP.min, justifyContent: 'center' },
-  backText: { fontFamily: F.bold, color: '#fff', fontSize: 18 },
-  title: { fontFamily: F.bold, color: '#fff', fontSize: SCRAPBOOK_HEAD.title },
-  count: { minWidth: 70, textAlign: 'right', fontFamily: F.semi, color: '#FFE7C2', fontSize: SCRAPBOOK_HEAD.count },
+  count: { minWidth: SCRAPBOOK_HEAD.back, textAlign: 'right', fontFamily: F.semi, color: '#FFE7C2', fontSize: SCRAPBOOK_HEAD.count },
   chapter: { backgroundColor: '#fff', borderRadius: 18, borderWidth: 3, borderColor: C.ink, overflow: 'hidden' },
   chapterHead: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderBottomWidth: 3, borderColor: C.ink },
   avatar: {

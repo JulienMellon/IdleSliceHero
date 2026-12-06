@@ -3,13 +3,14 @@
 // spare. A city that has a pack is measured on its own numbers and on the planned ones (content/franchise.ts `cityNumbers`: the spec's
 // "bigger numbers" as the growth rule); one that has no pack yet on the planned ones alone. The player has every upgrade bought, the best
 // fleet and ovens, the biggest footprint, the finale perks, and 30 days of offline earnings in the bank.
-import { CITIES, hoodIds, type CityDef } from '../../content/cities';
+import { CITIES, type CityDef } from '../../content/cities';
 import { HOME_CITY } from '../../content/cities/home';
 import { CITY_ORDER, cityNumbers } from '../../content/franchise';
 import { DECOR_KINDS, DECOR_TIER_COST, STATIONS, TUNING } from '../../content/tuning';
 import { starsFor, multiplierOf } from '../features/franchise';
 import { count, money, shownValue } from '../format';
-import * as G from '../game';
+import * as G from '../state';
+import * as GEconomy from '../economy';
 
 import { NEIGHBORHOODS } from '../../content/cities/home/data';
 const CEILING = 1e300;
@@ -46,7 +47,7 @@ function reach(city: CityDef, mult: number): Reach {
   let income = 0;
   for (const h of city.neighbourhoods) {
     prices.push(h.buildCost, h.managerCost, h.headsCost);
-    for (const k of Object.keys(STATIONS) as (keyof typeof STATIONS)[]) for (let lv = 0; lv < cap; lv++) prices.push(G.stationCost(h.id, k, lv, city));
+    for (const k of Object.keys(STATIONS) as (keyof typeof STATIONS)[]) for (let lv = 0; lv < cap; lv++) prices.push(GEconomy.stationCost(h.id, k, lv, city));
     for (const g of city.fit.ovenGrades) prices.push(g.cost * h.costMult);
     for (const f of city.fit.footprints) prices.push(f.cost * h.costMult);
     for (const c of DECOR_TIER_COST) prices.push(c * h.costMult * DECOR_KINDS.length);
@@ -64,7 +65,7 @@ function reach(city: CityDef, mult: number): Reach {
       perk: true,
       decor: Object.fromEntries(DECOR_KINDS.map((k) => [k, 3])) as G.Shop['decor'],
     };
-    income += G.shopRevenue(h.id, shop, city.fit.vehicles.length - 1, { value: FEATURE_HEADROOM * mult, demand: 1 }, city);
+    income += GEconomy.shopRevenue(h.id, shop, city.fit.vehicles.length - 1, { value: FEATURE_HEADROOM * mult, demand: 1 }, city);
   }
   for (const v of city.fit.vehicles) prices.push(v.cost);
   prices.push(...Object.values(city.fit.headCostFirst), city.bid?.cost ?? 0);
@@ -116,7 +117,6 @@ describe('the number ceiling', () => {
 
   it('every magnitude below the last named suffix (1e36) has a readable name', () => {
     // report: the largest number any city reaches, for the card's report
-    // eslint-disable-next-line no-console
     console.info(`number ceiling: largest magnitude ${LARGEST.toExponential(2)} (${money(LARGEST)}); limit ${LIMIT.toExponential(0)}`);
     for (const v of ALL.filter((x) => x < 1e36)) {
       const text = money(v);

@@ -7,7 +7,8 @@ import { cityHolding, findHood, hoodIds } from '../../content/cities';
 import { t } from '../../content/copy';
 import { MASTERY, VANITY_IDS, VANITY_PRICE } from '../../content/endgame';
 import { cosmeticName } from '../../content/rewards';
-import { canAffordDiamonds, type GameState } from '../../engine/game';
+import { canAffordDiamonds } from '../../engine/purchases';
+import { type GameState } from '../../engine/state';
 import { featured, isSkin, nextSkin, setProgress } from '../../engine/vanity';
 import { spanText } from '../rewards-model';
 import { copy } from './copy-text';
@@ -79,7 +80,7 @@ export function buttonA11y(state: VanityState, name: string, price: number, labe
 
 /** One look as a card: owned (worn or not), for sale (enough diamonds or short), or earned. */
 export function lookView(g: Pick<GameState, 'rewards'>, l: LookDef): VanityView {
-  const { cosmetics, worn, diamonds } = g.rewards;
+  const { cosmetics, worn } = g.rewards;
   const have = idsOf(l.id, cosmetics);
   const wornId = have.find((h) => worn.includes(h)) ?? null;
   const base = { id: l.id, name: lookName(l.id), desc: descOf(l), where: whereOf(l), price: l.sold ? l.price : 0 };
@@ -120,13 +121,6 @@ function founderView(g: Pick<GameState, 'rewards'>): VanityView | null {
     wearId: FOUNDER_ID,
     buyId: null,
   };
-}
-
-/** Every look as a card, in catalog order, and the founder awning last once owned. */
-export function vanityViews(g: Pick<GameState, 'rewards'>): VanityView[] {
-  const rows = LOOKS.map((l) => lookView(g, l));
-  const founder = founderView(g);
-  return founder ? [...rows, founder] : rows;
 }
 
 export type SectionKind = 'featured' | 'set' | 'tier';
@@ -208,8 +202,6 @@ export const shelfLabel = (mult: number, seconds: number): string =>
 
 /** A span as "1 h", "4 h", "15 m", "1 h 5 m": whole hours and days drop their zero minutes and hours. */
 export const tidySpan = (seconds: number): string => spanText(seconds).replace(/ 0 m$/, '').replace(/ 0 h$/, '');
-
-export const SHELF_EMPTY = (): string => copy('shop.boosters.empty');
 
 /** Both tabs' titles. */
 export const SHOP_TABS = () => [copy('shop.vanity.title'), copy('shop.boosters.title')] as const;

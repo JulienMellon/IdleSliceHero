@@ -31,6 +31,6 @@ describe('the game screen stacking order (G118, D543, K5)', () => {
     expect(index).toContain('Z.reportCoach');
     expect(index).toContain('Z.offline');
     expect(index).toContain('Z.coins');
-    expect(src('components/game-ui.tsx')).toMatch(/hud:\s*\{[^}]*zIndex: Z\.hud/);
+    expect(src('components/hud.tsx')).toMatch(/hud:\s*\{[^}]*zIndex: Z\.hud/);
   });
 });

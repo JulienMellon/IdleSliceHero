@@ -1,7 +1,13 @@
 import { HOME_SCENES } from '../../content/scenes/home';
 import { TUNING } from '../../content/tuning';
 import { goalAmount, money, pizzasLeft, rate } from '../format';
-import * as G from '../game';
+import * as G from '../state';
+import * as GEconomy from '../economy';
+import * as GHints from '../hints';
+import * as GMigrate from '../migrate';
+import * as GOffline from '../offline';
+import * as GPurchases from '../purchases';
+import * as GStory from '../story';
 import { withTasksDone } from './chapter-helpers';
 
 import { NONNA_TAKEOVER } from '../../content/cities/home/fit';
@@ -26,57 +32,57 @@ describe('formatting (playtest bug 6)', () => {
 describe('drivers cap (playtest bug 6)', () => {
   it('drivers stop at the same cap as the other stations', () => {
     let s = rich(G.newGame(0));
-    const cap = G.levelCap(s.shops.downtown);
+    const cap = GEconomy.levelCap(s.shops.downtown);
     s = { ...s, shops: { ...s.shops, downtown: { ...s.shops.downtown, drivers: cap } } };
-    expect(G.upgradeLock(s, 'downtown', 'drivers')).not.toBeNull();
-    expect(G.buyUpgrade(s, 'downtown', 'drivers').ok).toBe(false);
+    expect(GEconomy.upgradeLock(s, 'downtown', 'drivers')).not.toBeNull();
+    expect(GPurchases.buyUpgrade(s, 'downtown', 'drivers').ok).toBe(false);
   });
   it('with room to expand, the lock says to expand; at the last footprint it says max', () => {
     const s0 = G.newGame(0);
     const at = (fp: number) => ({ ...s0, shops: { ...s0.shops, downtown: { ...s0.shops.downtown, footprint: fp, drivers: 25 * (fp + 1) } } });
-    expect(G.upgradeLock(at(0), 'downtown', 'drivers')).toMatch(/Expand/);
-    expect(G.upgradeLock(at(4), 'downtown', 'drivers')).toBe('Max drivers');
+    expect(GEconomy.upgradeLock(at(0), 'downtown', 'drivers')).toMatch(/Expand/);
+    expect(GEconomy.upgradeLock(at(4), 'downtown', 'drivers')).toBe('Max drivers');
   });
   it('a save already past the cap quotes its own level, never a lower cap', () => {
     const s0 = G.newGame(0);
     const s = { ...s0, shops: { ...s0.shops, downtown: { ...s0.shops.downtown, footprint: 0, drivers: 30 } } };
-    expect(G.upgradeLock(s, 'downtown', 'drivers')).toBe('Expand to hire past\u00A030');
+    expect(GEconomy.upgradeLock(s, 'downtown', 'drivers')).toBe('Expand to hire past\u00A030');
   });
   it('the bundle advisor never buys drivers past the cap', () => {
     const s0 = G.newGame(0);
     const s = { ...s0, shops: { ...s0.shops, downtown: { ...s0.shops.downtown, managed: true, prep: 25, ovens: 25, counter: 25, drivers: 25 } } };
-    const b = G.bottleneckBundle(s, 'downtown');
+    const b = GHints.bottleneckBundle(s, 'downtown');
     expect(b === null || b.steps.includes('expand')).toBe(true);
   });
   it('a save over the cap keeps its level', () => {
     let s = G.newGame(0);
     s = { ...s, shops: { ...s.shops, downtown: { ...s.shops.downtown, drivers: 500 } } };
-    expect(G.migrate(JSON.parse(JSON.stringify(s)), 0).shops.downtown.drivers).toBe(500);
+    expect(GMigrate.migrate(JSON.parse(JSON.stringify(s)), 0).shops.downtown.drivers).toBe(500);
   });
 });
 
 describe('offline cap note (playtest bug 8)', () => {
   it('reports when time away exceeded the cap', () => {
     const s = { ...G.newGame(0), lastSavedAt: 0 };
-    const r = G.applyOffline(s, 9 * 3600 * 1000);
+    const r = GOffline.applyOffline(s, 9 * 3600 * 1000);
     expect(r.capped).toBe(true);
     expect(r.awaySeconds).toBe(9 * 3600);
-    expect(G.applyOffline(s, 3600 * 1000).capped).toBe(false);
+    expect(GOffline.applyOffline(s, 3600 * 1000).capped).toBe(false);
     const cap = TUNING.offlineCapSeconds * 1000;
-    expect(G.applyOffline(s, cap).capped).toBe(false); // exactly at the cap is not "over" it
-    expect(G.applyOffline(s, cap + 1000).capped).toBe(false); // G92: a few seconds over the cap is not "capped" either
-    expect(G.applyOffline(s, cap + 60_000).capped).toBe(true); // a minute or more over is
+    expect(GOffline.applyOffline(s, cap).capped).toBe(false); // exactly at the cap is not "over" it
+    expect(GOffline.applyOffline(s, cap + 1000).capped).toBe(false); // G92: a few seconds over the cap is not "capped" either
+    expect(GOffline.applyOffline(s, cap + 60_000).capped).toBe(true); // a minute or more over is
   });
 });
 
 describe('frugal path (playtest UX)', () => {
   it('Suburbs stays locked until Nonna takes over Downtown, with a countdown', () => {
     const s = rich(G.newGame(0));
-    expect(G.buildLock(s, 'suburbs')).toBe(`Nonna takes over in ${pizzasLeft(NONNA_TAKEOVER.pizzas)} more pizzas`);
-    expect(G.buildShop(s, 'suburbs').ok).toBe(false);
+    expect(GPurchases.buildLock(s, 'suburbs')).toBe(`Nonna takes over in ${pizzasLeft(NONNA_TAKEOVER.pizzas)} more pizzas`);
+    expect(GPurchases.buildShop(s, 'suburbs').ok).toBe(false);
     const seen = { ...s, seenScenes: ['downtown-4'] };
-    expect(G.buildLock(seen, 'suburbs')).toBeNull();
-    expect(G.founderPizzasLeft({ ...s, shops: { ...s.shops, downtown: { ...s.shops.downtown, sold: NONNA_TAKEOVER.pizzas - 30 } } })).toBe(30);
+    expect(GPurchases.buildLock(seen, 'suburbs')).toBeNull();
+    expect(GEconomy.founderPizzasLeft({ ...s, shops: { ...s.shops, downtown: { ...s.shops.downtown, sold: NONNA_TAKEOVER.pizzas - 30 } } })).toBe(30);
   });
   it("the tuning constant matches downtown-4's trigger", () => {
     expect(HOME_SCENES.find((x) => x.id === NONNA_TAKEOVER.sceneId)?.trigger).toMatchObject({
@@ -88,9 +94,9 @@ describe('frugal path (playtest UX)', () => {
   it('a save already past the trigger counts as done (no soft-lock)', () => {
     const s = rich(G.newGame(0));
     const past = withTasksDone({ ...s, shops: { ...s.shops, downtown: { ...s.shops.downtown, sold: NONNA_TAKEOVER.pizzas + 3000 } } });
-    expect(G.founderPizzasLeft(past)).toBe(0);
-    expect(G.pendingScenes(past, HOME_SCENES).map((x) => x.id)).toContain('downtown-4');
-    expect(G.founderPizzasLeft({ ...past, seenScenes: ['downtown-4'] })).toBe(0);
+    expect(GEconomy.founderPizzasLeft(past)).toBe(0);
+    expect(GStory.pendingScenes(past, HOME_SCENES).map((x) => x.id)).toContain('downtown-4');
+    expect(GEconomy.founderPizzasLeft({ ...past, seenScenes: ['downtown-4'] })).toBe(0);
   });
 });
 
@@ -99,7 +105,7 @@ describe('lock copy and thresholds (T40, T41)', () => {
     const s0 = G.newGame(0);
     for (const what of ['prep', 'ovens', 'counter', 'tables'] as const) {
       const s = { ...s0, shops: { ...s0.shops, downtown: { ...s0.shops.downtown, [what]: 25 } } };
-      expect(G.upgradeLock(s, 'downtown', what)).toBe('Expand to go past Lv 25');
+      expect(GEconomy.upgradeLock(s, 'downtown', what)).toBe('Expand to go past Lv 25');
     }
   });
   it('the offline popup threshold is its own setting, pinned at 60 s', () => {

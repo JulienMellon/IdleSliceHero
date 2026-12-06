@@ -1,6 +1,6 @@
 // University's menu sheet as plain data: the three recipes with their price and time effects, the tap-only mix control (plus and minus in
 // 10% steps; no sliders, no drags) and the mix's total effect. Text is the copy's, by key. Pure: unit-tested in node.
-import { MENU } from '../../../content/layers';
+import { RECIPES } from '../../../content/layers';
 import type { MenuView } from '../../../engine/features/layers/menu';
 import { dressed } from '../../../content/copy';
 import { multiplierList, multiplierText } from '../../multiplier';
@@ -58,7 +58,7 @@ export interface RecipeRow {
 
 export function recipeRows(m: Mix, city?: string): RecipeRow[] {
   return RECIPE_ORDER.map((id) => {
-    const r = MENU.recipes.find((x) => x.id === id)!;
+    const r = RECIPES[id];
     const effects = [timeEffect(r.prep, 'prep time'), timeEffect(r.bake, 'oven time')].filter(Boolean);
     return {
       id,

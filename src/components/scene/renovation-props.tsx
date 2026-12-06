@@ -458,7 +458,6 @@ export const Pennants = memo(function Pennants({ w }: { w: number }) {
   const half = w / 2;
   const n = Math.max(6, Math.floor(w / 15));
   const step = w / n;
-  const sag = (x: number) => 8 * (1 - (x / half) * (x / half));
   const cols = [RED, CREAM, '#E3B52E'];
   return (
     <G>
@@ -820,9 +819,6 @@ export const RenoDecor = memo(function RenoDecor({ thing, w = 0 }: { thing: stri
   const Draw = DRAW[thing] ?? DRAW_B[thing];
   return Draw ? <Draw /> : null;
 });
-
-/** The things that have a drawing (the budget checks every `DEFS` entry has one). */
-export const DRAWN_THINGS: readonly string[] = [...Object.keys(DRAW), ...Object.keys(DRAW_B), 'pennants'];
 
 // ---------- the fixtures that are pieces of their own ----------
 

@@ -17,7 +17,7 @@ import { haptic } from '../game-ui';
 import { RUSH_HINT } from '../order-model';
 import { Portrait } from '../portrait/index';
 import { emitCheer, emitCoin, emitPayout } from '../pulse-bus';
-import { TAP } from '../tap-targets';
+import { CHIP_COIN_X, CHIP_FACE, TAP } from '../tap-targets';
 import { attackLite, barPct, challengeView, RESULT_MS, resultView, winDiamondsText } from './attack-model';
 import { STACK } from './stack-model';
 import { gameNow } from '../../engine/clock';
@@ -59,7 +59,7 @@ export const ChallengeChip = memo(function ChallengeChip({ shown = true }: { sho
     haptic('success');
     // the reward is paid: the coins leave the portrait for the cash counter, the counter kicks and the cooks cheer
     root.current?.measureInWindow((x: number, y: number, _w: number, h: number) => {
-      for (let i = 0; i < ORDER_VIEW.coins; i++) emitCoin({ x: x + 30, y: y + h / 2, ms: 420 + i * 90 });
+      for (let i = 0; i < ORDER_VIEW.coins; i++) emitCoin({ x: x + CHIP_COIN_X, y: y + h / 2, ms: 420 + i * 90 });
       emitPayout();
       emitCheer();
     });
@@ -85,7 +85,7 @@ export const ChallengeChip = memo(function ChallengeChip({ shown = true }: { sho
             setActive(run.shopId);
           }}
         >
-          <Portrait id="victor-crust" mood="angry" size={40} />
+          <Portrait id="victor-crust" mood="angry" size={CHIP_FACE.portrait} />
           <View style={styles.mid}>
             <Text style={styles.name} numberOfLines={1}>{`${run.title} · ${run.name}`}</Text>
             <Text testID="challenge-progress" style={styles.progress} numberOfLines={1}>
@@ -128,7 +128,7 @@ export const ChallengeChip = memo(function ChallengeChip({ shown = true }: { sho
         onPress={() => useGame.getState().ackEndgame('attack')}
       >
         <Animated.View style={{ transform: [{ scale: bounce }] }}>
-          <Portrait id={result.who} mood={won ? 'happy' : 'sad'} size={40} />
+          <Portrait id={result.who} mood={won ? 'happy' : 'sad'} size={CHIP_FACE.portrait} />
         </Animated.View>
         <View style={styles.mid}>
           <Text style={styles.name} numberOfLines={1}>
@@ -155,10 +155,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFF4DC',
-    borderWidth: 2,
+    borderWidth: CHIP_FACE.border,
     borderColor: '#5A2E1A',
     borderRadius: 16,
-    paddingLeft: 8,
+    paddingLeft: CHIP_FACE.padLeft,
     paddingRight: 4,
     overflow: 'hidden',
     boxShadow: '0 3px 0 rgba(59,31,20,0.25)',

@@ -86,6 +86,15 @@ export const MENU = {
   searchStep: 25,
 } as const;
 
+/** One recipe of the menu. */
+export type Recipe = (typeof MENU.recipes)[number];
+/** The recipes by id: a lookup that cannot miss. */
+export const RECIPES: Readonly<Record<Recipe['id'], Recipe>> = {
+  cheese: MENU.recipes[0],
+  pepperoni: MENU.recipes[1],
+  knots: MENU.recipes[2],
+};
+
 /** University, the campus zones. `distance` multiplies the round trip; `share` is the percent of the demand; a zone opens at `footprint`. Drones (vehicle id below) ignore distance. */
 export const ZONES = {
   droneId: 'drone',

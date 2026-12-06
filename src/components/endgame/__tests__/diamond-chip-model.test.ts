@@ -1,5 +1,5 @@
 /// <reference types="jest" />
-import * as G from '../../../engine/game';
+import * as G from '../../../engine/state';
 import { rewardsUnlocked } from '../../../engine/rewards';
 import { chipDot, chipShows, diamondChipText, shopHref, storeFrom, tabFromParam } from '../diamond-chip-model';
 

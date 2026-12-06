@@ -1,7 +1,10 @@
 // ×1 / ×10 / MAX (v5.15; A30): the one rule for how many levels a station buy takes, and the all-or-nothing buy of that many.
 // The store calls these; the sidewalk's views (components/sidewalk-model.ts) only read `buyPlan` to label a card.
 import type { NeighborhoodId } from '../content/types';
-import { buyUpgrade, canAfford, shopBuildKey, upgradeCostOf, upgradeLock, type BuyResult, type GameState, type Upgrade } from './game';
+import { buyUpgrade, canAfford, type BuyResult } from './purchases';
+import { shopBuildKey } from './hints';
+import { upgradeCostOf, upgradeLock, type Upgrade } from './economy';
+import { type GameState } from './state';
 
 /** How many levels one tap on a station card buys: one, ten, or as many as the cash pays for. */
 export type BuyAmount = 1 | 10 | 'max';
@@ -59,7 +62,7 @@ export function buyPlan(s: GameState, id: NeighborhoodId, what: Upgrade, amount:
   let count: number;
   if (amount === 'max') {
     count = 0;
-    while (count < ladder.length && ladder[count] <= s.cash) count++;
+    while (count < ladder.length && canAfford(s, ladder[count])) count++;
     count = Math.max(1, count);
   } else count = Math.min(amount, ladder.length);
   return { count, total: ladder[count - 1], affordable: canAfford(s, ladder[count - 1]) };

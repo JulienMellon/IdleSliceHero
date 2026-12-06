@@ -7,7 +7,7 @@ import { AppState, Platform } from 'react-native';
 
 import { CITIES, HOME_ID, cityOf, hoodIds } from '../content/cities';
 import type { NeighborhoodId, PanelCue } from '../content/types';
-import * as G from '../engine/game';
+import * as G from '../engine/purchases';
 import { reportActive } from '../engine/features/service';
 import { useGame } from '../store/game-store';
 import { onAudio, type AudioEvent } from './bus';
@@ -26,7 +26,7 @@ const STING_OUT_MS = 150; // a scene's first panel clears gameplay stingers (AU2
 const CATALOG: Catalog = {
   sfxCount: (id) => SFX[id as SfxId].length,
   // a track this build lacks plays the Downtown bed rather than throwing (a city's own set comes with its bundle)
-  music: (t) => (MUSIC[t as keyof typeof MUSIC] ?? MUSIC.downtown) as unknown as ReturnType<Catalog['music']>,
+  music: (t) => MUSIC[t as keyof typeof MUSIC] ?? MUSIC.downtown,
   sting: (k) => STINGS[k as keyof typeof STINGS],
   story: (id) => STORY[id as StoryCueId],
 };

@@ -6,7 +6,7 @@ import { Circle, Ellipse, G, Path, Rect, Text as SvgText } from 'react-native-sv
 
 import { F } from '../../theme';
 import { GOLD_PLAQUE, PLAQUE_H, PLAQUE_W } from './cosmetics';
-import { APRONS, CHIMES, CLOTHS, JARS, JAR_H, JAR_W, type TrimKind } from './look-art';
+import { APRONS, CHIMES, CLOTHS, JARS, JAR_W, type TrimKind } from './look-art';
 import { SET_BRICK } from './palette';
 import { INK } from './projection';
 

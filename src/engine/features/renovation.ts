@@ -8,7 +8,9 @@ import { cityOf } from '../../content/cities';
 import { RENO_MAX, RENO_MULT, noRenovation, renoCost, renoDecorCost, renoItems, type RenoLevel, type Renovated } from '../../content/renovation';
 import { DECOR_BOOST } from '../../content/tuning';
 import type { NeighborhoodId } from '../../content/types';
-import { pay, perkOf, type BuyResult, type GameState } from '../game';
+import { canAfford, pay, type BuyResult } from '../purchases';
+import { perkOf } from '../economy';
+import { type GameState } from '../state';
 import { shopStars } from './mastery';
 import type { Feature } from './types';
 
@@ -28,8 +30,6 @@ export type RenovateResult = { ok: true; state: GameState; event: RenovatedEvent
 /** A shop's renovation (level 0 and no decor when it has had none). */
 export const renoOf = (g: Pick<GameState, 'renovation'>, shop: NeighborhoodId): Renovated => g.renovation?.[shop] ?? noRenovation();
 export const renoLevel = (g: Pick<GameState, 'renovation'>, shop: NeighborhoodId): RenoLevel => renoOf(g, shop).level;
-/** The income multiplier of a shop's renovation level. */
-export const renoMult = (g: Pick<GameState, 'renovation'>, shop: NeighborhoodId): number => RENO_MULT[renoLevel(g, shop)];
 /** Decor items a shop has bought. */
 export const renoDecorCount = (g: Pick<GameState, 'renovation'>, shop: NeighborhoodId): number => renoOf(g, shop).decor.length;
 
@@ -47,7 +47,7 @@ export function renovateLock(g: GameState, shop: NeighborhoodId): string | null 
   if (renoLevel(g, shop) >= RENO_MAX) return 'Fully renovated';
   const cost = nextRenoCost(g, shop);
   if (cost === null) return 'Not available';
-  return g.cash < cost ? 'Not enough cash' : null;
+  return canAfford(g, cost) ? null : 'Not enough cash';
 }
 
 /** The offer: the shop is at three stars, below level 3, and the player can pay. */

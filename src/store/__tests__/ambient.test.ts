@@ -23,7 +23,7 @@ jest.mock('../../services', () => ({
 import { COPY } from '../../content/copy/home/ambient';
 import { HOME_AMBIENT } from '../../content/cities/home/scenes/ambient';
 import { HOME_SCENES } from '../../content/scenes/home';
-import * as G from '../../engine/game';
+import * as G from '../../engine/state';
 import { useGame } from '../game-store';
 
 /** Waterfront on screen, every scene seen (so none queues), Waterfront's first at play second 0, and `played` ambient beats already stamped. */

@@ -4,7 +4,7 @@
 // first frame its shop is VISIBLE after the purchase (a purchase made on the Shop route, or with the app in the background, plays when the shop is next seen, not unseen), and
 // never twice for one entry; the entries a save loaded with are marked played on load (`seedPlayed`) and never play.
 import { SETS } from '../../content/catalog';
-import type { SetDone } from '../../engine/game';
+import type { SetDone } from '../../engine/state';
 import { CONFETTI_SECONDS, confettiStep } from './ladder';
 import { bubbleWidth, bubbleX } from './moments';
 import type { Rect } from './stations';

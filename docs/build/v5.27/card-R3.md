@@ -29,17 +29,17 @@ The `Store` type and every action's behaviour stay the same.
 - Do not touch: `src/app/index.tsx` beyond import paths (R4 follows you).
 
 ## Steps
-- [ ] **1. Maths to the engine.**
+- [x] **1. Maths to the engine.**
   - Move `claimDelta`, `applyDouble`, `offlineBoost`, `offlineExtra`, `offlineFactor`, `repairByAd`, `rerollDaily`, `grantDailyBooster`, `claimOffer`, `applyGrant`, `parsePrefs`, `NO_PREFS` and `PREFS_KEY` (re-check the list against today's files) into `engine/monetization.ts`. The components re-export what their views use.
   - The banner's open flag (`banner-state`) and `offerWaits` become store state, or an engine predicate the store calls. Keep the banner's timing identical.
-- [ ] **2. Slices.**
+- [x] **2. Slices.**
   - Split the store into `store/slices/{core,shop,rewards,monetization,layers,story}.ts`, each `(set, get) => Partial<Store>`, composed in `game-store.ts`.
   - The load/save, `whenLoaded`, `benefit`, and R9c's `apply` / `showToast` / `restoreStanding` helpers live in `core` (or a `store/helpers.ts` the slices share).
   - Persistence goes through `services/kv.ts` if it exists; otherwise keep today's `AsyncStorage` use and say so.
-- [ ] **3. Verify C148 and T104.** Add the C148 test if it doesn't exist: a franchise during a load returns `false` and the flow stays.
-- [ ] **4. Rename.** `git mv src/components/store src/components/monetization`; update every importer. No shim (`tsc` proves it).
-- [ ] **5. Lint.** The `store → components` rule in `eslint.config.js` becomes `error` and passes.
-- [ ] **6. Checks.**
+- [x] **3. Verify C148 and T104.** Add the C148 test if it doesn't exist: a franchise during a load returns `false` and the flow stays.
+- [x] **4. Rename.** `git mv src/components/store src/components/monetization`; update every importer. No shim (`tsc` proves it).
+- [x] **5. Lint.** The `store → components` rule in `eslint.config.js` becomes `error` and passes.
+- [x] **6. Checks.**
   - `npx tsc --noEmit 2>&1 | tail -3`
   - `npx expo lint 2>&1 | tail -2`
   - `npm test 2>&1 | tail -6`
