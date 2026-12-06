@@ -81,3 +81,4 @@
 
 ## Wave 9
 - R2b: src/engine/game.ts deleted. Importers now use the modules directly; namespace imports keep `G` for the file's dominant module and add `GEconomy`, `GPurchases`, `GOffline`, `GHints`, `GMigrate`, `GStory`, `GState` for the rest. registry.test requires `../state`; dev time.test builds its module object from state + purchases + offline. Lint 111 (--no-cache); tests 222 suites, 4411; pacing = baseline.
+- R2b also fixed stale game.ts strings in scripts/api-digest.ts and src/dev/money.ts; docs/API.md regenerated. 4413 → 4411 = the deleted file's per-file cases in pack-ids-guard and home-ids-guard.
