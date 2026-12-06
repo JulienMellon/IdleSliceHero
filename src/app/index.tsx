@@ -112,6 +112,8 @@ function cachedIcon(icon: DrawerIcon): React.ReactNode {
 }
 const MOON_ICON = <MoonIcon size={26} />;
 
+/** The toast hangs this far under the stack's top (the order chip's foot while an order is up), as it hung 10 pt from the scene's top before (ORDER_VIEW.top is 6). */
+const TOAST_GAP = 4;
 /** C175: a toast that owns its own timer (the effect that asks for it may re-run or unmount before it ends). */
 const flashToast = (text: string, ms = 2200): void => showToast(text, ms);
 
@@ -558,7 +560,7 @@ export default function GameScreen() {
         {drawerOpen && <UpgradeDrawer id={id} teaching={!!coach} hireRef={hireRef} onBuy={onDrawerBuy} onBuyNightOven={buyNightOven} onClose={closeDrawer} />}
         {tasksOpen && <LiveTasks bottomInset={insets.bottom} tab={tasksTab} onTab={setTasksTab} onClose={closeTasks} onGo={onGo} actions={taskActions} />}
         {/* Toast floats in the open sky at the top of the scene, clear of the shop, the row and the cards. */}
-        {toast && !momentUp && toastAllowed && <Toast compact text={toast.text} top={stackTop(chipUp)} />}
+        {toast && !momentUp && toastAllowed && <Toast compact text={toast.text} top={stackTop(chipUp) + TOAST_GAP} />}
       </View>
       {/* v5.20 (C1): the one tutorial highlight: a scrim with a cut-out over the HUD, the shop, the row and the drawer; under the calendar, the sheets and the cut-scenes */}
       {/* r4: the screen's layers take their zIndex from z-order.ts (HUD < coach < gift < night oven < SHEETS < offline popup < coins), so no overlay sits under the HUD or under the coach's scrim */}

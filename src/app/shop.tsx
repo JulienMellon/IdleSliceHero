@@ -37,7 +37,7 @@ import { rewardsUnlocked } from '../engine/rewards';
 type Tab = 0 | 1 | 2;
 
 /** The toast sits near the bottom edge (this far above the safe area), never over the tab row or Nonna's nudge card at the top (D562). */
-const TOAST_GAP = 66;
+const TOAST_GAP = 68;
 
 /** The shelf's ad gives the booster; the store sets today as taken. Module-level, so the memoised button keeps one callback. */
 const takeBooster = () => void useGame.getState().freeBooster();
