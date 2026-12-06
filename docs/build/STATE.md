@@ -4,13 +4,13 @@ Keep this file under 40 lines. It is the only file the orchestrator edits by han
 
 ```
 version: 5.27                   # cleanup refactor (docs/build/v5.27/VERSION.md); v5.26 closed 2026-11-29 at r2 (critic SATISFIED 0 bug 0 major 2 minor U; code APPROVED 1 medium 8 low; story SATISFIED 3 minor; audio SATISFIED 4 minor)
-step: waves                         # setup | waves | verify | review | fix | close
+step: verify                         # setup | waves | verify | review | fix | close
 round: r1              # r1 | r2 | r3
 last_shots: v5.27-w8d              # w8 gate passed: flagged fixtures rerun --only = base (boot-race noise, R3 study)
 codecritic_range_start: ac817b5   # v5.27 start (v5.26 closed, S17)
 cards:                 # todo | running | done | partial | blocked
   R8a done  R8b done  R8c done  R9a done  R9b done  R9c done  R9d done
-  R10 done  R11 done  R2 done  R3 done  R4 done  R2b done  R12 running
+  R10 done  R11 done  R2 done  R3 done  R4 done  R2b done  R12 done
 reviews:               # latest review file per critic, with verdict and counts
   critic: docs/build/v5.26/review-r2-critic.md (r2 SATISFIED; bug 0 major 0 minor 2; U2)
   code:   docs/build/v5.26/review-r2-code.md (r2 APPROVED; blocker/high 0 medium 1 low 8; E2 U4 S1 N1 A1)
@@ -21,7 +21,6 @@ next: v5.27 wave 10: run session setup (README 6), then spawn R12 alone (card-R1
 ```
 
 ## Log (one line per event, newest last; trim to the last 10)
-- 2026-12-04 S17 shot check v5.27-w8: 184-report-balanced 2.06%; sent to R4, R3.
 - 2026-12-04 S17 w8b: 151 changed (184 now same); R3 chunk/boot-phase shift. Asked Julien: _layout.tsx import workaround vs rebaseline.
 - 2026-12-05 S17 Julien: workaround. R4 adding endgame imports to _layout.tsx.
 - 2026-12-05 S17 w8c: 184/151 clean; 46-patio-two-busy 5.1% → R4.
@@ -31,3 +30,4 @@ next: v5.27 wave 10: run session setup (README 6), then spawn R12 alone (card-R1
 - 2026-12-05 S17 w9 R2b reported (barrel deleted; lint 111; 4411 tests); resumed for api-digest/money.ts stale game.ts strings.
 - 2026-12-06 S17 w9 R2b done (barrel deleted; lint 111; 4411 tests; pacing = base). Stopped at context budget before R12.
 - 2026-12-06 S18 setup ok; w10 R12 launched alone.
+- 2026-12-06 S18 w10 R12 done (lint 111; 4418 tests). Verify L=v5.27 started.
