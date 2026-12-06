@@ -8,7 +8,7 @@ import Svg, { Circle, Ellipse, G } from 'react-native-svg';
 import { cityOf } from '../../../content/cities';
 import { GAME_DAY, LAYER_KEYS } from '../../../content/layers';
 import { gameDayView, type Timed } from '../../../engine/features/layers/game-day';
-import { patioTables } from '../../../engine/game';
+import { patioTables } from '../../../engine/economy';
 import { useGame } from '../../../store/game-store';
 import { useClock } from '../../scene/clock';
 import { Person } from '../../scene/people';

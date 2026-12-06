@@ -97,6 +97,13 @@ export const SIDEWALK_ROW = {
   buttonChrome: 2 * (2 + 1),
 } as const;
 
+/**
+ * BuyButton's full-size face: its inner view's horizontal padding and border. BUY_CHROME is what both sides take (24 pt); the sidewalk's
+ * manager label is sized with it. (A compact button overrides the padding to 1 pt, so its real chrome is `SIDEWALK_ROW.buttonChrome`: R12's to settle.)
+ */
+export const BUY_FACE = { padX: 10, border: 2 } as const;
+export const BUY_CHROME = 2 * (BUY_FACE.padX + BUY_FACE.border);
+
 /** The sidewalk row's two end buttons are 40 and 42 pt wide, the full row tall: their hitSlop takes the rest from the row's own 5 pt gaps (never past the row's ends). */
 export const SIDEWALK_SLOP = {
   /** ×1 / ×10 / MAX: the row's left end, so all of the slop goes to its right. */
@@ -104,6 +111,22 @@ export const SIDEWALK_SLOP = {
   /** "All": the row's right end, so all of the slop goes to its left. */
   all: { top: 0, bottom: 0, left: 2, right: 0 },
 } as const;
+
+// ---------- the order chip's face ----------
+
+/**
+ * The order chip and the challenge chip draw the same face: a 40 pt portrait inside a 2 pt border and 8 pt of left padding. The coins of a
+ * paid reward leave from the portrait's centre, `CHIP_COIN_X` pt from the chip's left edge.
+ */
+export const CHIP_FACE = { border: 2, padLeft: 8, portrait: 40 } as const;
+export const CHIP_COIN_X = CHIP_FACE.border + CHIP_FACE.padLeft + CHIP_FACE.portrait / 2;
+
+// ---------- sheet widths ----------
+
+/** The widest a modal sheet's card grows (pt); the reno sheet and the claim sheet are wider, each with its own value. */
+export const SHEET_MAX_W = 360;
+export const RENO_SHEET_MAX_W = 380;
+export const CLAIM_SHEET_MAX_W = 420;
 
 // ---------- the HUD's top row ----------
 
@@ -185,3 +208,8 @@ export const GOAL_TAP_ROOM = 7;
 export const GOAL_TAP_H = GOAL_BAR_H + 2 * GOAL_TAP_ROOM;
 /** The HUD's vertical rhythm: the gap between the top row and the goal row, and the padding under the goal row. */
 export const HUD_STACK = { gap: 8, padBottom: 10 } as const;
+
+// ---------- the screens' header ----------
+
+/** The header band every full screen shares (city, scrapbook, settings, shop, the past scrapbook): its side padding, which the scrapbook's teaser also fits inside (`width - 2 * SCREEN_HEAD_PAD`). */
+export const SCREEN_HEAD_PAD = 14;

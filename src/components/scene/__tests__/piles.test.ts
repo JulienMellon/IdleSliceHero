@@ -6,7 +6,9 @@ import { cityOf } from '../../../content/cities';
 import { NONNA_TAKEOVER } from '../../../content/cities/home/fit';
 import { withFeatures } from '../../../engine/features';
 import { reportView, service } from '../../../engine/features/service';
-import * as G from '../../../engine/game';
+import * as G from '../../../engine/economy';
+import * as GOffline from '../../../engine/offline';
+import * as GState from '../../../engine/state';
 import { FIRST_WIDE_FOOTPRINT } from '../../../content/shop-layout';
 import { LINE } from '../../../engine/pipeline';
 import {
@@ -105,15 +107,18 @@ describe('a balanced shop shows no dough stack (D557)', () => {
     levels: { prep: number; ovens: number; counter: number },
     seconds: number,
   ): (Record<'dough' | 'boxes' | 'bags', number> & { oldDough: number })[] {
-    let g = G.newGame(T0);
+    let g = GState.newGame(T0);
     g = { ...g, seenScenes: [...g.seenScenes, NONNA_TAKEOVER.sceneId] };
-    g = { ...g, shops: { ...g.shops, downtown: { ...g.shops.downtown, built: true, managed: false, heads: G.allHeads(), drivers: 10, tables: 1, ...levels } } };
+    g = {
+      ...g,
+      shops: { ...g.shops, downtown: { ...g.shops.downtown, built: true, managed: false, heads: GState.allHeads(), drivers: 10, tables: 1, ...levels } },
+    };
     const city = cityOf(g);
     const out: (Record<'dough' | 'boxes' | 'bags', number> & { oldDough: number })[] = [];
     let now = T0;
     for (let i = 0; i < seconds; i++) {
       now += 1000;
-      g = G.playTick(g, 1, now);
+      g = GOffline.playTick(g, 1, now);
       if (i < 40) continue;
       const shop = g.shops.downtown;
       const batch = batchOf(G.tapBatch(shop), G.shopRate(shop, g.vehicle, city.fit));

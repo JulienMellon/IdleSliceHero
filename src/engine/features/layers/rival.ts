@@ -6,9 +6,14 @@
 import { LAYER_KEYS, RIVAL } from '../../../content/layers';
 import type { NeighborhoodId } from '../../../content/types';
 import { cityOf } from '../../../content/cities';
-import { challengeOffered, featureMults, finaleId, sceneId, shopRate, type BuyResult, type GameState } from '../../game';
+import { featureMults, finaleId, sceneId, shopRate } from '../../economy';
+import type { BuyResult } from '../../purchases';
+import { challengeOffered } from '../../story';
+import type { GameState } from '../../state';
 import { savedHoods, type Feature } from '../types';
 import { rivalGateMet } from './gates';
+import { nat, rec } from '../../coerce';
+import { slot } from '../slot';
 
 export interface RivalChallenge {
   hood: NeighborhoodId;
@@ -30,8 +35,7 @@ export interface RivalState {
 }
 
 const fresh = (): RivalState => ({ won: [], challenge: null, retryAt: {} });
-const read = (g: GameState): RivalState => (g.x?.[LAYER_KEYS.rival] as RivalState | undefined) ?? fresh();
-const write = (g: GameState, s: RivalState): GameState => ({ ...g, x: { ...g.x, [LAYER_KEYS.rival]: s } });
+const { read, write } = slot<RivalState>(LAYER_KEYS.rival, () => fresh());
 const beat = (id: NeighborhoodId) => sceneId(id, RIVAL.beat as 3);
 
 /** The neighbourhood's challenge is won (or its finale was already seen, in a save from before the rival). */
@@ -111,20 +115,18 @@ export const rival: Feature<RivalState> = {
   key: LAYER_KEYS.rival,
   init: fresh,
   migrate(raw, _now, city) {
-    if (!raw || typeof raw !== 'object') return fresh();
-    const r = raw as Record<string, unknown>;
+    const r = rec(raw);
+    if (!r) return fresh();
     const hood = (v: unknown) => (savedHoods(city).includes(v as NeighborhoodId) ? (v as NeighborhoodId) : null);
-    const nat = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
     const won = Array.isArray(r.won) ? [...new Set((r.won as unknown[]).map(hood).filter((x): x is NeighborhoodId => x !== null))] : [];
-    const c = r.challenge && typeof r.challenge === 'object' ? (r.challenge as Record<string, unknown>) : null;
+    const c = rec(r.challenge);
     const ch =
       c && hood(c.hood) && nat(c.target) >= 1 && typeof c.left === 'number' && c.left > 0
         ? { hood: hood(c.hood) as NeighborhoodId, target: nat(c.target), startSold: nat(c.startSold), left: Math.min(RIVAL.challengeSeconds, c.left) }
         : null;
     const retryAt: Partial<Record<NeighborhoodId, number>> = {};
-    if (r.retryAt && typeof r.retryAt === 'object')
-      for (const id of savedHoods(city))
-        if (typeof (r.retryAt as Record<string, unknown>)[id] === 'number') retryAt[id] = nat((r.retryAt as Record<string, unknown>)[id]);
+    const saved = rec(r.retryAt);
+    if (saved) for (const id of savedHoods(city)) if (typeof saved[id] === 'number') retryAt[id] = nat(saved[id]);
     return { won, challenge: ch, retryAt };
   },
   tick(g, dt) {

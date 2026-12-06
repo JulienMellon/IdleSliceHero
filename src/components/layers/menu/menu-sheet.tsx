@@ -9,7 +9,7 @@ import { C, F } from '../../../theme';
 import { dressed } from '../../../content/copy';
 import { COPY } from './copy';
 import { BUTTON_H } from './layer-model';
-import { LayerSheet } from './layer-ui';
+import { SheetShell } from '../../sheet-shell';
 import { effectLine, mixOfView, mixText, recipeRows, stepMix, type RecipeId } from './menu-model';
 import { menuSheetState, useMenuSheetOpen } from './menu-state';
 import { zoneCells } from './zones-model';
@@ -26,7 +26,7 @@ function Sheet() {
     if (next) setMenu(next.pepperoni, next.knots);
   };
   return (
-    <LayerSheet
+    <SheetShell
       testID="university-sheet"
       title={dressed(game.city, 'layer.university.menu.info.title', COPY['layer.university.menu.info.title'])}
       onClose={menuSheetState.close}
@@ -86,7 +86,7 @@ function Sheet() {
         </View>
       ))}
       {zv.drones ? <Text style={styles.drones}>{COPY['layer.university.drones.info']}</Text> : null}
-    </LayerSheet>
+    </SheetShell>
   );
 }
 

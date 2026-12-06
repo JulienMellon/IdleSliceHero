@@ -22,6 +22,8 @@ module.exports = defineConfig([
   ...softened,
   { ignores: ['dist/**', 'dist-test/**', 'node_modules/**', '.expo/**', 'site/**', 'tools/**', 'scripts/**', 'marketing/**'] },
   { rules: { 'import/no-cycle': 'warn' } },
+  // jest.mock must come before the imports it mocks, so a test file cannot keep its imports first
+  { files: TESTS, rules: { 'import/first': 'off' } },
   {
     // the engine and the content are the game's rules: they may not reach up into the screens, the store, the audio or the services
     files: ['src/engine/**/*.{ts,tsx}', 'src/content/**/*.{ts,tsx}'],
@@ -39,16 +41,14 @@ module.exports = defineConfig([
     rules: { 'no-restricted-imports': 'warn' },
   },
   {
-    // the store may not import components: a warning now; card R3 (later/) moves the domain maths out and turns it to an error
+    // the store may not import components: its domain maths is in engine/monetization.ts and engine/offers.ts, its banner flag in store/banner-open.ts
     files: ['src/store/**/*.{ts,tsx}'],
     ignores: TESTS,
     rules: {
       'no-restricted-imports': [
-        'warn',
+        'error',
         {
-          patterns: [
-            { group: folders(['components']), message: 'The store may not import components (docs/PLAN-refactor.md P3; card R3 makes this an error).' },
-          ],
+          patterns: [{ group: folders(['components']), message: 'The store may not import components (docs/PLAN-refactor.md P3).' }],
         },
       ],
     },

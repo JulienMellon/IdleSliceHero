@@ -3,7 +3,8 @@
 // (`NeighborhoodDef.plan`, so a mirrored shop is mirrored for all of them), and the same draw space. Pure: unit-tested in node.
 import { findHood, type CityDef } from '../../content/cities';
 import { mirroredIn } from '../../content/shop-layout';
-import { tablesShown, type Shop } from '../../engine/game';
+import { tablesShown } from '../../engine/economy';
+import { type Shop } from '../../engine/state';
 import { layout, type Layout } from './layout';
 import { toDrawSpace } from './layout-space';
 

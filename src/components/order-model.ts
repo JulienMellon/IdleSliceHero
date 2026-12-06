@@ -2,8 +2,8 @@
 import { cityOf } from '../content/cities';
 import { ORDER, ORDER_FAIL_LINE, ORDER_VIEW } from '../content/hooks';
 import type { CharacterId, NeighborhoodId } from '../content/types';
-import { money, pizzas } from '../engine/format';
-import type { GameState } from '../engine/game';
+import { mmss, money, pizzas } from '../engine/format';
+import type { GameState } from '../engine/state';
 import { castOf, offerLine, orderProgress, orderReward } from '../engine/orders';
 
 export type ChipPhase = 'none' | 'offer' | 'active' | 'done' | 'failed';
@@ -17,10 +17,7 @@ export function chipPhase(s: GameState): ChipPhase {
 }
 
 /** "1:05": the clock on the active chip. */
-export function clockText(seconds: number): string {
-  const t = Math.max(0, Math.ceil(seconds));
-  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
-}
+export const clockText = mmss;
 
 /** "23 / 40 pies". */
 export const progressText = (done: number, target: number): string => `${pizzas(done)} / ${pizzas(target)} pies`;

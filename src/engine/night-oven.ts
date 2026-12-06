@@ -4,7 +4,10 @@
 // The numbers are NIGHT_OVEN in content/hooks.ts; the owned tier is `GameState.nightOven` and the offline tick reads it
 // (game.ts `offlineCapOf`).
 import { NIGHT_OVEN } from '../content/hooks';
-import { canAfford, def, offlineCapOf, pay, type BuyResult, type GameState } from './game';
+import { canAfford, pay, type BuyResult } from './purchases';
+import { def } from './economy';
+import { offlineCapOf } from './offline';
+import { type GameState } from './state';
 import { money } from './format';
 import { minutesToCash } from './rewards';
 import { cityOf, hoodIds } from '../content/cities';

@@ -247,85 +247,209 @@ export function UniLights() {
   );
 }
 
+function SuburbsWindow() {
+  return (
+    <G>
+      <Rect x={0} y={0} width={66} height={58} rx={3} fill="#FFFFFF" stroke={INK} strokeWidth={2.4} />
+      <Rect x={5} y={5} width={56} height={44} fill="#9AD7F2" />
+      <Path d="M5 49V36Q22 27 38 34Q50 30 61 36V49Z" fill="#6FBF5A" />
+      <Path d="M12 40V31L22 24L32 31V40Z" fill="#F4C27A" stroke={INK} strokeWidth={1} />
+      <Path d="M10 32L22 20L34 32Z" fill="#D9443A" stroke={INK} strokeWidth={1} strokeLinejoin="round" />
+      <Circle cx={48} cy={29} r={8} fill="#3E9A4A" stroke={INK} strokeWidth={1} />
+      <Rect x={46.5} y={34} width={3} height={9} fill="#7A4A26" />
+      <Path d="M33 5V49M5 27H61" stroke="#FFFFFF" strokeWidth={2.4} />
+      <Rect x={-3} y={49} width={72} height={6} rx={1.5} fill="#FFFFFF" stroke={INK} strokeWidth={1.6} />
+    </G>
+  );
+}
+
+function WaterfrontWindow() {
+  return (
+    <G>
+      <Circle cx={33} cy={29} r={27} fill="#C9A24A" stroke={INK} strokeWidth={2.4} />
+      <Circle cx={33} cy={29} r={21} fill="#8FD0E8" stroke={INK} strokeWidth={1.6} />
+      <Circle cx={42} cy={20} r={5} fill="#FFD27A" />
+      <Path d="M12.4 33H53.6A21 21 0 0 1 12.4 33Z" fill="#2E86AB" />
+      <Path d="M16 38q4 -2 8 0t8 0t8 0t8 0M22 44q4 -2 8 0t8 0" stroke="#BFE8F2" strokeWidth={1.2} fill="none" strokeLinecap="round" />
+      <Path d="M31 32V19L39 32Z" fill="#FFFFFF" stroke={INK} strokeWidth={1} strokeLinejoin="round" />
+      <Path d="M25 33H40L37 37H28Z" fill="#8E3B2E" stroke={INK} strokeWidth={1} strokeLinejoin="round" />
+      <Path
+        d={[0, 1, 2, 3, 4, 5, 6, 7].map((i) => circle(33 + 24 * Math.cos((i * Math.PI) / 4), 29 + 24 * Math.sin((i * Math.PI) / 4), 1.6)).join('')}
+        fill="#8A6A22"
+      />
+    </G>
+  );
+}
+
+function UniversityWindow() {
+  return (
+    <G>
+      <Path d="M0 58V22Q0 0 33 0Q66 0 66 22V58Z" fill="#F4F0FB" stroke={INK} strokeWidth={2.4} />
+      <Path d="M5 53V23Q5 5 33 5Q61 5 61 23V53Z" fill="#BFD0FF" />
+      <Rect x={28} y={25} width={10} height={28} fill="#B9886A" stroke={INK} strokeWidth={1} />
+      <Path d="M26.5 25L33 13L39.5 25Z" fill="#6C4BC4" stroke={INK} strokeWidth={1} strokeLinejoin="round" />
+      <Circle cx={33} cy={31} r={3.2} fill="#FFFFFF" stroke={INK} strokeWidth={0.8} />
+      <Circle cx={14} cy={45} r={7} fill="#4FA86A" stroke={INK} strokeWidth={1} />
+      <Circle cx={52} cy={45} r={7} fill="#4FA86A" stroke={INK} strokeWidth={1} />
+      <Path d="M33 5V53M5 33H61" stroke="#F4F0FB" strokeWidth={2.2} />
+    </G>
+  );
+}
+
+function IndustrialWindow() {
+  return (
+    <G>
+      <Rect x={0} y={0} width={66} height={58} rx={2} fill="#4A515C" stroke={INK} strokeWidth={2.4} />
+      <Rect x={5} y={5} width={56} height={48} fill="#F0B46A" />
+      <Rect x={14} y={14} width={6} height={39} fill="#3B3F47" />
+      <Rect x={44} y={9} width={7} height={44} fill="#3B3F47" />
+      <Path d="M5 53V42L16 35V42L27 35V42L38 35V53Z" fill="#4A4F58" />
+      <Path d={circle(17, 10, 4) + circle(21, 5, 3) + circle(47, 5, 4.5)} fill="#E6DFD6" opacity={0.85} />
+      <Path d="M33.5 5V53M5 29H61" stroke="#4A515C" strokeWidth={3} />
+    </G>
+  );
+}
+
+function UptownWindow() {
+  return (
+    <G>
+      <Path d="M0 58V22Q0 0 33 0Q66 0 66 22V58Z" fill="#CDA64B" stroke={INK} strokeWidth={2.4} />
+      <Path d="M5 53V23Q5 5 33 5Q61 5 61 23V53Z" fill="#1D2350" />
+      <Circle cx={49} cy={17} r={5} fill="#F4EFC8" />
+      <Path d={rect(9, 30, 10, 23) + rect(21, 22, 9, 31) + rect(34, 34, 12, 19) + rect(48, 28, 10, 25)} fill="#2C3470" />
+      <Path
+        d={
+          windows(11, 33, 2, 5, 2.4, 2.8, 5, 4.6) +
+          windows(23, 25, 2, 6, 2.4, 2.8, 4.6, 4.6) +
+          windows(37, 37, 3, 3, 2.4, 2.8, 3.8, 4.6) +
+          windows(50, 31, 2, 4, 2.4, 2.8, 4.6, 4.8)
+        }
+        fill="#FFD76A"
+      />
+      <Path d="M33 5V53" stroke="#CDA64B" strokeWidth={2.2} />
+    </G>
+  );
+}
+
+/** Each home neighbourhood's window art; a hood with none asks its city pack (`cityShopWindow`). */
+const WINDOW_ART: Partial<Record<NeighborhoodId, () => ReactElement>> = {
+  suburbs: SuburbsWindow,
+  waterfront: WaterfrontWindow,
+  university: UniversityWindow,
+  industrial: IndustrialWindow,
+  uptown: UptownWindow,
+};
+
+function SuburbsObject() {
+  const X = SHOPX;
+  return (
+    <G>
+      <Path d={X.pennantRope} stroke={INK} strokeWidth={1.4} fill="none" />
+      {X.pennants.map((p, i) => (
+        <Path key={i} d={p.d} fill={p.c} stroke={INK} strokeWidth={1} strokeLinejoin="round" />
+      ))}
+      <Path d={X.cups} fill="#F2C94C" stroke={INK} strokeWidth={1} strokeLinejoin="round" />
+      <Rect x={102} y={30} width={96} height={5} fill="#8E5A3C" stroke={INK} strokeWidth={1.3} />
+      <Path d="M110 35l5 7M188 35l-5 7" stroke="#5E3A26" strokeWidth={2} strokeLinecap="round" />
+    </G>
+  );
+}
+
+function WaterfrontObject({ glow }: { glow: string }) {
+  const X = SHOPX;
+  const clip = `${glow}net`;
+  return (
+    <G>
+      <Defs>
+        <ClipPath id={clip}>
+          <Path d={X.net.shape} />
+        </ClipPath>
+      </Defs>
+      <Path d={X.net.shape} fill="#3B2E1F" opacity={0.22} transform="translate(2 2)" />
+      <G clipPath={`url(#${clip})`}>
+        <Path d={X.net.mesh} stroke="#9C7A44" strokeWidth={1.3} />
+      </G>
+      <Path d={X.net.shape} stroke={INK} strokeWidth={1.6} fill="none" strokeLinejoin="round" />
+      <Path d="M102 -10Q140 -2 176 -10" stroke="#C9A56A" strokeWidth={3} fill="none" strokeLinecap="round" />
+      {X.net.floats.map(([x, y], i) => (
+        <Circle key={i} cx={x} cy={y} r={3.4} fill={i % 2 ? '#FFFFFF' : '#E8742A'} stroke={INK} strokeWidth={1} />
+      ))}
+    </G>
+  );
+}
+
+function UniversityObject() {
+  const X = SHOPX;
+  return (
+    <G>
+      <Rect x={102} y={4} width={84} height={30} rx={2} fill="#C58B52" stroke="#7A4A26" strokeWidth={3} />
+      <Path d={X.cork} stroke="#8E5E34" strokeWidth={1.4} strokeLinecap="round" />
+      {X.notes.map(([x, y, w, h, c], i) => (
+        <G key={i}>
+          <Rect x={x} y={y} width={w} height={h} fill={c} stroke="#7A6A50" strokeWidth={0.7} />
+          <Circle cx={x + w / 2} cy={y + 1.8} r={1.5} fill="#D9443A" />
+        </G>
+      ))}
+      <Path d={X.thread} stroke="#D9443A" strokeWidth={1} fill="none" />
+    </G>
+  );
+}
+
+function IndustrialObject() {
+  const X = SHOPX;
+  return (
+    <G>
+      <Path d="M102 -10h3.6v46h-3.6ZM194 -10h3.6v46h-3.6Z" fill="#8A95A1" stroke={INK} strokeWidth={1.2} />
+      {X.crates.map(([x, y, w, h, c], i) => (
+        <Rect key={i} x={x} y={y} width={w} height={h} fill={c} stroke={INK} strokeWidth={1} />
+      ))}
+      <Rect x={102} y={8} width={94} height={3.4} fill="#6F7B88" stroke={INK} strokeWidth={1} />
+      <Rect x={102} y={31} width={94} height={3.4} fill="#6F7B88" stroke={INK} strokeWidth={1} />
+      <Path d="M104 11L192 31" stroke="#8A95A1" strokeWidth={1} opacity={0.5} />
+    </G>
+  );
+}
+
+function UptownObject({ glow }: { glow: string }) {
+  const sconce = (x: number) => (
+    <G key={x}>
+      <Ellipse cx={x} cy={6} rx={13} ry={11} fill={`url(#${glow})`} opacity={0.7} />
+      <Path d={`M${x - 4} -1h8l2 8h-12Z`} fill="#FFE9A8" stroke="#CDA64B" strokeWidth={1.4} strokeLinejoin="round" />
+      <Path d={`M${x} 7v5q0 4 -4 4`} stroke="#CDA64B" strokeWidth={2} fill="none" strokeLinecap="round" />
+      <Circle cx={x - 4} cy={16} r={2.4} fill="#CDA64B" stroke={INK} strokeWidth={0.8} />
+    </G>
+  );
+  return (
+    <G>
+      {sconce(114)}
+      {sconce(188)}
+      <Path d="M128 27V8Q128 -10 149 -10Q170 -10 170 8V27Z" fill="#CFE6F0" stroke="#CDA64B" strokeWidth={3.2} strokeLinejoin="round" />
+      <Path d="M128 27V8Q128 -10 149 -10Q170 -10 170 8V27Z" fill="none" stroke={INK} strokeWidth={1} />
+      <Path d="M134 22L146 -4M142 22L150 6" stroke="#FFFFFF" strokeWidth={3} opacity={0.5} strokeLinecap="round" />
+      <Rect x={102} y={28} width={96} height={6} fill="#F4F1F6" stroke={INK} strokeWidth={1.3} />
+      <Path d="M104 31q8 -1 14 1t12 -1t14 1" stroke="#B9AFC4" strokeWidth={1} fill="none" />
+      <Rect x={102} y={33.4} width={96} height={2.6} fill="#CDA64B" stroke={INK} strokeWidth={0.9} />
+      <Path d="M112 36l4 6M186 36l-4 6" stroke="#CDA64B" strokeWidth={2.2} strokeLinecap="round" />
+      <Path d="M143 28q-5 -8 -2 -13h16q3 5 -2 13Z" fill="#2E8B9A" stroke={INK} strokeWidth={1} strokeLinejoin="round" />
+      <Path d={circle(146, 12, 3.2) + circle(152, 9.5, 3.2) + circle(157, 13, 3)} fill="#F28AA8" stroke={INK} strokeWidth={0.8} />
+    </G>
+  );
+}
+
+/** Each home neighbourhood's one shelf object (unknown ids draw none, as before). */
+const SHOP_OBJECTS: Partial<Record<NeighborhoodId, (p: { glow: string }) => ReactElement>> = {
+  suburbs: SuburbsObject,
+  waterfront: WaterfrontObject,
+  university: UniversityObject,
+  industrial: IndustrialObject,
+  uptown: UptownObject,
+};
+
 /** The window onto each neighbourhood, hung where Rosa's EST. 1974 photo hangs (same box, same scale). Drawn in the frame's own 66 × 58 space. */
 export function ShopWindow({ hood }: { hood: NeighborhoodId | undefined }) {
   const f = SHOP_WINDOW;
-  let art: ReactElement | null = null;
-  if (hood === 'suburbs') {
-    art = (
-      <G>
-        <Rect x={0} y={0} width={66} height={58} rx={3} fill="#FFFFFF" stroke={INK} strokeWidth={2.4} />
-        <Rect x={5} y={5} width={56} height={44} fill="#9AD7F2" />
-        <Path d="M5 49V36Q22 27 38 34Q50 30 61 36V49Z" fill="#6FBF5A" />
-        <Path d="M12 40V31L22 24L32 31V40Z" fill="#F4C27A" stroke={INK} strokeWidth={1} />
-        <Path d="M10 32L22 20L34 32Z" fill="#D9443A" stroke={INK} strokeWidth={1} strokeLinejoin="round" />
-        <Circle cx={48} cy={29} r={8} fill="#3E9A4A" stroke={INK} strokeWidth={1} />
-        <Rect x={46.5} y={34} width={3} height={9} fill="#7A4A26" />
-        <Path d="M33 5V49M5 27H61" stroke="#FFFFFF" strokeWidth={2.4} />
-        <Rect x={-3} y={49} width={72} height={6} rx={1.5} fill="#FFFFFF" stroke={INK} strokeWidth={1.6} />
-      </G>
-    );
-  } else if (hood === 'waterfront') {
-    art = (
-      <G>
-        <Circle cx={33} cy={29} r={27} fill="#C9A24A" stroke={INK} strokeWidth={2.4} />
-        <Circle cx={33} cy={29} r={21} fill="#8FD0E8" stroke={INK} strokeWidth={1.6} />
-        <Circle cx={42} cy={20} r={5} fill="#FFD27A" />
-        <Path d="M12.4 33H53.6A21 21 0 0 1 12.4 33Z" fill="#2E86AB" />
-        <Path d="M16 38q4 -2 8 0t8 0t8 0t8 0M22 44q4 -2 8 0t8 0" stroke="#BFE8F2" strokeWidth={1.2} fill="none" strokeLinecap="round" />
-        <Path d="M31 32V19L39 32Z" fill="#FFFFFF" stroke={INK} strokeWidth={1} strokeLinejoin="round" />
-        <Path d="M25 33H40L37 37H28Z" fill="#8E3B2E" stroke={INK} strokeWidth={1} strokeLinejoin="round" />
-        <Path
-          d={[0, 1, 2, 3, 4, 5, 6, 7].map((i) => circle(33 + 24 * Math.cos((i * Math.PI) / 4), 29 + 24 * Math.sin((i * Math.PI) / 4), 1.6)).join('')}
-          fill="#8A6A22"
-        />
-      </G>
-    );
-  } else if (hood === 'university') {
-    art = (
-      <G>
-        <Path d="M0 58V22Q0 0 33 0Q66 0 66 22V58Z" fill="#F4F0FB" stroke={INK} strokeWidth={2.4} />
-        <Path d="M5 53V23Q5 5 33 5Q61 5 61 23V53Z" fill="#BFD0FF" />
-        <Rect x={28} y={25} width={10} height={28} fill="#B9886A" stroke={INK} strokeWidth={1} />
-        <Path d="M26.5 25L33 13L39.5 25Z" fill="#6C4BC4" stroke={INK} strokeWidth={1} strokeLinejoin="round" />
-        <Circle cx={33} cy={31} r={3.2} fill="#FFFFFF" stroke={INK} strokeWidth={0.8} />
-        <Circle cx={14} cy={45} r={7} fill="#4FA86A" stroke={INK} strokeWidth={1} />
-        <Circle cx={52} cy={45} r={7} fill="#4FA86A" stroke={INK} strokeWidth={1} />
-        <Path d="M33 5V53M5 33H61" stroke="#F4F0FB" strokeWidth={2.2} />
-      </G>
-    );
-  } else if (hood === 'industrial') {
-    art = (
-      <G>
-        <Rect x={0} y={0} width={66} height={58} rx={2} fill="#4A515C" stroke={INK} strokeWidth={2.4} />
-        <Rect x={5} y={5} width={56} height={48} fill="#F0B46A" />
-        <Rect x={14} y={14} width={6} height={39} fill="#3B3F47" />
-        <Rect x={44} y={9} width={7} height={44} fill="#3B3F47" />
-        <Path d="M5 53V42L16 35V42L27 35V42L38 35V53Z" fill="#4A4F58" />
-        <Path d={circle(17, 10, 4) + circle(21, 5, 3) + circle(47, 5, 4.5)} fill="#E6DFD6" opacity={0.85} />
-        <Path d="M33.5 5V53M5 29H61" stroke="#4A515C" strokeWidth={3} />
-      </G>
-    );
-  } else if (hood === 'uptown') {
-    art = (
-      <G>
-        <Path d="M0 58V22Q0 0 33 0Q66 0 66 22V58Z" fill="#CDA64B" stroke={INK} strokeWidth={2.4} />
-        <Path d="M5 53V23Q5 5 33 5Q61 5 61 23V53Z" fill="#1D2350" />
-        <Circle cx={49} cy={17} r={5} fill="#F4EFC8" />
-        <Path d={rect(9, 30, 10, 23) + rect(21, 22, 9, 31) + rect(34, 34, 12, 19) + rect(48, 28, 10, 25)} fill="#2C3470" />
-        <Path
-          d={
-            windows(11, 33, 2, 5, 2.4, 2.8, 5, 4.6) +
-            windows(23, 25, 2, 6, 2.4, 2.8, 4.6, 4.6) +
-            windows(37, 37, 3, 3, 2.4, 2.8, 3.8, 4.6) +
-            windows(50, 31, 2, 4, 2.4, 2.8, 4.6, 4.8)
-          }
-          fill="#FFD76A"
-        />
-        <Path d="M33 5V53" stroke="#CDA64B" strokeWidth={2.2} />
-      </G>
-    );
-  } else if (hood) art = cityShopWindow(hood);
+  const Art = hood ? WINDOW_ART[hood] : undefined;
+  const art = Art ? <Art /> : hood ? cityShopWindow(hood) : null;
   return (
     <G transform={`translate(${f.x} ${f.y}) scale(${f.k})`}>
       <Path d="M16 0 L33 -14 L50 0" stroke={INK} strokeWidth={1.2} fill="none" />
@@ -336,95 +460,8 @@ export function ShopWindow({ hood }: { hood: NeighborhoodId | undefined }) {
 
 /** The one thing in the room that is the neighbourhood's: Suburbs' team pennants, Waterfront's nets, University's corkboard, Industrial's steel shelving, Uptown's marble and brass. */
 export function ShopObject({ hood, glow }: { hood: NeighborhoodId | undefined; glow: string }) {
-  const X = SHOPX;
   const city = hood ? cityShopObject(hood) : null;
   if (city) return city;
-  if (hood === 'suburbs') {
-    return (
-      <G>
-        <Path d={X.pennantRope} stroke={INK} strokeWidth={1.4} fill="none" />
-        {X.pennants.map((p, i) => (
-          <Path key={i} d={p.d} fill={p.c} stroke={INK} strokeWidth={1} strokeLinejoin="round" />
-        ))}
-        <Path d={X.cups} fill="#F2C94C" stroke={INK} strokeWidth={1} strokeLinejoin="round" />
-        <Rect x={102} y={30} width={96} height={5} fill="#8E5A3C" stroke={INK} strokeWidth={1.3} />
-        <Path d="M110 35l5 7M188 35l-5 7" stroke="#5E3A26" strokeWidth={2} strokeLinecap="round" />
-      </G>
-    );
-  }
-  if (hood === 'waterfront') {
-    const clip = `${glow}net`;
-    return (
-      <G>
-        <Defs>
-          <ClipPath id={clip}>
-            <Path d={X.net.shape} />
-          </ClipPath>
-        </Defs>
-        <Path d={X.net.shape} fill="#3B2E1F" opacity={0.22} transform="translate(2 2)" />
-        <G clipPath={`url(#${clip})`}>
-          <Path d={X.net.mesh} stroke="#9C7A44" strokeWidth={1.3} />
-        </G>
-        <Path d={X.net.shape} stroke={INK} strokeWidth={1.6} fill="none" strokeLinejoin="round" />
-        <Path d="M102 -10Q140 -2 176 -10" stroke="#C9A56A" strokeWidth={3} fill="none" strokeLinecap="round" />
-        {X.net.floats.map(([x, y], i) => (
-          <Circle key={i} cx={x} cy={y} r={3.4} fill={i % 2 ? '#FFFFFF' : '#E8742A'} stroke={INK} strokeWidth={1} />
-        ))}
-      </G>
-    );
-  }
-  if (hood === 'university') {
-    return (
-      <G>
-        <Rect x={102} y={4} width={84} height={30} rx={2} fill="#C58B52" stroke="#7A4A26" strokeWidth={3} />
-        <Path d={X.cork} stroke="#8E5E34" strokeWidth={1.4} strokeLinecap="round" />
-        {X.notes.map(([x, y, w, h, c], i) => (
-          <G key={i}>
-            <Rect x={x} y={y} width={w} height={h} fill={c} stroke="#7A6A50" strokeWidth={0.7} />
-            <Circle cx={x + w / 2} cy={y + 1.8} r={1.5} fill="#D9443A" />
-          </G>
-        ))}
-        <Path d={X.thread} stroke="#D9443A" strokeWidth={1} fill="none" />
-      </G>
-    );
-  }
-  if (hood === 'industrial') {
-    return (
-      <G>
-        <Path d="M102 -10h3.6v46h-3.6ZM194 -10h3.6v46h-3.6Z" fill="#8A95A1" stroke={INK} strokeWidth={1.2} />
-        {X.crates.map(([x, y, w, h, c], i) => (
-          <Rect key={i} x={x} y={y} width={w} height={h} fill={c} stroke={INK} strokeWidth={1} />
-        ))}
-        <Rect x={102} y={8} width={94} height={3.4} fill="#6F7B88" stroke={INK} strokeWidth={1} />
-        <Rect x={102} y={31} width={94} height={3.4} fill="#6F7B88" stroke={INK} strokeWidth={1} />
-        <Path d="M104 11L192 31" stroke="#8A95A1" strokeWidth={1} opacity={0.5} />
-      </G>
-    );
-  }
-  if (hood === 'uptown') {
-    const sconce = (x: number) => (
-      <G key={x}>
-        <Ellipse cx={x} cy={6} rx={13} ry={11} fill={`url(#${glow})`} opacity={0.7} />
-        <Path d={`M${x - 4} -1h8l2 8h-12Z`} fill="#FFE9A8" stroke="#CDA64B" strokeWidth={1.4} strokeLinejoin="round" />
-        <Path d={`M${x} 7v5q0 4 -4 4`} stroke="#CDA64B" strokeWidth={2} fill="none" strokeLinecap="round" />
-        <Circle cx={x - 4} cy={16} r={2.4} fill="#CDA64B" stroke={INK} strokeWidth={0.8} />
-      </G>
-    );
-    return (
-      <G>
-        {sconce(114)}
-        {sconce(188)}
-        <Path d="M128 27V8Q128 -10 149 -10Q170 -10 170 8V27Z" fill="#CFE6F0" stroke="#CDA64B" strokeWidth={3.2} strokeLinejoin="round" />
-        <Path d="M128 27V8Q128 -10 149 -10Q170 -10 170 8V27Z" fill="none" stroke={INK} strokeWidth={1} />
-        <Path d="M134 22L146 -4M142 22L150 6" stroke="#FFFFFF" strokeWidth={3} opacity={0.5} strokeLinecap="round" />
-        <Rect x={102} y={28} width={96} height={6} fill="#F4F1F6" stroke={INK} strokeWidth={1.3} />
-        <Path d="M104 31q8 -1 14 1t12 -1t14 1" stroke="#B9AFC4" strokeWidth={1} fill="none" />
-        <Rect x={102} y={33.4} width={96} height={2.6} fill="#CDA64B" stroke={INK} strokeWidth={0.9} />
-        <Path d="M112 36l4 6M186 36l-4 6" stroke="#CDA64B" strokeWidth={2.2} strokeLinecap="round" />
-        <Path d="M143 28q-5 -8 -2 -13h16q3 5 -2 13Z" fill="#2E8B9A" stroke={INK} strokeWidth={1} strokeLinejoin="round" />
-        <Path d={circle(146, 12, 3.2) + circle(152, 9.5, 3.2) + circle(157, 13, 3)} fill="#F28AA8" stroke={INK} strokeWidth={0.8} />
-      </G>
-    );
-  }
-  return null;
+  const Piece = hood ? SHOP_OBJECTS[hood] : undefined;
+  return Piece ? <Piece glow={glow} /> : null;
 }

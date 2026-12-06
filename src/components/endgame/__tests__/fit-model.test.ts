@@ -1,5 +1,5 @@
 /// <reference types="jest" />
-import * as G from '../../../engine/game';
+import * as G from '../../../engine/state';
 import { money } from '../../../engine/format';
 import { goalLine, goalLabelFit, masteryGoal } from '../../goal-model';
 import { SIDEWALK_ROW, TAP } from '../../tap-targets';

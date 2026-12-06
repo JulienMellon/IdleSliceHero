@@ -7,11 +7,13 @@
 import { CITIES } from '../../content/cities';
 import { CITY_ORDER, FRANCHISE, cityIndex, starDivisor } from '../../content/franchise';
 import { ORDER } from '../../content/hooks';
-import { newGame, newOrders, SAVE_VERSION, type GameState } from '../game';
+import { newGame, newOrders, SAVE_VERSION, type GameState } from '../state';
 import { finaleSeen } from './counterattack';
 import { masteryTotal } from './mastery';
 import { FEATURES } from './registry';
 import type { Feature } from './types';
+import { nat, pos, rec } from '../coerce';
+import { slot } from './slot';
 
 export const KEY = 'franchise';
 
@@ -27,7 +29,7 @@ export interface FranchiseState {
 }
 
 const fresh = (): FranchiseState => ({ count: 0, stars: 0, cityStart: 0, masteryBanked: 0 });
-const read = (g: GameState): FranchiseState => (g.x?.[KEY] as FranchiseState | undefined) ?? fresh();
+const { read } = slot<FranchiseState>(KEY, () => fresh());
 
 /** The multiplier of a number of Stars: 1 + 10% each (rounded to nine places so 3 Stars read 1.3 and not 1.3000000000000003). */
 export const multiplierOf = (stars: number): number => Math.round((1 + stars * FRANCHISE.starPercent) * 1e9) / 1e9;
@@ -181,13 +183,12 @@ export const franchiseFeature: Feature<FranchiseState> = {
   init: () => fresh(),
   // a save from before the franchise is a game in the home city with no franchises
   migrate(raw) {
-    if (!raw || typeof raw !== 'object') return fresh();
-    const r = raw as Record<string, unknown>;
-    const nat = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
+    const r = rec(raw);
+    if (!r) return fresh();
     return {
       count: nat(r.count),
       stars: nat(r.stars),
-      cityStart: typeof r.cityStart === 'number' && Number.isFinite(r.cityStart) ? Math.max(0, r.cityStart) : 0,
+      cityStart: pos(r.cityStart),
       masteryBanked: nat(r.masteryBanked),
     };
   },

@@ -8,7 +8,6 @@ import { matRect, hits } from '../ladder';
 import { seatPalette } from '../palette';
 import { hash32 } from '../looks';
 import { DRIVERS_PER_FIGURE, MAX_DRIVER_FIGURES, driverFigures, waitingText } from '../waiting';
-import { DRIVER_QUEUE_PITCH } from '../layout';
 import { P, kAt } from '../projection';
 import {
   HURRY_BOB,
@@ -293,7 +292,6 @@ describe('idle drivers sit on their scooters (step 4)', () => {
           rects.slice(i + 1).forEach((o, j) => hits(r, o) && bad.push(`fp${fp}${mirrored ? 'm' : ''} scooters ${i}/${i + 1 + j} overlap`));
         });
       }
-    expect(DRIVER_QUEUE_PITCH).toBe(30);
     expect(bad.slice(0, 6)).toEqual([]);
   });
 });

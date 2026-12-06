@@ -4,7 +4,7 @@ import { CAMEO_GATE } from '../../../../content/rewards';
 import { LAYER_GATES } from '../../../../content/layers';
 import { cityOf, hoodIds } from '../../../../content/cities';
 import { BOSTON_CITY } from '../../../../content/cities/boston';
-import * as G from '../../../game';
+import * as G from '../../../state';
 import { boatsLock, boatsOpen, cameoOpen, gateHood, gateMet, gated, rivalGateMet } from '../gates';
 import { withStars } from './gate-helpers';
 

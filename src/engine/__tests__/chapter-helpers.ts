@@ -3,7 +3,7 @@
 import { HOME_CHAPTERS } from '../../content/cities/home/chapters';
 import { CHAPTERS_KEY, newChapterSave } from '../chapters';
 import { KEY as SERVICE_KEY } from '../features/service';
-import type { GameState } from '../game';
+import type { GameState } from '../state';
 
 export const ALL_TASK_KEYS: string[] = HOME_CHAPTERS.flatMap((c) => c.tasks.map((t) => t.key));
 

@@ -1,6 +1,6 @@
 // Test helpers for the layer gates (v5.25, card E9): give a neighbourhood of the home city a number of mastery stars (heads, Flagship, Golden oven, in that order).
 import { cityOf, hoodIds } from '../../../../content/cities';
-import * as G from '../../../game';
+import * as G from '../../../state';
 import { shopStars } from '../../mastery';
 
 /** `g` with the shop at build position `at` built and holding exactly `stars` mastery stars (0 to 3). */

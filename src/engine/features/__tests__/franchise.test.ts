@@ -10,7 +10,10 @@ import { HOME_CITY } from '../../../content/cities/home';
 import { recipeId } from '../../../content/endgame';
 import { CITY_ORDER, FRANCHISE, priceScale, starDivisor } from '../../../content/franchise';
 import { FEATURES, getFeature } from '../index';
-import * as G from '../../game';
+import * as G from '../../economy';
+import * as GMigrate from '../../migrate';
+import * as GOffline from '../../offline';
+import * as GState from '../../state';
 import { counterattack, weekNumber } from '../counterattack';
 import {
   canFranchise,
@@ -42,8 +45,8 @@ const FINALE = G.finaleId(HOME[HOME.length - 1]);
 const EARNED = 2.4e10;
 
 /** A cleared home city: every shop built and running, the finale seen, an attack open, a night oven, a fleet, diamonds and cosmetics. */
-function cleared(): G.GameState {
-  let g = G.newGame(WED);
+function cleared(): GState.GameState {
+  let g = GState.newGame(WED);
   for (const id of HOME)
     g = {
       ...g,
@@ -53,7 +56,7 @@ function cleared(): G.GameState {
           ...g.shops[id],
           built: true,
           managed: true,
-          heads: G.allHeads(),
+          heads: GState.allHeads(),
           prep: 30,
           ovens: 30,
           counter: 30,
@@ -78,13 +81,13 @@ function cleared(): G.GameState {
     scrapbookViewed: 2,
     playSeconds: 5000,
     sceneAt: { 'downtown-1': 10 },
-    tutorial: G.TUTORIAL_DONE,
+    tutorial: GState.TUTORIAL_DONE,
     stats: { ...g.stats, upgrades: 99, baked: 1234 },
     rewards: { ...g.rewards, diamonds: 321, cosmetics: ['storefront-skin-1'], worn: ['storefront-skin-1'] },
     order: { ...g.order, made: 4, offer: { hood: 'suburbs', target: 50, left: 30, variant: 0 } },
   };
   // settle the features (mastery stars, recipe cards), then let the attack arm and open
-  return G.playTick(G.playTick(G.playTick(g, 1, WED), 1, MON), 1, MON);
+  return GOffline.playTick(GOffline.playTick(GOffline.playTick(g, 1, WED), 1, MON), 1, MON);
 }
 
 const after = (g = cleared()) => franchise(g, MON + 1000);
@@ -101,7 +104,7 @@ describe('what a franchise is offered on', () => {
     expect(nextCity({ city: 'boston' })).toBe(Object.prototype.hasOwnProperty.call(CITIES, 'chicago') ? 'chicago' : null);
   });
   it('does nothing (the same game back) when it is not on offer', () => {
-    const g = G.newGame(WED);
+    const g = GState.newGame(WED);
     expect(franchise(g, WED)).toBe(g);
   });
 });
@@ -110,7 +113,7 @@ describe('what a franchise keeps and resets', () => {
   it('puts every GameState field in exactly one list', () => {
     const all = [...KEPT_FIELDS, ...RESET_FIELDS, ...SET_FIELDS];
     expect(new Set(all).size).toBe(all.length);
-    expect([...all].sort()).toEqual(Object.keys(G.newGame(0)).sort());
+    expect([...all].sort()).toEqual(Object.keys(GState.newGame(0)).sort());
   });
   it('puts every feature slice in exactly one list', () => {
     const all = [...KEPT_FEATURES, ...RESET_FEATURES];
@@ -152,7 +155,7 @@ describe('what a franchise keeps and resets', () => {
     const n = after();
     expect(n.cash).toBe(0);
     expect(n.city).toBe('boston');
-    expect(n.shops).toEqual(G.newGame(MON, 'boston').shops);
+    expect(n.shops).toEqual(GState.newGame(MON, 'boston').shops);
     expect(Object.keys(n.shops)).toEqual([...BOSTON]);
     expect(n.active).toBe(BOSTON[0]);
   });
@@ -172,7 +175,7 @@ describe('what a franchise keeps and resets', () => {
     const g = cleared();
     expect(getFeature(g, counterattack).open).toBe(true);
     const n = after(g);
-    const base = G.newGame(MON + 1000, 'boston');
+    const base = GState.newGame(MON + 1000, 'boston');
     for (const key of RESET_FEATURES) expect(n.x[key]).toEqual(base.x[key]);
   });
 });
@@ -232,22 +235,22 @@ describe('the multiplier', () => {
     expect(G.shopRate(shop, n.vehicle, HOME_FIT, G.featureMults(n, id, MON))).toBe(G.shopRate(shop, plain.vehicle, HOME_FIT, G.featureMults(plain, id, MON)));
   });
   it('is 1 in a game that has never franchised', () => {
-    expect(multiplierNow(G.newGame(WED))).toBe(1);
+    expect(multiplierNow(GState.newGame(WED))).toBe(1);
   });
 });
 
 describe('a save from before the franchise', () => {
   it('loads as the home city with no franchises', () => {
-    const old = JSON.parse(JSON.stringify(G.newGame(WED)));
+    const old = JSON.parse(JSON.stringify(GState.newGame(WED)));
     delete old.x.franchise;
-    const g = G.migrate(old, WED);
+    const g = GMigrate.migrate(old, WED);
     expect(g.city).toBe('home');
     expect(getFeature(g, franchiseFeature)).toEqual({ count: 0, stars: 0, cityStart: 0, masteryBanked: 0 });
     expect(multiplierNow(g)).toBe(1);
   });
   it('a franchised save loads as it was saved, and garbage loads as none', () => {
     const n = after();
-    const back = G.migrate(JSON.parse(JSON.stringify(n)), MON);
+    const back = GMigrate.migrate(JSON.parse(JSON.stringify(n)), MON);
     expect(back.city).toBe('boston');
     expect(getFeature(back, franchiseFeature)).toEqual(getFeature(n, franchiseFeature));
     expect(franchiseFeature.migrate({ stars: -4, count: 'x', cityStart: NaN }, 0)).toEqual({ count: 0, stars: 0, cityStart: 0, masteryBanked: 0 });
@@ -255,14 +258,14 @@ describe('a save from before the franchise', () => {
 });
 
 describe('the counter-attack and the mastery stars in the new city', () => {
-  const tick = (g: G.GameState, now: number) => G.playTick(g, 1, now);
+  const tick = (g: GState.GameState, now: number) => GOffline.playTick(g, 1, now);
   it('the weekly attack waits for the new city’s finale, then targets the new city’s shops only', () => {
     let n = after();
     const built = BOSTON.slice(0, 3);
     for (const id of built)
       n = {
         ...n,
-        shops: { ...n.shops, [id]: { ...n.shops[id], built: true, managed: true, heads: G.allHeads(), prep: 10, ovens: 10, counter: 10, tables: 10 } },
+        shops: { ...n.shops, [id]: { ...n.shops[id], built: true, managed: true, heads: GState.allHeads(), prep: 10, ovens: 10, counter: 10, tables: 10 } },
       };
     const week = 7 * 86_400_000;
     // the home finale is still in the Scrapbook, but it is not this city's
@@ -280,7 +283,7 @@ describe('the counter-attack and the mastery stars in the new city', () => {
     const n0 = after(g);
     const diamonds = n0.rewards.diamonds;
     const id = BOSTON[0];
-    let n = { ...n0, shops: { ...n0.shops, [id]: { ...n0.shops[id], built: true, heads: G.allHeads() } } };
+    let n = { ...n0, shops: { ...n0.shops, [id]: { ...n0.shops[id], built: true, heads: GState.allHeads() } } };
     n = tick(n, MON + 2000);
     // exactly one new star (the first shop's heads), 10 diamonds: the home stars are not paid twice
     expect(n.rewards.diamonds).toBe(diamonds + 10);
@@ -316,7 +319,7 @@ describe('a second franchise', () => {
 
 describe('a Boston save keeps its own shops’ slices across a reload', () => {
   const id = BOSTON[3];
-  const saved = (city: string): G.GameState => {
+  const saved = (city: string): GState.GameState => {
     const n = after();
     const g = {
       ...n,
@@ -329,7 +332,7 @@ describe('a Boston save keeps its own shops’ slices across a reload', () => {
         rival: { won: [id], challenge: null, retryAt: { [id]: 77 } },
       },
     };
-    return G.migrate(JSON.parse(JSON.stringify(g)), MON);
+    return GMigrate.migrate(JSON.parse(JSON.stringify(g)), MON);
   };
   it('the attack target, recipe cards, Head of the Week and won rivals survive', () => {
     const g = saved('boston');
@@ -352,16 +355,15 @@ describe('Boston reads its own tables (A35, C141, T108)', () => {
     const b = after();
     expect(b.city).toBe('boston');
     expect(G.founderCountdownText(b)).toMatch(/^Father Dom takes over/);
-    expect(G.founderCountdownText(G.newGame(WED))).toMatch(/^Nonna takes over/);
+    expect(G.founderCountdownText(GState.newGame(WED))).toMatch(/^Nonna takes over/);
   });
   it('def, perkOf and the price helpers find a Boston neighbourhood without a city argument', () => {
     for (const n of BOSTON_CITY.neighbourhoods) {
       expect(G.def(n.id)).toBe(n);
       expect(G.headCost(n.id, 'prep')).toBe(G.headCost(n.id, 'prep', BOSTON_CITY));
-      expect(G.buildAllIn(n.id)).toBe(G.buildAllIn(n.id, BOSTON_CITY));
       expect(G.stationCost(n.id, 'prep', 3)).toBe(G.stationCost(n.id, 'prep', 3, BOSTON_CITY));
     }
-    const shop = { ...G.newGame(WED).shops[HOME[0]], perk: true };
+    const shop = { ...GState.newGame(WED).shops[HOME[0]], perk: true };
     expect(G.perkOf(BOSTON[1], shop)).toBe(BOSTON_CITY.perks[BOSTON[1]]);
     expect(G.def(HOME[1])).toBe(HOME_CITY.neighbourhoods[1]);
   });

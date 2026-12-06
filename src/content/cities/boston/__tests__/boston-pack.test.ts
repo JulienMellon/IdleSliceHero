@@ -1,7 +1,7 @@
 // Boston's pack beyond the schema (card T2): the story's size and order, the numbers coming from the fit, the copy tables matching the data, and the
 // interlude chain that holds each beat 4 (and Dorchester's beat 3) back. The schema itself is src/content/__tests__/city-schema.test.ts.
 import '../../../../engine/features';
-import { migrate } from '../../../../engine/game';
+import { migrate } from '../../../../engine/migrate';
 import { HEAD_KINDS } from '../../../tuning';
 import { BOSTON_NUMBERS } from '../fit';
 import { BOSTON_CITY } from '..';
@@ -131,9 +131,7 @@ describe('the Boston pack', () => {
 // 60 s played) as the v5.18 build wrote it, and `v5.18-loaded.json` is what that build's `migrate` made of it at 2026-11-11 12:01:30 local time.
 describe('a v5.18 Boston save', () => {
   it('loads to the identical state', () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const save = require('./fixtures/v5.18-save.json');
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const loaded = require('./fixtures/v5.18-loaded.json');
     const now = new Date(2026, 10, 11, 12, 0, 0).getTime() + 90_000;
     expect(JSON.parse(JSON.stringify(migrate(save, now)))).toEqual(loaded);

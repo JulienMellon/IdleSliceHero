@@ -36,24 +36,10 @@ import { cosmeticPart } from '../content/endgame';
 import { withoutEvent } from './features/events';
 import { withoutService } from './features/service';
 import { count, money } from './format';
-import {
-  boostMult,
-  buildLock,
-  earningsPerSecond,
-  nextHire,
-  nextToBuild,
-  nextVehicleLock,
-  payDiamonds,
-  runsItself,
-  upgradeCostOf,
-  shopRate,
-  walkInFraction,
-  type Boost,
-  type BuyResult,
-  type GameState,
-  type Rewards,
-  type Task,
-} from './game';
+import { fnv1a, mix32 } from './hash';
+import { boostMult, type Boost, type GameState, type Rewards, type Task } from './state';
+import { earningsPerSecond, nextHire, runsItself, shopRate, upgradeCostOf, walkInFraction } from './economy';
+import { buildLock, nextToBuild, nextVehicleLock, payDiamonds, type BuyResult } from './purchases';
 import { DECOR_KINDS } from '../content/tuning';
 import { cityOf, hoodIds } from '../content/cities';
 
@@ -133,15 +119,10 @@ const withRewards = (s: GameState, patch: Partial<Rewards>, now: number): GameSt
 // ---------- Seeded generation ----------
 
 function seeded(key: string): () => number {
-  let h = 2166136261;
-  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
-  let a = h >>> 0;
+  let a = fnv1a(key);
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    return mix32(a) / 4294967296;
   };
 }
 
@@ -424,12 +405,6 @@ export function weeklyChestPrize(s: GameState): WeeklyChestPrize {
   return { kind: 'fallback', diamonds: WEEKLY_FALLBACK.diamonds, minutes: WEEKLY_FALLBACK.minutes };
 }
 
-/** This week's rotation cosmetic, or the next unowned one (see weeklyChestPrize). */
-export function weeklyCosmetic(s: GameState): string {
-  const p = weeklyChestPrize(s);
-  return p.kind === 'cosmetic' ? p.id : WEEKLY_COSMETICS[rotationStart(s)];
-}
-
 export const weeklyChestReady = (s: GameState): boolean => !s.rewards.weeklyChest && s.rewards.weekly.length > 0 && s.rewards.weekly.every((t) => t.claimed);
 
 export function claimWeeklyChest(s: GameState, now: number): BuyResult {
@@ -534,13 +509,6 @@ export function claimGift(s: GameState, now: number, opts: { repair?: boolean } 
     ok: true,
     state: withRewards(pay(s, gift.minutes ? minutesToCash(s, gift.minutes) : 0), { gift: streakGift, diamonds, boosters, boosts, ...dressed }, now),
   };
-}
-
-/** The gift calendar should pop open by itself: unlocked, something to claim, and not shown yet today. */
-export function shouldAutoOpenGift(s: GameState, now: number): boolean {
-  if (!rewardsUnlocked(s) || clockBehind(s, now)) return false;
-  const k = giftStatus(s, now).kind;
-  return (k === 'ready' || k === 'save') && s.rewards.giftShownDay !== dayKey(now);
 }
 
 /** Remember the calendar has opened today. */

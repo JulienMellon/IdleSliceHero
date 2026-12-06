@@ -128,7 +128,7 @@ describe("a managed shop's walkers keep above the strip too", () => {
       for (const s of fits) {
         const top = stripTop(s, false);
         const lay = liftLayout(build(fp, mirrored), floorYFor(top));
-        const r = routesFor(lay, lay.frame.width, false, lay.patio.length);
+        const r = routesFor(lay, false, lay.patio.length);
         const pts = [...r.driver.away.pts, ...r.driver.back.pts, ...r.guests.flatMap((g) => [...g.arrive.pts, ...g.leave.pts, ...g.giveUp.pts])];
         // inside the shop the floor is far above the strip (y ≥ 0): only the sidewalk's points, which are at y < 0, are bound by it
         for (const [, y] of pts) expect(y < 0 ? feetY(y) : 0).toBeLessThanOrEqual(top);
@@ -137,7 +137,7 @@ describe("a managed shop's walkers keep above the strip too", () => {
   }
   test('an unlifted layout had them walking at depth -42, behind the strip (the old code)', () => {
     const lay = build(1, false);
-    const r = routesFor(lay, lay.frame.width, false, 0);
+    const r = routesFor(lay, false, 0);
     expect(Math.max(...r.guests[0].arrive.pts.map(([, y]) => feetY(Math.min(0, y))))).toBeGreaterThan(stripTop(1, false));
   });
 });

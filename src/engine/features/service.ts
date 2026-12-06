@@ -12,26 +12,14 @@
 import { SERVICE } from '../../content/service';
 import type { NeighborhoodId } from '../../content/types';
 import { bonusUnlocked } from '../bonus';
-import type { Seen } from './types';
-import {
-  counterRate,
-  deliveryRate,
-  demandRate,
-  levelCap,
-  ovenRate,
-  prepRate,
-  runsItself,
-  stationMults,
-  tapBatch,
-  walkInRate,
-  type GameState,
-  type Shop,
-} from '../game';
+import type { Seen, Feature } from './types';
+import { counterRate, deliveryRate, demandRate, levelCap, ovenRate, prepRate, runsItself, stationMults, tapBatch, walkInRate } from '../economy';
+import type { GameState, Shop } from '../state';
 import { LINE } from '../pipeline';
 import type { BarkAsk } from './heads';
 import { FEATURES } from './registry';
-import type { Feature } from './types';
 import { cityOf, hoodIds, type CityDef } from '../../content/cities';
+import { slot } from './slot';
 
 export const KEY = 'service';
 
@@ -86,7 +74,7 @@ const fresh = (city?: CityDef): ServiceStateSlice => ({
   at: 0,
   shops: Object.fromEntries((city ? hoodIds(city) : []).map((id) => [id, zeroShop()])) as Record<NeighborhoodId, ShopService>,
 });
-const read = (g: GameState): ServiceStateSlice => (g.x?.[KEY] as ServiceStateSlice | undefined) ?? fresh(cityOf(g));
+const { read, write } = slot<ServiceStateSlice>(KEY, (g) => fresh(cityOf(g)));
 
 // ---------- the numbers ----------
 
@@ -151,7 +139,7 @@ export function flowOf(g: GameState, id: NeighborhoodId, now: number): Flow {
 // U17: the value hook (read by every `featureMults` pass) and the tick, the report and the heads' asks all want the same flow of one
 // state: each state's flows are kept per shop, so the other features' demand hooks run once per state, not once per reader.
 // (`featureMults` cannot hand its demand over: it is still building it when it calls the value hook.)
-const flowCache = new WeakMap<GameState, Partial<Record<NeighborhoodId, { now: number; list: Feature<any>[]; flow: Flow }>>>(); // eslint-disable-line @typescript-eslint/no-explicit-any
+const flowCache = new WeakMap<GameState, Partial<Record<NeighborhoodId, { now: number; list: Feature<any>[]; flow: Flow }>>>();
 const sameRegistry = (list: readonly unknown[]): boolean => list.length === FEATURES.length && list.every((f, i) => f === FEATURES[i]);
 
 /** Service, 0..1, in 5% steps (rounded down). */
@@ -519,11 +507,11 @@ export const service: Feature<ServiceStateSlice> = {
     }
     const restamp = stale || now - st.at >= SERVICE.stampMs || now < st.at;
     if (shops === st.shops && !restamp) return g;
-    return { ...g, x: { ...g.x, [KEY]: { at: restamp ? now : st.at, shops } } };
+    return write(g, { at: restamp ? now : st.at, shops });
   },
   // coming back: no tip, no penalty, and the timers start again (the stamp is old, so the hooks already give nothing)
   onOffline(g) {
-    return { ...g, x: { ...g.x, [KEY]: fresh(cityOf(g)) } };
+    return write(g, fresh(cityOf(g)));
   },
   // the caches of "+$X/s" readouts refresh when the app first ticks (the tip needs a fresh stamp) and when the cold flag moves (the tip follows the levels, which are in the key already)
   shopKey: (g, id) => `${read(g).at > 0 ? 'f' : ''}${read(g).shops[id]?.cold ? 'c' : ''}`,
@@ -535,4 +523,4 @@ export const service: Feature<ServiceStateSlice> = {
  * `g` with no tip and no penalty (for a reward that must not move with how well the shop is served, as `withoutEvent` does for an
  * event). Clears the foreground stamp, so the hooks give nothing until the next tick stamps it again.
  */
-export const withoutService = (g: GameState): GameState => (read(g).at === 0 ? g : { ...g, x: { ...g.x, [KEY]: { ...read(g), at: 0 } } });
+export const withoutService = (g: GameState): GameState => (read(g).at === 0 ? g : write(g, { ...read(g), at: 0 }));

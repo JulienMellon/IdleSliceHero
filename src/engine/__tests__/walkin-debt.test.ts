@@ -1,6 +1,7 @@
 /// <reference types="jest" />
 // C84: the walk-in split's running debt stays bounded and can't be poisoned by a corrupt save.
-import * as G from '../game';
+import * as G from '../migrate';
+import * as GState from '../state';
 import { advanceLine, AUTOMATIC, emptyLine, WALK_IN_DEBT_MAX, type Line, type LineRates } from '../pipeline';
 
 const rates = (over: Partial<LineRates> = {}): LineRates => ({ prep: 2, oven: 1.5, serve: 3, shop: 1.5, price: 5, walkInFraction: 0.3, tapBatch: 4, ...over });
@@ -22,12 +23,12 @@ describe('walkInDebt (C84)', () => {
   });
   test('migrate clamps a corrupt huge saved debt', () => {
     for (const bad of [1e12, -1e12, Infinity, 'x']) {
-      const raw = JSON.parse(JSON.stringify(G.newGame(0)));
+      const raw = JSON.parse(JSON.stringify(GState.newGame(0)));
       raw.shops.downtown.line = { walkInDebt: bad };
       const d = G.migrate(raw, 0).shops.downtown.line.walkInDebt;
       expect(Math.abs(d)).toBeLessThanOrEqual(WALK_IN_DEBT_MAX);
     }
-    const raw = JSON.parse(JSON.stringify(G.newGame(0)));
+    const raw = JSON.parse(JSON.stringify(GState.newGame(0)));
     raw.shops.downtown.line = { walkInDebt: 1e12 };
     expect(G.migrate(raw, 0).shops.downtown.line.walkInDebt).toBe(WALK_IN_DEBT_MAX);
   });

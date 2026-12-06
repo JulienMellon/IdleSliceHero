@@ -21,7 +21,7 @@ jest.mock('../../services', () => ({
   startServices: async () => {},
 }));
 
-import * as G from '../../engine/game';
+import * as G from '../../engine/state';
 import { offlineOffer } from '../../engine/offers';
 import { useGame } from '../game-store';
 

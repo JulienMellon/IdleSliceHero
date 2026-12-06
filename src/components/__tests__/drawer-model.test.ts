@@ -1,6 +1,9 @@
 /// <reference types="jest" />
 import { DECOR_KINDS } from '../../content/tuning';
-import * as G from '../../engine/game';
+import * as G from '../../engine/state';
+import * as GEconomy from '../../engine/economy';
+import * as GOffline from '../../engine/offline';
+import * as hints from '../../engine/hints';
 import * as service from '../../engine/features/service';
 import { buyKeyOf, drawerCards, drawerKey, parseBuyKey, type DrawerBuy } from '../drawer-model';
 
@@ -69,7 +72,7 @@ describe('drawerCards', () => {
   });
 
   it('offers the Expand buy on a station the level cap alone locks (D413)', () => {
-    const s = withShop(base(1e12), 'downtown', { managed: true, prep: G.levelCap(base().shops.downtown) });
+    const s = withShop(base(1e12), 'downtown', { managed: true, prep: GEconomy.levelCap(base().shops.downtown) });
     const prep = drawerCards({ game: s, id: 'downtown' }).cards.find((c) => c.key === 'prep')!;
     expect(prep.tone).toBe('normal'); // D550: basil like the other buys, the word is on its label
     expect(prep.buy).toEqual({ t: 'upgrade', what: 'expand' });
@@ -93,9 +96,9 @@ describe('the drawer cache (M32)', () => {
     const s = withShop(base(), 'downtown', { managed: true });
     drawerCards({ game: s, id: 'downtown' });
     const cap = jest.spyOn(service, 'capacityAfter');
-    const gain = jest.spyOn(G, 'upgradeGain');
-    const fleet = jest.spyOn(G, 'vehicleGain');
-    const decor = jest.spyOn(G, 'decorGain');
+    const gain = jest.spyOn(hints, 'upgradeGain');
+    const fleet = jest.spyOn(hints, 'vehicleGain');
+    const decor = jest.spyOn(hints, 'decorGain');
     try {
       drawerCards({ game: { ...s, cash: 12345 }, id: 'downtown' });
       drawerCards({ game: { ...s, cash: 99999, shops: { ...s.shops, downtown: { ...s.shops.downtown, sold: 777 } } }, id: 'downtown' });
@@ -121,8 +124,8 @@ describe('the drawer cache (M32)', () => {
       heads: { prep: true, oven: false, counter: true },
     });
     let a = g0;
-    for (let i = 0; i < 4; i++) a = G.playTick(a, 1, g0.lastSavedAt + 1000 * (i + 1));
-    const b = G.playTick(a, 1, a.lastSavedAt + 1000);
+    for (let i = 0; i < 4; i++) a = GOffline.playTick(a, 1, g0.lastSavedAt + 1000 * (i + 1));
+    const b = GOffline.playTick(a, 1, a.lastSavedAt + 1000);
     expect(service.reportView(a, 'downtown', a.lastSavedAt).you.ovens).toBe(true);
     const grade = (s: G.GameState) => drawerCards({ game: s, id: 'downtown' }).cards.find((c) => c.key === 'grade')!.detail;
     expect(grade(a)).toMatch(/^→ \w+ ×2 · Ovens /);
@@ -215,7 +218,7 @@ describe('the drawer says capacity, never a gain or a pointer (U4)', () => {
   test('the header line is the report for a shop that runs itself, null before that', () => {
     expect(drawerCards({ game: base(), id: 'downtown' }).line).toBeNull();
     const g = shortOvens(0);
-    const ticked = G.playTick(G.playTick(g, 1, g.lastSavedAt + 1000), 1, g.lastSavedAt + 2000);
+    const ticked = GOffline.playTick(GOffline.playTick(g, 1, g.lastSavedAt + 1000), 1, g.lastSavedAt + 2000);
     expect(drawerCards({ game: ticked, id: 'downtown' }).line).toMatch(/^Served \d+\/min · Missed \d+\/min$/);
   });
   test('the cache key follows what a hand-tapped station made, and no longer the tutorial', () => {

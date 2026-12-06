@@ -10,28 +10,16 @@
 // v5.25 (card E9, D493): the boats, the rack and the harbour readout wait for Downtown at two stars as well as the built Waterfront shop
 // (`boatsOpen`, gates.ts); the first boat comes one gap after both are true. The auction below is the Pier 9 bid's and runs from the build.
 import { BOATS, LAYER_KEYS, auctionMult } from '../../../content/layers';
-import {
-  boostMult,
-  counterRate,
-  demandRate,
-  featureMults,
-  ovenRate,
-  pay,
-  bidAvailable,
-  prepRate,
-  runsItself,
-  shopRate,
-  shopRevenue,
-  valuePerPizza,
-  type BuyResult,
-  type GameState,
-  type Shop,
-} from '../../game';
+import { boostMult, type GameState, type Shop } from '../../state';
+import { counterRate, demandRate, featureMults, ovenRate, prepRate, runsItself, shopRate, shopRevenue, valuePerPizza } from '../../economy';
+import { pay, bidAvailable, type BuyResult } from '../../purchases';
 import type { Feature } from '../types';
-import { cityOf, layerHood } from '../../../content/cities';
+import { cityOf } from '../../../content/cities';
 import type { NeighborhoodId } from '../../../content/types';
 import { freshTimed, migrateTimed, stepTimed, timedOn, type Timed, type TimedSpec } from './game-day';
 import { boatsLock, boatsOpen } from './gates';
+import { num, numAtLeast, rec } from '../../coerce';
+import { layerShop, slot } from '../slot';
 
 export interface BoatsState extends Timed {
   /** Warming rack tier owned, 0 (none) to 4. */
@@ -46,16 +34,10 @@ export interface BoatsState extends Timed {
 
 const spec: TimedSpec = BOATS;
 /** C154: this city's shop for the layer, or null when it has none (the layer is then off: every tick and hook returns early). */
-const hoodOf = (g: GameState): NeighborhoodId | null => layerHood(cityOf(g), 'boats');
-const shopOf = (g: GameState): Shop | undefined => {
-  const id = hoodOf(g);
-  return id === null ? undefined : g.shops[id];
-};
+const { hoodOf, shopOf, built } = layerShop('boats');
 const MAX_TIER = BOATS.rack.capacity.length;
 const fresh = (now: number): BoatsState => ({ ...freshTimed(now), tier: 0, rack: 0, carry: 0, openedAt: -1 });
-const read = (g: GameState): BoatsState => (g.x?.[LAYER_KEYS.boats] as BoatsState | undefined) ?? fresh(0);
-const write = (g: GameState, s: BoatsState): GameState => ({ ...g, x: { ...g.x, [LAYER_KEYS.boats]: s } });
-const built = (g: GameState): boolean => !!shopOf(g)?.built;
+const { read, write } = slot<BoatsState>(LAYER_KEYS.boats, () => fresh(0));
 
 /** The Pier 9 price multiplier right now (1 while the bid is not open). Export for game.ts's bid price and the UI. */
 export const pier9AuctionMult = (g: GameState): number => auctionMult(read(g).openedAt, g.playSeconds);
@@ -169,15 +151,14 @@ export const boatsLayer: Feature<BoatsState> = {
   key: LAYER_KEYS.boats,
   init: fresh,
   migrate(raw, now) {
-    const r = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
-    const num = (v: unknown, d: number, min: number, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : d);
+    const r = rec(raw) ?? {};
     const tier = Math.floor(num(r.tier, 0, 0, MAX_TIER));
     return {
       ...migrateTimed(raw, now),
       tier,
       rack: num(r.rack, 0, 0, rackCapacity(tier)),
       carry: num(r.carry, 0, 0, 1),
-      openedAt: typeof r.openedAt === 'number' && Number.isFinite(r.openedAt) && r.openedAt >= 0 ? r.openedAt : -1,
+      openedAt: numAtLeast(r.openedAt, -1, 0),
     };
   },
   tick(g, dt, now) {

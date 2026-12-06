@@ -1,8 +1,8 @@
 // The pieces every layer of card S2b draws the same way: the HUD chip (a 44 pt pill with the look and the size rule of card S2a's layer chips,
-// ../layer-chip.tsx, which opens only its own sheets), the sheet shell (a dim, a card with a title and a 44 pt Close) and the notice in the
-// layers' column (../layer-stack.tsx). The University, Industrial and Uptown folders import these.
+// ../layer-chip.tsx, which opens only its own sheets) and the notice in the layers' column (../layer-stack.tsx). The University, Industrial and
+// Uptown folders import these; their sheets draw through ../../sheet-shell.tsx.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useGame } from '../../../store/game-store';
 import { C, F } from '../../../theme';
@@ -12,7 +12,7 @@ import { useBannerOpen } from '../../endgame/banner-state';
 import { eventBannerView, eventViewNow } from '../../endgame/event-model';
 import { chipPhase } from '../../order-model';
 import { CHIP_H, layerTop } from '../layer-model';
-import { BUTTON_H, chipPillWidth, isNews, TOAST_H, TOAST_MS } from './layer-model';
+import { chipPillWidth, isNews, TOAST_H, TOAST_MS } from './layer-model';
 import { gameNow } from '../../../engine/clock';
 
 /** A HUD chip (HUD_CHIPS slot): two short rows (model `twoRows`, or the rows the model gives), a 44 pt pill. */
@@ -29,26 +29,6 @@ export function LayerChip({ testID, rows, label, onPress }: { testID: string; ro
         </Text>
       ) : null}
     </Pressable>
-  );
-}
-
-/** A layer's sheet (SHEETS slot): taps on the dim or Close shut it. The body scrolls when it is taller than the card. */
-export function LayerSheet({ testID, title, onClose, children }: { testID: string; title: string; onClose: () => void; children: ReactNode }) {
-  return (
-    <View style={styles.overlay} testID={testID}>
-      <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel={`Close ${title}`} />
-      <View style={styles.card}>
-        <Text style={styles.title} numberOfLines={1}>
-          {title}
-        </Text>
-        <ScrollView style={styles.scroll} contentContainerStyle={styles.body}>
-          {children}
-        </ScrollView>
-        <Pressable testID={`${testID}-close`} accessibilityRole="button" onPress={onClose} style={styles.close}>
-          <Text style={styles.closeText}>Close</Text>
-        </Pressable>
-      </View>
-    </View>
   );
 }
 
@@ -149,21 +129,4 @@ const styles = StyleSheet.create({
   },
   text: { fontFamily: F.bold, fontSize: 10, lineHeight: 12, color: C.ink, textAlign: 'center' },
   time: { fontSize: 11, lineHeight: 13 },
-  overlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(30,14,8,0.6)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 16,
-  },
-  card: { backgroundColor: C.bg, borderRadius: 20, borderWidth: 4, borderColor: C.ink, padding: 14, width: '100%', maxWidth: 360, maxHeight: '88%', gap: 8 },
-  title: { fontFamily: F.bold, fontSize: 22, color: C.ink, textAlign: 'center' },
-  scroll: { flexGrow: 0 },
-  body: { gap: 8 },
-  close: { height: BUTTON_H, borderRadius: 12, borderWidth: 2, borderColor: C.ink, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  closeText: { fontFamily: F.bold, fontSize: 15, color: C.ink },
 });

@@ -2,10 +2,12 @@
 // The free gift (v5.25, card E9): ready at 120 s of play, then every 4 h of real time (it counts while away, one waits at most); 5 minutes of the
 // shop's income in whole dollars, and 10 diamonds on every third claim; `free_gift_claimed { cash, diamonds }`; a save that round-trips.
 import { FREE_GIFT } from '../../../content/free-gift';
-import * as G from '../../game';
+import * as G from '../../state';
+import * as GMigrate from '../../migrate';
+import * as GOffline from '../../offline';
 import * as R from '../../rewards';
 import { FEATURES, getFeature } from '../index';
-import { claimFreeGift, freeGiftCash, freeGiftDiamonds, freeGiftFeature, freeGiftIn, freeGiftReady, type FreeGiftState } from '../free-gift';
+import { claimFreeGift, freeGiftCash, freeGiftDiamonds, freeGiftFeature, freeGiftReady, type FreeGiftState } from '../free-gift';
 
 const T = new Date(2026, 10, 30, 12).getTime();
 const HOUR = 3_600_000;
@@ -22,7 +24,7 @@ const ok = (r: ReturnType<typeof claimFreeGift>) => {
 };
 /** Play `seconds` of foreground time one second at a time, the wall clock moving with it. */
 function play(g: G.GameState, seconds: number, now: number): G.GameState {
-  for (let i = 0; i < seconds; i++) g = G.playTick(g, 1, now + (i + 1) * 1000);
+  for (let i = 0; i < seconds; i++) g = GOffline.playTick(g, 1, now + (i + 1) * 1000);
   return g;
 }
 
@@ -41,11 +43,9 @@ describe('timing', () => {
     expect(g.playSeconds).toBe(119);
     expect(freeGiftReady(g, T)).toBe(false);
     expect(state(g).ready).toBe(false);
-    expect(freeGiftIn(g, T)).toBe(1);
     g = play(g, 1, T);
     expect(state(g).ready).toBe(true);
     expect(freeGiftReady(g, T)).toBe(true);
-    expect(freeGiftIn(g, T)).toBe(0);
   });
 
   it('the wall clock does not matter for the first gift, and an hour of the clock alone does not make one', () => {
@@ -61,16 +61,15 @@ describe('timing', () => {
     expect(freeGiftReady(g, T + 4 * HOUR - 1)).toBe(false);
     expect(freeGiftReady(g, T + 4 * HOUR)).toBe(true);
     // the tick sets it ready the moment the time comes
-    expect(state(G.playTick(g, 1, T + 4 * HOUR - 1)).ready).toBe(false);
-    expect(state(G.playTick(g, 1, T + 4 * HOUR)).ready).toBe(true);
-    expect(freeGiftIn(g, T + HOUR)).toBe(3 * 3600);
+    expect(state(GOffline.playTick(g, 1, T + 4 * HOUR - 1)).ready).toBe(false);
+    expect(state(GOffline.playTick(g, 1, T + 4 * HOUR)).ready).toBe(true);
   });
 
   it('it counts while the app is closed, and never more than one waits', () => {
     let g = withState({ ...shop(), playSeconds: 200, lastSavedAt: T }, { ready: true });
     g = ok(claimFreeGift(g, T)).state;
     // 30 hours away: seven 4-hour waits have passed, one gift waits
-    const back = G.applyOffline({ ...g, lastSavedAt: T }, T + 30 * HOUR).state;
+    const back = GOffline.applyOffline({ ...g, lastSavedAt: T }, T + 30 * HOUR).state;
     expect(state(back).ready).toBe(true);
     expect(state(back).count).toBe(1);
     // ticking on does not add another
@@ -83,13 +82,13 @@ describe('timing', () => {
 
   it('a gift that was ready when the app closed is still one gift on return', () => {
     const g = withState({ ...shop(), lastSavedAt: T }, { ready: true, nextAt: T - HOUR, count: 4 });
-    const back = G.applyOffline(g, T + 100 * HOUR).state;
+    const back = GOffline.applyOffline(g, T + 100 * HOUR).state;
     expect(state(back)).toEqual({ nextAt: T - HOUR, count: 4, ready: true });
   });
 
   it('a clock wound back after a claim does not hold the gift for more than 4 h', () => {
     const g = withState(shop(), { nextAt: T + 400 * HOUR, count: 2 });
-    expect(state(G.playTick(g, 1, T)).nextAt).toBe(T + 4 * HOUR);
+    expect(state(GOffline.playTick(g, 1, T)).nextAt).toBe(T + 4 * HOUR);
   });
 });
 
@@ -160,14 +159,14 @@ describe('what a claim gives', () => {
 describe('the save', () => {
   it('round-trips through the saved form and the load', () => {
     const g = withState({ ...shop(), playSeconds: 500 }, { ready: true, nextAt: T + 2 * HOUR, count: 5 });
-    const loaded = G.migrate(JSON.parse(JSON.stringify(g)), T);
+    const loaded = GMigrate.migrate(JSON.parse(JSON.stringify(g)), T);
     expect(state(loaded)).toEqual({ nextAt: T + 2 * HOUR, count: 5, ready: true });
   });
 
   it('an older save, or a broken one, loads as a new game’s: the first gift 120 s into play', () => {
     const old = JSON.parse(JSON.stringify(G.newGame(T)));
     delete old.x.freeGift;
-    expect(state(G.migrate(old, T))).toEqual({ nextAt: 0, count: 0, ready: false });
+    expect(state(GMigrate.migrate(old, T))).toEqual({ nextAt: 0, count: 0, ready: false });
     expect(freeGiftFeature.migrate('x', T)).toEqual({ nextAt: 0, count: 0, ready: false });
     expect(freeGiftFeature.migrate({ nextAt: -5, count: 'a', ready: 1 }, T)).toEqual({ nextAt: 0, count: 0, ready: false });
     expect(freeGiftFeature.migrate({ nextAt: 12.7, count: 3.9, ready: true }, T)).toEqual({ nextAt: 12, count: 3, ready: true });

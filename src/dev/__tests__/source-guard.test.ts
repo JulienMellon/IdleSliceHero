@@ -107,14 +107,14 @@ describe('the app', () => {
   const files = sourceFiles(SRC);
   it('walks the app (not an empty list)', () => {
     expect(files.length).toBeGreaterThan(100);
-    expect(files.some((f) => f.endsWith(path.join('components', 'game-ui.tsx')))).toBe(true);
+    expect(files.some((f) => f.endsWith(path.join('components', 'hud.tsx')))).toBe(true);
   });
   it('never imports src/dev/ except test-mode, or requires it outside the literal guard', () => {
     const bad = files.flatMap((f) => violations(path.relative(REPO, f).split(path.sep).join('/'), fs.readFileSync(f, 'utf8')));
     expect(bad).toEqual([]);
   });
-  it('still reaches the panel from game-ui.tsx (the guard is not vacuous)', () => {
-    const src = fs.readFileSync(path.join(SRC, 'components', 'game-ui.tsx'), 'utf8');
+  it('still reaches the panel from hud.tsx (the guard is not vacuous)', () => {
+    const src = fs.readFileSync(path.join(SRC, 'components', 'hud.tsx'), 'utf8');
     expect(src).toMatch(/process\.env\.EXPO_PUBLIC_TEST_MODE === '1'\) \{[^}]*TestPill = require\('\.\.\/dev\/panel'\)/);
   });
 });

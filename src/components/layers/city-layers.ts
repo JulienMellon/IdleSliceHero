@@ -4,7 +4,7 @@
 import { cityOf, layerHood } from '../../content/cities';
 import type { LayerKind } from '../../content/cities/types';
 import type { NeighborhoodId } from '../../content/types';
-import type { GameState } from '../../engine/game';
+import type { GameState } from '../../engine/state';
 
 /** The shop that plays the layer in this game's city, or null when the city has none (C154: the engine's layer helpers answer null too; a caller returns early on it). */
 export const hoodOf = (g: { city?: string }, kind: LayerKind): NeighborhoodId | null => layerHood(cityOf(g), kind) ?? null;

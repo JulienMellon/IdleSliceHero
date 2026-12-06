@@ -1,6 +1,6 @@
 import { HOME_SCENES } from '../../content/scenes/home';
 import { canAdvance, LINE_LOCKOUT_MS, pickScene, SCENE_GATE_AFTER_TAP_MS, SCENE_LOCKOUT_MS, sceneHeading, sceneMayOpen } from '../cutscene-input';
-import * as G from '../game';
+import * as G from '../state';
 
 describe('cut-scene input (playtest bug 1)', () => {
   it('ignores taps right after a line or scene appears', () => {

@@ -12,7 +12,7 @@ import type { NeighborhoodId } from '../../content/types';
 import { RENO_ITEMS, RENO_SHOPS, renoShopOf, type RenoShop } from '../../content/renovation';
 import { renoLevel, renoOf } from '../../engine/features/renovation';
 import type { CityDef } from '../../content/cities';
-import type { GameState } from '../../engine/game';
+import type { GameState } from '../../engine/state';
 import {
   badgeBand,
   bboxOf,

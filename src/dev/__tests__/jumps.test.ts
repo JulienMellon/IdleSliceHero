@@ -1,7 +1,10 @@
 /// <reference types="jest" />
 // Card X3: the jump loader, the backup / undo slot and "build the next shop now", with a fake storage and a fake store.
 import { cityOf } from '../../content/cities';
-import { buildShop, migrate, newGame, playTick, type GameState } from '../../engine/game';
+import { buildShop } from '../../engine/purchases';
+import { migrate } from '../../engine/migrate';
+import { newGame, type GameState } from '../../engine/state';
+import { playTick } from '../../engine/offline';
 import { dayKey } from '../../engine/rewards';
 import {
   BACKUP_KEY,

@@ -1,13 +1,14 @@
 // The story's rules, as pure functions of a game (A33): when a scene's trigger has passed, which scenes are pending, the goal bar's wait hint,
 // when a rival challenge is offered and the load-time story migration. They were in game.ts, which then had to import the rival layer and the
-// scene lists; game.ts re-exports the readers for the callers that still say `G.pendingScenes`.
+// scene lists; game.ts re-exports the readers for the callers that still say `G.pendingScenes`; applying a scene's reward and marking it seen are here too.
 import { cityOf, type AmbientBeat, type GateFacts } from '../content/cities';
 import { STORY_PACING } from '../content/tuning';
-import type { NeighborhoodId, Scene } from '../content/types';
+import type { NeighborhoodId, Scene, SceneReward } from '../content/types';
 import { boatsOpen } from './features/layers/gates';
 import { challengeWon, rivalOpen } from './features/layers/rival';
-import { chapterDone, chapterOf } from './chapters';
-import { firstHood, sceneId, type GameState } from './game';
+import { chapterDone, chapterOf, payChapter } from './chapters';
+import { allHeads, firstHood, withShop, type GameState } from './state';
+import { sceneId } from './economy';
 
 /** Every scene a scene waits for: its `requires`, and the scene an `after` trigger counts from. */
 export function prerequisites(scene: Scene): string[] {
@@ -159,3 +160,27 @@ export function dueAmbient(s: GameState): AmbientBeat[] {
 /** Record a beat as played (once, ever), stamped with the play second. */
 export const markAmbientPlayed = (s: GameState, beat: AmbientBeat): GameState =>
   ambientPlayed(s, beat) ? s : { ...s, sceneAt: { ...s.sceneAt, [beat.key]: s.playSeconds } };
+
+// ---------- Applying a scene ----------
+
+export function applyReward(s: GameState, reward: SceneReward | undefined): GameState {
+  switch (reward) {
+    case 'auto-bake':
+      // Nonna becomes Downtown's General Manager and brings any heads not yet hired.
+      return withShop(s, firstHood(cityOf(s)), { managed: true, heads: allHeads() });
+    case 'drones':
+      return { ...s, dronesUnlocked: true };
+    case 'city-complete':
+      return { ...s, cityComplete: true };
+    default:
+      return s;
+  }
+}
+
+export function markSceneSeen(s: GameState, scene: Scene): GameState {
+  if (s.seenScenes.includes(scene.id)) return s;
+  let next: GameState = { ...s, seenScenes: [...s.seenScenes, scene.id], sceneAt: { ...s.sceneAt, [scene.id]: s.playSeconds } };
+  if (scene.perk) next = withShop(next, scene.neighborhood, { perk: true });
+  // the chapter's diamonds (banked until the rewards unlock)
+  return payChapter(applyReward(next, scene.reward), scene);
+}

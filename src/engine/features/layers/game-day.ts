@@ -10,11 +10,13 @@
 // foreground tick, as events.ts does), so an offline catch-up never earns it.
 import { EVENT_FRESH_MS, EVENT_STAMP_MS } from '../../../content/endgame';
 import { GAME_DAY, LAYER_KEYS } from '../../../content/layers';
-import { seededUnit } from '../../bonus';
-import { deliveryRate, patioTables, tablesShown, walkInRate, type GameState, type Shop } from '../../game';
+import { seedOf, seededUnit } from '../../hash';
+import { deliveryRate, patioTables, tablesShown, walkInRate } from '../../economy';
+import { type GameState, type Shop } from '../../state';
 import type { Feature } from '../types';
-import { cityOf, layerHood, type CityFit } from '../../../content/cities';
-import type { NeighborhoodId } from '../../../content/types';
+import { cityOf, type CityFit } from '../../../content/cities';
+import { numAtLeast, rec } from '../../coerce';
+import { layerShop, slot } from '../slot';
 
 /** The schedule every timed layer keeps (boats use it too). Times are play seconds; `nextAt` below 0 = not scheduled yet. */
 export interface Timed {
@@ -36,7 +38,6 @@ export interface TimedSpec {
   seedSalt: number;
 }
 
-export const seedOf = (now: number): number => Math.abs(Math.floor(now)) % 2147483647;
 export const freshTimed = (now: number): Timed => ({ seed: seedOf(now), n: 0, nextAt: -1, until: 0, at: 0 });
 
 /** Play seconds from the start of rush number `n - 1` to the start of rush `n`: every ± jitter, seeded. */
@@ -46,14 +47,13 @@ export const gapOf = (t: Pick<Timed, 'seed'>, n: number, spec: TimedSpec): numbe
 /** Load a saved schedule; anything missing or broken gives an unscheduled one. */
 export function migrateTimed(raw: unknown, now: number): Timed {
   const fresh = freshTimed(now);
-  if (!raw || typeof raw !== 'object') return fresh;
-  const r = raw as Record<string, unknown>;
-  const num = (v: unknown, d: number, min: number) => (typeof v === 'number' && Number.isFinite(v) && v >= min ? v : d);
+  const r = rec(raw);
+  if (!r) return fresh;
   return {
-    seed: Math.floor(num(r.seed, fresh.seed, 0)),
-    n: Math.floor(num(r.n, 0, 0)),
-    nextAt: num(r.nextAt, -1, 0),
-    until: num(r.until, 0, 0),
+    seed: Math.floor(numAtLeast(r.seed, fresh.seed, 0)),
+    n: Math.floor(numAtLeast(r.n, 0, 0)),
+    nextAt: numAtLeast(r.nextAt, -1, 0),
+    until: numAtLeast(r.until, 0, 0),
     at: 0, // a stamp is never carried over: it is stale by the time it loads
   };
 }
@@ -81,14 +81,9 @@ export function stepTimed<T extends Timed>(t: T, play: number, now: number, spec
 export const timedOn = (t: Timed, play: number, now: number): boolean => t.until > play && now - t.at >= 0 && now - t.at <= EVENT_FRESH_MS;
 
 const spec: TimedSpec = GAME_DAY;
-const read = (g: GameState): Timed => (g.x?.[LAYER_KEYS.gameDay] as Timed | undefined) ?? freshTimed(0);
+const { read } = slot<Timed>(LAYER_KEYS.gameDay, () => freshTimed(0));
 /** C154: this city's shop for the layer, or null when it has none (the layer is then off: every tick and hook returns early). */
-const hoodOf = (g: GameState): NeighborhoodId | null => layerHood(cityOf(g), 'gameDay');
-const shopOf = (g: GameState): Shop | undefined => {
-  const id = hoodOf(g);
-  return id === null ? undefined : g.shops[id];
-};
-const built = (g: GameState): boolean => !!shopOf(g)?.built;
+const { hoodOf, shopOf, built } = layerShop('gameDay');
 
 /** Seats in the shop: the tables drawn (and the sidewalk's) times the seats at each. */
 export const seatsOf = (shop: Shop, fit: CityFit): number => GAME_DAY.seatsPerTable * (tablesShown(shop, fit) + patioTables(shop, fit));

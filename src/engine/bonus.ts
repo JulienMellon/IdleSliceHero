@@ -2,17 +2,9 @@
 // one appears, how it flies, whether it is the lucky slice and what a tap pays. The drawing is components/floating-bonus.tsx.
 // All times are play seconds (`GameState.playSeconds`); the schedule is a hash of the saved seed, so it replays the same.
 import { BONUS, BONUS_VIEW } from '../content/hooks';
-import type { GameState } from './game';
+import type { GameState } from './state';
+import { seededUnit } from './hash';
 import { minutesToCash, rewardsUnlocked } from './rewards';
-
-/** A repeatable number in [0, 1) from a seed and two small integers (a hash, not a generator: no state to keep). */
-export function seededUnit(seed: number, a: number, salt = 0): number {
-  let h = (seed ^ Math.imul(a + 1, 0x9e3779b1) ^ Math.imul(salt + 1, 0x85ebca6b)) >>> 0;
-  h = Math.imul(h ^ (h >>> 16), 0x7feb352d);
-  h = Math.imul(h ^ (h >>> 15), 0x846ca68b);
-  h ^= h >>> 16;
-  return (h >>> 0) / 4294967296;
-}
 
 /** Play seconds between the end of golden pizza number `n` (tapped or flown away) and the next: BONUS.gapMin..gapMax. */
 export function bonusGap(seed: number, n: number): number {
@@ -68,34 +60,6 @@ export function popPlace(x: number, y: number, width: number, boxHeight: number)
   const lo = BONUS_VIEW.popEdge;
   const hi = Math.max(lo, width - BONUS_VIEW.popWidth - BONUS_VIEW.popEdge);
   return { left: Math.min(hi, Math.max(lo, x - BONUS_VIEW.popWidth / 2)), top: Math.max(0, y + boxHeight / 2 + BONUS_VIEW.popGap) };
-}
-
-/**
- * G95: a label that rides on the flying box (the gift line, the LUCKY tag) must stay on screen while the box slides in and out.
- * The box's x is `-boxW + p * (width + boxW)` for the flight value p (0..1, left to right). Returns the keyframes for native
- * `interpolate`s over p: `shift` is the label's left within the box (centred on it, held `edge` pt inside the screen) and
- * `opacity` fades the label out as the box centre leaves the screen, so a label never floats alone at the edge.
- */
-export function edgeRider(width: number, boxW: number, itemW: number, edge = BONUS_VIEW.popEdge): { input: number[]; shift: number[]; opacity: number[] } {
-  const span = width + boxW;
-  const base = (boxW - itemW) / 2;
-  const lo = edge;
-  const hi = Math.max(lo, width - edge - itemW);
-  const fade = 12;
-  const at = (tx: number) => (tx + boxW) / span;
-  const raw = [0, 1, at(lo - base), at(hi - base), at(-boxW / 2), at(fade - boxW / 2), at(width - fade - boxW / 2), at(width - boxW / 2)]
-    .filter((p) => p >= 0 && p <= 1)
-    .sort((a, b) => a - b);
-  const input = raw.filter((p, i) => i === 0 || p - raw[i - 1] > 1e-6);
-  const shift = input.map((p) => {
-    const tx = -boxW + p * span;
-    return Math.min(hi, Math.max(lo, tx + base)) - tx;
-  });
-  const opacity = input.map((p) => {
-    const cx = -boxW + p * span + boxW / 2;
-    return Math.max(0, Math.min(1, Math.min(cx, width - cx) / fade));
-  });
-  return { input, shift, opacity };
 }
 
 /** G95: the sky band's bottom edge in the scene area: the top of the shop's roof sign (`signTop`, scene units) through the scene's fit. */

@@ -25,7 +25,8 @@ jest.mock('../../services', () => ({
 
 import { HOME_CITY } from '../../content/cities/home';
 import { canFranchise } from '../../engine/features/franchise';
-import { finaleId, newGame } from '../../engine/game';
+import { finaleId } from '../../engine/economy';
+import { newGame } from '../../engine/state';
 import { useGame } from '../game-store';
 
 const FINALE = finaleId(HOME_CITY.neighbourhoods[HOME_CITY.neighbourhoods.length - 1].id);

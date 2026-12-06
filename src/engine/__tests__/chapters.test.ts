@@ -26,13 +26,16 @@ import {
   taskProgress,
   visibleTasks,
 } from '../chapters';
-import { pickScene } from '../cutscene-input';
+import { pickScene, sceneReady } from '../cutscene-input';
 import { flowOf, reportView } from '../features/service';
-import * as G from '../game';
-import { NONNA_TAKEOVER } from '../../content/cities/home/fit';
+import * as G from '../state';
+import * as GEconomy from '../economy';
+import * as GMigrate from '../migrate';
+import * as GOffline from '../offline';
+import * as GPurchases from '../purchases';
+import * as GStory from '../story';
 import { cityOf, hoodIds } from '../../content/cities';
 import { sceneTriggered, sceneWaitSeconds } from '../story';
-import { sceneReady } from '../cutscene-input';
 import { ALL_TASK_KEYS, withTasksDone } from './chapter-helpers';
 
 const scene = (id: string) => HOME_SCENES.find((s) => s.id === id)!;
@@ -216,14 +219,14 @@ describe('the next shop waits for the chapter (E1b)', () => {
   it('refuses the build while the shop before it is short of its beat 3, and says which chapter and why', () => {
     // Waterfront while Suburbs is at its chapter 2 (the sixth chapter of the story)
     const s = upTo('suburbs', 'suburbs-2');
-    expect(G.buildLock(s, 'waterfront')).toBe('Finish Chapter 6 first');
+    expect(GPurchases.buildLock(s, 'waterfront')).toBe('Finish Chapter 6 first');
     expect(buildChapter(s, 'waterfront')).toBe(chapter('suburbs-2'));
-    const r = G.buildShop(s, 'waterfront');
+    const r = GPurchases.buildShop(s, 'waterfront');
     expect(r).toEqual({ ok: false, reason: 'Finish Chapter 6 first' });
   });
   it('names the first chapter of the shop whose beat has not played', () => {
     const s = upTo('suburbs', 'suburbs-3');
-    expect(G.buildLock(s, 'waterfront')).toBe('Finish Chapter 7 first');
+    expect(GPurchases.buildLock(s, 'waterfront')).toBe('Finish Chapter 7 first');
   });
   it('is the chapter the Story tab shows, so the line and the list agree', () => {
     const s = upTo('suburbs', 'suburbs-2');
@@ -234,47 +237,49 @@ describe('the next shop waits for the chapter (E1b)', () => {
     const g = upTo('suburbs', 'downtown-3');
     const held = buildChapter(g, 'waterfront');
     expect(held).toBe(currentChapter(g));
-    expect(G.buildLock(g, 'waterfront')).toBe(`Finish Chapter ${HOME_CHAPTERS.indexOf(currentChapter(g)!) + 1} first`);
+    expect(GPurchases.buildLock(g, 'waterfront')).toBe(`Finish Chapter ${HOME_CHAPTERS.indexOf(currentChapter(g)!) + 1} first`);
   });
   it('never holds the build a chapter asks for (every build task, once its chapter is current)', () => {
     for (const c of HOME_CHAPTERS) for (const t of c.tasks) if (t.kind === 'build') expect(buildChapter(before(c.sceneId), t.shop)).toBeNull();
   });
   it('allows the build once the beat has played, and the build is then made', () => {
     const s = upTo('suburbs', 'suburbs-4');
-    expect(G.buildLock(s, 'waterfront')).toBeNull();
-    const r = G.buildShop(s, 'waterfront');
+    expect(GPurchases.buildLock(s, 'waterfront')).toBeNull();
+    const r = GPurchases.buildShop(s, 'waterfront');
     expect(r.ok && r.state.shops.waterfront.built).toBe(true);
   });
   it('holds every later shop the same way, one beat 3 at a time', () => {
     for (const h of NEXT.slice(1)) {
       const prev = HOODS[HOODS.indexOf(h) - 1];
-      expect(G.buildLock(upTo(prev, sceneOfBeat(prev, 3)), h)).toMatch(/^Finish Chapter \d+ first$/);
+      expect(GPurchases.buildLock(upTo(prev, sceneOfBeat(prev, 3)), h)).toMatch(/^Finish Chapter \d+ first$/);
       const open = upTo(prev, sceneOfBeat(prev, 4));
       expect(buildChapter(open, h)).toBeNull();
-      expect(G.buildLock(open, h)).toBeNull();
+      expect(GPurchases.buildLock(open, h)).toBeNull();
     }
   });
   it('lets a later beat stand for the gate (a save or a jump that has beat 4 without beat 3)', () => {
-    expect(G.buildLock({ ...upTo('suburbs', 'suburbs-3'), seenScenes: [...upTo('suburbs', 'suburbs-3').seenScenes, 'suburbs-4'] }, 'waterfront')).toBeNull();
+    expect(
+      GPurchases.buildLock({ ...upTo('suburbs', 'suburbs-3'), seenScenes: [...upTo('suburbs', 'suburbs-3').seenScenes, 'suburbs-4'] }, 'waterfront'),
+    ).toBeNull();
   });
   it('keeps the founder’s countdown for the second shop, ahead of the chapter line', () => {
     const s = rich(G.newGame(0));
-    expect(G.buildLock(s, 'suburbs')).toBe(G.founderCountdownText(s));
+    expect(GPurchases.buildLock(s, 'suburbs')).toBe(GEconomy.founderCountdownText(s));
   });
   it('never locks out a shop the save already owns', () => {
     const s = upTo('waterfront', 'suburbs-2'); // Waterfront built with Suburbs' story unplayed: an old save
-    expect(G.buildLock(s, 'waterfront')).toBe('Built');
+    expect(GPurchases.buildLock(s, 'waterfront')).toBe('Built');
     expect(buildChapter(s, 'university')).not.toBeNull();
     const g = { ...s, shops: { ...s.shops, university: { ...s.shops.university, built: true } } };
-    expect(G.buildLock(g, 'university')).toBe('Built');
+    expect(GPurchases.buildLock(g, 'university')).toBe('Built');
   });
   it('does not touch Boston, which has no chapters', () => {
     const boston = G.newGame(0, 'boston');
     for (const id of hoodIds(cityOf(boston))) expect(buildChapter(boston, id)).toBeNull();
-    const next = G.nextToBuild(boston);
+    const next = GPurchases.nextToBuild(boston);
     expect(next).not.toBeNull();
     expect(
-      G.buildLock({ ...boston, seenScenes: [...boston.seenScenes, boston.city === 'boston' ? cityOf(boston).fit.takeover.sceneId : ''] }, next!.id),
+      GPurchases.buildLock({ ...boston, seenScenes: [...boston.seenScenes, boston.city === 'boston' ? cityOf(boston).fit.takeover.sceneId : ''] }, next!.id),
     ).toBeNull();
   });
   it('does not hold a hire scene or an interlude, which have no chapter', () => {
@@ -283,7 +288,7 @@ describe('the next shop waits for the chapter (E1b)', () => {
   });
   it('leaves the goal bar on the chapter’s next task while the build is locked', () => {
     const s = upTo('suburbs', 'suburbs-2');
-    expect(G.buildLock(s, 'waterfront')).not.toBeNull();
+    expect(GPurchases.buildLock(s, 'waterfront')).not.toBeNull();
     expect(currentChapter(s)).toBe(chapter('suburbs-2'));
     expect(nextTask(s)?.task.key).toBe(task('suburbs-2', 2).key); // the list's first open row (S89), the hire before the serve (D602)
   });
@@ -408,7 +413,7 @@ describe('the tick', () => {
   });
 
   it('runs inside the game’s own play tick', () => {
-    const g = G.playTick(live(), 31, 0);
+    const g = GOffline.playTick(live(), 31, 0);
     expect(Object.keys(saveOf(g).run).length + Object.keys(saveOf(g).best).length).toBeGreaterThan(0);
   });
 
@@ -451,7 +456,7 @@ describe('the opening chapter (free)', () => {
   it('counts as done in a save from before chapters that is past the opening, whatever the tutorial left', () => {
     const g = G.newGame(0);
     const raw = JSON.parse(JSON.stringify({ ...g, seenScenes: ['downtown-1'], tutorial: 16, saveVersion: 7 }));
-    const m = G.migrate(raw, 0);
+    const m = GMigrate.migrate(raw, 0);
     expect(currentChapter(m)?.sceneId).toBe('downtown-2');
     expect(saveOf(m).done).toEqual(expect.arrayContaining(OPENING));
   });
@@ -521,8 +526,8 @@ describe('the save', () => {
     expect(saveOf(G.newGame(0)).done).toEqual([]);
   });
   it('round-trips through JSON', () => {
-    const g = G.playTick(withShop(before('downtown-4', { playSeconds: 100 }), 'downtown', { heads: G.allHeads() }), 35, 0);
-    expect(saveOf(G.migrate(JSON.parse(JSON.stringify(g)), 0)).best).toEqual(saveOf(g).best);
+    const g = GOffline.playTick(withShop(before('downtown-4', { playSeconds: 100 }), 'downtown', { heads: G.allHeads() }), 35, 0);
+    expect(saveOf(GMigrate.migrate(JSON.parse(JSON.stringify(g)), 0)).best).toEqual(saveOf(g).best);
   });
 });
 
@@ -582,7 +587,7 @@ describe('a save from before chapters (v7)', () => {
   };
 
   it.each(MAIN.map((s) => s.id))('a save at %s loads on that chapter', (id: string) => {
-    const m = G.migrate(v7(id), 0);
+    const m = GMigrate.migrate(v7(id), 0);
     expect(m.saveVersion).toBe(G.SAVE_VERSION);
     // the first unplayed main beat: an interlude that sits before it in the story may be unseen too, but chapters are for main beats
     expect(currentChapter(m)?.sceneId).toBe(id);
@@ -590,21 +595,21 @@ describe('a save from before chapters (v7)', () => {
   });
 
   it('marks the chapters of seen beats done without a record, and ticks the open one from the save', () => {
-    const m = G.migrate(v7('downtown-3', { shops: withShop(G.newGame(0), 'downtown', { heads: { prep: true, oven: true, counter: true } }).shops }), 0);
+    const m = GMigrate.migrate(v7('downtown-3', { shops: withShop(G.newGame(0), 'downtown', { heads: { prep: true, oven: true, counter: true } }).shops }), 0);
     expect(chapterTasks(m).map((r) => r.done)).toEqual([true, false, false]); // (listed hire, report, serve (D602); the report task waits for the sheet to be opened)
     expect(chapterDone(m, chapter('downtown-2'))).toBe(true);
   });
 
   it('does not hold a beat the save has already reached: a chapter whose trigger has passed is done whole', () => {
     const raw = v7('downtown-2', { shops: withShop(G.newGame(0), 'downtown', { sold: 600 }).shops });
-    const m = G.migrate(raw, 0);
+    const m = GMigrate.migrate(raw, 0);
     expect(chapterDone(m, chapter('downtown-2'))).toBe(true);
     expect(sceneTriggered(m, scene('downtown-2'))).toBe(true);
   });
 
   it('leaves a v8 save’s own counters alone', () => {
-    const g = G.playTick(withShop(before('downtown-4', { playSeconds: 100 }), 'downtown', { heads: G.allHeads() }), 35, 0);
-    const again = G.migrate(JSON.parse(JSON.stringify(g)), 0);
+    const g = GOffline.playTick(withShop(before('downtown-4', { playSeconds: 100 }), 'downtown', { heads: G.allHeads() }), 35, 0);
+    const again = GMigrate.migrate(JSON.parse(JSON.stringify(g)), 0);
     expect(saveOf(again)).toEqual(saveOf(g));
   });
 });
@@ -613,30 +618,30 @@ describe('the chapter’s diamonds', () => {
   const dia = (g: G.GameState) => g.rewards.diamonds;
   it('pays nothing for the opening, banks each chapter before the rewards unlock, and pays the bank on the scene that unlocks them', () => {
     let g = G.newGame(0);
-    g = G.markSceneSeen(g, scene('downtown-1'));
+    g = GStory.markSceneSeen(g, scene('downtown-1'));
     expect([dia(g), saveOf(g).banked]).toEqual([0, 0]);
-    g = G.markSceneSeen(g, scene('downtown-2'));
+    g = GStory.markSceneSeen(g, scene('downtown-2'));
     expect([dia(g), saveOf(g).banked]).toEqual([0, CHAPTER_DIAMONDS]);
-    g = G.markSceneSeen(g, scene('downtown-3'));
+    g = GStory.markSceneSeen(g, scene('downtown-3'));
     expect([dia(g), saveOf(g).banked]).toEqual([0, 2 * CHAPTER_DIAMONDS]);
-    g = G.markSceneSeen(g, scene('downtown-4')); // the takeover scene unlocks the rewards
+    g = GStory.markSceneSeen(g, scene('downtown-4')); // the takeover scene unlocks the rewards
     expect([dia(g), saveOf(g).banked]).toEqual([3 * CHAPTER_DIAMONDS, 0]);
-    g = G.markSceneSeen(g, scene('suburbs-1'));
+    g = GStory.markSceneSeen(g, scene('suburbs-1'));
     expect(dia(g)).toBe(4 * CHAPTER_DIAMONDS);
   });
   it('pays once: a scene seen again pays nothing', () => {
-    const g = G.markSceneSeen(seen(['downtown-1', 'downtown-2', 'downtown-3', 'downtown-4']), scene('suburbs-1'));
+    const g = GStory.markSceneSeen(seen(['downtown-1', 'downtown-2', 'downtown-3', 'downtown-4']), scene('suburbs-1'));
     expect(dia(g)).toBe(CHAPTER_DIAMONDS);
-    expect(G.markSceneSeen(g, scene('suburbs-1'))).toBe(g);
+    expect(GStory.markSceneSeen(g, scene('suburbs-1'))).toBe(g);
   });
   it('pays nothing for an interlude or a hire scene', () => {
     const g = seen(['downtown-1', 'downtown-2', 'downtown-3', 'downtown-4', 'suburbs-1', 'suburbs-2', 'suburbs-3']);
-    expect(dia(G.markSceneSeen(g, scene('suburbs-3b')))).toBe(0);
-    expect(dia(G.markSceneSeen(g, scene('suburbs-hire')))).toBe(0);
+    expect(dia(GStory.markSceneSeen(g, scene('suburbs-3b')))).toBe(0);
+    expect(dia(GStory.markSceneSeen(g, scene('suburbs-hire')))).toBe(0);
   });
   it('keeps the bank through a save', () => {
-    const g = G.markSceneSeen(G.markSceneSeen(G.newGame(0), scene('downtown-1')), scene('downtown-2'));
-    expect(saveOf(G.migrate(JSON.parse(JSON.stringify(g)), 0)).banked).toBe(CHAPTER_DIAMONDS);
+    const g = GStory.markSceneSeen(GStory.markSceneSeen(G.newGame(0), scene('downtown-1')), scene('downtown-2'));
+    expect(saveOf(GMigrate.migrate(JSON.parse(JSON.stringify(g)), 0)).banked).toBe(CHAPTER_DIAMONDS);
   });
 });
 
@@ -675,7 +680,7 @@ describe('what the player is shown', () => {
   });
   it('a save still in the tutorial keeps the opening’s tasks (they count done only once the tutorial is over)', () => {
     const raw = JSON.parse(JSON.stringify({ ...G.newGame(0), seenScenes: ['downtown-1'], tutorial: 9, saveVersion: 7 }));
-    const m = G.migrate(raw, 0);
+    const m = GMigrate.migrate(raw, 0);
     expect(currentChapter(m)?.sceneId).toBe('downtown-1');
     expect(saveOf(m).done.filter((k) => k.startsWith('task.downtown-1.'))).toEqual([]);
   });

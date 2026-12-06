@@ -3,7 +3,7 @@
 import { CITIES, hoodIds } from '../../../content/cities';
 import { HOME_COPY } from '../../../content/copy';
 import { SETS } from '../../../content/catalog';
-import * as G from '../../../engine/game';
+import * as G from '../../../engine/state';
 import { MANAGERS } from '../../../content/cities/home/data';
 import { menuRect, hits } from '../ladder';
 import { bubbleWalls, bubbleWidth, bubbleX } from '../moments';

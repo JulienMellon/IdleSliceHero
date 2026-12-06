@@ -14,8 +14,3 @@ export function chapterScenes(hood: NeighborhoodId, scenes: readonly Scene[] = H
 export function tileLabel(s: Pick<Scene, 'beat'>): string {
   return s.beat === 'interlude' ? INTERLUDE_LABEL : String(s.beat);
 }
-
-/** The header's count: "Stories 12/40" (the total is every home scene, so a new scene moves it with no edit here). */
-export function storiesCount(seen: number, scenes: readonly Scene[] = HOME_SCENES): string {
-  return `Stories ${seen}/${scenes.length}`;
-}

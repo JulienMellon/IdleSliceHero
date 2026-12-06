@@ -5,7 +5,7 @@ import { CITIES, cityOf } from '../../content/cities';
 import { CITY_ORDER, cityIndex } from '../../content/franchise';
 import { canFranchise, franchiseCount, franchiseGain, multiplierNow, starsOf } from '../../engine/features/franchise';
 import { money } from '../../engine/format';
-import type { GameState } from '../../engine/game';
+import type { GameState } from '../../engine/state';
 import { multiplierPair, multiplierText } from '../multiplier';
 
 /** The sheet asks twice (`ask`, then `sure`); the moment is the send-off, and its button is what commits. */

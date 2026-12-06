@@ -10,8 +10,5 @@ export function buyLabelText(name: string | undefined, label: string, sub: strin
   return tail ? `${head}. ${tail}` : head;
 }
 
-/** A tab or row that is the current one says so with `accessibilityState.selected`; this is the label without that word. */
-export const countLabel = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`;
-
 /** A rate as a screen reader says it: "$36 a minute", "$12 a second" (the written form is `rate()`: "$36/min", "$12/s"). Whole numbers, like the screen. */
 export const rateSpoken = (written: string): string => written.replace(/\/s$/, ' a second').replace(/\/min$/, ' a minute');

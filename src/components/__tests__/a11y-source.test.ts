@@ -99,7 +99,7 @@ describe('motion', () => {
   });
 
   it('the coin layer, the buy button and the cut-scene player honour Reduce Motion', () => {
-    for (const rel of ['components/coin-layer.tsx', 'components/game-ui.tsx', 'components/cutscene-player.tsx'])
+    for (const rel of ['components/coin-layer.tsx', 'components/buy-button.tsx', 'components/cutscene-player.tsx'])
       expect(read(rel)).toMatch(/useMotion\(\)|useReducedMotion\(\)/);
   });
 

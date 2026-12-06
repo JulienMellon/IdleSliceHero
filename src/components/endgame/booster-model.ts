@@ -4,7 +4,8 @@
 import { PAID_BOOST_MULT, PAID_BOOSTERS } from '../../content/rewards';
 import { gameNow } from '../../engine/clock';
 import { money } from '../../engine/format';
-import { canAffordDiamonds, type GameState } from '../../engine/game';
+import { canAffordDiamonds } from '../../engine/purchases';
+import { type GameState } from '../../engine/state';
 import { boosterFits, boosterPace, paidBoostLeft } from '../../engine/paid-boost';
 import { rewardsUnlocked } from '../../engine/rewards';
 import { tidySpan } from './shop-model';

@@ -2,11 +2,11 @@
 // Step 3 (accessibility), behaviour: what a reader says for the main screen's models, what a cut-scene panel exposes, and the one Reduce Motion rule.
 import { buyLabelText } from '../a11y-labels';
 import { lotView } from '../city-model';
-import { panelSpeech, panelText, sceneTexts } from '../cutscene/panel-speech';
+import { panelSpeech, panelText } from '../cutscene/panel-speech';
 import { drawerCards } from '../drawer-model';
 import { motionPlan } from '../motion-model';
 import { HOME_SCENES } from '../../content/scenes/home';
-import * as G from '../../engine/game';
+import * as G from '../../engine/state';
 
 import { NEIGHBORHOODS } from '../../content/cities/home/data';
 const game = (cash: number): G.GameState => ({ ...G.newGame(0), cash });
@@ -70,10 +70,6 @@ describe('cut-scenes expose their lines as text', () => {
     expect(panelSpeech(p, 0)).toBe('Later that week. Nonna Rosa: Ciao!');
     expect(panelSpeech(p, 1)).toBe('Later that week. You: Hi.');
     expect(panelSpeech({ lines: [], propText: 'SOLD' }, 0)).toBe('Sign: SOLD');
-  });
-
-  it('a scene lists one text per panel', () => {
-    for (const scene of HOME_SCENES) expect(sceneTexts(scene)).toHaveLength(scene.panels.length);
   });
 });
 

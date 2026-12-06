@@ -1,5 +1,7 @@
 /// <reference types="jest" />
-import * as G from '../../engine/game';
+import * as G from '../../engine/state';
+import * as GEconomy from '../../engine/economy';
+import * as GPurchases from '../../engine/purchases';
 import { money, pizzasLeft } from '../../engine/format';
 import { cityOf } from '../../content/cities';
 import { LOCKED_LOT_TAP, lotView, piesToGo } from '../city-model';
@@ -22,12 +24,12 @@ describe('city lots held back by Nonna (D305)', () => {
     expect(v.tappable).toBe(false);
     expect(v.rowRight).toBeNull(); // the padlock, not a price
     expect(v.pin).not.toMatch(/Build/);
-    expect(v.pin).toBe(`Nonna in ${pizzasLeft(G.founderPizzasLeft(s))}`);
+    expect(v.pin).toBe(`Nonna in ${pizzasLeft(GEconomy.founderPizzasLeft(s))}`);
   });
   test('the row uses the very countdown the refusal toast shows', () => {
     const s = withSold(40);
-    expect(lotView(s, n('suburbs')).rowSub).toBe(G.founderCountdownText(s));
-    const refusal = G.buildShop({ ...s, cash: 1e9 }, 'suburbs');
+    expect(lotView(s, n('suburbs')).rowSub).toBe(GEconomy.founderCountdownText(s));
+    const refusal = GPurchases.buildShop({ ...s, cash: 1e9 }, 'suburbs');
     expect(refusal.ok).toBe(false);
     if (!refusal.ok) expect(refusal.reason).toBe(lotView(s, n('suburbs')).rowSub);
   });
@@ -54,7 +56,7 @@ describe('city lots held back by Nonna (D305)', () => {
 describe('C146: the pin names the own-city founder, and the tab gets its words without slicing', () => {
   test('home: "Nonna in 60" and "60 pies to go"', () => {
     const s = withSold(40);
-    const left = G.founderPizzasLeft(s);
+    const left = GEconomy.founderPizzasLeft(s);
     const v = lotView(s, n('suburbs'));
     expect(v.pinsLeft).toBe(left);
     expect(v.founder).toBe('Nonna');
@@ -85,7 +87,7 @@ describe('a lot held by the story of the shop before it (E1b)', () => {
   test('is a padlock with the one line, and a tap that opens the Story tab', () => {
     const v = lotView(upTo(['suburbs-1']), n('waterfront'));
     expect(v.kind).toBe('chapter');
-    expect(v.rowSub).toBe(G.buildLock(upTo(['suburbs-1']), 'waterfront'));
+    expect(v.rowSub).toBe(GPurchases.buildLock(upTo(['suburbs-1']), 'waterfront'));
     expect(v.rowSub).toMatch(/^Finish Chapter \d+ first$/);
     expect(v.rowSub.length).toBeLessThanOrEqual(32);
     expect(v.pin).toBe('Opens after Ch 1'); // D540/D546: the current chapter, the one the Story tab shows

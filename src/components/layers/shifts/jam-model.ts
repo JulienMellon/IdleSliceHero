@@ -1,5 +1,5 @@
-// Industrial's oven jam as plain data: the wrench's label, where the smoke and the wrench stand on the oven bank, and the two pulses
-// (`jam`, `jamfixed`) the audio lane listens for. Pure: unit-tested in node.
+// Industrial's oven jam as plain data: the wrench's label, and where the smoke and the wrench stand on the oven bank.
+// Pure: unit-tested in node.
 import { BUTTON_H } from '../menu/layer-model';
 import type { JamView } from '../../../engine/features/layers/shifts';
 import type { Layout } from '../../scene/layout';
@@ -49,10 +49,4 @@ export function pillBox(width: number, cx: number, text: string, edge = 8, view:
   const hi = view ? Math.min(width, view.x1) : width - edge;
   const w = Math.min(hi - lo, Math.ceil(text.length * 6.2 + 16));
   return { left: Math.max(lo, Math.min(hi - w, cx - w / 2)), width: w };
-}
-
-/** Which pulse a change of the jam flag makes: null the first time it is seen (a save that loads jammed is not a new jam). */
-export function jamEdge(prev: boolean | null, now: boolean): 'jam' | 'jamfixed' | null {
-  if (prev === null || prev === now) return null;
-  return now ? 'jam' : 'jamfixed';
 }

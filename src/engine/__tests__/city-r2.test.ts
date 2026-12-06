@@ -1,7 +1,9 @@
 // v5.19 fix round r2 (C150, C152, T111, T112, T113): the bid speaks with the city's own bid name, a pack with no layers plays, and a franchised
 // Boston has its rewards on tick 1 (franchising keeps `seenScenes`).
 import '../features';
-import * as G from '../game';
+import * as G from '../state';
+import * as GOffline from '../offline';
+import * as GPurchases from '../purchases';
 import { boatsLayer, boatsView, buyRack, rackLock, rackPrice } from '../features/layers/boats';
 import { gameDayLayer } from '../features/layers/game-day';
 import { menuLayer } from '../features/layers/menu';
@@ -35,9 +37,9 @@ describe('the bid says its own name (C150, T113)', () => {
   const g = G.newGame(NOW, TEST_CITY.id);
 
   test('the refusals name the test city bid, never Pier 9', () => {
-    const closed = G.placeBid({ ...g, cash: 1e15 });
+    const closed = GPurchases.placeBid({ ...g, cash: 1e15 });
     expect(closed).toEqual({ ok: false, reason: `The ${bid.name} auction hasn’t opened yet` });
-    const saved = G.placeBid({ ...g, shops: { ...g.shops, [bid.hood]: { ...g.shops[bid.hood], perk: true } } });
+    const saved = GPurchases.placeBid({ ...g, shops: { ...g.shops, [bid.hood]: { ...g.shops[bid.hood], perk: true } } });
     expect(saved).toEqual({ ok: false, reason: `${bid.name} is already saved` });
     for (const r of [closed, saved]) expect(JSON.stringify(r)).not.toContain('Pier 9');
   });
@@ -46,11 +48,11 @@ describe('the bid says its own name (C150, T113)', () => {
     expect(t('bid.toast', { bid: bid.name }, TEST_CITY.id)).toBe(`Bid on ${bid.name}`);
     expect(t('bid.toast', { bid: HOME_CITY.bid!.name }, 'home')).toBe('Bid on Pier 9');
     const home = G.newGame(NOW);
-    expect(G.placeBid(home)).toEqual({ ok: false, reason: 'The Pier 9 auction hasn’t opened yet' });
+    expect(GPurchases.placeBid(home)).toEqual({ ok: false, reason: 'The Pier 9 auction hasn’t opened yet' });
   });
 
   test('a city with no bid says so', () => {
-    expect(G.placeBid(G.newGame(NOW, NO_LAYERS.id))).toEqual({ ok: false, reason: 'There is no auction in this city' });
+    expect(GPurchases.placeBid(G.newGame(NOW, NO_LAYERS.id))).toEqual({ ok: false, reason: 'There is no auction in this city' });
   });
 });
 
@@ -62,7 +64,7 @@ describe('a pack with no layers plays (T111)', () => {
     for (const k of LAYER_KINDS) expect(layerHood(cityOf(g), k)).toBeNull();
     let s = g;
     withFeatures(layers, () => {
-      for (let i = 0; i < 30; i++) s = G.playTick(s, 1, NOW + i * 1000);
+      for (let i = 0; i < 30; i++) s = GOffline.playTick(s, 1, NOW + i * 1000);
     });
     expect(Number.isFinite(s.cash)).toBe(true);
   });
@@ -89,6 +91,6 @@ describe('a franchised Boston has its rewards on tick 1 (T112)', () => {
     const boston = franchise(done, NOW);
     expect(boston.city).toBe('boston');
     expect(rewardsUnlocked(boston)).toBe(true);
-    expect(rewardsUnlocked(withFeatures([], () => G.playTick(boston, 1, NOW + 1000)))).toBe(true);
+    expect(rewardsUnlocked(withFeatures([], () => GOffline.playTick(boston, 1, NOW + 1000)))).toBe(true);
   });
 });

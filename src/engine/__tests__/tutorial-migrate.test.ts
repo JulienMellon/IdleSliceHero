@@ -1,10 +1,11 @@
 /// <reference types="jest" />
 // v5.20 (card C3): a save from before v7 counts the old nine tutorial steps; it lands on the same moment in the 15-step script.
-import * as G from '../game';
+import * as G from '../migrate';
+import * as GState from '../state';
 import { coachStep } from '../tutorial';
 
 const old = (tutorial: number | undefined, patch: Record<string, unknown> = {}) => {
-  const raw = JSON.parse(JSON.stringify(G.newGame(0)));
+  const raw = JSON.parse(JSON.stringify(GState.newGame(0)));
   raw.saveVersion = 6;
   if (tutorial === undefined) delete raw.tutorial;
   else raw.tutorial = tutorial;
@@ -13,8 +14,8 @@ const old = (tutorial: number | undefined, patch: Record<string, unknown> = {}) 
 
 describe('the tutorial in a v6 save', () => {
   test('the save version is 10 and the tutorial ends at 18', () => {
-    expect(G.SAVE_VERSION).toBe(10);
-    expect(G.TUTORIAL_DONE).toBe(18);
+    expect(GState.SAVE_VERSION).toBe(10);
+    expect(GState.TUTORIAL_DONE).toBe(18);
     expect(G.migrate(old(3), 0).saveVersion).toBe(10);
   });
   // the table: old step → new step
@@ -32,7 +33,7 @@ describe('the tutorial in a v6 save', () => {
     [10, 16],
   ])('old step %i lands on step %i', (before, after) => {
     expect(G.migrate(old(before), 0).tutorial).toBe(after);
-    expect(G.legacyTutorial(before)).toBe(after);
+    expect(GState.legacyTutorial(before)).toBe(after);
   });
   test('an old save mid-tutorial lands on a step that can be shown', () => {
     for (const t of [1, 2, 3, 4, 5, 6, 7, 8, 9]) expect(coachStep(G.migrate(old(t, { seenScenes: ['downtown-1'] }), 0))).not.toBeNull();

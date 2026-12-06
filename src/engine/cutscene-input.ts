@@ -2,8 +2,8 @@
 import type { Scene, SceneLine } from '../content/types';
 import { STORY_PACING } from '../content/tuning';
 import { findHood } from '../content/cities';
-import { pendingScenes, type GameState } from './game';
-import { sceneWaitSeconds } from './story';
+import { pendingScenes, sceneWaitSeconds } from './story';
+import type { GameState } from './state';
 
 /** Taps are ignored for this long after a line appears, so a tapping player can't blow past it. */
 export const LINE_LOCKOUT_MS = 450;

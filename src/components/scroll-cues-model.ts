@@ -2,6 +2,7 @@
 // out of sight: a station with orders piling up, a jammed oven, a head's bubble, a station to tap in a shop that is run by hand. A chevron at the screen's edge says
 // which way, one per side, the most urgent; a tap on it scrolls there, and so does a tap on a lamp of the shop report (`askScroll`): every place in
 // the shop stays reachable by taps alone, the drag is an addition, never a requirement (Julien's October rule). Pure: tested in node.
+import { createBus } from '../lib/bus';
 import { openScroll, sceneToScreen, type SceneFit } from './scene/projection';
 
 /** What wants attention, most urgent first: a jam stops the oven, a station with orders piling up is losing sales, a bubble is a head asking, a tap is a hand-run station. */
@@ -177,15 +178,8 @@ export function wantsOf(input: {
 export const queueShown = (n: number, share: number): number => (share >= 1 || n <= 0 ? n : Math.max(1, Math.floor(n * share)));
 
 // ---- a tiny bus, so a tap on a lamp of the shop report (it has no idea where the shop is) can scroll the shop to that station ----
-const asks = new Set<(t: ScrollTarget) => void>();
+const asks = createBus<ScrollTarget>();
 /** The shop's scene listens here; returns the unsubscribe. */
-export function onScrollAsk(fn: (t: ScrollTarget) => void) {
-  asks.add(fn);
-  return () => {
-    asks.delete(fn);
-  };
-}
+export const onScrollAsk = asks.on;
 /** Ask the shop on screen to scroll to a station (the dining room, the door). Nothing happens in a shop that does not scroll. */
-export function askScroll(target: ScrollTarget) {
-  asks.forEach((fn) => fn(target));
-}
+export const askScroll = asks.emit;

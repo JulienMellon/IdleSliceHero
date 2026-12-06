@@ -26,24 +26,24 @@
   - `engine/features/service.ts` and `audio/director.ts` listener sets: leave them, but list them in your report if they fit `createBus`.
 
 ## Steps
-- [ ] **1. `createBus<T = void>()`** returns `{ on(fn): () => void, emit(v: T), size(): number, clear() }`.
+- [x] **1. `createBus<T = void>()`** returns `{ on(fn): () => void, emit(v: T), size(): number, clear() }`.
   - It must be safe to unsubscribe during an emit.
   - Option `{ safe: true }` wraps each listener in try/catch, as `audio/bus.ts` does today.
   - No React import, so the engine could use it.
-- [ ] **2. `createFlag<T>(initial: T, server: T = initial)`** returns `{ get, set, subscribe, useValue }`.
+- [x] **2. `createFlag<T>(initial: T, server: T = initial)`** returns `{ get, set, subscribe, useValue }`.
   - `set` does nothing when `Object.is(old, next)`.
   - `useValue` wraps `useSyncExternalStore`.
-- [ ] **3. Re-implement each owned file on the helpers.**
+- [x] **3. Re-implement each owned file on the helpers.**
   - Keep every exported name, including the named `use…` hooks: React Compiler needs a function called `use…`, not a method.
   - `reveal-bus`'s "false when nobody listens" uses `size()`.
   - `pulse-bus`'s remaining sets each become one `createBus()`.
   - `rival-glow`: also drop the dead arguments. `emitRivalGlow`'s `ms` is never passed; keep `now` with its default, because the tests pass it. `rivalGlowLevel`'s `total` is never passed.
-- [ ] **4. `createSheetState`** becomes `createFlag(false)` behind the same name, or goes if its three users read better without it. Say which.
-- [ ] **5. Tests.**
+- [x] **4. `createSheetState`** becomes `createFlag(false)` behind the same name, or goes if its three users read better without it. Say which.
+- [x] **5. Tests.**
   - Flag: set, subscribe and unsubscribe; no notify on the same value.
   - Bus: on and emit; unsubscribe during emit; `size`; the `safe` option swallows a throwing listener and still calls the rest.
   - The existing `pulse-bus` and `reveal-bus` tests pass unchanged.
-- [ ] **6. Checks.**
+- [x] **6. Checks.**
   - `npx tsc --noEmit 2>&1 | tail -3`
   - `npx expo lint 2>&1 | tail -2`
   - `npm test 2>&1 | tail -6`

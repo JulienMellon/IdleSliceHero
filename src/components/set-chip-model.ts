@@ -4,7 +4,7 @@ import { SETS, type SetId } from '../content/catalog';
 import { t } from '../content/copy';
 import type { NeighborhoodId } from '../content/types';
 import { setProgress } from '../engine/vanity';
-import type { GameState } from '../engine/game';
+import type { GameState } from '../engine/state';
 
 export interface SetChip {
   /** "2/4". */

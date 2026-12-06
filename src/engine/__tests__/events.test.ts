@@ -7,7 +7,11 @@ import { EVENTS } from '../../content/endgame';
 import type { NeighborhoodId } from '../../content/types';
 import { getFeature } from '../features';
 import { activeEvent, events, eventView, withoutEvent } from '../features/events';
-import * as G from '../game';
+import * as G from '../state';
+import * as GEconomy from '../economy';
+import * as GHints from '../hints';
+import * as GMigrate from '../migrate';
+import * as GOffline from '../offline';
 import { sameSlices } from './chapter-helpers';
 import * as R from '../rewards';
 
@@ -30,10 +34,11 @@ function city(now: number): G.GameState {
   return { ...g, lastSavedAt: now };
 }
 // the same city at the same moment with no event: every other layer (the service tip, Industrial's shift, Uptown's stars) reads the same in both
-const base = (now: number) => withoutEvent(G.playTick(city(now), 1, now));
-const running = (now: number) => G.playTick(city(now), 1, now);
+const base = (now: number) => withoutEvent(GOffline.playTick(city(now), 1, now));
+const running = (now: number) => GOffline.playTick(city(now), 1, now);
 /** What the event alone does to a shop's value (the managed shops' recipe cards are in both). */
-const eventMult = (g: G.GameState, id: NeighborhoodId, now: number) => G.featureMults(g, id, now).value / G.featureMults(base(now), id, now).value;
+const eventMult = (g: G.GameState, id: NeighborhoodId, now: number) =>
+  GEconomy.featureMults(g, id, now).value / GEconomy.featureMults(base(now), id, now).value;
 
 describe('the schedule', () => {
   it('Friday Night Rush: on at 17:00:00, off at 21:00:00, never the other days', () => {
@@ -93,9 +98,9 @@ describe('S22: a rush waits for its opener', () => {
     expect(EVENTS.find((e) => e.id === 'game-day')!.name).toBe('Mudhens Playoff Rush');
   });
   it('no event is stamped or paid before then', () => {
-    const g = G.playTick(young(FRI(18)), 1, FRI(18));
+    const g = GOffline.playTick(young(FRI(18)), 1, FRI(18));
     expect(getFeature(g, events).id).toBeNull();
-    expect(G.featureMults(g, 'downtown', FRI(18)).value).toBe(G.featureMults(withoutEvent(g), 'downtown', FRI(18)).value);
+    expect(GEconomy.featureMults(g, 'downtown', FRI(18)).value).toBe(GEconomy.featureMults(withoutEvent(g), 'downtown', FRI(18)).value);
   });
 });
 
@@ -103,7 +108,7 @@ describe('while the app is open', () => {
   it("Friday Night Rush multiplies every shop's value by 1.5", () => {
     const g = running(FRI(18));
     for (const id of IDS) expect(eventMult(g, id, FRI(18))).toBeCloseTo(1.5, 12);
-    expect(G.shopEarnings(g, 'uptown', FRI(18)) / G.shopEarnings(base(FRI(18)), 'uptown', FRI(18))).toBeCloseTo(1.5, 9);
+    expect(GEconomy.shopEarnings(g, 'uptown', FRI(18)) / GEconomy.shopEarnings(base(FRI(18)), 'uptown', FRI(18))).toBeCloseTo(1.5, 9);
   });
 
   it('Big Game Day doubles Suburbs and Downtown only', () => {
@@ -114,7 +119,7 @@ describe('while the app is open', () => {
   it('it is off again at the boundary on the next tick', () => {
     let g = running(FRI(20, 59, 58));
     expect(eventMult(g, 'uptown', FRI(20, 59, 58))).toBeCloseTo(1.5, 12);
-    g = G.playTick(g, 1, FRI(21));
+    g = GOffline.playTick(g, 1, FRI(21));
     expect(getFeature(g, events).id).toBeNull();
     expect(eventMult(g, 'uptown', FRI(21))).toBe(1);
   });
@@ -122,7 +127,7 @@ describe('while the app is open', () => {
   it('a running line pays the event price', () => {
     const paid = (start: number) => {
       let g = city(start);
-      for (let i = 0; i < 120; i++) g = G.playTick(g, 1, start + i * 1000);
+      for (let i = 0; i < 120; i++) g = GOffline.playTick(g, 1, start + i * 1000);
       return g.totalEarned;
     };
     const ratio = paid(FRI(18)) / paid(at(2026, 11, 12, 18));
@@ -138,9 +143,9 @@ describe('while the app is open', () => {
     });
     const withEvent = boosted(running(now));
     const plain = boosted(base(now));
-    const perSecond = (g: G.GameState) => G.shopEarnings(g, 'uptown', now) * G.boostMult(g, now);
+    const perSecond = (g: G.GameState) => GEconomy.shopEarnings(g, 'uptown', now) * G.boostMult(g, now);
     expect(perSecond(withEvent) / perSecond(plain)).toBeCloseTo((1 + 1 + 0.5) / 2, 9); // (1 + (2-1) + (1.5-1)) / (1 + (2-1))
-    const want = G.shopEarnings(base(now), 'uptown', now) * 2.5;
+    const want = GEconomy.shopEarnings(base(now), 'uptown', now) * 2.5;
     expect(Math.abs(perSecond(withEvent) - want) / want).toBeLessThan(1e-12); // v5.25: the numbers are far past 2^53, so a relative bound
   });
 
@@ -149,7 +154,7 @@ describe('while the app is open', () => {
       let g = city(start);
       g = { ...g, rewards: { ...g.rewards, boosts: [{ mult: 2, until: start + 9e6, source: 't' }], lastSeen: start } };
       const c = g.totalEarned;
-      for (let i = 0; i < 90; i++) g = G.playTick(g, 1, start + i * 1000);
+      for (let i = 0; i < 90; i++) g = GOffline.playTick(g, 1, start + i * 1000);
       return g.totalEarned - c;
     };
     const ratio = earn(FRI(18)) / earn(at(2026, 11, 12, 18));
@@ -166,7 +171,7 @@ describe('T86 cash rewards are not inflated by an event (C111)', () => {
       rewards: { ...g.rewards, boosts: [{ mult: 2, until: now + 3_600_000, source: 't' }], lastSeen: now },
     });
     const on = running(now);
-    expect(G.earningsPerSecond(on)).toBeCloseTo(G.earningsPerSecond(base(now)) * 1.5, 6); // the readout at the stamp does show the event
+    expect(GEconomy.earningsPerSecond(on)).toBeCloseTo(GEconomy.earningsPerSecond(base(now)) * 1.5, 6); // the readout at the stamp does show the event
     expect(R.rewardIncome(on)).toBeCloseTo(R.rewardIncome(base(now)), 6);
     expect(R.rewardIncome(boosted(on))).toBeCloseTo(R.rewardIncome(boosted(base(now))), 6);
     expect(R.minutesToCash(boosted(on), 30)).toBeCloseTo(R.minutesToCash(base(now), 30), 3);
@@ -199,12 +204,12 @@ describe('freshness is 0 <= now - stamp <= 5 s (C111)', () => {
 });
 
 describe('never offline', () => {
-  const away = (g: G.GameState, from: number, to: number) => G.applyOffline({ ...g, lastSavedAt: from }, to);
+  const away = (g: G.GameState, from: number, to: number) => GOffline.applyOffline({ ...g, lastSavedAt: from }, to);
 
   it('earnings while the app was closed match a day with no event', () => {
     const from = FRI(17, 30);
     const open = running(from); // the app was open and the event running when it closed
-    const calm = G.playTick(city(at(2026, 11, 12, 17, 30)), 1, at(2026, 11, 12, 17, 30));
+    const calm = GOffline.playTick(city(at(2026, 11, 12, 17, 30)), 1, at(2026, 11, 12, 17, 30));
     const inEvent = away(open, from, FRI(19, 30));
     const noEvent = away(calm, at(2026, 11, 12, 17, 30), at(2026, 11, 12, 19, 30));
     expect(inEvent.earned).toBeCloseTo(noEvent.earned, 4);
@@ -213,10 +218,10 @@ describe('never offline', () => {
 
   it('a cold start inside the window gets no event until the first foreground tick', () => {
     const saved = JSON.parse(JSON.stringify(running(FRI(18))));
-    const loaded = G.migrate(saved, FRI(18, 10));
+    const loaded = GMigrate.migrate(saved, FRI(18, 10));
     expect(getFeature(loaded, events)).toEqual({ id: null, at: 0 });
     expect(eventMult(loaded, 'uptown', FRI(18, 10))).toBe(1);
-    const back = G.playTick(loaded, 1, FRI(18, 10));
+    const back = GOffline.playTick(loaded, 1, FRI(18, 10));
     expect(eventMult(back, 'uptown', FRI(18, 10))).toBeCloseTo(1.5, 12);
   });
 
@@ -232,33 +237,33 @@ describe('a readout with no clock (C116, T90)', () => {
     const now = FRI(18);
     const g = running(now);
     const saved = { ...g, lastSavedAt: now + 40_000 };
-    const quiet = G.shopEarnings(base(now), 'uptown', now);
-    expect(G.shopEarnings(g, 'uptown') / quiet).toBeCloseTo(1.5, 9);
-    expect(G.shopEarnings(saved, 'uptown')).toBeCloseTo(G.shopEarnings(g, 'uptown'), 9);
+    const quiet = GEconomy.shopEarnings(base(now), 'uptown', now);
+    expect(GEconomy.shopEarnings(g, 'uptown') / quiet).toBeCloseTo(1.5, 9);
+    expect(GEconomy.shopEarnings(saved, 'uptown')).toBeCloseTo(GEconomy.shopEarnings(g, 'uptown'), 9);
   });
 
   it('is the save-time price when no event runs', () => {
     const now = at(2026, 11, 12, 18);
     const g = running(now);
-    expect(G.shopEarnings(g, 'uptown')).toBe(G.shopEarnings(g, 'uptown', g.lastSavedAt));
+    expect(GEconomy.shopEarnings(g, 'uptown')).toBe(GEconomy.shopEarnings(g, 'uptown', g.lastSavedAt));
   });
 
   it('keys the shop on the boost too, so a cache of "+$X/s" refreshes when a boost starts during an event', () => {
     const now = FRI(18);
     const g = running(now);
     const boosted: G.GameState = { ...g, rewards: { ...g.rewards, boosts: [{ mult: 2, until: now + 3_600_000, source: 't' }], lastSeen: now } };
-    expect(G.shopLevelKey(boosted, 'uptown')).not.toBe(G.shopLevelKey(g, 'uptown'));
+    expect(GHints.shopLevelKey(boosted, 'uptown')).not.toBe(GHints.shopLevelKey(g, 'uptown'));
   });
 });
 
 describe('the state', () => {
   it('stays still between stamps and while no event runs', () => {
     const a = running(FRI(18));
-    expect(sameSlices(G.playTick(a, 1, FRI(18) + 500).x, a.x)).toBe(true);
-    expect(G.playTick(a, 1, FRI(18) + 2500).x).not.toBe(a.x);
-    const calm = G.playTick(city(at(2026, 11, 12, 18)), 1, at(2026, 11, 12, 18));
+    expect(sameSlices(GOffline.playTick(a, 1, FRI(18) + 500).x, a.x)).toBe(true);
+    expect(GOffline.playTick(a, 1, FRI(18) + 2500).x).not.toBe(a.x);
+    const calm = GOffline.playTick(city(at(2026, 11, 12, 18)), 1, at(2026, 11, 12, 18));
     // (the other layers keep their own foreground stamps: it is the events' slice that stays put while none runs)
-    expect(getFeature(G.playTick(calm, 1, at(2026, 11, 12, 18) + 5000), events)).toBe(getFeature(calm, events));
+    expect(getFeature(GOffline.playTick(calm, 1, at(2026, 11, 12, 18) + 5000), events)).toBe(getFeature(calm, events));
   });
 
   it('is never saved as running', () => {

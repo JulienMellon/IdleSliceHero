@@ -6,12 +6,16 @@
 // (a time-zone change moves the key both ways; lesson C94, as in rewards.ts `refreshRewards`).
 import { COUNTERATTACK } from '../../content/endgame';
 import type { NeighborhoodId } from '../../content/types';
-import { seededUnit } from '../bonus';
-import { featureMults, finaleId, shopRate, def, type BuyResult, type GameState } from '../game';
+import { nat, rec } from '../coerce';
+import { seededPick } from '../hash';
+import { featureMults, finaleId, shopRate, def } from '../economy';
+import { type BuyResult } from '../purchases';
+import { type GameState } from '../state';
 import { minutesToCash, resetCountdown, weekKey } from '../rewards';
 import { withoutEvent } from './events';
 import { savedHoods, type Feature } from './types';
 import { cityOf, hoodIds } from '../../content/cities';
+import { slot } from './slot';
 
 export interface ChallengeState {
   /** Pies to sell, fixed when it starts. */
@@ -55,8 +59,7 @@ export function weekNumber(ms: number): number {
 }
 
 const fresh = (): AttackState => ({ armedWeek: 0, seenWeek: 0, target: null, open: false, defended: [], challenge: null, retryAt: 0, news: null });
-const read = (g: GameState): AttackState => (g.x?.[KEY] as AttackState | undefined) ?? fresh();
-const write = (g: GameState, s: AttackState): GameState => ({ ...g, x: { ...g.x, [KEY]: s } });
+const { read, write } = slot<AttackState>(KEY, () => fresh());
 
 /** The last finale (the last neighbourhood's beat 4) has played: the attacks may start. */
 export const finaleSeen = (g: GameState): boolean => g.seenScenes.includes(finaleId(hoodIds(cityOf(g)).at(-1)!));
@@ -70,7 +73,7 @@ export function pickTarget(g: GameState, week: number, previous: NeighborhoodId 
   const pool = built.filter((id) => id !== previous);
   const from = pool.length ? pool : built;
   if (!from.length) return null;
-  return from[Math.min(from.length - 1, Math.floor(seededUnit(week, from.length, COUNTERATTACK.seedSalt) * from.length))];
+  return seededPick(from, week, COUNTERATTACK.seedSalt);
 }
 
 /** Pies the challenge asks for in `id` right now: ceil(5 min x the shop's current pizza rate x 1.25), at least 1. */
@@ -201,12 +204,11 @@ export const counterattack: Feature<AttackState> = {
   key: KEY,
   init: () => fresh(),
   migrate(raw, _now, city) {
-    if (!raw || typeof raw !== 'object') return fresh();
-    const r = raw as Record<string, unknown>;
-    const nat = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
+    const r = rec(raw);
+    if (!r) return fresh();
     const hood = (v: unknown) => (savedHoods(city).includes(v as NeighborhoodId) ? (v as NeighborhoodId) : null);
     const target = hood(r.target);
-    const c = r.challenge && typeof r.challenge === 'object' ? (r.challenge as Record<string, unknown>) : null;
+    const c = rec(r.challenge);
     const defended = Array.isArray(r.defended) ? [...new Set((r.defended as unknown[]).map(hood).filter((x): x is NeighborhoodId => x !== null))] : [];
     const challengeOk = !!c && nat(c.target) >= 1 && typeof c.left === 'number' && c.left > 0;
     const open = r.open === true && target !== null;

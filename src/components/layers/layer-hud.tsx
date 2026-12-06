@@ -7,7 +7,7 @@ import { boatsView } from '../../engine/features/layers/boats';
 import { rivalOpen } from '../../engine/features/layers/rival';
 import { useGame } from '../../store/game-store';
 import { hoodOf } from './city-layers';
-import { LayerChip } from './layer-chip';
+import { LayerInfoChip } from './layer-chip';
 import { gameDayChipShown, gameDayChipText } from './game-day/gameday-model';
 import { auctionStatus, harbourChip } from './boats/boats-model';
 import { rivalTagText } from './rival/rival-model';
@@ -21,7 +21,7 @@ export const GameDayChip = memo(function GameDayChip() {
     return hood && gameDayChipShown(v, s.game.active, hood) ? gameDayChipText(v, s.game.city) : '';
   });
   const hot = useGame((s) => gameDayView(s.game, gameNow()).rush);
-  return <LayerChip id="gameday-chip" text={text} hot={hot} sheet="gameday" />;
+  return <LayerInfoChip id="gameday-chip" text={text} hot={hot} sheet="gameday" />;
 });
 
 /** The harbour's chip: the docked boat's stay, the auction's next raise, or the next boat. */
@@ -34,12 +34,12 @@ export const HarbourChip = memo(function HarbourChip() {
   });
   if (!key) return null;
   const [sheet, hot, ...rest] = key.split('|');
-  return <LayerChip id="harbour-chip" text={rest.join('|')} hot={hot === '1'} sheet={sheet as 'boat' | 'auction'} />;
+  return <LayerInfoChip id="harbour-chip" text={rest.join('|')} hot={hot === '1'} sheet={sheet as 'boat' | 'auction'} />;
 });
 
 /** "-20% sales": the rival's tag, while a MegaSlice shop is open across from the shop on screen. */
 export const RivalTag = memo(function RivalTag() {
   // U19: the tag needs only whether the rival is open; rivalView would also price the challenge (a featureMults pass) on every 5 Hz set
   const text = useGame((s) => rivalTagText({ open: rivalOpen(s.game, s.game.active) }));
-  return <LayerChip id="rival-tag" text={text} hot sheet="rival" />;
+  return <LayerInfoChip id="rival-tag" text={text} hot sheet="rival" />;
 });

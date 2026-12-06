@@ -3,11 +3,13 @@
 // wires the real ones. Nothing here may write the real save (slice-empire/save/v1).
 import { cityOf } from '../content/cities';
 import { STORY_PACING } from '../content/tuning';
-import { TEST_PREFS_KEY } from '../components/store/store-model';
+import { TEST_PREFS_KEY } from '../components/monetization/store-model';
 import { TEST_LEDGER_KEY } from '../services/purchases-core';
-import { challengeOffered, firstHood, markSceneSeen, migrate, sceneId, TUTORIAL_DONE, type GameState } from '../engine/game';
+import { challengeOffered, gateFacts, markSceneSeen, sceneTriggered } from '../engine/story';
+import { firstHood, TUTORIAL_DONE, type GameState } from '../engine/state';
+import { migrate } from '../engine/migrate';
+import { sceneId } from '../engine/economy';
 import { rivalOpen } from '../engine/features/layers/rival';
-import { gateFacts, sceneTriggered } from '../engine/story';
 import { CHEATS_KEY } from './cheat-prefs';
 import { BACKUP_KEY, REAL_SAVE_KEY, TEST_SAVE_KEY, type JumpHost, type KeyValue } from './jumps';
 

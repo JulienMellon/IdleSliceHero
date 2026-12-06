@@ -2,10 +2,9 @@
 // v5.16 (T1b): the five General Managers. The shop's badge, the drawer's hire card and the cut-scene portrait all name a manager by the id in
 // MANAGERS (not a generated `<shop>-gm` face), and the five fixed looks tell the managers apart.
 import type { NeighborhoodId } from '../../content/types';
-import * as G from '../../engine/game';
+import * as G from '../../engine/state';
 import { drawerCards } from '../drawer-model';
 import { ARM_FORE, ARM_UPPER, FEDORA, GESTURES, HAIR_FRONT, MARKER_MUSTACHE, STRANDS } from '../cutscene/figure-art';
-import { POSE } from '../cutscene/staging';
 import type { Pose } from '../cutscene/staging';
 import { MANAGER_LOOKS, isManagerId } from '../scene/looks';
 import { pathPoints } from './path-bounds';
@@ -74,10 +73,6 @@ describe('what a manager wears on an arm follows the arm', () => {
       ] as const)
         expect([pose, name, dist(pose, spot.x, spot.y) <= 1.5]).toEqual([pose, name, true]);
     }
-  });
-
-  test('the poses a mood picks for them are among those covered', () => {
-    for (const pose of Object.values(POSE)) expect(ARM_UPPER[pose]).toBeDefined();
   });
 });
 

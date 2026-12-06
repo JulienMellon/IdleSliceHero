@@ -4,7 +4,7 @@
 // A-frame, the neighbourhood prop, the patio, the cosmetics, the report strip and the sidewalk row) lies over more than 10% of a protected rect (protected.ts).
 import { CITIES, hoodIds } from '../../../content/cities';
 import { RENO_SHOPS } from '../../../content/renovation';
-import * as G from '../../../engine/game';
+import * as G from '../../../engine/state';
 import { COVER_MAX, coverFindings, coveredShare, protectedRects, protectedScene, sceneCovers, type CoverInputs } from '../protected';
 import { P, kAt, sceneView } from '../projection';
 import { floorYFor, liftLayout } from '../strip-clear';

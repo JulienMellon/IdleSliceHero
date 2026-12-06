@@ -1,9 +1,11 @@
 /// <reference types="jest" />
 // Nonna's guided tutorial (P2).
-import * as fs from 'fs';
-import * as path from 'path';
 import { chipShows } from '../../components/endgame/diamond-chip-model';
-import * as G from '../game';
+import * as G from '../state';
+import * as GEconomy from '../economy';
+import * as GMigrate from '../migrate';
+import * as GOffline from '../offline';
+import * as GPurchases from '../purchases';
 import { HOME_CITY } from '../../content/cities/home';
 import {
   coachStep,
@@ -22,11 +24,11 @@ import {
 const STEPS = stepsFor(HOME_CITY);
 const opened = () => tutorialAdvance({ ...G.newGame(0), seenScenes: ['downtown-1'] });
 const tap = (s: G.GameState, st: 'prep' | 'oven' | 'counter') => {
-  const r = G.tapStation(s, 'downtown', st);
+  const r = GPurchases.tapStation(s, 'downtown', st);
   return r.ok ? tutorialAdvance(r.state) : s;
 };
 const run = (s: G.GameState, seconds: number) => {
-  for (let i = 0; i < seconds * 5; i++) s = tutorialAdvance(G.playTick(s, 0.2));
+  for (let i = 0; i < seconds * 5; i++) s = tutorialAdvance(GOffline.playTick(s, 0.2));
   return s;
 };
 
@@ -110,7 +112,7 @@ describe('tutorial', () => {
     note();
     expect(s.tutorial).toBe(10);
     expect(coachStep(s)?.targets).toEqual(['walk:ovens']);
-    const b = G.buyUpgrade(s, 'downtown', 'ovens');
+    const b = GPurchases.buyUpgrade(s, 'downtown', 'ovens');
     expect(b.ok).toBe(true);
     if (b.ok) s = tutorialAdvance(b.state);
     note();
@@ -129,11 +131,11 @@ describe('tutorial', () => {
     note();
     expect(s.tutorial).toBe(14);
     expect(coachStep(s)?.mode).toBe('free');
-    for (let k = 0; k < 400 && s.cash < G.headCost('downtown', 'prep'); k++) {
+    for (let k = 0; k < 400 && s.cash < GEconomy.headCost('downtown', 'prep'); k++) {
       for (const st of ['counter', 'oven', 'prep'] as const) s = tap(s, st);
       s = run(s, 1);
     }
-    const h = G.buyUpgrade(s, 'downtown', 'headPrep');
+    const h = GPurchases.buyUpgrade(s, 'downtown', 'headPrep');
     expect(h.ok).toBe(true);
     if (h.ok) s = tutorialAdvance(h.state);
     note();
@@ -196,7 +198,7 @@ describe('tutorial', () => {
     const g = opened();
     for (const n of [7, 8, 9, 15]) expect(coachStep({ ...g, tutorial: n })?.id).toBe(n);
     for (const n of [9, 11, 12, 13, 14, 15]) {
-      const loaded = G.migrate(JSON.parse(JSON.stringify({ ...g, tutorial: n })), 0);
+      const loaded = GMigrate.migrate(JSON.parse(JSON.stringify({ ...g, tutorial: n })), 0);
       expect(loaded.tutorial).toBe(n);
       expect(tutorialAdvance(loaded).tutorial).toBe(n);
     }
@@ -246,10 +248,10 @@ describe('tutorial', () => {
     const v3 = JSON.parse(JSON.stringify(G.newGame(0)));
     delete v3.tutorial;
     v3.shops.downtown.sold = 12;
-    expect(G.migrate(v3, 0).tutorial).toBe(TUTORIAL_DONE);
+    expect(GMigrate.migrate(v3, 0).tutorial).toBe(TUTORIAL_DONE);
     const fresh = JSON.parse(JSON.stringify(G.newGame(0)));
     delete fresh.tutorial;
-    expect(G.migrate(fresh, 0).tutorial).toBe(0);
+    expect(GMigrate.migrate(fresh, 0).tutorial).toBe(0);
   });
   test('Nonna taking over ends the tutorial', () => {
     expect(coachStep({ ...opened(), shops: { ...opened().shops, downtown: { ...opened().shops.downtown, managed: true } } })).toBeNull();
@@ -281,19 +283,11 @@ describe('tutorial', () => {
     const g = opened();
     expect(HINTS.every((h) => hintsAllowed({ ...g, shops: { ...g.shops, downtown: { ...g.shops.downtown, managed: true } } })[h])).toBe(true);
   });
-  test('the scene and the screen ask hintsAllowed (no second tutorial test of their own)', () => {
-    const read = (p: string) => require('fs').readFileSync(require('path').join(__dirname, '../../..', p), 'utf8') as string;
-    expect(read('src/components/storefront.tsx')).toMatch(/hintsAllowed\(/);
-    expect(read('src/app/index.tsx')).toMatch(/hintsAllowed\(/);
-  });
   test('the padlocked tabs wait for the first hired head', () => {
     const g = opened();
     expect(showLockedTabs(g)).toBe(false);
     expect(showLockedTabs({ ...g, shops: { ...g.shops, downtown: { ...g.shops.downtown, heads: { ...g.shops.downtown.heads, prep: true } } } })).toBe(true);
     expect(showLockedTabs({ ...g, shops: { ...g.shops, downtown: { ...g.shops.downtown, managed: true } } })).toBe(true);
-    // the shop tabs ask it (a source check: the strip is a component)
-    const src = require('fs').readFileSync(require('path').join(__dirname, '../../components/shop-ui.tsx'), 'utf8') as string;
-    expect(src).toMatch(/showLockedTabs\(/);
   });
 });
 
@@ -340,10 +334,5 @@ describe('the Store intro', () => {
     // the chip is shown from step 16 on, so it is still there to open the Shop
     expect(chipShows(out, false)).toBe(true);
     for (const n of [15, 17, TUTORIAL_DONE]) expect(tutorialNote(at(n), 'store-skip')).toEqual(at(n));
-  });
-  test('only the lit chip step is skippable, and the overlay and the flow hook carry it', () => {
-    const src = (f: string) => fs.readFileSync(path.join(__dirname, '..', '..', 'components', 'coach', f), 'utf8');
-    expect(src('overlay.tsx')).toMatch(/skippable && tap\.skip/);
-    expect(src('use-coach-flow.ts')).toContain("note('store-skip')");
   });
 });

@@ -1,6 +1,9 @@
 /// <reference types="jest" />
 import { money } from '../../engine/format';
-import * as G from '../../engine/game';
+import * as G from '../../engine/state';
+import * as GEconomy from '../../engine/economy';
+import * as GOffline from '../../engine/offline';
+import * as GPurchases from '../../engine/purchases';
 import * as service from '../../engine/features/service';
 import * as sidewalkApi from '../sidewalk-model';
 import {
@@ -25,7 +28,6 @@ import {
   buildChipSub,
   buttonTone,
   capExpandCost,
-  goalHidesOwnHire,
   hireOnSidewalk,
   type MergedSlot,
   needText,
@@ -72,7 +74,7 @@ describe('sidewalk station model (T39, U4)', () => {
   });
   test('MAX only when nothing can raise the cap: the last footprint, every level at its cap', () => {
     const top = shopState({ footprint: 4, prep: 125, ovens: 125, counter: 125, drivers: 125 }, 1e9);
-    expect(G.levelCap(top.shops.downtown)).toBe(125);
+    expect(GEconomy.levelCap(top.shops.downtown)).toBe(125);
     for (const k of ['prep', 'ovens', 'counter', 'drivers']) {
       expect(view(top, k).label).toBe('MAX');
       expect(view(top, k).tone).toBe('normal');
@@ -84,7 +86,7 @@ describe('sidewalk station model (T39, U4)', () => {
 
 describe('EXPAND at the level cap (B4)', () => {
   const capped = (cash: number) => shopState({ prep: 25, ovens: 25, counter: 25, drivers: 1, footprint: 0 }, cash);
-  const expandCost = (s: G.GameState) => G.upgradeCostOf(s, 'downtown', 'expand')!;
+  const expandCost = (s: G.GameState) => GEconomy.upgradeCostOf(s, 'downtown', 'expand')!;
   test("a station stuck at the cap, with a next footprint, says EXPAND with Expand's price and buys expand", () => {
     const s = capped(1e9);
     for (const k of ['prep', 'ovens', 'counter']) {
@@ -122,7 +124,7 @@ describe('EXPAND at the level cap (B4)', () => {
   });
   test('the button buys expand through the ordinary buy path, and the cap rises', () => {
     const s = capped(1e9);
-    const r = G.buyUpgrade(s, 'downtown', view(s, 'prep').what);
+    const r = GPurchases.buyUpgrade(s, 'downtown', view(s, 'prep').what);
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.state.shops.downtown.footprint).toBe(1);
@@ -181,7 +183,7 @@ describe('"need $X" instead of a struck price (D359)', () => {
     expect(prep.name).toBe('PREP');
     expect(view({ ...s, cash: 1e9 }, 'prep').need).toBeNull();
     const capped = shopState({ prep: 25, ovens: 25, counter: 25, drivers: 1, footprint: 0 }, 5);
-    expect(view(capped, 'prep').need).toBe(`need ${money(G.upgradeCostOf(capped, 'downtown', 'expand')! - 5)}`); // EXPAND is short by Expand's price
+    expect(view(capped, 'prep').need).toBe(`need ${money(GEconomy.upgradeCostOf(capped, 'downtown', 'expand')! - 5)}`); // EXPAND is short by Expand's price
   });
   test('the shortfall shrinks as cash arrives', () => {
     const s = shopState({ prep: 20, ovens: 20, counter: 20, drivers: 1 }, 0);
@@ -209,7 +211,7 @@ describe('Pier 9 warning on the build chip', () => {
   });
   test('shown only while the bid is on offer and not yet won', () => {
     expect(buildChipHint(base)).toBeNull();
-    expect(G.bidAvailable(open())).toBe(true);
+    expect(GPurchases.bidAvailable(open())).toBe(true);
     expect(buildChipHint(open())).toBe('uses bid cash'); // a cost, not a reward; never claims to reset progress
     expect(buildChipHint(open({ perk: true }))).toBeNull(); // won
   });
@@ -231,21 +233,12 @@ describe('who is offered the next hire (B1)', () => {
     expect(hireOnSidewalk(sh({ managed: true, heads }), 'suburbs', HOME_CITY)).toBe(false);
     expect(hireOnSidewalk(sh({}), 'downtown', HOME_CITY)).toBe(false);
   });
-  test('the goal bar steps aside for a head, but keeps the GM hire until it is bought', () => {
-    expect(goalHidesOwnHire(sh({}), 'suburbs', HOME_CITY)).toBe(true);
-    expect(goalHidesOwnHire(sh({ heads: { prep: true, oven: true, counter: false } }), 'suburbs', HOME_CITY)).toBe(true);
-    expect(goalHidesOwnHire(sh({ heads }), 'suburbs', HOME_CITY)).toBe(false);
-    expect(goalHidesOwnHire(sh({ managed: true, heads }), 'suburbs', HOME_CITY)).toBe(false);
-  });
-  test("Downtown's goal bar keeps its heads", () => {
-    expect(goalHidesOwnHire(sh({}), 'downtown', HOME_CITY)).toBe(false);
-  });
 });
 
 describe('capExpandCost: the one rule for "locked by the level cap alone" (D413)', () => {
   const capped = shopState({ prep: 25, ovens: 10, counter: 10, drivers: 25, footprint: 0 }, 0);
   test("a station at the cap with a next footprint offers Expand's price; below the cap or on a maxed shop it does not", () => {
-    const cost = G.upgradeCostOf(capped, 'downtown', 'expand');
+    const cost = GEconomy.upgradeCostOf(capped, 'downtown', 'expand');
     expect(capExpandCost(capped, 'downtown', 'prep')).toBe(cost);
     expect(capExpandCost(capped, 'downtown', 'drivers')).toBe(cost);
     expect(capExpandCost(capped, 'downtown', 'ovens')).toBeNull();
@@ -301,7 +294,7 @@ describe('EXPAND merges into one shop-wide card (D407)', () => {
     expect(m[0].keys).toEqual(['prep', 'ovens', 'counter']);
     expect(m[0].span).toBe(3);
     expect(m[0].title).toBe('EXPAND \u00B7 Corner');
-    expect(m[0].label).toBe(money(G.upgradeCostOf(s, 'downtown', 'expand')!));
+    expect(m[0].label).toBe(money(GEconomy.upgradeCostOf(s, 'downtown', 'expand')!));
     expect(m[0].foot).toBe('Lv cap 25 → 50');
     expect(m[0]).not.toHaveProperty('frame');
     expect(m[0].steps).toEqual(['expand']);
@@ -372,12 +365,12 @@ describe('affordable cards are never washed out (D419, round 60)', () => {
 describe('×1 / ×10 / MAX: one rule for how many levels a station tap buys (v5.15)', () => {
   const at = (cash: number, patch: Partial<G.Shop> = {}) => shopState({ prep: 10, ovens: 10, counter: 10, drivers: 5, footprint: 1, ...patch }, cash);
   /** What `n` single buys cost in all, bought one at a time through the engine. */
-  const oneByOne = (s: G.GameState, what: G.Upgrade, n: number) => {
+  const oneByOne = (s: G.GameState, what: GEconomy.Upgrade, n: number) => {
     let cur = { ...s, cash: Number.POSITIVE_INFINITY };
     let spent = 0;
     for (let i = 0; i < n; i++) {
-      spent += G.upgradeCostOf(cur, 'downtown', what)!;
-      const r = G.buyUpgrade(cur, 'downtown', what);
+      spent += GEconomy.upgradeCostOf(cur, 'downtown', what)!;
+      const r = GPurchases.buyUpgrade(cur, 'downtown', what);
       if (!r.ok) throw new Error(r.reason);
       cur = r.state;
     }
@@ -398,7 +391,7 @@ describe('×1 / ×10 / MAX: one rule for how many levels a station tap buys (v5.
   test("×1 is the station's own price", () => {
     const s = at(1e12);
     for (const what of ['prep', 'ovens', 'counter', 'drivers'] as const)
-      expect(buyPlan(s, 'downtown', what, 1)).toEqual({ count: 1, total: G.upgradeCostOf(s, 'downtown', what), affordable: true });
+      expect(buyPlan(s, 'downtown', what, 1)).toEqual({ count: 1, total: GEconomy.upgradeCostOf(s, 'downtown', what), affordable: true });
   });
 
   test('×10 costs what ten single buys cost, for ten levels', () => {
@@ -419,7 +412,7 @@ describe('×1 / ×10 / MAX: one rule for how many levels a station tap buys (v5.
 
   test('the level cap cuts ×10 short: 3 levels left under the cap shows "+3 lv"', () => {
     const s = at(1e12, { prep: 23, footprint: 0 });
-    expect(G.levelCap(s.shops.downtown)).toBe(25);
+    expect(GEconomy.levelCap(s.shops.downtown)).toBe(25);
     expect(buyPlan(s, 'downtown', 'prep', 10)).toMatchObject({ count: 2 });
     expect(amountCard(s, 'downtown', { what: 'prep', expand: false }, 10)?.foot).toBe('+2 lv');
   });
@@ -475,7 +468,7 @@ describe('×1 / ×10 / MAX: one rule for how many levels a station tap buys (v5.
     const s = at(1e30, { prep: 1, ovens: 1, counter: 1, drivers: 1, footprint: 1 });
     const plan = buyPlan(s, 'downtown', 'prep', 'max');
     const r = buyMany(s, 'downtown', 'prep', plan.count);
-    expect(r.ok && r.state.shops.downtown.prep).toBe(G.levelCap(s.shops.downtown));
+    expect(r.ok && r.state.shops.downtown.prep).toBe(GEconomy.levelCap(s.shops.downtown));
   });
 });
 
@@ -577,8 +570,8 @@ describe('capacity on the cards (U4)', () => {
   test('U34, T130: a hand-tapped shop whose made-by-hand number decays every tick keeps the cached model and re-asks no what-if', () => {
     const g0 = shopState({ prep: 10, ovens: 5, counter: 10, drivers: 10, managed: false, heads: { prep: true, oven: false, counter: true } }, 0);
     let a = g0;
-    for (let i = 0; i < 4; i++) a = G.playTick(a, 1, g0.lastSavedAt + 1000 * (i + 1));
-    const b = G.playTick(a, 1, a.lastSavedAt + 1000);
+    for (let i = 0; i < 4; i++) a = GOffline.playTick(a, 1, g0.lastSavedAt + 1000 * (i + 1));
+    const b = GOffline.playTick(a, 1, a.lastSavedAt + 1000);
     expect(service.reportView(a, 'downtown', a.lastSavedAt).you.ovens).toBe(true);
     const first = stationModels(a, 'downtown');
     const viewA = stationViews(a, 'downtown');
@@ -601,7 +594,7 @@ describe('capacity on the cards (U4)', () => {
   test('T132: stationCap takes a hand-tapped station\u2019s now from what was made (the report), after scaled by the machine ratio; a station nobody taps stays the machine numbers', () => {
     const g0 = shopState({ prep: 10, ovens: 5, counter: 10, drivers: 10, managed: false, heads: { prep: true, oven: false, counter: true } }, 0);
     let a = g0;
-    for (let i = 0; i < 4; i++) a = G.playTick(a, 1, g0.lastSavedAt + 1000 * (i + 1));
+    for (let i = 0; i < 4; i++) a = GOffline.playTick(a, 1, g0.lastSavedAt + 1000 * (i + 1));
     const v = service.reportView(a, 'downtown', a.lastSavedAt);
     expect(v.you.ovens).toBe(true);
     expect(stationCap(a, 'downtown', 'ovens').now).toBe(v.capacity.ovens);
@@ -610,7 +603,7 @@ describe('capacity on the cards (U4)', () => {
     const hand = stationCap(a, 'downtown', 'ovens');
     if (hand.now > 0 && machine.now > 0) expect(hand.after / hand.now).toBeCloseTo(machine.after / machine.now, 6);
     // a tick that moves only what was made (the same levels) does not ask the what-if again
-    const b = G.playTick(a, 1, a.lastSavedAt + 1000);
+    const b = GOffline.playTick(a, 1, a.lastSavedAt + 1000);
     const spy = jest.spyOn(service, 'capacityAfter');
     try {
       stationCap(b, 'downtown', 'ovens');

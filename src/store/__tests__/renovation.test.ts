@@ -23,7 +23,7 @@ import { HOME_CITY } from '../../content/cities/home';
 import { FOOTPRINTS, OVEN_GRADES } from '../../content/cities/home/fit';
 import { RENO_ITEMS } from '../../content/renovation';
 import { nextRenoCost, renoDecorPrice, renoLevel } from '../../engine/features/renovation';
-import { allHeads, newGame, type GameState } from '../../engine/game';
+import { allHeads, newGame, type GameState } from '../../engine/state';
 import { renoTotal } from '../../audio/moments';
 import { useGame } from '../game-store';
 

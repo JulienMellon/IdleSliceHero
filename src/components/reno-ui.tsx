@@ -8,7 +8,8 @@ import { cityOf } from '../content/cities';
 import type { NeighborhoodId } from '../content/types';
 import { buttonTone } from './sidewalk-model';
 import { renoShopOf, type RenoShop } from '../content/renovation';
-import type { GameState } from '../engine/game';
+import { canAfford } from '../engine/purchases';
+import { type GameState } from '../engine/state';
 import { useGame } from '../store/game-store';
 import { C, F } from '../theme';
 import { BuyButton } from './game-ui';
@@ -19,7 +20,7 @@ import { rateKey, renoConfirm, renoDecorCards, renoOffer, stationLevels, type Co
 import { DEFS, plaqueFrame } from './scene/renovation-art';
 import { RenoDecor, RenoPlaque } from './scene/renovation-props';
 import { StationCard } from './shop-ui';
-import { TAP } from './tap-targets';
+import { RENO_SHEET_MAX_W, TAP } from './tap-targets';
 
 // ---------- the offer and the new decor, in the upgrade list ----------
 
@@ -166,7 +167,17 @@ export function RenoBlock({ game, id, teaching, part = 'top' }: { game: GameStat
         </View>
       )}
       {decor.map((d: DecorCardView) => (
-        <DecorCard key={d.id} shop={id} id={d.id} set={d.set} thing={d.thing} name={d.name} detail={d.detail} label={d.label} canBuy={game.cash >= d.price} />
+        <DecorCard
+          key={d.id}
+          shop={id}
+          id={d.id}
+          set={d.set}
+          thing={d.thing}
+          name={d.name}
+          detail={d.detail}
+          label={d.label}
+          canBuy={canAfford(game, d.price)}
+        />
       ))}
     </>
   );
@@ -287,7 +298,7 @@ const styles = StyleSheet.create({
   maxedLabel: { fontFamily: F.bold, fontSize: 12, color: C.basilDark },
   sheet: {
     width: '100%',
-    maxWidth: 380,
+    maxWidth: RENO_SHEET_MAX_W,
     maxHeight: '92%',
     backgroundColor: C.bg,
     borderRadius: 22,

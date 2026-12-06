@@ -1,7 +1,7 @@
 /// <reference types="jest" />
 import { AUCTION, LAYER_KEYS } from '../../../content/layers';
 import '../../../engine/features';
-import * as G from '../../../engine/game';
+import * as G from '../../../engine/state';
 import { auctionSheet, boatSheet, gameDaySheet, rivalSheet, sheetModel } from '../sheet-model';
 
 import { withStars } from '../../../engine/features/layers/__tests__/gate-helpers';

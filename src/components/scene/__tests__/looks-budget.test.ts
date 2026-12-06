@@ -4,7 +4,7 @@
 // footprint and plan. The jar and the chime are also fixed covers in protected.ts, so the protected-element test guards them against the mat, the door and the faces too.
 import { CITIES, hoodIds } from '../../../content/cities';
 import { LOOKS as CATALOG, SETS, setLooks } from '../../../content/catalog';
-import * as G from '../../../engine/game';
+import * as G from '../../../engine/state';
 import { dressFor } from '../../../engine/vanity';
 import { coachRects } from '../coach-rects';
 import { SKINS, dressOf, dressedLook, isDressed, scooterKey } from '../cosmetics';
@@ -47,7 +47,6 @@ import { SEAT } from '../layout';
 import { flipRect, plainOf } from '../layout-space';
 
 const MINE = ['classic', 'diner', 'dockside'];
-const mineSet = CATALOG.filter((l) => l.set === null || MINE.includes(l.set));
 
 describe('every look of the card has art', () => {
   test('the sets and the generic small looks are all drawn: 12 set pieces and the 11 new generic looks', () => {

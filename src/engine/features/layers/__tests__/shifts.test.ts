@@ -3,12 +3,14 @@ import { JAMS, SHIFTS } from '../../../../content/layers';
 import { HOME_CITY } from '../../../../content/cities/home';
 import { layerHood } from '../../../../content/cities';
 import { getFeature, withFeatures } from '../../index';
-import * as G from '../../../game';
+import * as G from '../../../state';
+import * as GEconomy from '../../../economy';
+import * as GMigrate from '../../../migrate';
+import * as GOffline from '../../../offline';
 import { autoFixIn, awayNow, fixJam, shiftsLayer, jamShare, jamView, shiftAt, shiftView, type ShiftsState } from '../shifts';
 import { freshTimed, gapOf } from '../game-day';
 
-import { HOME_FIT } from '../../../../content/cities/home/fit';
-import { FOOTPRINTS } from '../../../../content/cities/home/fit';
+import { HOME_FIT, FOOTPRINTS } from '../../../../content/cities/home/fit';
 import { PERKS } from '../../../../content/cities/home/data';
 const NOW = new Date(2026, 10, 9, 9, 0, 0).getTime();
 const HOOD = layerHood(HOME_CITY, 'shifts')!;
@@ -18,10 +20,10 @@ const state = (g: G.GameState) => getFeature(g, shiftsLayer);
 const withState = (g: G.GameState, p: Partial<ShiftsState>): G.GameState => ({ ...g, x: { ...g.x, [shiftsLayer.key]: { ...state(g), ...p } } });
 const patch = (g: G.GameState, p: Partial<G.Shop>): G.GameState => ({ ...g, shops: { ...g.shops, [HOOD]: { ...g.shops[HOOD], ...p } } });
 function play(g: G.GameState, seconds: number, now = NOW): G.GameState {
-  for (let i = 0; i < seconds; i++) g = G.playTick(g, 1, now);
+  for (let i = 0; i < seconds; i++) g = GOffline.playTick(g, 1, now);
   return g;
 }
-const fx = (g: G.GameState, now = NOW) => G.featureMults(g, HOOD, now);
+const fx = (g: G.GameState, now = NOW) => GEconomy.featureMults(g, HOOD, now);
 
 /** Industrial built and running, demand the slow stage (so a shift's demand moves the sales) and a Double storefront (4 oven slots). */
 function plant(): G.GameState {
@@ -94,10 +96,10 @@ describe('the shifts', () => {
         { value: 1, demand: 0.8 },
         { value: 2, demand: 1.2 },
       ]);
-      const sales = [0, 1, 2].map((i) => G.shopRate(g.shops[HOOD], g.vehicle, HOME_FIT, fx(onShift(g, i))));
+      const sales = [0, 1, 2].map((i) => GEconomy.shopRate(g.shops[HOOD], g.vehicle, HOME_FIT, fx(onShift(g, i))));
       expect(sales[1] / sales[0]).toBeCloseTo(0.8, 12);
       expect(sales[2] / sales[0]).toBeCloseTo(1.2, 12);
-      const cash = [0, 1, 2].map((i) => G.shopEarnings(onShift(g, i), HOOD, NOW));
+      const cash = [0, 1, 2].map((i) => GEconomy.shopEarnings(onShift(g, i), HOOD, NOW));
       expect(cash[2] / cash[0]).toBeCloseTo(2.4, 12);
       expect(shiftView(onShift(g, 1)).shift).toBe('swing');
       expect(shiftView(onShift(g, 2)).left).toBe(SHIFT - 5);
@@ -110,7 +112,7 @@ describe('the shifts', () => {
       const start = state(g).startAt;
       g = play({ ...g, playSeconds: start + SHIFT - 2 }, 3);
       expect(shiftView(g).shift).toBe('swing');
-      expect(G.featureMults(g, 'downtown', NOW)).toEqual({ value: 1, demand: 1 });
+      expect(GEconomy.featureMults(g, 'downtown', NOW)).toEqual({ value: 1, demand: 1 });
     });
   });
 });
@@ -133,12 +135,12 @@ describe('time away is paid at the night rate', () => {
     run(() => {
       const away = 3600;
       const earned = (g: G.GameState) => {
-        const r = G.applyOffline({ ...g, lastSavedAt: NOW }, NOW + away * 1000);
+        const r = GOffline.applyOffline({ ...g, lastSavedAt: NOW }, NOW + away * 1000);
         return r.byShop.find((b) => b.id === HOOD)!.earned;
       };
       for (const i of [0, 1, 2]) {
         const g = onShift(plant(), i);
-        const nightPerSecond = G.shopRevenue(HOOD, g.shops[HOOD], g.vehicle, { value: 2, demand: 1.2 });
+        const nightPerSecond = GEconomy.shopRevenue(HOOD, g.shops[HOOD], g.vehicle, { value: 2, demand: 1.2 });
         expect(earned(g) / (nightPerSecond * away)).toBeCloseTo(1, 3);
       }
       const base = onShift(plant(), 0);
@@ -146,14 +148,17 @@ describe('time away is paid at the night rate', () => {
       expect(PERKS.industrial?.offlineMult).toBe(1.25);
       expect(earned(withPerk) / earned(base)).toBeCloseTo(1.25 * (PERKS.industrial?.priceMult ?? 1), 2);
       // played in the foreground the same shop earns the shift's rate, well under the night's
-      expect(G.shopEarnings(base, HOOD, NOW) * 2.4).toBeCloseTo(G.shopRevenue(HOOD, base.shops[HOOD], base.vehicle, { value: 2, demand: 1.2 }), 6);
+      expect(GEconomy.shopEarnings(base, HOOD, NOW) * 2.4).toBeCloseTo(
+        GEconomy.shopRevenue(HOOD, base.shops[HOOD], base.vehicle, { value: 2, demand: 1.2 }),
+        6,
+      );
     });
   });
 
   it('never starts a jam while the app is closed (play seconds only)', () => {
     run(() => {
       const g = play(plant(), 5);
-      const after = G.applyOffline({ ...g, lastSavedAt: NOW }, NOW + 4 * 3600_000).state;
+      const after = GOffline.applyOffline({ ...g, lastSavedAt: NOW }, NOW + 4 * 3600_000).state;
       expect(state(after)).toEqual(state(g));
     });
   });
@@ -167,7 +172,7 @@ describe('breakdowns', () => {
       for (let i = 0; i < seconds; i++) {
         const n = state(g).n;
         const fixed = fixJam(g); // a player who taps the wrench at once
-        g = G.playTick(fixed.ok ? fixed.state : g, 1, NOW);
+        g = GOffline.playTick(fixed.ok ? fixed.state : g, 1, NOW);
         if (state(g).n > n) out.push(g.playSeconds);
       }
     });
@@ -188,10 +193,10 @@ describe('breakdowns', () => {
     run(() => {
       const g = ovenBound();
       expect(jamShare(g.shops[HOOD], HOME_CITY)).toBe(1 / FOOTPRINTS[2].ovenSlots);
-      const sound = G.shopRate(g.shops[HOOD], g.vehicle, HOME_FIT, fx(g));
-      expect(sound).toBeCloseTo(G.ovenRate(g.shops[HOOD], HOME_FIT), 9);
+      const sound = GEconomy.shopRate(g.shops[HOOD], g.vehicle, HOME_FIT, fx(g));
+      expect(sound).toBeCloseTo(GEconomy.ovenRate(g.shops[HOOD], HOME_FIT), 9);
       const jammed = withState(g, { jam: 0 });
-      expect(G.shopRate(g.shops[HOOD], g.vehicle, HOME_FIT, fx(jammed))).toBeCloseTo(sound * 0.75, 9);
+      expect(GEconomy.shopRate(g.shops[HOOD], g.vehicle, HOME_FIT, fx(jammed))).toBeCloseTo(sound * 0.75, 9);
       expect(jamView(jammed)).toMatchObject({ jammed: true, lost: 0.25, ovenMult: 0.75 });
       expect(jamView(g)).toMatchObject({ jammed: false, lost: 0, ovenMult: 1 });
     });
@@ -204,7 +209,7 @@ describe('breakdowns', () => {
       expect(jamView(g).nextIn).toBeGreaterThan(JAMS.everySeconds * 0.85);
       g = play({ ...g, playSeconds: due - 1 }, 3);
       expect(jamView(g).jammed).toBe(true);
-      expect(G.shopRate(g.shops[HOOD], g.vehicle, HOME_FIT, fx(g))).toBeLessThan(G.ovenRate(g.shops[HOOD], HOME_FIT));
+      expect(GEconomy.shopRate(g.shops[HOOD], g.vehicle, HOME_FIT, fx(g))).toBeLessThan(GEconomy.ovenRate(g.shops[HOOD], HOME_FIT));
     });
   });
 
@@ -215,7 +220,7 @@ describe('breakdowns', () => {
       expect(r.ok).toBe(true);
       const fixed = (r as { state: G.GameState }).state;
       expect(jamView(fixed).jammed).toBe(false);
-      expect(G.shopRate(fixed.shops[HOOD], fixed.vehicle, HOME_FIT, fx(fixed))).toBeCloseTo(G.ovenRate(fixed.shops[HOOD], HOME_FIT), 9);
+      expect(GEconomy.shopRate(fixed.shops[HOOD], fixed.vehicle, HOME_FIT, fx(fixed))).toBeCloseTo(GEconomy.ovenRate(fixed.shops[HOOD], HOME_FIT), 9);
       expect(fixJam(fixed)).toEqual({ ok: false, reason: 'No oven is jammed' });
     });
   });
@@ -249,7 +254,7 @@ describe('breakdowns', () => {
       g = play(g, 40);
       expect(state(g).n).toBe(5);
       expect(state(g).jam).toBe(100);
-      expect(G.shopRate(g.shops[HOOD], g.vehicle, HOME_FIT, fx(g))).toBeCloseTo(G.ovenRate(g.shops[HOOD], HOME_FIT) * 0.75, 9);
+      expect(GEconomy.shopRate(g.shops[HOOD], g.vehicle, HOME_FIT, fx(g))).toBeCloseTo(GEconomy.ovenRate(g.shops[HOOD], HOME_FIT) * 0.75, 9);
     });
   });
 });
@@ -260,11 +265,11 @@ describe('old saves', () => {
     delete saved.x;
     saved.playSeconds = 5000;
     run(() => {
-      const g = G.migrate(saved, NOW + 1);
+      const g = GMigrate.migrate(saved, NOW + 1);
       expect(state(g)).toMatchObject({ n: 0, nextAt: -1, jam: -1, startAt: -1, at: 0 });
       // no stamp yet: the catch-up that loads it is not mistaken for time away it never ran
       expect(fx(g, NOW + 86_400_000)).toEqual({ value: 1, demand: 1 });
-      const t = G.playTick(g, 1, NOW + 1);
+      const t = GOffline.playTick(g, 1, NOW + 1);
       expect(state(t).startAt).toBe(5001);
       expect(state(t).nextAt).toBeGreaterThan(5001 + JAMS.everySeconds * 0.85);
       expect(jamView(t).jammed).toBe(false);

@@ -1,11 +1,10 @@
 /// <reference types="jest" />
 import { DAILY_CHESTS, DAILY_TASK_REWARD, GIFT_DAYS, GIFT_MILESTONES, VISITOR_LINES, WEEKLY_FALLBACK, WEEKLY_TASK_REWARD } from '../../content/rewards';
-import * as G from '../../engine/game';
+import * as G from '../../engine/state';
 import { dayKey, refreshRewards, taskDone } from '../../engine/rewards';
 import {
   BOOST_STRIP,
   boostFadeShown,
-  boostChip,
   boosterLabel,
   boosterStartLabel,
   boostOnText,
@@ -62,7 +61,6 @@ describe('time text', () => {
     expect(compactSpan(6 * 86400 + 23 * 3600)).toBe('6d23h');
   });
   test('boost chips', () => {
-    expect(boostChip(2, 6 * 86400 + 23 * 3600 + 50)).toBe('2× · 6 d 23 h');
     expect(hudBoostText(2, 14 * 60 + 5)).toBe('2× 14m');
     expect(boosterLabel({ mult: 2, seconds: 900 })).toBe('2× 15m');
     expect(boosterLabel({ mult: 3, minutes: 30 })).toBe('3× 30m');
@@ -371,7 +369,6 @@ describe('no raw floats in any string', () => {
       giftHeader(s, NOW),
       collectionText(s),
       boostSummary(s, NOW),
-      boostChip(2, 123456.789),
       hudBoostText(2, 99.999),
       countdownText(12345.6789),
     ];

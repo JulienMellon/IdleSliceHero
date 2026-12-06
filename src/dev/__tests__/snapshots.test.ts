@@ -2,7 +2,10 @@
 // Card X3: the committed snapshots (src/dev/snapshots.json, made by scripts/test-snapshots.ts) still load under the current save format and
 // tuning. A SAVE_VERSION bump or a tuning change that breaks them fails here; the cure is always `npm run test-snapshots`.
 import { CITIES, cityOf } from '../../content/cities';
-import { migrate, nextToBuild, SAVE_VERSION, upgradeCostOf, type GameState } from '../../engine/game';
+import { migrate } from '../../engine/migrate';
+import { nextToBuild } from '../../engine/purchases';
+import { SAVE_VERSION, type GameState } from '../../engine/state';
+import { upgradeCostOf } from '../../engine/economy';
 import { loadSnapshot, snapshotFile, type SnapshotRow } from '../jumps';
 
 const FIX = 'Run `npm run test-snapshots` and commit src/dev/snapshots.json.';

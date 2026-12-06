@@ -26,7 +26,7 @@ jest.mock('../../services', () => ({
 }));
 
 import { GRANTS } from '../../services/grants';
-import { applyGrant } from '../../components/store/store-model';
+import { applyGrant } from '../../components/monetization/store-model';
 import { bonusBlocked as blocked, useGame } from '../game-store';
 import { standingGrants } from '../standing';
 

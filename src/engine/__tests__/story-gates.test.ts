@@ -3,13 +3,15 @@
 // once each, by `dueAmbient` / `markAmbientPlayed`.
 import { HOME_AMBIENT, SCENE_GATES } from '../../content/cities/home/scenes/ambient';
 import { HOME_SCENES } from '../../content/scenes/home';
-import * as G from '../game';
+import * as G from '../state';
+import * as GMigrate from '../migrate';
+import * as GStory from '../story';
 import { withStars } from '../features/layers/__tests__/gate-helpers';
 import { resolveScene } from '../cutscene-input';
 import { ambientPlayed, dueAmbient, gateFacts, markAmbientPlayed } from '../story';
 
 const NOW = new Date(2026, 10, 9, 9, 0, 0).getTime();
-const ids = (g: G.GameState) => G.pendingScenes(g, HOME_SCENES).map((s) => s.id);
+const ids = (g: G.GameState) => GStory.pendingScenes(g, HOME_SCENES).map((s) => s.id);
 const shopOf = (g: G.GameState, id: string, p: Partial<G.Shop>): G.GameState => ({ ...g, shops: { ...g.shops, [id]: { ...g.shops[id], ...p } } });
 
 /** Waterfront built, the scenes before the interludes seen long ago, an hour of play on the clock. */
@@ -62,7 +64,7 @@ describe('an interlude with a gate waits for it', () => {
 
   it('a scene with no gate is unaffected', () => {
     const g = stretch(['waterfront-1']);
-    expect(ids(g)).toEqual(G.pendingScenes(g, HOME_SCENES).map((s) => s.id));
+    expect(ids(g)).toEqual(GStory.pendingScenes(g, HOME_SCENES).map((s) => s.id));
     expect(gateFacts(g)).toMatchObject({ boatsOpen: false });
     expect(gateFacts(heads(g, { oven: true })).headHired('waterfront', 'oven')).toBe(true);
     expect(gateFacts(shopOf(g, 'waterfront', { managed: true })).managed('waterfront')).toBe(true);
@@ -90,7 +92,7 @@ describe('ambient beats', () => {
     expect(one.sceneAt['ambient.wf.1']).toBe(400);
     expect(dueAmbient(one).map((b) => b.key)).toEqual(['ambient.wf.2']);
     expect(markAmbientPlayed(one, first)).toBe(one);
-    const loaded = G.migrate(JSON.parse(JSON.stringify(one)), NOW);
+    const loaded = GMigrate.migrate(JSON.parse(JSON.stringify(one)), NOW);
     expect(dueAmbient({ ...loaded, playSeconds: 400 }).map((b) => b.key)).toEqual(['ambient.wf.2']);
   });
 

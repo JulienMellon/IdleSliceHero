@@ -1,7 +1,7 @@
 /// <reference types="jest" />
 import { ORDER, ORDER_FAIL_LINE, ORDER_VIEW } from '../../content/hooks';
 import { money } from '../../engine/format';
-import * as G from '../../engine/game';
+import * as G from '../../engine/state';
 import * as O from '../../engine/orders';
 import { behindPace, chipPhase, chipView, clockText, offerExpiry, progressText } from '../order-model';
 

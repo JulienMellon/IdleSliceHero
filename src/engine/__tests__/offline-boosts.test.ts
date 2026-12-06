@@ -5,7 +5,9 @@
 import { GM_BOOST, HEADS_OFFLINE_SHARE } from '../../content/tuning';
 import { PAID_BOOST_MULT } from '../../content/rewards';
 import { STARTER_CASH } from '../../services/grants';
-import * as G from '../game';
+import * as G from '../state';
+import * as GOffline from '../offline';
+import * as GPurchases from '../purchases';
 import { applyGrant, offlineBoost, offlineFactor } from '../offers';
 import { buyBooster } from '../paid-boost';
 import * as R from '../rewards';
@@ -23,9 +25,9 @@ const running = (managed = true): G.GameState => {
   const g = { ...s, seenScenes: ['downtown-4'], shops: { ...s.shops, downtown: { ...s.shops.downtown, managed, heads: G.allHeads() } } };
   return { ...g, lastSavedAt: T, rewards: { ...g.rewards, diamonds: 1000, lastSeen: T - ABSENCE * MIN } };
 };
-const away = (s: G.GameState) => G.applyOffline(s, T + ABSENCE * MIN);
+const away = (s: G.GameState) => GOffline.applyOffline(s, T + ABSENCE * MIN);
 const base = () => away(running());
-const ok = (r: G.BuyResult): G.GameState => {
+const ok = (r: GPurchases.BuyResult): G.GameState => {
   if (!r.ok) throw new Error(r.reason);
   return r.state;
 };

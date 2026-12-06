@@ -16,6 +16,8 @@ export const C = {
   road: '#E9DCC8',
   water: '#7CC8EE',
   shadow: 'rgba(59,31,20,0.18)',
+  scrim: 'rgba(30,14,8,0.6)', // the dim behind a sheet or modal
+  scrimDeep: 'rgba(30,14,8,0.72)', // the dim behind a moment
 };
 
 export const F = {

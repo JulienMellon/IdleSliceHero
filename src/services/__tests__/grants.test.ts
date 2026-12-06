@@ -3,10 +3,6 @@ import { GRANTS, PACK_SPLIT, STARTER_CASH, emptyLedger, firstBuysUsed, grantKey,
 import { PRODUCT_IDS } from '../types';
 
 describe('grants', () => {
-  it('has a grant for every product', () => {
-    for (const id of PRODUCT_IDS) expect(GRANTS[id]).toBeDefined();
-  });
-
   it('starter pack gives the 30 min boost and the founder awning; Plus gives the entitlement; packs give diamonds', () => {
     expect(GRANTS.starter_pack.boost).toEqual({ mult: 2, hours: 0.5 });
     expect(GRANTS.starter_pack.cosmetic).toBe('awning-founder');

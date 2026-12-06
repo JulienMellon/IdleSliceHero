@@ -1,6 +1,6 @@
 // v5.25 (card N3 via E8): a grant that carries cash adds it to the game's cash, and only the cash in hand (not the lifetime earnings).
 import { GRANTS, STARTER_CASH } from '../../services/grants';
-import * as G from '../game';
+import * as G from '../state';
 import { applyGrant } from '../offers';
 
 const NOW = 1_700_000_000_000;

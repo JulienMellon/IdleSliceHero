@@ -4,6 +4,7 @@
 import { DECOR_TIER_COST } from './tuning';
 import { findHood, hoodIds, type CityDef } from './cities';
 import type { NeighborhoodId } from './types';
+import { int, plainRec, rec } from '../engine/coerce';
 
 export const RENO_MAX = 3;
 export type RenoLevel = 0 | 1 | 2 | 3;
@@ -116,12 +117,12 @@ export function renoDecorCost(shop: NeighborhoodId, level: number, city: CityDef
 
 /** Load a saved `renovation` field: every shop of the city, level 0 to 3, decor ids that exist and belong to a level the shop has reached. */
 export function migrateRenovation(raw: unknown, city: CityDef): Record<NeighborhoodId, Renovated> {
-  const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+  const src = plainRec(raw) ?? {};
   const out: Record<NeighborhoodId, Renovated> = {};
   for (const shop of hoodIds(city)) {
     const r = src[shop];
-    const o = r && typeof r === 'object' ? (r as Record<string, unknown>) : {};
-    const lv = typeof o.level === 'number' && Number.isFinite(o.level) ? Math.min(RENO_MAX, Math.max(0, Math.floor(o.level))) : 0;
+    const o = rec(r) ?? {};
+    const lv = int(o.level, 0, 0, RENO_MAX);
     const owned = new Set<string>();
     for (let l = 1; l <= lv; l++) for (const d of renoItems(shop, l, city)?.decor ?? []) owned.add(d);
     const decor = Array.isArray(o.decor) ? [...new Set(o.decor.filter((x): x is string => typeof x === 'string' && owned.has(x)))] : [];

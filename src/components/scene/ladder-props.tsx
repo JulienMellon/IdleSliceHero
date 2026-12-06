@@ -12,8 +12,6 @@ import type { PropId } from './ladder';
 const STEEL = '#AEB4BB';
 const STEEL_HI = '#DDE2E7';
 const STEEL_DK = '#8F979F';
-const WOOD = '#9A6A44';
-const WOOD_DK = '#6B4330';
 const CREAM = '#F6E7C1';
 const TOMATO = '#D9443A';
 const BASIL = '#3F9A48';

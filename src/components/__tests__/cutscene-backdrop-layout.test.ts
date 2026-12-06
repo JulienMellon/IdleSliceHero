@@ -74,7 +74,6 @@ describe('backdrop layout', () => {
       expect([x, x > b.x && x < b.x + b.w]).toEqual([x, true]);
     }
     expect(INDUSTRIAL_POSTS.baseY).toBeGreaterThan(b.y + b.h);
-    expect(INDUSTRIAL_POSTS.color).toBe('#3a2a20');
     // the post bases are the sawtooth's ridges (x 60 + 36 i, y -6), so the board rests on the roof and not on a sign
     for (const x of INDUSTRIAL_POSTS.xs) expect([x, (x - 60) % 36]).toEqual([x, 0]);
     // the left chimney's steam (circles up to x 174, y -63 to -37) is drawn over the sky beside the board, not behind it

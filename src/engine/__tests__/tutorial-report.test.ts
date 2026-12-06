@@ -4,7 +4,7 @@ import { HOME_CHAPTERS } from '../../content/cities/home/chapters';
 import { HOME_SCENES } from '../../content/scenes/home';
 import { t } from '../../content/copy';
 import { markReportOpened, migrateChapterSave, nextTask, saveOf, taskProgress } from '../chapters';
-import * as G from '../game';
+import * as G from '../state';
 import { coachTargets, coachStep, REPORT_COACH, reportCoachLive, reportCoachStep, tutorialNote, type ReportCoachScreen } from '../tutorial';
 
 const ch = (id: string) => HOME_CHAPTERS.find((c) => c.sceneId === id)!;

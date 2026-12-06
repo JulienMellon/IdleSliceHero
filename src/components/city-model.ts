@@ -6,7 +6,9 @@ import { t } from '../content/copy';
 import type { NeighborhoodDef } from '../content/tuning';
 import { money, pizzasLeft } from '../engine/format';
 import { chapterNumber } from '../engine/chapters';
-import * as G from '../engine/game';
+import * as G from '../engine/economy';
+import * as GPurchases from '../engine/purchases';
+import * as GState from '../engine/state';
 
 export interface LotView {
   /** built: a pizzeria; buildable: next in line and free to build; founder: next in line, held until the city's founder takes over; chapter: next in line, held until the chapter of the shop before it has played (E1b); queued: waiting for the lot before it. */
@@ -29,10 +31,10 @@ export interface LotView {
   tappable: boolean;
 }
 
-export function lotView(s: G.GameState, n: NeighborhoodDef): LotView {
+export function lotView(s: GState.GameState, n: NeighborhoodDef): LotView {
   if (s.shops[n.id].built)
     return { kind: 'built', pin: '', pinsLeft: null, founder: null, rowSub: '', rowRight: null, locked: false, dim: false, tappable: true };
-  const isNext = G.nextToBuild(s)?.id === n.id;
+  const isNext = GPurchases.nextToBuild(s)?.id === n.id;
   if (!isNext)
     return {
       kind: 'queued',
@@ -46,7 +48,7 @@ export function lotView(s: G.GameState, n: NeighborhoodDef): LotView {
       tappable: false,
     };
   // the next lot's locks are Nonna's takeover (the second lot) and then the story of the shop before it (E1b); the previous lot is built by definition
-  const lock = G.buildLockReason(s, n.id);
+  const lock = GPurchases.buildLockReason(s, n.id);
   if (lock?.kind === 'chapter') {
     return {
       kind: 'chapter',

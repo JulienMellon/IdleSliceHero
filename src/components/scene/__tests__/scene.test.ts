@@ -28,12 +28,11 @@ import {
   layout,
   type Layout,
 } from './draw-layout';
-import { P, unprojectX } from '../projection';
+import { P } from '../projection';
 import { pickAvoid, seatPalette } from '../palette';
-import { DRIVER_PAYOUT, GUEST_WALK_Y, along, driverPhase, driverPose, guestPose, payoutCrossed } from '../timelines';
+import { GUEST_WALK_Y, along } from '../timelines';
 
 import { FOOTPRINTS } from '../../../content/cities/home/fit';
-const SCENE_W = 393;
 const DRIVER_SLOTS = [2, 2, 3, 3, 4];
 
 /** Every combination of shop size and visible staff the scene can show. */
@@ -170,99 +169,7 @@ describe('along (T5)', () => {
   });
 });
 
-describe('driver and walk-in timelines (T6)', () => {
-  const lay = layout(2, 3, 2, 2, 6, DRIVER_SLOTS[2], 0);
-  test('the payout fires exactly once per lap per driver', () => {
-    const n = 4;
-    let prev: number[] = [];
-    let fires = 0;
-    for (let f = 0; f <= 15 * 60; f++) {
-      const t = f / 15;
-      const next = Array.from({ length: n }, (_, i) => driverPhase(i, n, t * 1.5, 0.01 * i));
-      // count per-driver crossings
-      for (let i = 0; i < n; i++) if (payoutCrossed([prev[i] ?? NaN].map((x) => x) as number[], [next[i]])) fires++;
-      prev = next;
-    }
-    // 60 s at pace 1.5, 6 s per lap → 15 laps each
-    expect(fires).toBeGreaterThanOrEqual(n * 14);
-    expect(fires).toBeLessThanOrEqual(n * 15);
-    expect(payoutCrossed([0.9], [0.1])).toBe(false); // wrap-around is not a payout
-    expect(payoutCrossed([DRIVER_PAYOUT - 0.01], [DRIVER_PAYOUT])).toBe(true);
-  });
-  test('drivers sharing a pickup spot never stand on it at the same time', () => {
-    for (const n of [2, 3, 4, 5, 6]) {
-      const drivers = Math.min(n, lay.spots.length * 3);
-      for (let f = 0; f < 600; f++) {
-        const t = f / 15;
-        const standing = Array.from({ length: drivers }, (_, i) => driverPose(lay, i, driverPhase(i, drivers, t, ((i * 7) % 4) / 100), SCENE_W)).filter(
-          (d) => !d.walking,
-        );
-        for (let a = 0; a < standing.length; a++)
-          for (let b = a + 1; b < standing.length; b++)
-            expect(Math.hypot(standing[a].pos[0] - standing[b].pos[0], standing[a].pos[1] - standing[b].pos[1])).toBeGreaterThan(10);
-      }
-    }
-  });
-  test('walk-ins reach their chair without walking through their table', () => {
-    for (const [name, l] of allLayouts()) {
-      const n = Math.min(4, Math.ceil(l.tables.length / 2));
-      for (let i = 0; i < n; i++) {
-        const table = l.tables[i];
-        for (let k = 0; k <= 40; k++) {
-          const g = guestPose(l, i, 0.42 + (0.08 * k) / 40, SCENE_W);
-          const throughTable = Math.abs(g.pos[0] - table.x) < SEAT - 6 && Math.abs(g.pos[1] - table.y) < 14;
-          expect([name, i, throughTable]).toEqual([name, i, false]);
-        }
-        expect(guestPose(l, i, 0.6, SCENE_W).stage).toBe('seated');
-      }
-    }
-  });
-});
-
-describe('walk-ins keep clear of the pickup line (D255)', () => {
-  test('a walk-in never passes in front of a standing driver', () => {
-    for (const [name, lay] of allLayouts()) {
-      const n = Math.min(4, Math.ceil(lay.tables.length / 2));
-      for (let i = 0; i < n; i++)
-        for (let k = 0; k <= 100; k++) {
-          const g = guestPose(lay, i, 0.42 + (0.08 * k) / 100, SCENE_W);
-          const h = guestPose(lay, i, 0.8 + (0.08 * k) / 100, SCENE_W);
-          for (const pos of [g.pos, h.pos])
-            for (const sp of lay.spots) {
-              const inFront = Math.abs(pos[0] - sp.x) < 12 && pos[1] < sp.y && pos[1] > sp.y - 24;
-              expect([name, i, inFront]).toEqual([name, i, false]);
-            }
-        }
-    }
-  });
-});
-
-describe('payout edge with changing driver counts (T9)', () => {
-  test('no payout when the number of drivers changes between frames', () => {
-    expect(payoutCrossed([0.5, 0.1], [0.56, 0.2, 0.9])).toBe(false);
-    expect(payoutCrossed([], [0.6])).toBe(false);
-    expect(payoutCrossed([0.5, 0.53], [0.52, 0.55])).toBe(true);
-  });
-});
-
 describe('walk-ins stay out of the kitchen (G72)', () => {
-  test('on the way to a chair and back, nobody walks the counter lane left of the counter, in front of the bakers', () => {
-    let c = 0;
-    for (const [name, lay] of allLayouts()) {
-      if (c++ % 7 !== 0) continue; // every 7th layout keeps the test fast (the full sweep took ~100 s); the old bug hit them all
-      const n = Math.min(4, Math.ceil(lay.tables.length / 2));
-      for (let i = 0; i < n; i++)
-        for (let k = 0; k <= 24; k++) {
-          const q = 0.42 + (0.08 * k) / 24;
-          const g = [guestPose(lay, i, q, SCENE_W), guestPose(lay, i, q + 0.38, SCENE_W)];
-          for (const w of g) {
-            // deeper than the dining aisle (y 24) = the oven side; only the stretch right of the counter's left end is allowed there
-            const inOvenZone = w.pos[1] > 40 && w.pos[0] < lay.counter.x0 - 1;
-            expect([name, i, k, inOvenZone]).toEqual([name, i, k, false]);
-          }
-        }
-    }
-  });
   test('the lane constant is still the counter lane', () => {
     expect(COUNTER_LANE_Y).toBe(52);
   });

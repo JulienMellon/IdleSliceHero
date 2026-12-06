@@ -3,7 +3,8 @@
 import { MASTERY_STARS, type MasteryStar } from '../../content/endgame';
 import type { NeighborhoodId } from '../../content/types';
 import type { CityDef } from '../../content/cities';
-import { def, type Shop } from '../../engine/game';
+import { def } from '../../engine/economy';
+import { type Shop } from '../../engine/state';
 import { masteryStars, shopStars, type MasteryNews, type NextStar } from '../../engine/features/mastery';
 import { copy } from './copy-text';
 

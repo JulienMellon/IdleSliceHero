@@ -1,4 +1,7 @@
-import * as G from '../game';
+import * as G from '../state';
+import * as GEconomy from '../economy';
+import * as GMigrate from '../migrate';
+import * as GOffline from '../offline';
 import { FEATURES, getFeature, setFeature, withFeatures } from '../features';
 import type { Feature } from '../features/types';
 
@@ -72,10 +75,10 @@ describe('feature registry', () => {
     ]);
     withFeatures([], () => {
       expect(G.newGame(T0).x).toEqual({});
-      expect(G.featureMults(G.newGame(T0), 'downtown', T0)).toEqual({ value: 1, demand: 1 });
+      expect(GEconomy.featureMults(G.newGame(T0), 'downtown', T0)).toEqual({ value: 1, demand: 1 });
     });
     // a new game's endgame features change no price
-    expect(G.featureMults(G.newGame(T0), 'downtown', T0)).toEqual({ value: 1, demand: 1 });
+    expect(GEconomy.featureMults(G.newGame(T0), 'downtown', T0)).toEqual({ value: 1, demand: 1 });
   });
 
   it('withFeatures swaps the registry for the call and puts it back, even on a throw', () => {
@@ -99,15 +102,15 @@ describe('feature registry', () => {
     withFeatures([fakeA, fakeB], () => {
       const old = JSON.parse(JSON.stringify(G.newGame(T0)));
       delete old.x;
-      expect(G.migrate(old, T0).x).toEqual({ fakeA: { n: 5, offline: 0 }, fakeB: { seen: false } });
-      expect(G.migrate({ ...old, x: { fakeA: { n: 42 } } }, T0).x.fakeA).toEqual({ n: 42, offline: 0 });
-      expect(G.migrate({ ...old, x: 'junk' }, T0).x.fakeA).toEqual({ n: 5, offline: 0 });
+      expect(GMigrate.migrate(old, T0).x).toEqual({ fakeA: { n: 5, offline: 0 }, fakeB: { seen: false } });
+      expect(GMigrate.migrate({ ...old, x: { fakeA: { n: 42 } } }, T0).x.fakeA).toEqual({ n: 42, offline: 0 });
+      expect(GMigrate.migrate({ ...old, x: 'junk' }, T0).x.fakeA).toEqual({ n: 5, offline: 0 });
     });
   });
 
   it('migrate: a save from a feature that is not registered keeps its slice as it was (C117)', () => {
     const saved = { ...G.newGame(T0), x: { gone: { n: 1 } } };
-    withFeatures([], () => expect(G.migrate(JSON.parse(JSON.stringify(saved)), T0).x).toEqual({ gone: { n: 1 } }));
+    withFeatures([], () => expect(GMigrate.migrate(JSON.parse(JSON.stringify(saved)), T0).x).toEqual({ gone: { n: 1 } }));
   });
   it('migrate: a registered feature still migrates its own key beside the kept ones', () => {
     const saved = { ...G.newGame(T0), x: { gone: { n: 1 }, probe: { n: 'junk' } } };
@@ -116,7 +119,7 @@ describe('feature registry', () => {
       init: () => ({ n: 0 }),
       migrate: (raw) => ({ n: typeof (raw as { n?: unknown } | undefined)?.n === 'number' ? (raw as { n: number }).n : 0 }),
     };
-    withFeatures([probe], () => expect(G.migrate(JSON.parse(JSON.stringify(saved)), T0).x).toEqual({ gone: { n: 1 }, probe: { n: 0 } }));
+    withFeatures([probe], () => expect(GMigrate.migrate(JSON.parse(JSON.stringify(saved)), T0).x).toEqual({ gone: { n: 1 }, probe: { n: 0 } }));
   });
   it('jest setup: the real registry is live in a test that imports only the engine (C117)', () => {
     expect(FEATURES.length).toBeGreaterThan(0);
@@ -124,36 +127,39 @@ describe('feature registry', () => {
 
   it('tick: runs after the ordinary body, once per playTick, in registry order', () => {
     withFeatures([fakeB, fakeA], () => {
-      const g = G.playTick(G.newGame(T0), 2, T0);
+      const g = GOffline.playTick(G.newGame(T0), 2, T0);
       expect(calls).toEqual(['b', 'a']);
       expect(g.playSeconds).toBe(2);
       expect(getFeature(g, fakeA).n).toBe(2);
       expect(getFeature(g, fakeB).seen).toBe(true);
     });
     withFeatures([fakeA, fakeB], () => {
-      G.playTick(G.newGame(T0), 1, T0);
+      GOffline.playTick(G.newGame(T0), 1, T0);
       expect(calls.slice(2)).toEqual(['a', 'b']);
       calls.length = 0;
-      G.playTick(G.newGame(T0), 0, T0);
+      GOffline.playTick(G.newGame(T0), 0, T0);
       expect(calls).toEqual([]);
     });
   });
 
   it('multipliers: value and demand hooks multiply, and the products reach earnings', () => {
     const base = demandBound(G.newGame(T0));
-    const plain = G.shopEarnings(base, 'downtown');
+    const plain = GEconomy.shopEarnings(base, 'downtown');
     expect(plain).toBeGreaterThan(0);
     withFeatures([fakeA], () => {
       const g = demandBound(G.newGame(T0));
-      expect(G.featureMults(g, 'downtown', T0)).toEqual({ value: 2, demand: 1.5 });
-      expect(G.shopEarnings(g, 'downtown')).toBeCloseTo(plain * 2 * 1.5, 9);
+      expect(GEconomy.featureMults(g, 'downtown', T0)).toEqual({ value: 2, demand: 1.5 });
+      expect(GEconomy.shopEarnings(g, 'downtown')).toBeCloseTo(plain * 2 * 1.5, 9);
     });
     withFeatures([fakeA, fakeB], () => {
       const g = demandBound(G.newGame(T0));
-      expect(G.featureMults(g, 'downtown', T0)).toEqual({ value: 6, demand: 0.75 });
-      expect(G.shopEarnings(g, 'downtown')).toBeCloseTo(plain * 6 * 0.75, 9);
+      expect(GEconomy.featureMults(g, 'downtown', T0)).toEqual({ value: 6, demand: 0.75 });
+      expect(GEconomy.shopEarnings(g, 'downtown')).toBeCloseTo(plain * 6 * 0.75, 9);
       const shop = g.shops.downtown;
-      expect(G.valuePerPizza('downtown', shop, g.vehicle, G.featureMults(g, 'downtown', T0))).toBeCloseTo(G.valuePerPizza('downtown', shop, g.vehicle) * 6, 9);
+      expect(GEconomy.valuePerPizza('downtown', shop, g.vehicle, GEconomy.featureMults(g, 'downtown', T0))).toBeCloseTo(
+        GEconomy.valuePerPizza('downtown', shop, g.vehicle) * 6,
+        9,
+      );
     });
   });
 
@@ -172,21 +178,24 @@ describe('feature registry', () => {
     });
     const plain = kitchenBound(G.newGame(T0));
     const sh = plain.shops.downtown;
-    const slowest = Math.min(G.prepRate(sh), G.ovenRate(sh, HOME_FIT), G.counterRate(sh));
-    expect(G.shopRate(sh, plain.vehicle, HOME_FIT)).toBeCloseTo(slowest, 9);
+    const slowest = Math.min(GEconomy.prepRate(sh), GEconomy.ovenRate(sh, HOME_FIT), GEconomy.counterRate(sh));
+    expect(GEconomy.shopRate(sh, plain.vehicle, HOME_FIT)).toBeCloseTo(slowest, 9);
     withFeatures([ovenHalf], () => {
       const g = kitchenBound(G.newGame(T0));
-      const fx = G.featureMults(g, 'downtown', T0);
+      const fx = GEconomy.featureMults(g, 'downtown', T0);
       expect(fx).toEqual({ value: 1, demand: 1, stations: { prep: 1, oven: 0.5, counter: 1 } });
-      expect(G.ovenRate(sh, HOME_FIT, fx)).toBeCloseTo(G.ovenRate(sh, HOME_FIT) * 0.5, 9);
-      expect(G.shopRate(sh, g.vehicle, HOME_FIT, fx)).toBeCloseTo(Math.min(G.prepRate(sh), G.ovenRate(sh, HOME_FIT) * 0.5, G.counterRate(sh)), 9);
-      expect(G.demandRate(sh, g.vehicle, HOME_FIT, fx)).toBeCloseTo(G.demandRate(sh, g.vehicle, HOME_FIT), 9);
-      expect(G.lineRates('downtown', { ...sh, sold: 9 }, g.vehicle, 1, fx).oven).toBeCloseTo(G.ovenRate(sh, HOME_FIT) * 0.5, 9);
+      expect(GEconomy.ovenRate(sh, HOME_FIT, fx)).toBeCloseTo(GEconomy.ovenRate(sh, HOME_FIT) * 0.5, 9);
+      expect(GEconomy.shopRate(sh, g.vehicle, HOME_FIT, fx)).toBeCloseTo(
+        Math.min(GEconomy.prepRate(sh), GEconomy.ovenRate(sh, HOME_FIT) * 0.5, GEconomy.counterRate(sh)),
+        9,
+      );
+      expect(GEconomy.demandRate(sh, g.vehicle, HOME_FIT, fx)).toBeCloseTo(GEconomy.demandRate(sh, g.vehicle, HOME_FIT), 9);
+      expect(GEconomy.lineRates('downtown', { ...sh, sold: 9 }, g.vehicle, 1, fx).oven).toBeCloseTo(GEconomy.ovenRate(sh, HOME_FIT) * 0.5, 9);
       // another shop is untouched
-      expect(G.featureMults(g, 'uptown', T0)).toEqual({ value: 1, demand: 1 });
+      expect(GEconomy.featureMults(g, 'uptown', T0)).toEqual({ value: 1, demand: 1 });
     });
     withFeatures([ovenHalf, prepSlow], () => {
-      const fx = G.featureMults(kitchenBound(G.newGame(T0)), 'downtown', T0);
+      const fx = GEconomy.featureMults(kitchenBound(G.newGame(T0)), 'downtown', T0);
       expect(fx.stations).toEqual({ prep: 0.8, oven: 0.5, counter: 2 });
     });
   });
@@ -195,7 +204,7 @@ describe('feature registry', () => {
     const run = () => {
       let g = demandBound(G.newGame(T0));
       g = { ...g, shops: { ...g.shops, downtown: { ...g.shops.downtown, managed: true, heads: G.allHeads() } } };
-      for (let i = 0; i < 60; i++) g = G.playTick(g, 1, T0 + i * 1000);
+      for (let i = 0; i < 60; i++) g = GOffline.playTick(g, 1, T0 + i * 1000);
       return g;
     };
     const plain = run().totalEarned;
@@ -209,9 +218,9 @@ describe('feature registry', () => {
       const d = demandBound(g);
       return { ...d, shops: { ...d.shops, downtown: { ...d.shops.downtown, managed: true, heads: G.allHeads() } }, lastSavedAt: T0 };
     };
-    const plain = G.applyOffline(managed(G.newGame(T0)), T0 + 3600_000);
+    const plain = GOffline.applyOffline(managed(G.newGame(T0)), T0 + 3600_000);
     withFeatures([fakeA], () => {
-      const r = G.applyOffline(managed(G.newGame(T0)), T0 + 3600_000);
+      const r = GOffline.applyOffline(managed(G.newGame(T0)), T0 + 3600_000);
       expect(getFeature(r.state, fakeA).offline).toBe(3600);
       expect(r.earned).toBeGreaterThan(plain.earned * 2.9);
       expect(r.earned).toBeLessThan(plain.earned * 3.1);
@@ -220,9 +229,9 @@ describe('feature registry', () => {
 
   it('save/load: x survives a JSON round trip', () => {
     withFeatures([fakeA, fakeB], () => {
-      let g = G.playTick(G.newGame(T0), 3, T0);
-      g = G.applyOffline({ ...g, lastSavedAt: T0 }, T0 + 60_000).state;
-      const back = G.migrate(JSON.parse(JSON.stringify(g)), T0 + 60_000);
+      let g = GOffline.playTick(G.newGame(T0), 3, T0);
+      g = GOffline.applyOffline({ ...g, lastSavedAt: T0 }, T0 + 60_000).state;
+      const back = GMigrate.migrate(JSON.parse(JSON.stringify(g)), T0 + 60_000);
       expect(back.x).toEqual(g.x);
       expect(getFeature(back, fakeA)).toEqual({ n: 3, offline: 60 });
     });

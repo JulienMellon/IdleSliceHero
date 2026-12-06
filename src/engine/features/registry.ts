@@ -4,5 +4,7 @@
 import type { Feature } from './types';
 
 /** Every feature, in the order their hooks run. Empty until `features/index.ts` has been imported (the store does it). */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const FEATURES: Feature<any>[] = [];
+
+/** R2: how many `withFeatures` calls are running. A test that swaps in an empty registry on purpose is not the "forgot to import engine/features" mistake the guard in economy.ts throws on. */
+export const registryScope = { depth: 0 };

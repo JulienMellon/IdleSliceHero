@@ -21,13 +21,6 @@ export const MASTERY = {
   masterCosmetic: 'plaque-master',
 } as const;
 
-/** What a star asks for, as the progress line shows it ("Hire all three heads"). */
-export const MASTERY_TEXT: Record<MasteryStar, { title: string; short: string }> = {
-  heads: { title: 'Hire all three station heads', short: 'Heads' },
-  flagship: { title: 'Grow to a Flagship', short: 'Flagship' },
-  golden: { title: 'Install the Golden oven', short: 'Golden oven' },
-};
-
 // ---------- Counter-attack ----------
 
 export const COUNTERATTACK = {
@@ -96,15 +89,6 @@ export const RECIPE = {
 export const RECIPE_DROPS = ['Any station reaches Lv 50', 'Hire the General Manager', 'See the finale', 'Defend against a counter-attack'] as const;
 
 export const recipeId = (hood: NeighborhoodId, n: 1 | 2 | 3 | 4) => `recipe.${hood}.${n}`;
-
-export const RECIPE_TITLES: Record<NeighborhoodId, readonly [string, string, string, string]> = {
-  downtown: ['Marco’s Margherita', 'Benny’s Deep Dish', 'Nonna’s Sunday Pie', 'Downtown Double Pepperoni'],
-  suburbs: ['Patty’s Pan Pizza', 'Hank’s Game-Day Wings Pie', 'Dale’s Team Special', 'Cul-de-sac Combo'],
-  waterfront: ['Finn’s Clam Pie', 'Gus’s Smoked Anchovy', 'Marisol’s Pier 9 Pie', 'Coral’s Harbour White'],
-  university: ['Raj’s Midnight Masala', 'Mei’s Study-Break Slice', 'Priya’s Thesis Pizza', 'Tyler’s Dorm Dozen'],
-  industrial: ['Stan’s Shift Slice', 'Ox’s Forge-Fired Pie', 'Big Sal’s Union Special', 'Rita’s Foreman Feast'],
-  uptown: ['Pierre’s Truffle Pie', 'Margot’s Gold-Leaf Slice', 'Genevieve’s Gala Pizza', 'Sterling’s Penthouse Pie'],
-};
 
 // ---------- Worn cosmetics ----------
 

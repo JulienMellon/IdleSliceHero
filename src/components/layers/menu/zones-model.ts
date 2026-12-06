@@ -1,10 +1,11 @@
 // University's campus zones as plain data: the sheet's rows (the scene has no zones strip: it covered the dining room, D485), the HUD chip and
 // the drones' flight lanes. Text is the copy's, by key. Pure: unit-tested in node.
-import type { GameState } from '../../../engine/game';
+import type { GameState } from '../../../engine/state';
 import type { ZonesView } from '../../../engine/features/layers/menu';
 import { dressed } from '../../../content/copy';
 import { hoodOf } from '../city-layers';
 import { fill } from '../../report/report-model';
+import { clamp01, lerp } from '../../../lib/math';
 import { COPY } from './copy';
 
 export const DRONES_NOTE = COPY['zone.drone.trip'];
@@ -75,5 +76,5 @@ export function droneLane(i: number): DroneLane {
 export function droneX(lane: DroneLane, p: number, width: number, size: number): number {
   const from = lane.dir === 1 ? -size : width + size;
   const to = lane.dir === 1 ? width + size : -size;
-  return from + (to - from) * Math.max(0, Math.min(1, p));
+  return lerp(from, to, clamp01(p));
 }

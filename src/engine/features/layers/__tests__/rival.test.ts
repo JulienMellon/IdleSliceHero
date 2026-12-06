@@ -3,7 +3,11 @@ import { STORY_PACING } from '../../../../content/tuning';
 import { RIVAL } from '../../../../content/layers';
 import type { NeighborhoodId } from '../../../../content/types';
 import { getFeature, withFeatures } from '../../index';
-import * as G from '../../../game';
+import * as G from '../../../state';
+import * as GEconomy from '../../../economy';
+import * as GMigrate from '../../../migrate';
+import * as GOffline from '../../../offline';
+import * as GPurchases from '../../../purchases';
 import { challengeWon, rival, rivalOpen, rivalTarget, rivalView, startRivalChallenge } from '../rival';
 
 import { HOME_FIT } from '../../../../content/cities/home/fit';
@@ -15,7 +19,7 @@ const ID: NeighborhoodId = 'university';
 const run = <T>(fn: () => T): T => withFeatures([rival], fn);
 const state = (g: G.GameState) => getFeature(g, rival);
 const shopOf = (g: G.GameState, id: NeighborhoodId, p: Partial<G.Shop>): G.GameState => ({ ...g, shops: { ...g.shops, [id]: { ...g.shops[id], ...p } } });
-const ok = (r: G.BuyResult): G.GameState => {
+const ok = (r: GPurchases.BuyResult): G.GameState => {
   if (!r.ok) throw new Error(r.reason);
   return r.state;
 };
@@ -27,7 +31,7 @@ const open = (seen: string[] = ['university-3']): G.GameState => ({
 /** Sell `n` pies in the shop at once (what the line would have done). */
 const sell = (g: G.GameState, n: number): G.GameState => shopOf(g, ID, { sold: g.shops[ID].sold + n });
 function play(g: G.GameState, seconds: number): G.GameState {
-  for (let i = 0; i < seconds; i++) g = G.playTick(g, 1, NOW);
+  for (let i = 0; i < seconds; i++) g = GOffline.playTick(g, 1, NOW);
   return g;
 }
 
@@ -52,13 +56,13 @@ describe('opening and the x0.8', () => {
         expect(rivalOpen(g, 'suburbs')).toBe(false);
         expect(rivalOpen(g, ID)).toBe(false);
         expect(rivalView(g, ID, NOW).phase).toBe('none');
-        expect(G.featureMults(g, 'suburbs', NOW).value).toBe(1);
+        expect(GEconomy.featureMults(g, 'suburbs', NOW).value).toBe(1);
         expect(startRivalChallenge(g, 'suburbs', NOW).ok).toBe(false);
       }
       const two = withStars(shopOf(seen, ID, { built: true }), 1, 2);
       expect(rivalOpen(two, 'suburbs')).toBe(true);
       expect(rivalOpen(two, ID)).toBe(true);
-      expect(G.featureMults(two, 'suburbs', NOW).value).toBeCloseTo(0.8, 9);
+      expect(GEconomy.featureMults(two, 'suburbs', NOW).value).toBeCloseTo(0.8, 9);
       // Downtown’s story ends by its delivery count, which closes its rival for good
       expect(rivalOpen({ ...two, seenScenes: [...two.seenScenes, 'downtown-4'] }, 'downtown')).toBe(false);
     });
@@ -68,10 +72,10 @@ describe('opening and the x0.8', () => {
     run(() => {
       const on = open();
       const off = open([]);
-      const withRival = G.shopEarnings(on, ID);
-      expect(withRival).toBeCloseTo(G.shopEarnings(off, ID) * RIVAL.valueMult, 9);
-      expect(G.featureMults(on, ID, NOW).value).toBeCloseTo(0.8, 9);
-      expect(G.featureMults(on, 'downtown', NOW).value).toBe(1);
+      const withRival = GEconomy.shopEarnings(on, ID);
+      expect(withRival).toBeCloseTo(GEconomy.shopEarnings(off, ID) * RIVAL.valueMult, 9);
+      expect(GEconomy.featureMults(on, ID, NOW).value).toBeCloseTo(0.8, 9);
+      expect(GEconomy.featureMults(on, 'downtown', NOW).value).toBe(1);
       expect(rivalView(on, ID, NOW)).toMatchObject({ open: true, valueMult: 0.8 });
       expect(rivalView(off, ID, NOW).valueMult).toBe(1);
     });
@@ -94,7 +98,7 @@ describe('the challenge', () => {
   it('asks ceil(5 min x the shop’s current pizza rate x 1.2)', () => {
     run(() => {
       const g = open();
-      const rate = G.shopRate(g.shops[ID], g.vehicle, HOME_FIT);
+      const rate = GEconomy.shopRate(g.shops[ID], g.vehicle, HOME_FIT);
       expect(rivalTarget(g, ID, NOW)).toBe(Math.ceil(300 * rate * 1.2));
       expect(rivalView(g, ID, NOW)).toMatchObject({ phase: 'available', target: Math.ceil(300 * rate * 1.2) });
       // a faster shop asks for more
@@ -111,12 +115,12 @@ describe('the challenge', () => {
       let g = ok(startRivalChallenge(open(), ID, NOW));
       const target = state(g).challenge!.target;
       g = sell(g, target);
-      g = G.playTick(g, 1, NOW);
+      g = GOffline.playTick(g, 1, NOW);
       expect(state(g).challenge).toBeNull();
       expect(challengeWon(g, ID)).toBe(true);
       expect(rivalOpen(g, ID)).toBe(false);
-      expect(G.featureMults(g, ID, NOW).value).toBe(1);
-      expect(G.shopEarnings(g, ID)).toBeCloseTo(G.shopEarnings(open([]), ID), 9);
+      expect(GEconomy.featureMults(g, ID, NOW).value).toBe(1);
+      expect(GEconomy.shopEarnings(g, ID)).toBeCloseTo(GEconomy.shopEarnings(open([]), ID), 9);
       expect(rivalView(g, ID, NOW)).toMatchObject({ open: false, won: true, phase: 'none' });
       expect(startRivalChallenge(g, ID, NOW).ok).toBe(false);
       // it stays won
@@ -193,7 +197,7 @@ describe('the challenge', () => {
       const g0 = ok(startRivalChallenge(open(), ID, NOW));
       const g = play(g0, 10);
       const left = state(g).challenge!.left;
-      const r = G.applyOffline({ ...g, lastSavedAt: NOW }, NOW + 3600_000);
+      const r = GOffline.applyOffline({ ...g, lastSavedAt: NOW }, NOW + 3600_000);
       expect(r.state.shops[ID].sold).toBeGreaterThan(g.shops[ID].sold);
       expect(state(r.state).challenge!.left).toBe(left);
       expect(rivalView(r.state, ID, NOW).progress).toBe(rivalView(g, ID, NOW).progress);
@@ -211,7 +215,7 @@ describe('old saves', () => {
 
   it('a v5.15 save with beat 3 seen has the rival open and the challenge to take', () => {
     run(() => {
-      const g = G.migrate(saved(['university-1', 'university-2', 'university-3']), NOW);
+      const g = GMigrate.migrate(saved(['university-1', 'university-2', 'university-3']), NOW);
       expect(state(g)).toEqual({ won: [], challenge: null, retryAt: {} });
       expect(rivalOpen(g, ID)).toBe(true);
       expect(challengeWon(g, ID)).toBe(false);
@@ -220,10 +224,10 @@ describe('old saves', () => {
 
   it('a v5.15 save with beat 4 seen has the rival closed and the challenge won', () => {
     run(() => {
-      const g = G.migrate(saved(['university-1', 'university-2', 'university-3', 'university-4']), NOW);
+      const g = GMigrate.migrate(saved(['university-1', 'university-2', 'university-3', 'university-4']), NOW);
       expect(challengeWon(g, ID)).toBe(true);
       expect(rivalOpen(g, ID)).toBe(false);
-      expect(G.featureMults(g, ID, NOW).value).toBe(1);
+      expect(GEconomy.featureMults(g, ID, NOW).value).toBe(1);
       expect(rivalView(g, ID, NOW)).toMatchObject({ open: false, won: true });
       // another neighbourhood in the same save is untouched
       expect(challengeWon(g, 'industrial')).toBe(false);

@@ -3,7 +3,12 @@ import { HOME_SCENES } from '../../content/scenes/home';
 import { STORY_PACING } from '../../content/tuning';
 import type { NeighborhoodId } from '../../content/types';
 import { pickScene, resolveScene, resumeSceneEnd, sceneHeading, sceneReady, scenePacesGap } from '../cutscene-input';
-import * as G from '../game';
+import * as G from '../story';
+import * as GEconomy from '../economy';
+import * as GMigrate from '../migrate';
+import * as GOffline from '../offline';
+import * as GPurchases from '../purchases';
+import * as GState from '../state';
 import { withRivalGate } from '../features/layers/__tests__/gate-helpers';
 import { withTasksDone } from './chapter-helpers';
 
@@ -12,21 +17,24 @@ import { PERKS, PIER9_BID } from '../../content/cities/home/data';
 const scene = (id: string) => HOME_SCENES.find((s) => s.id === id)!;
 /** The pizzas a count-triggered scene waits for (v5.16: fitted in scripts/pacing-fit.ts session1, so the tests read them). */
 const countOf = (id: string): number => (scene(id).trigger as { count: number }).count;
-const withShop = (s: G.GameState, id: NeighborhoodId, patch: Partial<G.Shop>): G.GameState => ({
+const withShop = (s: GState.GameState, id: NeighborhoodId, patch: Partial<GState.Shop>): GState.GameState => ({
   ...s,
   shops: { ...s.shops, [id]: { ...s.shops[id], ...patch } },
 });
 // v5.21: these tests are about the trigger and the pacing; the chapters' teaching tasks are done (chapters.test.ts is about those)
-const seenUpTo = (ids: string[], playSeconds = 0, sceneAt: Record<string, number> = {}): G.GameState =>
+const seenUpTo = (ids: string[], playSeconds = 0, sceneAt: Record<string, number> = {}): GState.GameState =>
   withTasksDone({
-    ...G.newGame(0),
+    ...GState.newGame(0),
     seenScenes: ids,
     playSeconds,
     sceneAt,
   });
 const LATE = 1e9; // ms: long after any kitchen tap
 /** `id`'s rival challenge has been won (the rival feature's own state: features/layers/rival.ts). */
-const won = (s: G.GameState, id: NeighborhoodId): G.GameState => ({ ...s, x: { ...s.x, [LAYER_KEYS.rival]: { won: [id], challenge: null, retryAt: {} } } });
+const won = (s: GState.GameState, id: NeighborhoodId): GState.GameState => ({
+  ...s,
+  x: { ...s.x, [LAYER_KEYS.rival]: { won: [id], challenge: null, retryAt: {} } },
+});
 const after = (id: string) => (scene(id).trigger as { seconds: number }).seconds;
 const ids = (list: { id: string }[]) => list.map((x) => x.id);
 /** Everything in Downtown played, so no Downtown scene is waiting in front of the scene a test is about. */
@@ -64,12 +72,12 @@ describe('story pacing (v3.7)', () => {
     expect(countOf('suburbs-2')).toBeLessThan(countOf('suburbs-3'));
   });
   it('play time only grows while playing, not offline', () => {
-    const s = G.newGame(0);
-    expect(G.playTick(s, 2).playSeconds).toBe(2);
-    expect(G.applyOffline({ ...s, playSeconds: 7, lastSavedAt: 0 }, 3600_000).state.playSeconds).toBe(7);
+    const s = GState.newGame(0);
+    expect(GOffline.playTick(s, 2).playSeconds).toBe(2);
+    expect(GOffline.applyOffline({ ...s, playSeconds: 7, lastSavedAt: 0 }, 3600_000).state.playSeconds).toBe(7);
   });
   it('a scene records the play time it was seen at', () => {
-    const s = { ...G.newGame(0), playSeconds: 42 };
+    const s = { ...GState.newGame(0), playSeconds: 42 };
     expect(G.markSceneSeen(s, scene('downtown-1')).sceneAt['downtown-1']).toBe(42);
   });
 });
@@ -77,14 +85,14 @@ describe('story pacing (v3.7)', () => {
 describe('save migration v2 → v3', () => {
   it('adds play time and scene times, and grants perks for finales already seen', () => {
     const old = {
-      ...JSON.parse(JSON.stringify(G.newGame(0))),
+      ...JSON.parse(JSON.stringify(GState.newGame(0))),
       saveVersion: 2,
       playSeconds: undefined,
       sceneAt: undefined,
       seenScenes: ['suburbs-4', 'waterfront-4'],
     };
-    const m = G.migrate(old, 0);
-    expect(G.SAVE_VERSION).toBe(10);
+    const m = GMigrate.migrate(old, 0);
+    expect(GState.SAVE_VERSION).toBe(10);
     expect(m.playSeconds).toBe(0);
     expect(m.sceneAt).toEqual({});
     expect(m.shops.suburbs.perk).toBe(true);
@@ -95,38 +103,38 @@ describe('save migration v2 → v3', () => {
 
 describe('neighbourhood perks (v3.7)', () => {
   const managed = (id: NeighborhoodId, perk: boolean) =>
-    withShop(G.newGame(0), id, { built: true, managed: true, prep: 40, ovens: 40, counter: 40, drivers: 1, tables: 40, perk });
+    withShop(GState.newGame(0), id, { built: true, managed: true, prep: 40, ovens: 40, counter: 40, drivers: 1, tables: 40, perk });
   it('each perk is defined for its own neighbourhood only', () => {
     expect(Object.keys(PERKS).sort()).toEqual(['industrial', 'suburbs', 'university', 'uptown', 'waterfront']);
   });
   it('Dale: Suburbs walk-ins pay 15% extra', () => {
-    const a = G.shopEarnings(managed('suburbs', false), 'suburbs');
-    const b = G.shopEarnings(managed('suburbs', true), 'suburbs');
+    const a = GEconomy.shopEarnings(managed('suburbs', false), 'suburbs');
+    const b = GEconomy.shopEarnings(managed('suburbs', true), 'suburbs');
     expect(b / a).toBeCloseTo(1.15, 1); // 40 tables seat nearly every pie
   });
   it('Marisol: Waterfront prices +10%', () => {
-    const a = G.shopEarnings(managed('waterfront', false), 'waterfront');
-    expect(G.shopEarnings(managed('waterfront', true), 'waterfront') / a).toBeCloseTo(1.1, 6);
+    const a = GEconomy.shopEarnings(managed('waterfront', false), 'waterfront');
+    expect(GEconomy.shopEarnings(managed('waterfront', true), 'waterfront') / a).toBeCloseTo(1.1, 6);
   });
   it('Priya: University driver upgrades cost 10% less', () => {
-    const a = G.upgradeCostOf(managed('university', false), 'university', 'drivers')!;
-    expect(G.upgradeCostOf(managed('university', true), 'university', 'drivers')).toBe(Math.ceil(a * 0.9));
+    const a = GEconomy.upgradeCostOf(managed('university', false), 'university', 'drivers')!;
+    expect(GEconomy.upgradeCostOf(managed('university', true), 'university', 'drivers')).toBe(Math.ceil(a * 0.9));
   });
   it('Sal: Industrial earns 25% more while away', () => {
-    const a = G.applyOffline({ ...managed('industrial', false), lastSavedAt: 0 }, 600_000);
-    const b = G.applyOffline({ ...managed('industrial', true), lastSavedAt: 0 }, 600_000);
+    const a = GOffline.applyOffline({ ...managed('industrial', false), lastSavedAt: 0 }, 600_000);
+    const b = GOffline.applyOffline({ ...managed('industrial', true), lastSavedAt: 0 }, 600_000);
     expect(b.earned / a.earned).toBeCloseTo(1.25, 6);
   });
   it('Genevieve: each Uptown decor tier adds 6% instead of 4%', () => {
     const deco = (perk: boolean) => withShop(managed('uptown', perk), 'uptown', { decor: { plants: 3, flooring: 3, tables: 3, walls: 3, signage: 3 } });
-    expect(G.shopEarnings(deco(true), 'uptown') / G.shopEarnings(deco(false), 'uptown')).toBeCloseTo((1 + 0.06 * 15) / (1 + 0.04 * 15), 6);
+    expect(GEconomy.shopEarnings(deco(true), 'uptown') / GEconomy.shopEarnings(deco(false), 'uptown')).toBeCloseTo((1 + 0.06 * 15) / (1 + 0.04 * 15), 6);
   });
   it('a perk flag on another shop changes nothing', () => {
-    const a = G.shopEarnings(managed('downtown', false), 'downtown');
-    expect(G.shopEarnings(managed('downtown', true), 'downtown')).toBe(a);
+    const a = GEconomy.shopEarnings(managed('downtown', false), 'downtown');
+    expect(GEconomy.shopEarnings(managed('downtown', true), 'downtown')).toBe(a);
   });
   it('a finale scene grants its neighbourhood perk', () => {
-    expect(G.markSceneSeen(G.newGame(0), scene('suburbs-4')).shops.suburbs.perk).toBe(true);
+    expect(G.markSceneSeen(GState.newGame(0), scene('suburbs-4')).shops.suburbs.perk).toBe(true);
   });
 });
 
@@ -139,24 +147,24 @@ describe('Pier 9 bid (v3.7)', () => {
     });
   it('costs $1.5B (v5.25, card E10: the wait of about two days that holds the story to 7 days)', () => expect(PIER9_BID.cost).toBe(1_500_000_000));
   it('opens after "Man Overboard" and 50,000 Waterfront pizzas', () => {
-    expect(G.bidAvailable(ready())).toBe(true);
-    expect(G.bidAvailable(withShop(ready(), 'waterfront', { sold: PIER9_BID.unlockPizzas - 1 }))).toBe(false);
-    expect(G.bidAvailable({ ...ready(), seenScenes: ['waterfront-1', 'waterfront-2'] })).toBe(false);
+    expect(GPurchases.bidAvailable(ready())).toBe(true);
+    expect(GPurchases.bidAvailable(withShop(ready(), 'waterfront', { sold: PIER9_BID.unlockPizzas - 1 }))).toBe(false);
+    expect(GPurchases.bidAvailable({ ...ready(), seenScenes: ['waterfront-1', 'waterfront-2'] })).toBe(false);
   });
   it('"For Sale" alone is not enough: the bid needs waterfront-3b, which plays at the same pizza count', () => {
-    expect(G.bidAvailable({ ...ready(), seenScenes: ['waterfront-1', 'waterfront-2', 'waterfront-3'] })).toBe(false);
+    expect(GPurchases.bidAvailable({ ...ready(), seenScenes: ['waterfront-1', 'waterfront-2', 'waterfront-3'] })).toBe(false);
     expect(scene('waterfront-3b').trigger).toEqual({ kind: 'deliveries', neighborhood: 'waterfront', count: PIER9_BID.unlockPizzas });
     expect(scene('waterfront-3b').requires).toEqual(['waterfront-3']);
     expect(scene('waterfront-4').requires).toEqual(['waterfront-3b']);
   });
   it('winning it spends the bid, grants the perk and plays the finale', () => {
-    const r = G.placeBid(ready());
+    const r = GPurchases.placeBid(ready());
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.state.cash).toBe(PIER9_BID.cost * 0.5);
     expect(r.state.shops.waterfront.perk).toBe(true);
     expect(G.pendingScenes(r.state, HOME_SCENES).map((x) => x.id)).toContain('waterfront-4');
-    expect(G.placeBid(r.state).ok).toBe(false);
+    expect(GPurchases.placeBid(r.state).ok).toBe(false);
   });
   it('the finale no longer plays from a pizza count alone', () => {
     const s = withShop(ready(), 'waterfront', { sold: 1e7 });
@@ -186,13 +194,13 @@ describe('story data contracts (T29)', () => {
   it('every main beat’s id is <neighbourhood>-<beat> (an interlude’s is not)', () => {
     for (const sc of HOME_SCENES) {
       if (sc.beat === 'interlude') expect(sc.id).not.toBe(sc.id.replace(/-(hire|\d[bc]?)$/, '') + '-' + sc.beat);
-      else expect(sc.id).toBe(G.sceneId(sc.neighborhood, sc.beat));
+      else expect(sc.id).toBe(GEconomy.sceneId(sc.neighborhood, sc.beat));
     }
   });
   it('each perk has exactly one granting scene, its finale', () => {
     for (const [hood] of Object.entries(PERKS)) {
       const granting = HOME_SCENES.filter((sc) => sc.perk && sc.neighborhood === hood);
-      expect(granting.map((sc) => sc.id)).toEqual([G.finaleId(hood as NeighborhoodId)]);
+      expect(granting.map((sc) => sc.id)).toEqual([GEconomy.finaleId(hood as NeighborhoodId)]);
     }
     for (const sc of HOME_SCENES.filter((x) => x.perk)) expect(PERKS[sc.neighborhood]).toBeDefined();
   });
@@ -200,43 +208,43 @@ describe('story data contracts (T29)', () => {
 
 describe('save v3 round trip (T30)', () => {
   it('keeps play time, scene times and perks; drops bad scene times', () => {
-    const s0 = G.newGame(0);
+    const s0 = GState.newGame(0);
     const s = {
       ...s0,
       playSeconds: 1234,
       sceneAt: { 'downtown-1': 0, 'downtown-2': 95 },
       shops: { ...s0.shops, suburbs: { ...s0.shops.suburbs, built: true, perk: true } },
     };
-    const back = G.migrate(JSON.parse(JSON.stringify(s)), 0);
+    const back = GMigrate.migrate(JSON.parse(JSON.stringify(s)), 0);
     expect(back.playSeconds).toBe(1234);
     expect(back.sceneAt).toEqual({ 'downtown-1': 0, 'downtown-2': 95 });
     expect(back.shops.suburbs.perk).toBe(true);
-    const bad = G.migrate({ ...JSON.parse(JSON.stringify(s)), sceneAt: { a: 'x', b: null, c: 5 } }, 0);
+    const bad = GMigrate.migrate({ ...JSON.parse(JSON.stringify(s)), sceneAt: { a: 'x', b: null, c: 5 } }, 0);
     expect(bad.sceneAt).toEqual({ c: 5 });
   });
 });
 
 describe('perk scope (T31)', () => {
   const managed = (id: NeighborhoodId, perk: boolean) =>
-    withShop(G.newGame(0), id, { built: true, managed: true, prep: 40, ovens: 40, counter: 40, drivers: 1, tables: 40, perk });
+    withShop(GState.newGame(0), id, { built: true, managed: true, prep: 40, ovens: 40, counter: 40, drivers: 1, tables: 40, perk });
   it("Priya's perk leaves the city-wide fleet price alone", () => {
-    const a = G.buyVehicle({ ...managed('university', false), cash: 1e12 });
-    const b = G.buyVehicle({ ...managed('university', true), cash: 1e12 });
+    const a = GPurchases.buyVehicle({ ...managed('university', false), cash: 1e12 });
+    const b = GPurchases.buyVehicle({ ...managed('university', true), cash: 1e12 });
     expect(a.ok).toBe(true);
     expect(b.ok).toBe(true);
     if (a.ok && b.ok) expect(b.state.cash).toBe(a.state.cash);
   });
   it("Sal's perk leaves foreground earnings alone", () => {
-    expect(G.lineTick(managed('industrial', true), 10).cash).toBe(G.lineTick(managed('industrial', false), 10).cash);
+    expect(GOffline.lineTick(managed('industrial', true), 10).cash).toBe(GOffline.lineTick(managed('industrial', false), 10).cash);
   });
   it("Dale's perk raises exactly the walk-in share", () => {
     // plenty of seats: nearly every sale is a walk-in, so revenue = price × (delivered + walkIns × share)
     const s = managed('suburbs', false);
     const sh = s.shops.suburbs;
-    const sold = G.shopRate(sh, s.vehicle, HOME_FIT);
-    const walkIns = Math.min(sold, G.walkInRate(sh));
-    const price = G.def('suburbs').orderValue * G.decorMult(sh, 'suburbs') * G.gmMult(sh);
-    expect(G.shopEarnings(managed('suburbs', true), 'suburbs')).toBeCloseTo(price * (sold - walkIns + walkIns * 1.15), 6);
+    const sold = GEconomy.shopRate(sh, s.vehicle, HOME_FIT);
+    const walkIns = Math.min(sold, GEconomy.walkInRate(sh));
+    const price = GEconomy.def('suburbs').orderValue * GEconomy.decorMult(sh, 'suburbs') * GEconomy.gmMult(sh);
+    expect(GEconomy.shopEarnings(managed('suburbs', true), 'suburbs')).toBeCloseTo(price * (sold - walkIns + walkIns * 1.15), 6);
   });
 });
 
@@ -401,45 +409,45 @@ describe('hire scenes (v5.16)', () => {
 });
 
 describe('save migration v5 → v6 (v5.16)', () => {
-  const v5 = (patch: Record<string, unknown>) => ({ ...JSON.parse(JSON.stringify(G.newGame(0))), saveVersion: 5, ...patch });
+  const v5 = (patch: Record<string, unknown>) => ({ ...JSON.parse(JSON.stringify(GState.newGame(0))), saveVersion: 5, ...patch });
   it('a save that has seen University’s act 3 never meets the interludes before it', () => {
-    const m = G.migrate(v5({ seenScenes: ['university-3'], sceneAt: { 'university-3': 5000 } }), 0);
+    const m = GMigrate.migrate(v5({ seenScenes: ['university-3'], sceneAt: { 'university-3': 5000 } }), 0);
     for (const id of ['downtown-5', 'suburbs-5', 'waterfront-5', 'waterfront-4', 'waterfront-3b', 'waterfront-3']) expect(m.seenScenes).toContain(id);
     expect(m.seenScenes).not.toContain('university-3b'); // that one still comes after university-3
     expect(m.sceneAt['downtown-5']).toBe(5000);
     expect(m.sceneAt['university-3']).toBe(5000);
   });
   it('is idempotent: it runs on every load', () => {
-    const once = G.migrate(v5({ seenScenes: ['university-3', 'uptown-4'] }), 0);
-    const twice = G.migrate(JSON.parse(JSON.stringify(once)), 0);
+    const once = GMigrate.migrate(v5({ seenScenes: ['university-3', 'uptown-4'] }), 0);
+    const twice = GMigrate.migrate(JSON.parse(JSON.stringify(once)), 0);
     expect([...twice.seenScenes].sort()).toEqual([...once.seenScenes].sort());
     expect(twice.sceneAt).toEqual(once.sceneAt);
   });
   it('a save with a beat 4 seen keeps it seen, and the interludes before it are seen too', () => {
-    const m = G.migrate(v5({ seenScenes: ['suburbs-1', 'suburbs-2', 'suburbs-3', 'suburbs-4'] }), 0);
+    const m = GMigrate.migrate(v5({ seenScenes: ['suburbs-1', 'suburbs-2', 'suburbs-3', 'suburbs-4'] }), 0);
     expect(m.seenScenes).toContain('suburbs-4');
     expect(m.seenScenes).toContain('suburbs-3b');
     expect(G.pendingScenes(m, HOME_SCENES).map((x) => x.id)).not.toContain('suburbs-3b');
-    const late = G.migrate(v5({ seenScenes: ['uptown-4'] }), 0);
+    const late = GMigrate.migrate(v5({ seenScenes: ['uptown-4'] }), 0);
     for (const id of ['uptown-3b', 'uptown-3', 'uptown-2b', 'industrial-4', 'industrial-3b']) expect(late.seenScenes).toContain(id);
   });
   it('a finale already seen leaves its rival closed and the challenge won', () => {
-    const m = G.migrate(v5({ seenScenes: ['suburbs-4'] }), 0);
+    const m = GMigrate.migrate(v5({ seenScenes: ['suburbs-4'] }), 0);
     expect(G.challengeOffered(m, 'suburbs')).toBe(false);
   });
   it('a shop that already has its manager gets its hire scene seen; one without does not', () => {
-    const base = JSON.parse(JSON.stringify(G.newGame(0)));
+    const base = JSON.parse(JSON.stringify(GState.newGame(0)));
     const shops = {
       ...base.shops,
       suburbs: { ...base.shops.suburbs, built: true, managed: true },
       waterfront: { ...base.shops.waterfront, built: true, managed: false },
     };
-    const m = G.migrate(v5({ shops }), 0);
+    const m = GMigrate.migrate(v5({ shops }), 0);
     expect(m.seenScenes).toContain('suburbs-hire');
     expect(m.seenScenes).not.toContain('waterfront-hire');
     expect(G.pendingScenes(m, HOME_SCENES).map((x) => x.id)).not.toContain('suburbs-hire');
   });
   it('a new game and a save with nothing seen are left alone', () => {
-    expect(G.migrate(JSON.parse(JSON.stringify(G.newGame(0))), 0).seenScenes).toEqual([]);
+    expect(GMigrate.migrate(JSON.parse(JSON.stringify(GState.newGame(0))), 0).seenScenes).toEqual([]);
   });
 });

@@ -1,7 +1,7 @@
 /// <reference types="jest" />
 // D586: a half-finished look set wears a "2/4" chip on its neighbourhood's tab.
 import { LOOKS } from '../../content/catalog';
-import * as G from '../../engine/game';
+import * as G from '../../engine/state';
 import { setChip } from '../set-chip-model';
 
 const withOwned = (ids: string[]): G.GameState => {

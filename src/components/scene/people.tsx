@@ -6,7 +6,7 @@ import { bobFor, quantArm, quantStep } from './quantise';
 import { INK, P, kAt, shade } from './projection';
 import { RIDE_LIFT, SCOOTER_K } from './poses';
 import { FROWN_R } from './walkout';
-import { DRIVER_CAPS, HAIR_COLORS, type Act, type Kind, type Look, type Mood, type PersonProps, lookFor } from './looks';
+import { DRIVER_CAPS, type Act, type Kind, type Look, type PersonProps, lookFor } from './looks';
 
 export { GUEST_SHIRTS, HAIR_COLORS, PANTS, SKINS, hash32, lookFor, type Act, type Kind, type Look, type Mood, type PersonProps } from './looks';
 
@@ -384,7 +384,6 @@ const Shawl = memo(function Shawl({ color, by }: { color: string; by: number }) 
 
 /** Body measurements and colours for the head, torso and outfit, drawn at rest. */
 function bodyGeom({ kind, shirt, flip = false, seed = 0, front = false, hair }: FigureProps) {
-  const sitting = kind === 'sit';
   const worker = isWorker(kind);
   const look = lookFor(seed, worker);
   const hairC = hair ?? look.hair;
@@ -412,7 +411,7 @@ const COOK_KERCHIEF = ['#E8432E', '#F2C14E', '#3FAE5A'];
 
 const FigureBody = memo(function FigureBody(p: FigureProps) {
   const { worker, look, hairC, unflipBody, unflipHead, top, skin, by, hy, ww, eyeX, fx, torso } = bodyGeom(p);
-  const { kind, shirt, front, blink = false, talk = false, mood = 'smile', alt = false, dot = '#D9443A', cap, gold = false, apron } = p;
+  const { kind, front, blink = false, talk = false, mood = 'smile', alt = false, dot = '#D9443A', cap, gold = false, apron } = p;
   // the first cook keeps the classic toque; the second and third are told apart by cap and neckerchief
   const cookVariant = kind === 'cook' ? (p.variant ?? 0) % 3 : 0;
   return (
@@ -639,7 +638,7 @@ const FigureBody = memo(function FigureBody(p: FigureProps) {
 /** Legs and back arm (part "back") or front arm and held prop (part "front"): the parts that move per frame. */
 const Limbs = memo(function Limbs({ part, ...p }: LimbProps & { part: 'back' | 'front' }) {
   const { pin, sitting, walking, sw, by, hand, bx, backHand, peel } = limbGeom(p);
-  const { kind, arm, carry, front, act, peelK, sleeve, pants, skin } = p;
+  const { kind, arm, carry, act, peelK, sleeve, pants, skin } = p;
   if (part === 'back')
     return (
       <G>

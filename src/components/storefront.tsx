@@ -15,11 +15,13 @@ import { F } from '../theme';
 import { cityOf, hoodIds, layerOf, sceneHood } from '../content/cities';
 import { LOOKS } from './scene/identity';
 import type { NeighborhoodId } from '../content/types';
-import * as Game from '../engine/game';
+import * as Game from '../engine/economy';
+import * as GamePurchases from '../engine/purchases';
+import * as GameState from '../engine/state';
 import { dressFor } from '../engine/vanity';
 import { useGame } from '../store/game-store';
 import { emitAudio } from '../audio/bus';
-import { CHEER_SECONDS, emitPayout, onCheer } from './pulse-bus';
+import { CHEER_SECONDS, emitCoin, emitPayout, onCheer } from './pulse-bus';
 import { Backdrop } from './scene/background';
 import { useClock, usePerfMarks, useReducedMotion } from './scene/clock';
 import { SceneDefs } from './scene/defs';
@@ -56,9 +58,8 @@ import { freeGiftReady } from '../engine/features/free-gift';
 import { showGiftHintOnce } from './gift-hint';
 import { ChromeCounter, OvenArch, PlankDeck, RopeRail, RenoDecor } from './scene/renovation-props';
 import { BrassCounter, HardwoodFloor, LightPools, Wainscot } from './scene/renovation-surfaces';
-import { fasciaSignBox, overlaySpan, slideInto, visibleSpan } from './scene/viewport';
+import { fasciaSignBox, overlaySpan, rivalPlace, slideInto, visibleSpan } from './scene/viewport';
 import {
-  CREST_R,
   flourishBubbleRect,
   FLOURISH_SECONDS,
   crestOpacity,
@@ -77,11 +78,11 @@ import { setSpeaker } from './endgame/shop-model';
 import { t } from '../content/copy';
 import { SceneViewContext } from './scene/view-context';
 import { gameNow } from '../engine/clock';
+import { hash31 } from '../engine/hash';
 import { publishProtected } from './scene/protected';
 import { floorYFor, liftLayout, stripTop } from './scene/strip-clear';
 import { trafficFor, vanOpacity } from './scene/street-props';
 import { RIVAL_SHOP, rivalRect } from './layers/rival/rival-model';
-import { rivalPlace } from './scene/viewport';
 import { rivalOpen } from '../engine/features/layers/rival';
 import { Car, CARS, Cloud, ParkedVehicle, Sidewalk, sidewalkItems, Street } from './scene/street';
 import { buildCast, sidewalkOf } from './scene/cast';
@@ -145,7 +146,6 @@ import {
 } from './scene/moments';
 import { rushCombo, rushPill } from './rush-model';
 import { emptyCrew, stepCrew, type CrewState } from './scene/crew';
-import { emitCoin } from './pulse-bus';
 import { BADGE_R, COIN_FLIGHT, badgeAt, badgeModels, badgeRowY, badgeXs, MIN_TAP_PT, placePops, popsCover, stationAt, stationRects } from './scene/stations';
 import { coachReporter, type CoachInput } from './scene/coach-rects';
 import { registerTarget } from './coach/targets';
@@ -166,7 +166,7 @@ interface Props {
 }
 
 /** Everything the still picture depends on: when this changes, the scene re-renders even while paused. */
-function sceneKey(g: Game.GameState, id: NeighborhoodId) {
+function sceneKey(g: GameState.GameState, id: NeighborhoodId) {
   const s = g.shops[id];
   const d = s.decor;
   return `${s.footprint}|${s.prep}|${s.ovens}|${s.counter}|${s.drivers}|${s.tables}|${s.grade}|${s.managed ? 1 : 0}|${d.tables}${d.plants}${d.flooring}${d.walls}${d.signage}|${g.vehicle}|${g.rewards.worn.join(',')}`;
@@ -195,7 +195,7 @@ let flourishSeeded = false;
 let flourishGen = -1;
 
 /** Per-shop character seed (stable crowd per neighbourhood). */
-const seedFor = (id: string) => Array.from(id).reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 997, 7) * 97;
+const seedFor = (id: string) => hash31(id, 997) * 97;
 
 /**
  * Re-renders on its own 15 fps clock (reading the latest game state each frame) and when the shop's
@@ -356,7 +356,6 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
         m0.crew,
         { lay, walkins, idle: hireOnSidewalk(shop, id, city), patio: Game.patioTables(shop, city.fit), departures: line.departures, since: tickSince },
         clock,
-        frame.width,
       );
   m0.crew = crew;
   // who waits outside: hungry diners and idle drivers (steady state, so only while the shop runs); the patio's tables
@@ -450,8 +449,8 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
   });
   // Furniture only changes with upgrades and the dough/box counts, so it is built once per change (M12), not 15 times a second.
   // The visual ladder (v5.11): the props this shop's levels have earned, placed from the layout; built once per upgrade like the furniture
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- deps are lay + every value of `fin`, the builder's only inputs
   const finDeps = furnitureDeps(fin);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- deps are lay + every value of `fin`, the builder's only inputs
   const placed = useMemo(() => ladderProps(lay, ladderInput(fin)), [lay, ...finDeps]);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- deps are lay + every value of `fin`, the builder's only inputs
   const furniture = useMemo(() => buildFurniture(lay, fin, placed), [lay, placed, ...finDeps]);
@@ -676,7 +675,7 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
           levels: { prep: shop.prep, oven: shop.ovens, counter: shop.counter, drivers: shop.drivers },
           hired: shop.heads,
           headNames: city.heads[id],
-          founder: id === Game.firstHood(city) ? (city.founder?.name ?? null) : null,
+          founder: id === GameState.firstHood(city) ? (city.founder?.name ?? null) : null,
         },
         clock,
       );
@@ -761,10 +760,9 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
   const since = paused ? 0 : Math.max(0, (nowMs - useGame.getState().tickAt) / 1000);
   const leftNow = (left: number) => Math.max(0, left - since);
   const auto = Game.automationOf(shop);
-  const next = shop.managed ? null : Game.nextStation(shop);
+  const next = shop.managed ? null : GamePurchases.nextStation(shop);
   // the rush pill (GM shops): decided on a 200 ms bucket of the wall clock and the shop's levels, not rebuilt on every 15 fps frame
   const rushBucket = Math.floor(nowMs / 200);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` covers the levels the rates depend on; `rushBucket` is the time
   const rushModel = useMemo(
     () =>
       rushPill({
@@ -775,6 +773,7 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
         kitchenRate: Math.min(Game.prepRate(shop), Game.ovenRate(shop, city.fit), Game.counterRate(shop)),
         demandRate: Game.demandRate(shop, game.vehicle, city.fit),
       }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` covers the levels the rates depend on; `rushBucket` is the time
     [key, rushTaps, rushBucket, visitAt],
   );
   // back-wall rects the rush pill keeps clear of: the menu board and the ladder's wall props (D406)
@@ -860,9 +859,9 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
   // the Coach's targets (scene/coach-rects.ts): reported after layout and whenever the footprint, the oven count, the screen size or the scroll changes (an event, never a frame);
   // the registry ignores a rect that has not moved, so a settled scroll costs nothing
   coachIn.current = { lay, fit };
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- `lay` changes with the footprint and the oven count; the fit with the screen's size
   useEffect(() => {
     measureOrigin();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `lay` changes with the footprint and the oven count; the fit with the screen's size
   }, [lay, fit.s, fit.ox, fit.oy, width, height]);
   // the layout probe's protected rects (scene/protected.ts): web only (the screenshot build), a getter so a scroll needs no refresh
   useEffect(
@@ -1067,7 +1066,7 @@ export const Storefront = memo(function Storefront({ id, width, height, paused, 
                 x0={lay.mirrored ? bxs.counter - BADGE_R - 40 : bxs.prep - BADGE_R - 8}
                 x1={lay.mirrored ? bxs.prep + BADGE_R + 8 : bxs.counter + BADGE_R + 40}
                 y={by}
-                gm={shop.managed ? (id === Game.firstHood(city) && city.founder ? 'nonna' : city.managers[id].id) : null}
+                gm={shop.managed ? (id === GameState.firstHood(city) && city.founder ? 'nonna' : city.managers[id].id) : null}
               />
               {/* D523: while a coach step is lit its own hand points; the dial's "tap me" hand and pulse wait */}
               {badges.map((b) => (
@@ -1390,7 +1389,6 @@ function buildFurniture(lay: Layout, fin: FurnitureInputs, ladder: readonly Plac
       <Flip key="front" {...flip}>
         <FrontWall
           lay={plainOf(lay)}
-          name={fin.name}
           signage={fin.signageTier}
           plants={fin.plants}
           id={fin.id}

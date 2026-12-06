@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { useGame } from '../../store/game-store';
 import { C, F } from '../../theme';
+import { TAP } from '../tap-targets';
 import { eventChipText, eventViewNow } from './event-model';
 import { gameNow } from '../../engine/clock';
 
@@ -23,10 +24,10 @@ export const EventChip = memo(function EventChip() {
 // D465: "Rush in 42m" is one line; the longer "Playoffs in 42m" wraps to two in the same 44 pt pill
 const styles = StyleSheet.create({
   chip: {
-    minWidth: 44,
+    minWidth: TAP.min,
     maxWidth: 80,
-    height: 44,
-    borderRadius: 22,
+    height: TAP.min,
+    borderRadius: TAP.min / 2,
     paddingHorizontal: 5,
     backgroundColor: C.cheese,
     borderWidth: 2,

@@ -7,7 +7,7 @@ import { C, F } from '../../theme';
 import { CHIP_H, chipLines, chipWidth } from './layer-model';
 import { openLayerSheet, type SheetKind } from './sheet-state';
 
-export const LayerChip = memo(function LayerChip({ id, text, hot, sheet }: { id: string; text: string; hot: boolean; sheet: SheetKind }) {
+export const LayerInfoChip = memo(function LayerInfoChip({ id, text, hot, sheet }: { id: string; text: string; hot: boolean; sheet: SheetKind }) {
   if (!text) return null;
   const lines = chipLines(text);
   return (
