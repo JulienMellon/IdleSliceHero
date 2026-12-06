@@ -4,9 +4,9 @@ Keep this file under 40 lines. It is the only file the orchestrator edits by han
 
 ```
 version: 5.27                   # cleanup refactor (docs/build/v5.27/VERSION.md); v5.26 closed 2026-11-29 at r2 (critic SATISFIED 0 bug 0 major 2 minor U; code APPROVED 1 medium 8 low; story SATISFIED 3 minor; audio SATISFIED 4 minor)
-step: verify                         # setup | waves | verify | review | fix | close
+step: review                         # setup | waves | verify | review | fix | close
 round: r1              # r1 | r2 | r3
-last_shots: v5.27-w8d              # w8 gate passed: flagged fixtures rerun --only = base (boot-race noise, R3 study)
+last_shots: v5.27                  # r1 verify: 14 R12-named changes + seam noise, 1 new (250)
 codecritic_range_start: ac817b5   # v5.27 start (v5.26 closed, S17)
 cards:                 # todo | running | done | partial | blocked
   R8a done  R8b done  R8c done  R9a done  R9b done  R9c done  R9d done
@@ -21,7 +21,6 @@ next: v5.27 wave 10: run session setup (README 6), then spawn R12 alone (card-R1
 ```
 
 ## Log (one line per event, newest last; trim to the last 10)
-- 2026-12-05 S17 Julien: workaround. R4 adding endgame imports to _layout.tsx.
 - 2026-12-05 S17 w8c: 184/151 clean; 46-patio-two-busy 5.1% → R4.
 - 2026-12-05 S17 w8c 46 = flake (3 runs = base); w8d 11 changed (05 series, 234) → R3 determinism study.
 - 2026-12-05 S17 w8 gate passed (fixture rerun = base). 1 test failing (store-actions daily swap) → R3.
@@ -31,3 +30,4 @@ next: v5.27 wave 10: run session setup (README 6), then spawn R12 alone (card-R1
 - 2026-12-06 S18 setup ok; w10 R12 launched alone.
 - 2026-12-06 S18 w10 R12 done (lint 111; 4418 tests). Verify L=v5.27 started.
 - 2026-12-06 S18 verify v5.27: True 0 [], layout 0; 55 changed vs base. --only rerun: only 137 = base (noise); 45 unnamed changes (≈1.2% shop/HUD, city map) sent to R12.
+- 2026-12-06 S18 R12 fixed toast offsets; verify v5.27 passed: True 0 [], layout 0, 22 changed = 14 R12-named + seam noise, 1 new. r1 reviews launched.
