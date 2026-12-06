@@ -60,3 +60,4 @@ v5.13 = golden pizza + special orders, economy refit (4 h cap, costMult = order 
 - v5.24 closed 2026-11-27: critic NOT SATISFIED (minors only, carried) r3 — notes: docs/build/v5.24/review-r3-critic.md
 - v5.25 closed 2026-11-29: critic SATISFIED r3 — notes: docs/build/v5.25/review-r3-critic.md
 - v5.26 closed 2026-11-29: critic SATISFIED r2 — notes: docs/build/v5.26/review-r2-critic.md
+- v5.27 closed 2026-12-06: critic SATISFIED r1 — notes: docs/build/v5.27/review-r1-critic.md
