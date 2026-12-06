@@ -1,6 +1,7 @@
 // The welcome-back gift (v5.14): Nonna's night oven opens on what the shops earned while the player was away.
 import { memo, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, G, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { GIFT } from '../content/hooks';
@@ -112,6 +113,11 @@ const OvenDoor = memo(function OvenDoor({ glow }: { glow: number }) {
 /** The welcome-back gift's 2× ad gave its benefit: the held-back total is doubled (store `doubleOffline`). */
 const doubleOffline = (): void => void useGame.getState().doubleOffline();
 
+/** The gift card starts this far under the status bar: the safe inset (never under GIFT_TOP_MIN, the Dynamic Island's 54 pt, so 0-inset web keeps 64) plus a gap. */
+const GIFT_TOP_MIN = 54;
+const GIFT_TOP_GAP = 10;
+export const giftTop = (insetTop: number): number => Math.max(insetTop, GIFT_TOP_MIN) + GIFT_TOP_GAP;
+
 /**
  * The return popup is a gift, not a receipt (D424, D425, D447): Nonna's night oven stands with its door shut, its heat glowing and
  * its chimney smoking in proportion to how full it got (a full one shakes). The news line is on show before the door opens.
@@ -134,6 +140,7 @@ export function OfflinePopup({
   onCollect: () => void;
   onUpgrade?: () => void;
 }) {
+  const insets = useSafeAreaInsets();
   const view = useMemo(() => offlineGiftView(summary, nightOven), [summary, nightOven]);
   const [pop] = useState(() => new Animated.Value(0.7));
   const [door] = useState(() => new Animated.Value(0));
@@ -216,7 +223,7 @@ export function OfflinePopup({
   const doorShift = door.interpolate({ inputRange: [0, 1], outputRange: [0, -DOOR.w * 0.44] });
   const tilt = shake.interpolate({ inputRange: [-1, 1], outputRange: ['-3deg', '3deg'] });
   return (
-    <View style={[popup.overlay, styles.giftOverlay]}>
+    <View style={[popup.overlay, styles.giftOverlay, { paddingTop: giftTop(insets.top) }]}>
       <Animated.View style={[popup.modal, { transform: [{ scale: pop }] }]}>
         <Text style={styles.modalHead}>{view.title}</Text>
         <Animated.View style={{ transform: [{ rotate: tilt }] }}>
@@ -302,7 +309,7 @@ const styles = StyleSheet.create({
   meterFill: { height: '100%', backgroundColor: '#FF9A2E' },
   meterText: { fontFamily: F.bold, fontSize: 16, color: C.ink },
   giftLine: { fontFamily: F.semi, fontSize: 14, color: C.ink, textAlign: 'center' },
-  giftOverlay: { justifyContent: 'flex-start', paddingTop: 64 },
+  giftOverlay: { justifyContent: 'flex-start' },
   upgradeBtn: {
     alignSelf: 'stretch',
     minHeight: TAP.min,

@@ -21,14 +21,14 @@
 - Tests to check: `src/components/__tests__/drawer-model.test.ts`; the store tests that assert a toast's text (`grep -rln "Walls\|'Prep'" src --include=*.test.ts`); `src/components/endgame/__tests__/stack-model.test.ts`.
 
 ## Steps
-- [ ] **1. Rays about the logo's centre.**
+- [x] **1. Rays about the logo's centre.**
   - `title-card.tsx`: `rays` uses `left` and `top` of `-195`, worked out for the 250 pt `logoBox`. `SoonCard` reuses it inside the 130 pt `soonLogo`, so there the rays turn about 60 pt off centre.
   - Compute the offset from each box: `(RAYS − box) / 2`. The title card stays pixel-identical; the Coming soon card moves.
-- [ ] **2. City map aspect.**
+- [x] **2. City map aspect.**
   - `city.tsx` sizes the map with `width * 0.84` (`MAP_VIEWBOX.h / w`), but `CityMap` draws a viewBox of `h + MAP_PAD_BOTTOM` (0.92), so "meet" scaling leaves side gaps.
   - Use `(MAP_VIEWBOX.h + MAP_PAD_BOTTOM) / MAP_VIEWBOX.w`. Export `MAP_PAD_BOTTOM` from where `city-map.tsx` defines it, or move it beside `MAP_VIEWBOX`.
   - Name the repeated `14` at about :54.
-- [ ] **3. Safe-area insets instead of iPhone guesses:**
+- [x] **3. Safe-area insets instead of iPhone guesses:**
   - `title-card.tsx` `bottom: 34` / `bottom: 78`: use `insets.bottom` plus a named gap. Keep today's position on a 34 pt inset.
   - Offline popup `paddingTop: 64`: use `insets.top` plus a named gap, the same on a 47–59 pt inset.
   - The centred sheets' `maxHeight: '88%'` / `'92%'`: use the window height minus both insets and a margin, so a tall sheet can't slide under the Dynamic Island.
@@ -36,13 +36,13 @@
   - `franchise/flow.tsx` `maxHeight: 360`: a fraction of the window height minus the insets, the same on a 852 pt screen.
 
   Web shots have zero insets, so state for each of these what it does on a 0 inset vs a 59/34 pt inset.
-- [ ] **4. The toast under the order chip.** `index.tsx` `<Toast top={10}>` lands on the order chip (`ORDER_VIEW.top` 6, 68 pt tall). Use `stackTop(orderUp)` from `endgame/stack-model.ts`, or the lane the banners use.
-- [ ] **5. Order chip height.** `order-chip.tsx` uses `minHeight: ORDER_VIEW.height`, but `stackTop`, `idleStripTop`, `bonusLaneTop` and `layerTop` assume exactly 68 pt. Fix the height as the banners do (`height: ORDER_VIEW.height`), making sure Larger Text still fits with the existing font clamp. If it doesn't fit, feed the measured height into the helpers instead, and say which you did.
-- [ ] **6. Names from the tables.**
+- [x] **4. The toast under the order chip.** `index.tsx` `<Toast top={10}>` lands on the order chip (`ORDER_VIEW.top` 6, 68 pt tall). Use `stackTop(orderUp)` from `endgame/stack-model.ts`, or the lane the banners use.
+- [x] **5. Order chip height.** `order-chip.tsx` uses `minHeight: ORDER_VIEW.height`, but `stackTop`, `idleStripTop`, `bonusLaneTop` and `layerTop` assume exactly 68 pt. Fix the height as the banners do (`height: ORDER_VIEW.height`), making sure Larger Text still fits with the existing font clamp. If it doesn't fit, feed the measured height into the helpers instead, and say which you did.
+- [x] **6. Names from the tables.**
   - `buyDecor`'s toast builds the name by capitalising the kind ("Walls"). Use `DECOR[kind].name` ("Wall Decor").
   - `UPGRADE_NAMES` in the store and the drawer's hard-coded titles become reads of `STATIONS[].name` / `HEAD_TITLE` in `content/tuning.ts`. "Prep" becomes the table's "Prep Cooks". List every string that changes in your report.
   - Tests that asserted the old text change with it.
-- [ ] **7. Checks.**
+- [x] **7. Checks.**
   - `npx tsc --noEmit 2>&1 | tail -3`
   - `npx expo lint 2>&1 | tail -2`
   - `npm test 2>&1 | tail -6`

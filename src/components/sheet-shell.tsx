@@ -2,11 +2,13 @@
 // is taller than the card, an optional footer above Close, and a 44 pt Close. The report, the layers' info sheet and the University, Industrial and
 // Uptown sheets (layers/menu/layer-ui's old LayerSheet) differ only in the props below.
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, type StyleProp, type TextStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { C, F } from '../theme';
 import type { CoachTargetRef } from './coach/targets';
 import { BUTTON_H } from './layers/menu/layer-model';
+import { sheetMaxHeight } from './sheet-height';
 import { SHEET_MAX_W } from './tap-targets';
 
 export interface SheetShellProps {
@@ -48,10 +50,12 @@ export function SheetShell({
   titleOneLine = true,
   bodyGap = 8,
 }: SheetShellProps) {
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   return (
     <View style={styles.overlay} testID={testID}>
       <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel={scrimLabel} />
-      <View style={styles.card}>
+      <View style={[styles.card, { maxHeight: sheetMaxHeight(height, insets) }]}>
         <Text style={[styles.title, titleStyle]} numberOfLines={titleOneLine ? 1 : undefined}>
           {title}
         </Text>
@@ -87,7 +91,6 @@ const styles = StyleSheet.create({
     padding: 14,
     width: '100%',
     maxWidth: SHEET_MAX_W,
-    maxHeight: '88%',
     gap: 8,
   },
   title: { fontFamily: F.bold, fontSize: 22, color: C.ink, textAlign: 'center' },

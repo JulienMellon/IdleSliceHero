@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, Path, RadialGradient, Stop } from 'react-native-svg';
 
 import type { CityTeaser } from '../content/cities/types';
@@ -22,8 +23,21 @@ const RAYS = Array.from({ length: 12 }, (_, i) => {
   const b = a + Math.PI / 12;
   return `M0 0 L${Math.cos(a) * 320} ${Math.sin(a) * 320} L${Math.cos(b) * 320} ${Math.sin(b) * 320} Z`;
 }).join(' ');
+/** The rays' square (pt). Each logo box centres it on itself with `raysOffset`. */
+const RAYS_BOX = 640;
+const LOGO_BOX = 250;
+const SOON_LOGO_BOX = 130;
+/** `left` / `top` that put the rays' centre on the centre of a `box` pt logo box. */
+const raysOffset = (box: number) => -(RAYS_BOX - box) / 2;
+/** The foot line ("Tap to start", "Tap to close") stands at least this far above the screen's edge: the 34 pt home-indicator inset on a Face ID iPhone, kept on screens with less. */
+const FOOT_MIN = 34;
+/** Nonna's ring stands this far above the foot line. */
+const NONNA_ABOVE_FOOT = 44;
+/** The foot line's `bottom`: the safe inset, never under FOOT_MIN (0 inset web = 34 as before; a 34 pt inset = 34). */
+export const footBottom = (inset: number) => Math.max(inset, FOOT_MIN);
 
 export function TitleCard({ onDone }: { onDone: () => void }) {
+  const foot = footBottom(useSafeAreaInsets().bottom);
   const [drop] = useState(() => new Animated.Value(0));
   const [spin] = useState(() => new Animated.Value(0));
   const [wave] = useState(() => new Animated.Value(0));
@@ -92,8 +106,8 @@ export function TitleCard({ onDone }: { onDone: () => void }) {
         <View style={styles.center}>
           {/* D369: the rays turn about the logo's own centre and fade out towards the edges */}
           <View style={styles.logoBox}>
-            <Animated.View style={[styles.rays, { transform: [{ rotate: rot }] }]}>
-              <Svg accessibilityElementsHidden importantForAccessibility="no-hide-descendants" width={640} height={640} viewBox="-320 -320 640 640">
+            <Animated.View style={[styles.rays, { left: raysOffset(LOGO_BOX), top: raysOffset(LOGO_BOX), transform: [{ rotate: rot }] }]}>
+              <Svg accessibilityElementsHidden importantForAccessibility="no-hide-descendants" width={RAYS_BOX} height={RAYS_BOX} viewBox="-320 -320 640 640">
                 <Defs>
                   <RadialGradient id="rayFade" cx="0" cy="0" r="320" gradientUnits="userSpaceOnUse">
                     <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.18} />
@@ -104,21 +118,21 @@ export function TitleCard({ onDone }: { onDone: () => void }) {
               </Svg>
             </Animated.View>
             <Animated.View style={{ transform: [{ translateY: y }] }}>
-              <Logo size={250} />
+              <Logo size={LOGO_BOX} />
             </Animated.View>
           </View>
           <Animated.Text style={[styles.name, { opacity: drop }]}>SLICE EMPIRE</Animated.Text>
           <Text style={styles.sub}>Rosa’s Pizzeria · Port Marinara</Text>
         </View>
         {/* D380: Nonna is centred under the subtitle; the full-width row keeps her on the screen's centre line */}
-        <View style={styles.nonnaRow} pointerEvents="none">
+        <View style={[styles.nonnaRow, { bottom: foot + NONNA_ABOVE_FOOT }]} pointerEvents="none">
           <Animated.View style={{ transform: [{ rotate: tilt }] }}>
             <View style={styles.nonnaRing}>
               <Portrait id="nonna-rosa" mood="happy" size={84} />
             </View>
           </Animated.View>
         </View>
-        <Animated.Text style={[styles.skip, { opacity: blink }]}>Tap to start</Animated.Text>
+        <Animated.Text style={[styles.skip, { bottom: foot, opacity: blink }]}>Tap to start</Animated.Text>
       </Pressable>
     </Animated.View>
   );
@@ -128,8 +142,8 @@ const styles = StyleSheet.create({
   root: { backgroundColor: LOGO_RED, zIndex: 50 },
   // the block sits ~60 pt above centre, so the top of the screen isn't empty
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: 120 },
-  logoBox: { width: 250, height: 250, alignItems: 'center', justifyContent: 'center' },
-  rays: { position: 'absolute', width: 640, height: 640, left: -195, top: -195 },
+  logoBox: { width: LOGO_BOX, height: LOGO_BOX, alignItems: 'center', justifyContent: 'center' },
+  rays: { position: 'absolute', width: RAYS_BOX, height: RAYS_BOX },
   name: {
     marginTop: 14,
     fontFamily: F.bold,
@@ -141,7 +155,7 @@ const styles = StyleSheet.create({
     textShadowRadius: 0,
   },
   sub: { marginTop: 4, fontFamily: F.semi, fontSize: 15, color: '#FFE7C2' },
-  nonnaRow: { position: 'absolute', left: 0, right: 0, bottom: 78, alignItems: 'center' },
+  nonnaRow: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   nonnaRing: {
     width: 104,
     height: 104,
@@ -153,10 +167,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  skip: { position: 'absolute', bottom: 34, alignSelf: 'center', fontFamily: F.bold, fontSize: 15, color: '#FFF4DC' },
+  skip: { position: 'absolute', alignSelf: 'center', fontFamily: F.bold, fontSize: 15, color: '#FFF4DC' },
   skyline: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   soonCenter: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: 90, paddingHorizontal: 24, gap: 14 },
-  soonLogo: { width: 130, height: 130, alignItems: 'center', justifyContent: 'center' },
+  soonLogo: { width: SOON_LOGO_BOX, height: SOON_LOGO_BOX, alignItems: 'center', justifyContent: 'center' },
   soonText: { alignItems: 'center', gap: 6 },
   soonTitle: {
     fontFamily: F.bold,
@@ -181,7 +195,7 @@ const styles = StyleSheet.create({
     maxWidth: 320,
   },
   soonSign: { fontFamily: F.semi, fontSize: 14, lineHeight: 18, color: '#3B1F14', textAlign: 'center', textWrap: 'balance' } as object,
-  soonClose: { position: 'absolute', bottom: 34, alignSelf: 'center', minHeight: 44, justifyContent: 'center' },
+  soonClose: { position: 'absolute', alignSelf: 'center', minHeight: 44, justifyContent: 'center' },
   skip2: { fontFamily: F.bold, fontSize: 15, color: '#FFF4DC' },
 });
 
@@ -194,6 +208,7 @@ export function SoonCard({ teaser, skyline, onDone }: { teaser: CityTeaser; skyl
   const [rise] = useState(() => new Animated.Value(0));
   const [blink] = useState(() => new Animated.Value(1));
   const { loops } = useMotion();
+  const foot = footBottom(useSafeAreaInsets().bottom);
   useEffect(() => {
     const a = Animated.spring(rise, { toValue: 1, friction: 6, tension: 70, useNativeDriver: true });
     a.start();
@@ -239,8 +254,8 @@ export function SoonCard({ teaser, skyline, onDone }: { teaser: CityTeaser; skyl
         </Svg>
         <View style={styles.soonCenter}>
           <View style={styles.soonLogo}>
-            <Animated.View style={[styles.rays, { transform: [{ rotate: rot }] }]}>
-              <Svg accessibilityElementsHidden importantForAccessibility="no-hide-descendants" width={640} height={640} viewBox="-320 -320 640 640">
+            <Animated.View style={[styles.rays, { left: raysOffset(SOON_LOGO_BOX), top: raysOffset(SOON_LOGO_BOX), transform: [{ rotate: rot }] }]}>
+              <Svg accessibilityElementsHidden importantForAccessibility="no-hide-descendants" width={RAYS_BOX} height={RAYS_BOX} viewBox="-320 -320 640 640">
                 <Defs>
                   <RadialGradient id="soonFade" cx="0" cy="0" r="320" gradientUnits="userSpaceOnUse">
                     <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.18} />
@@ -250,7 +265,7 @@ export function SoonCard({ teaser, skyline, onDone }: { teaser: CityTeaser; skyl
                 <Path d={RAYS} fill="url(#soonFade)" />
               </Svg>
             </Animated.View>
-            <Logo size={130} />
+            <Logo size={SOON_LOGO_BOX} />
           </View>
           <Animated.View style={[styles.soonText, { opacity: rise, transform: [{ translateY: y }] }]}>
             <Text testID="soon-title" style={styles.soonTitle} maxFontSizeMultiplier={1.2}>
@@ -275,7 +290,7 @@ export function SoonCard({ teaser, skyline, onDone }: { teaser: CityTeaser; skyl
             </View>
           </View>
         </View>
-        <Animated.View style={[styles.soonClose, { opacity: blink }]}>
+        <Animated.View style={[styles.soonClose, { bottom: foot, opacity: blink }]}>
           <Text style={styles.skip2}>Tap to close</Text>
         </Animated.View>
       </Pressable>

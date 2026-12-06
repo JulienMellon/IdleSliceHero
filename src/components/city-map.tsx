@@ -22,7 +22,7 @@ import { OPEN_LOT, mapArtFor } from './franchise/map-art';
 
 const INK = '#3B1F14';
 /** D463: the bottom row's label cards have a third row of stars now: the view is this much taller, so the list panel below never cuts them. */
-const MAP_PAD_BOTTOM = 8;
+export const MAP_PAD_BOTTOM = 8;
 const ROAD = '#D8CFC0';
 
 /** A built lot: a tiny Rosa's storefront in the neighbourhood's wall colour, with a striped awning. */

@@ -3,11 +3,12 @@ import { useCallback, useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { CityMap } from '@/components/city-map';
+import { CityMap, MAP_PAD_BOTTOM } from '@/components/city-map';
 import { Toast } from '@/components/game-ui';
 import { LOCKED_LOT_TAP, lotView } from '@/components/city-model';
 import { LockIcon } from '@/components/icons';
 import { cityOf } from '@/content/cities';
+import { MAP_VIEWBOX } from '@/content/tuning';
 import { CityPicker } from '@/components/franchise/city-picker';
 import { managersText } from '@/components/franchise/franchise-model';
 import { mapArtFor } from '@/components/franchise/map-art';
@@ -19,6 +20,11 @@ import { SCRAPBOOK_HEAD } from '@/components/endgame/fit-model';
 import { ScreenHeader } from '@/components/screen-header';
 import { TAP } from '@/components/tap-targets';
 import { C, F } from '@/theme';
+
+/** The map is sized to the viewBox it draws (D463's bottom pad included), so "meet" scaling leaves no gap at the sides. */
+const MAP_ASPECT = (MAP_VIEWBOX.h + MAP_PAD_BOTTOM) / MAP_VIEWBOX.w;
+/** The strip of ground above the map. */
+const MAP_TOP_PAD = 14;
 
 export default function City() {
   const insets = useSafeAreaInsets();
@@ -35,7 +41,7 @@ export default function City() {
   const city = cityOf(game);
   const { neighbourhoods: NEIGHBORHOODS, fit } = city;
   const built = NEIGHBORHOODS.filter((n) => game.shops[n.id].built).length;
-  const mapH = Math.min(height * 0.6, width * 0.84);
+  const mapH = Math.min(height * 0.6, width * MAP_ASPECT);
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <ScreenHeader
@@ -55,7 +61,7 @@ export default function City() {
           </Pressable>
         }
       />
-      <View style={{ height: mapH + 14, paddingTop: 14, backgroundColor: mapArtFor(city.id).ground }}>
+      <View style={{ height: mapH + MAP_TOP_PAD, paddingTop: MAP_TOP_PAD, backgroundColor: mapArtFor(city.id).ground }}>
         <CityMap
           game={game}
           width={width}

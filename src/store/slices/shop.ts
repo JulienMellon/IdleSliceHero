@@ -3,6 +3,7 @@ import { purchaseSting, collectSize, type Purchase } from '../../audio/logic';
 import { emitAudio, type AudioEvent } from '../../audio/bus';
 import { cityOf } from '../../content/cities';
 import { t } from '../../content/copy';
+import { DECOR, HEAD_TITLE, STATIONS } from '../../content/tuning';
 import { gameNow } from '../../engine/clock';
 import { buyMany, buyPlan, isLevelUpgrade } from '../../engine/buy-many';
 import { canFranchise, franchise as franchiseCity } from '../../engine/features/franchise';
@@ -38,18 +39,19 @@ export type ShopKeys =
   | 'claimShopGift'
   | 'ackGift';
 
+/** The toast's name for an upgrade: the station and head names come from content/tuning's tables; the rest are the row's own words. */
 const UPGRADE_NAMES: Record<string, string> = {
-  prep: 'Prep',
-  ovens: 'Ovens',
-  counter: 'Counter',
-  drivers: 'Drivers',
-  tables: 'Seating',
+  prep: STATIONS.prep.name,
+  ovens: STATIONS.ovens.name,
+  counter: STATIONS.counter.name,
+  drivers: STATIONS.drivers.name,
+  tables: STATIONS.tables.name,
   grade: 'Oven grade',
   expand: 'Expand',
   manager: 'Manager',
-  headPrep: 'Head Prep Cook',
-  headOven: 'Head Baker',
-  headCounter: 'Head Cashier',
+  headPrep: HEAD_TITLE.prep,
+  headOven: HEAD_TITLE.oven,
+  headCounter: HEAD_TITLE.counter,
 };
 
 /** The station each bottleneck stage is bought with. */
@@ -110,7 +112,7 @@ export const shop = (set: SetStore, get: GetStore, h: Helpers): Pick<Store, Shop
     buyDecor: (kind) =>
       h.commit(
         GPurchases.buyDecor(get().game, get().game.active, kind),
-        { name: kind[0].toUpperCase() + kind.slice(1), cost: GPurchases.decorCost(get().game, get().game.active, kind) },
+        { name: DECOR[kind].name, cost: GPurchases.decorCost(get().game, get().game.active, kind) },
         h.plain('decor'),
       ),
 

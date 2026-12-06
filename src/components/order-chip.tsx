@@ -63,31 +63,31 @@ export const OrderChip = memo(function OrderChip({ top, onShop }: { top: number;
       {view.phase === 'active' ? (
         <>
           <View style={styles.mid}>
-            <Text style={styles.name} numberOfLines={1}>{`${view.name}’s order`}</Text>
-            <Text testID="order-progress" style={styles.progress} numberOfLines={1}>
+            <Text style={styles.name} numberOfLines={1} maxFontSizeMultiplier={1.2}>{`${view.name}’s order`}</Text>
+            <Text testID="order-progress" style={styles.progress} numberOfLines={1} maxFontSizeMultiplier={1.2}>
               {view.progress}
             </Text>
             <View style={styles.track}>
               <View style={[styles.fill, { width: `${Math.round(view.fill * 100)}%` }]} />
             </View>
             {view.behind && (
-              <Text testID="order-rush" style={styles.rush} numberOfLines={1}>
+              <Text testID="order-rush" style={styles.rush} numberOfLines={1} maxFontSizeMultiplier={1.2}>
                 {RUSH_HINT}
               </Text>
             )}
           </View>
           <View style={styles.right}>
-            <Text testID="order-clock" style={[styles.clock, view.urgent && styles.clockUrgent]}>
+            <Text testID="order-clock" style={[styles.clock, view.urgent && styles.clockUrgent]} maxFontSizeMultiplier={1.2}>
               {view.clock}
             </Text>
-            <Text testID="order-reward" style={styles.reward}>
+            <Text testID="order-reward" style={styles.reward} maxFontSizeMultiplier={1.2}>
               {view.reward}
             </Text>
           </View>
         </>
       ) : (
         <View style={styles.mid}>
-          <Text style={styles.name} numberOfLines={1}>
+          <Text style={styles.name} numberOfLines={1} maxFontSizeMultiplier={1.2}>
             {view.phase === 'done' && (
               <Text testID="order-reward-done" style={styles.doneReward}>
                 {view.reward}
@@ -135,9 +135,11 @@ export const OrderChip = memo(function OrderChip({ top, onShop }: { top: number;
                 acceptOrder();
               }}
             >
-              <Text style={styles.acceptText}>Accept</Text>
+              <Text style={styles.acceptText} maxFontSizeMultiplier={1.2}>
+                Accept
+              </Text>
             </Pressable>
-            <Text testID="order-offer-reward" style={styles.offerReward}>
+            <Text testID="order-offer-reward" style={styles.offerReward} maxFontSizeMultiplier={1.2}>
               {view.reward}
             </Text>
           </View>
@@ -165,7 +167,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: ORDER_VIEW.side,
     right: ORDER_VIEW.side,
-    minHeight: ORDER_VIEW.height,
+    // exactly as tall as stackTop, idleStripTop, bonusLaneTop and layerTop assume; every text on it is clamped to 1.2x so Larger Text still fits
+    height: ORDER_VIEW.height,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFF4DC',
