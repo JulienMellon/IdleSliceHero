@@ -12,7 +12,7 @@ cards:                 # todo | running | done | partial | blocked
   R8a done  R8b done  R8c done  R9a done  R9b done  R9c done  R9d done
   R10 done  R11 done  R2 done  R3 done  R4 done  R2b done  R12 done
 reviews:               # latest review file per critic, with verdict and counts
-  critic: docs/build/v5.26/review-r2-critic.md (r2 SATISFIED; bug 0 major 0 minor 2; U2)
+  critic: docs/build/v5.27/review-r1-critic.md (r1 SATISFIED; bug 0 major 0 minor 3; U3)
   code:   docs/build/v5.26/review-r2-code.md (r2 APPROVED; blocker/high 0 medium 1 low 8; E2 U4 S1 N1 A1)
   story:  docs/build/v5.26/review-r1-story.md (r1 SATISFIED advisory; bug 0 major 0 minor 3; E1 U1 T1)
   audio:  docs/build/v5.26/review-r1-audio.md (r1 SATISFIED; bug 0 major 0 minor 4; A5)
