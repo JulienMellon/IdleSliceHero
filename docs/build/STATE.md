@@ -21,7 +21,6 @@ next: v5.27 wave 10: run session setup (README 6), then spawn R12 alone (card-R1
 ```
 
 ## Log (one line per event, newest last; trim to the last 10)
-- 2026-12-04 S17 w8b: 151 changed (184 now same); R3 chunk/boot-phase shift. Asked Julien: _layout.tsx import workaround vs rebaseline.
 - 2026-12-05 S17 Julien: workaround. R4 adding endgame imports to _layout.tsx.
 - 2026-12-05 S17 w8c: 184/151 clean; 46-patio-two-busy 5.1% → R4.
 - 2026-12-05 S17 w8c 46 = flake (3 runs = base); w8d 11 changed (05 series, 234) → R3 determinism study.
@@ -31,3 +30,4 @@ next: v5.27 wave 10: run session setup (README 6), then spawn R12 alone (card-R1
 - 2026-12-06 S17 w9 R2b done (barrel deleted; lint 111; 4411 tests; pacing = base). Stopped at context budget before R12.
 - 2026-12-06 S18 setup ok; w10 R12 launched alone.
 - 2026-12-06 S18 w10 R12 done (lint 111; 4418 tests). Verify L=v5.27 started.
+- 2026-12-06 S18 verify v5.27: True 0 [], layout 0; 55 changed vs base. --only rerun: only 137 = base (noise); 45 unnamed changes (≈1.2% shop/HUD, city map) sent to R12.
