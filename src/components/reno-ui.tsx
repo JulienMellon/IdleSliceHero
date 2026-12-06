@@ -1,7 +1,8 @@
 // The renovation's screens (v5.25, card U7): the offer and the new decor at the top of a shop's upgrade list, and the confirm screen. The words are in reno-model.ts (pure,
 // tested); this file draws them. The reward moments are moment-ui.tsx. The confirm screen is a SHEETS slot (slots.tsx).
 import { memo, useCallback, useMemo, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg from 'react-native-svg';
 
 import { cityOf } from '../content/cities';
@@ -20,6 +21,7 @@ import { rateKey, renoConfirm, renoDecorCards, renoOffer, stationLevels, type Co
 import { DEFS, plaqueFrame } from './scene/renovation-art';
 import { RenoDecor, RenoPlaque } from './scene/renovation-props';
 import { StationCard } from './shop-ui';
+import { sheetMaxHeight } from './sheet-height';
 import { RENO_SHEET_MAX_W, TAP } from './tap-targets';
 
 // ---------- the offer and the new decor, in the upgrade list ----------
@@ -201,8 +203,10 @@ function Column({ head, lines, mark }: { head: string; lines: string[]; mark: st
 
 function ConfirmBody({ view, onCancel }: { view: ConfirmView; onCancel: () => void }) {
   const onBuy = useCallback(() => renovateShop(view.shop), [view.shop]);
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   return (
-    <View style={styles.sheet} testID="reno-confirm-sheet" accessibilityViewIsModal>
+    <View style={[styles.sheet, { maxHeight: sheetMaxHeight(height, insets) }]} testID="reno-confirm-sheet" accessibilityViewIsModal>
       <Text style={styles.confirmTitle} accessibilityRole="header">
         {view.title}
       </Text>
@@ -299,7 +303,6 @@ const styles = StyleSheet.create({
   sheet: {
     width: '100%',
     maxWidth: RENO_SHEET_MAX_W,
-    maxHeight: '92%',
     backgroundColor: C.bg,
     borderRadius: 22,
     borderWidth: 4,

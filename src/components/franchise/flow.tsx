@@ -1,7 +1,7 @@
 // The franchise flow (card T2): the confirm sheet (what you keep, what you give up, the multiplier; two confirmations), then the franchise
 // moment. The franchise itself happens when the moment's button is pressed, so a player who has said yes twice can still see the send-off.
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { GameState } from '../../engine/state';
@@ -9,6 +9,7 @@ import { useGame } from '../../store/game-store';
 import { C, F } from '../../theme';
 import { Portrait } from '../portrait/index';
 import { useReducedMotion } from '../scene/clock';
+import { listMaxHeight } from '../sheet-height';
 import { TAP } from '../tap-targets';
 import { advance, confettiPieces, countUp, momentView, retreat, sheetView, type FlowStep } from './franchise-model';
 
@@ -121,6 +122,7 @@ function Moment({ game, onGo }: { game: GameState; onGo: () => void }) {
 export function FranchiseFlow({ game, onClose, onDone }: { game: GameState; onClose: () => void; onDone: () => void }) {
   const [step, setStep] = useState<FlowStep>('ask');
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const s = sheetView(game);
   if (!s) return null;
   const go = () => {
@@ -147,7 +149,7 @@ export function FranchiseFlow({ game, onClose, onDone }: { game: GameState; onCl
               {step === 'ask' ? s.title : 'Are you sure?'}
             </Text>
             {step === 'ask' ? (
-              <ScrollView style={{ maxHeight: 360 }}>
+              <ScrollView style={{ maxHeight: listMaxHeight(height, insets) }}>
                 <List title="You keep" items={s.keep} mark="✓" color={C.basilDark} />
                 <List title="You give up" items={s.giveUp} mark="✕" color={C.tomato} />
                 <View style={styles.gain}>

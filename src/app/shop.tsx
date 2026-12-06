@@ -6,7 +6,7 @@
 // buy of a look shows Nonna's nudge to the Store (once per save).
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CoachOverlay } from '@/components/coach/overlay';
@@ -36,8 +36,8 @@ import { rewardsUnlocked } from '../engine/rewards';
 
 type Tab = 0 | 1 | 2;
 
-/** The toast sits near the bottom edge (this far above it), never over the tab row or Nonna's nudge card at the top (D562). */
-const TOAST_FROM_BOTTOM = 96;
+/** The toast sits near the bottom edge (this far above the safe area), never over the tab row or Nonna's nudge card at the top (D562). */
+const TOAST_GAP = 66;
 
 /** The shelf's ad gives the booster; the store sets today as taken. Module-level, so the memoised button keeps one callback. */
 const takeBooster = () => void useGame.getState().freeBooster();
@@ -66,7 +66,6 @@ const wearLook = (id: string, on: boolean) => useGame.getState().equip(id, on);
 
 export default function Shop() {
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
   const toast = useGame((s) => s.toast);
   const diamonds = useGame((s) => Math.floor(s.game.rewards.diamonds));
   // primitives: the screen repaints when a diamond, a cosmetic or a booster changes, not on every game tick
@@ -198,7 +197,7 @@ export default function Shop() {
           ))}
         {tab === 2 && <StoreTab />}
       </ScrollView>
-      {toast && <Toast compact text={toast.text} top={height - insets.bottom - TOAST_FROM_BOTTOM} />}
+      {toast && <Toast compact text={toast.text} bottom={insets.bottom + TOAST_GAP} />}
       <StoreCoach tab={tab} />
     </View>
   );

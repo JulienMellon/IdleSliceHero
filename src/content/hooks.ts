@@ -103,7 +103,7 @@ export const ORDER_FAIL_LINE = 'So close — next time!';
 
 /** Layout of the order chip (pt). */
 export const ORDER_VIEW = {
-  /** The chip is at least this tall: the Accept button is 44, the reward sits under it (D441) and the padding is around both. */
+  /** The chip is exactly this tall: the Accept button is 44, the reward sits under it (D441) and the padding is around both. */
   height: 68,
   /** The chip's distance from the top of the scene area. */
   top: 6,

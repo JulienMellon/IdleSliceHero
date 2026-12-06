@@ -22,7 +22,7 @@ import { useReportOpen } from '@/components/report/sheet-state';
 import { type Goal, haptic, Hud, MoonIcon, NightOvenSheet, OfflinePopup, Toast } from '@/components/game-ui';
 import { useBannerOpen } from '@/components/endgame/banner-state';
 import { useRevealUp } from '@/components/endgame/reveal-bus';
-import { holdsBonus } from '@/components/endgame/stack-model';
+import { holdsBonus, stackTop } from '@/components/endgame/stack-model';
 import { fitFont, MIN_FONT } from '@/components/endgame/fit-model';
 import { type GoalCheer, goalCheer, GOAL_TAB, tasksParamTab } from '@/components/goal-model';
 import { BANNERS, DRAWER_CARDS, HUD_CHIPS, HUD_TOP_CHIPS, onOvenAsk, ReportSlots, SHEETS, SHOP_REPORT, Slots } from '@/components/slots';
@@ -558,7 +558,7 @@ export default function GameScreen() {
         {drawerOpen && <UpgradeDrawer id={id} teaching={!!coach} hireRef={hireRef} onBuy={onDrawerBuy} onBuyNightOven={buyNightOven} onClose={closeDrawer} />}
         {tasksOpen && <LiveTasks bottomInset={insets.bottom} tab={tasksTab} onTab={setTasksTab} onClose={closeTasks} onGo={onGo} actions={taskActions} />}
         {/* Toast floats in the open sky at the top of the scene, clear of the shop, the row and the cards. */}
-        {toast && !momentUp && toastAllowed && <Toast compact text={toast.text} top={10} />}
+        {toast && !momentUp && toastAllowed && <Toast compact text={toast.text} top={stackTop(chipUp)} />}
       </View>
       {/* v5.20 (C1): the one tutorial highlight: a scrim with a cut-out over the HUD, the shop, the row and the drawer; under the calendar, the sheets and the cut-scenes */}
       {/* r4: the screen's layers take their zIndex from z-order.ts (HUD < coach < gift < night oven < SHEETS < offline popup < coins), so no overlay sits under the HUD or under the coach's scrim */}

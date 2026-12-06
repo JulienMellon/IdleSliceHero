@@ -6,7 +6,7 @@
 //
 // The cache key covers everything the drawer reads from the game except cash. A new feature that moves a capacity with some other state
 // must add that state to `drawerKey` (the same rule as `stationModels`).
-import { DECOR, DECOR_BOOST, DECOR_KINDS, HEAD_KINDS, HEAD_TITLE, type DecorKind, type HeadKind } from '../content/tuning';
+import { DECOR, DECOR_BOOST, DECOR_KINDS, HEAD_KINDS, HEAD_TITLE, STATIONS, type DecorKind, type HeadKind } from '../content/tuning';
 import type { NeighborhoodId } from '../content/types';
 import { cityOf, hoodIds } from '../content/cities';
 import { money } from '../engine/format';
@@ -230,31 +230,31 @@ function buildLevelPart({ game, id }: DrawerInput): LevelPart {
   cards.push(
     card('prep', {
       icon: { t: 'station', what: 'prep' },
-      title: 'Prep Cooks',
+      title: STATIONS.prep.name,
       level: `Lv ${shop.prep}`,
       detail: handLine(game, id, 'prep'),
     }),
     card('ovens', {
       icon: { t: 'station', what: 'ovens' },
-      title: 'Ovens',
+      title: STATIONS.ovens.name,
       level: `Lv ${shop.ovens}`,
       detail: handLine(game, id, 'ovens'),
     }),
     card('counter', {
       icon: { t: 'station', what: 'counter' },
-      title: 'Counter',
+      title: STATIONS.counter.name,
       level: `Lv ${shop.counter}`,
       detail: handLine(game, id, 'counter'),
     }),
     card('drivers', {
       icon: { t: 'station', what: 'drivers' },
-      title: 'Drivers',
+      title: STATIONS.drivers.name,
       level: `× ${shop.drivers}`,
       detail: `Deliveries ${stationCapacity(game, id, 'drivers')}`,
     }),
     card('tables', {
       icon: { t: 'station', what: 'tables' },
-      title: 'Seating',
+      title: STATIONS.tables.name,
       level: `Lv ${shop.tables}`,
       detail:
         nextTableHint === 'dining room full'
